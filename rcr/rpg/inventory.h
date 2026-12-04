@@ -1,0 +1,7 @@
+#pragma once
+
+#define RPG_WEIGHT 20
+#define ROCKET_MAX_CARRY 5
+#define RPG_MAX_CLIP 1
+#define RPG_DEFAULT_GIVE 1
+#define AMMO_RPGCLIP_GIVE RPG_MAX_CLIP

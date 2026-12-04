@@ -1,0 +1,9 @@
+// glock: lines of sprites/hud.txt (name, resolution, file, x, y, width, height)
+d_pistol_blood	1280	1280/hud_d_pistol_blood	0	0	128	32
+d_pistol_sticky	1280	1280/hud_d_pistol_sticky	0	0	128	32
+d_pistol_acid	1280	1280/hud_d_pistol_acid	0	0	128	32
+d_pistol_acidsticky	1280	1280/hud_d_pistol_acidsticky	0	0	128	32
+d_pistol_blood	2560	2560/hud_d_pistol_blood	0	0	256	48
+d_pistol_sticky	2560	2560/hud_d_pistol_sticky	0	0	256	48
+d_pistol_acid	2560	2560/hud_d_pistol_acid	0	0	256	48
+d_pistol_acidsticky	2560	2560/hud_d_pistol_acidsticky	0	0	256	48

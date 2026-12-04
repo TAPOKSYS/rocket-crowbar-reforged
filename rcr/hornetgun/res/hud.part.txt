@@ -1,0 +1,5 @@
+// hornetgun: lines of sprites/hud.txt (name, resolution, file, x, y, width, height)
+d_hornetgun		2560	2560/hud_d_hornetgun	0	0	144	48
+d_hornetgun		1280	1280/hud_d_hornetgun	0	0	96	32
+d_hornetgun		640	640hud1	192	144	48	16
+d_hornetgun		320	320hud1	144	208	48	16

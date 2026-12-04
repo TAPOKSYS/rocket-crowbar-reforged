@@ -1,0 +1,9 @@
+// python: lines of sprites/hud.txt (name, resolution, file, x, y, width, height)
+d_python_bolt	1280	1280/hud_d_python_bolt	0	0	128	32
+d_python_chain	1280	1280/hud_d_python_chain	0	0	128	32
+d_python_splash	1280	1280/hud_d_python_splash	0	0	128	32
+d_python_ball	1280	1280/hud_d_python_ball	0	0	128	32
+d_python_bolt	2560	2560/hud_d_python_bolt	0	0	256	48
+d_python_chain	2560	2560/hud_d_python_chain	0	0	256	48
+d_python_splash	2560	2560/hud_d_python_splash	0	0	256	48
+d_python_ball	2560	2560/hud_d_python_ball	0	0	256	48

@@ -1,0 +1,5 @@
+// effects: tiles of our effects in the column of damage tiles (name, resolution, file, x, y, width, height)
+dmg_flash	2560	2560/hud_dmg_flash	0	0	192	192
+dmg_pull	2560	2560/hud_dmg_pull	0	0	192	192
+dmg_grip	2560	2560/hud_dmg_grip	0	0	192	192
+dmg_crab	2560	2560/hud_dmg_crab	0	0	192	192

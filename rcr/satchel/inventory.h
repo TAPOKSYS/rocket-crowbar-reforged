@@ -1,0 +1,6 @@
+#pragma once
+
+#define SATCHEL_WEIGHT -10
+#define SATCHEL_MAX_CARRY 10
+#define SATCHEL_MAX_CLIP WEAPON_NOCLIP
+#define SATCHEL_DEFAULT_GIVE 2

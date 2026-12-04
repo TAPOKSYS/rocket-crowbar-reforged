@@ -1,0 +1,6 @@
+#pragma once
+
+#define GLOCK_WEIGHT 10
+#define GLOCK_MAX_CLIP 17
+#define GLOCK_DEFAULT_GIVE 17
+#define AMMO_GLOCKCLIP_GIVE GLOCK_MAX_CLIP

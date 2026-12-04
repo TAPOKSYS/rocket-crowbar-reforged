@@ -1,0 +1,62 @@
+crowbar   lmb normal    0   80 yes 0
+crowbar   rmb normal  100  800 yes 0
+crowbar   lmb power     0   80 yes 0
+crowbar   rmb power   150 2000 yes 0
+
+lightsaber lmb normal   0   90 yes 0
+lightsaber rmb normal   0  200 yes 1.7
+lightsaber lmb power    0   90 yes 0
+lightsaber rmb power    0  260 yes 2.0
+
+glock     lmb normal    0  800 yes 0
+glock     rmb normal  160  700 yes 0
+glock     lmb power   120  800 yes 0
+glock     rmb power   160  700 yes 0
+
+python    lmb normal    0 4096 yes 0
+python    rmb normal    0 4096 yes 0
+python    lmb power   160 4096 yes 0
+python    rmb power   180 2500 yes 0
+
+mp5       lmb normal    0 2200 yes 0
+mp5       rmb normal  230 2000 yes 0
+mp5       lmb power     0 2000 yes 0
+mp5       rmb power   230 2500 yes 0
+
+shotgun   lmb normal    0  900 yes 0
+shotgun   rmb normal    0  400 yes 0
+shotgun   lmb power     0 2000 yes 0
+shotgun   rmb power   700 2000 no  0
+
+crossbow  lmb normal  200 4096 yes 0
+crossbow  rmb normal  180 1000 yes 0
+crossbow  lmb power   300 4096 yes 0
+crossbow  rmb power   250 1000 yes 0
+
+egon      lmb normal  130 1500 yes 0
+egon      rmb normal    0  900 yes 0
+egon      lmb power   350 2000 yes 0
+#egon      rmb power  1500 4096 no  0
+
+gauss     lmb normal    0 4096 yes 0
+gauss     rmb normal    0 1400 yes 0
+gauss     lmb power     0 4096 yes 0
+gauss     rmb power     0 1500 yes 0
+
+hornetgun lmb normal    0 1500 yes 0
+hornetgun rmb normal   64 1000 yes 0
+
+grenade   lmb normal    0  900 yes 0.5
+grenade   rmb normal    0  900 yes 0.5
+grenade   lmb power     0  900 yes 0.5
+grenade   rmb power     0  900 yes 0.5
+
+rpg       lmb normal  650 2500 no  0
+rpg       rmb normal  250  500 no  0
+rpg       lmb power   300 3000 no  0
+rpg       rmb power   300 1500 no  0
+
+snark     lmb normal  100 1500 yes 0
+snark     rmb normal  220 1500 yes 0
+snark     lmb power   100 2500 yes 0
+snark     rmb power   220 1500 yes 0

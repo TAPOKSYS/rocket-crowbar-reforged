@@ -1,0 +1,5 @@
+#pragma once
+
+#define EGON_WEIGHT 20
+#define EGON_MAX_CLIP WEAPON_NOCLIP
+#define EGON_DEFAULT_GIVE 20

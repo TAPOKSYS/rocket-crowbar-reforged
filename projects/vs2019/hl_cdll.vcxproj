@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{DC1DD765-CFEB-47DA-A2EA-9F1E20A24272}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>hl_cdll</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <CharacterSet>NotSet</CharacterSet>
+    <PlatformToolset>v142</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>NotSet</CharacterSet>
+    <PlatformToolset>v142</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <LinkIncremental>true</LinkIncremental>
+    <OutDir>$(Configuration)\$(ProjectName)\</OutDir>
+    <TargetName>client</TargetName>
+    <IntDir>$(Configuration)\$(ProjectName)\int\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <LinkIncremental>false</LinkIncremental>
+    <OutDir>$(Configuration)\$(ProjectName)\</OutDir>
+    <TargetName>client</TargetName>
+    <IntDir>$(Configuration)\$(ProjectName)\int\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <PrecompiledHeader>
+      </PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;CLIENT_DLL;CLIENT_WEAPONS;HL_DLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <AdditionalIncludeDirectories>..\..\dlls;..\..\dlls\core;..\..\dlls\weapons;..\..\cl_dll;..\..\public;..\..\common;..\..\pm_shared;..\..\engine;..\..\utils\vgui\include;..\..\game_shared;..\..\external;%(AdditionalIncludeDirectories);..\..\cl_dll\studio;..\..\cl_dll\input;..\..\cl_dll\core;..\..\cl_dll\render;..\..\cl_dll\entities;..\..\cl_dll\hl;..\..\cl_dll\systems;..\..\cl_dll\events</AdditionalIncludeDirectories>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>..\..\utils\vgui\lib\win32_vc16\vgui.lib;wsock32.lib;..\..\lib\public\sdl2.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <BaseAddress>
+      </BaseAddress>
+    </Link>
+    <PostBuildEvent>
+      <Command>call ..\..\filecopy.bat $(TargetPath) ..\..\..\game\mod\cl_dlls\$(TargetName).dll
+call ..\..\filecopy.bat $(TargetDir)\$(TargetName).pdb ..\..\..\game\mod\cl_dlls\$(TargetName).pdb</Command>
+    </PostBuildEvent>
+    <PostBuildEvent>
+      <Message>Performing Post-Build Event</Message>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <PrecompiledHeader>
+      </PrecompiledHeader>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;CLIENT_DLL;CLIENT_WEAPONS;HL_DLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <AdditionalIncludeDirectories>..\..\dlls;..\..\dlls\core;..\..\dlls\weapons;..\..\cl_dll;..\..\public;..\..\common;..\..\pm_shared;..\..\engine;..\..\utils\vgui\include;..\..\game_shared;..\..\external;%(AdditionalIncludeDirectories);..\..\cl_dll\studio;..\..\cl_dll\input;..\..\cl_dll\core;..\..\cl_dll\render;..\..\cl_dll\entities;..\..\cl_dll\hl;..\..\cl_dll\systems;..\..\cl_dll\events</AdditionalIncludeDirectories>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <AdditionalDependencies>..\..\utils\vgui\lib\win32_vc16\vgui.lib;wsock32.lib;..\..\lib\public\sdl2.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <BaseAddress>
+      </BaseAddress>
+    </Link>
+    <PostBuildEvent>
+      <Command>call ..\..\filecopy.bat $(TargetPath) ..\..\..\game\mod\cl_dlls\$(TargetName).dll
+call ..\..\filecopy.bat $(TargetDir)\$(TargetName).pdb ..\..\..\game\mod\cl_dlls\$(TargetName).pdb</Command>
+    </PostBuildEvent>
+    <PostBuildEvent>
+      <Message>Performing Post-Build Event</Message>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\cl_dll\hud\hud_ammo.cpp" />
+    <ClCompile Include="..\..\cl_dll\hud\battery.cpp" />
+    <ClCompile Include="..\..\cl_dll\core\cdll_int.cpp" />
+    <ClCompile Include="..\..\cl_dll\hl\com_weapons.cpp" />
+    <ClCompile Include="..\..\cl_dll\hud\death.cpp" />
+    <ClCompile Include="..\..\cl_dll\systems\demo.cpp" />
+    <ClCompile Include="..\..\cl_dll\entities\entity.cpp" />
+    <ClCompile Include="..\..\cl_dll\entities\entity_visual_registry.cpp" />
+    <ClCompile Include="..\..\cl_dll\events\events.cpp" />
+    <ClCompile Include="..\..\cl_dll\events\ev_common.cpp" />
+    <ClCompile Include="..\..\cl_dll\events\ev_bullets.cpp" />
+    <ClCompile Include="..\..\cl_dll\events\ev_energy.cpp" />
+    <ClCompile Include="..\..\cl_dll\events\ev_explosives.cpp" />
+    <ClCompile Include="..\..\cl_dll\events\ev_hldm.cpp" />
+    <ClCompile Include="..\..\cl_dll\hud\flashlight.cpp" />
+    <ClCompile Include="..\..\cl_dll\hud\geiger.cpp" />
+    <ClCompile Include="..\..\cl_dll\hud\health.cpp" />
+    <ClCompile Include="..\..\cl_dll\studio\GameStudioModelRenderer.cpp" />
+    <ClCompile Include="..\..\cl_dll\hl\hl_baseentity.cpp" />
+    <ClCompile Include="..\..\cl_dll\hl\hl_events.cpp" />
+    <ClCompile Include="..\..\cl_dll\hl\hl_objects.cpp" />
+    <ClCompile Include="..\..\cl_dll\hl\hl_weapons.cpp" />
+    <ClCompile Include="..\..\cl_dll\hl\client_weapon_manager.cpp" />
+    <ClCompile Include="..\..\cl_dll\events\event_registry.cpp" />
+    <ClCompile Include="..\..\cl_dll\hud\hud.cpp" />
+    <ClCompile Include="..\..\cl_dll\hud\hud_bench.cpp" />
+    <ClCompile Include="..\..\cl_dll\hud\hud_benchtrace.cpp" />
+    <ClCompile Include="..\..\cl_dll\hud\hud_msg.cpp" />
+    <ClCompile Include="..\..\cl_dll\hud\hud_redraw.cpp" />
+    <ClCompile Include="..\..\cl_dll\hud\hud_registry.cpp" />
+    <ClCompile Include="..\..\cl_dll\hud\hud_servers.cpp" />
+    <ClCompile Include="..\..\cl_dll\hud\hud_spectator.cpp" />
+    <ClCompile Include="..\..\cl_dll\hud\hud_update.cpp" />
+    <ClCompile Include="..\..\cl_dll\hud\hud_weapon_selection.cpp" />
+    <ClCompile Include="..\..\cl_dll\render\interpolation.cpp" />
+    <ClCompile Include="..\..\cl_dll\hud\menu.cpp" />
+    <ClCompile Include="..\..\cl_dll\hud\message.cpp" />
+    <ClCompile Include="..\..\cl_dll\hud\saytext.cpp" />
+    <ClCompile Include="..\..\cl_dll\hud\statusbar.cpp" />
+    <ClCompile Include="..\..\cl_dll\hud\status_icons.cpp" />
+    <ClCompile Include="..\..\cl_dll\hud\text_message.cpp" />
+    <ClCompile Include="..\..\cl_dll\hud\train.cpp" />
+    <ClCompile Include="..\..\cl_dll\input\input.cpp" />
+    <ClCompile Include="..\..\cl_dll\input\inputw32.cpp" />
+    <ClCompile Include="..\..\cl_dll\input\input_hardware.cpp" />
+    <ClCompile Include="..\..\cl_dll\input\in_camera.cpp" />
+    <ClCompile Include="..\..\cl_dll\studio\StudioModelRenderer.cpp" />
+    <ClCompile Include="..\..\cl_dll\studio\studio_util.cpp" />
+    <ClCompile Include="..\..\cl_dll\render\tri.cpp" />
+    <ClCompile Include="..\..\cl_dll\render\triangle_render_registry.cpp" />
+    <ClCompile Include="..\..\cl_dll\core\util.cpp" />
+    <ClCompile Include="..\..\cl_dll\vgui\vgui_ClassMenuPanel.cpp" />
+    <ClCompile Include="..\..\cl_dll\vgui\vgui_ControlConfigPanel.cpp" />
+    <ClCompile Include="..\..\cl_dll\vgui\vgui_CustomObjects.cpp" />
+    <ClCompile Include="..\..\cl_dll\vgui\vgui_int.cpp" />
+    <ClCompile Include="..\..\cl_dll\vgui\vgui_MOTDWindow.cpp" />
+    <ClCompile Include="..\..\cl_dll\vgui\vgui_SchemeManager.cpp" />
+    <ClCompile Include="..\..\cl_dll\vgui\vgui_ScorePanel.cpp" />
+    <ClCompile Include="..\..\cl_dll\vgui\vgui_ServerBrowser.cpp" />
+    <ClCompile Include="..\..\cl_dll\vgui\vgui_SpectatorPanel.cpp" />
+    <ClCompile Include="..\..\cl_dll\vgui\vgui_TeamFortressViewport.cpp" />
+    <ClCompile Include="..\..\cl_dll\vgui\vgui_viewport_menus.cpp" />
+    <ClCompile Include="..\..\cl_dll\vgui\vgui_viewport_messages.cpp" />
+    <ClCompile Include="..\..\cl_dll\vgui\vgui_TeamMenuPanel.cpp" />
+    <ClCompile Include="..\..\cl_dll\vgui\vgui_CommandMenuPanel.cpp" />
+    <ClCompile Include="..\..\cl_dll\render\view.cpp" />
+    <ClCompile Include="..\..\cl_dll\render\view_camera.cpp" />
+    <ClCompile Include="..\..\cl_dll\render\view_bob.cpp" />
+    <ClCompile Include="..\..\cl_dll\hud\voice_status.cpp" />
+    <ClCompile Include="..\..\common\parsemsg.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_crossbow.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_crowbar.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_egon.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_gauss.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_handgrenade.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_mp5.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_python.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_hornetgun.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_rpg.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_satchel.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_shotgun.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_snark.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_glock.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_tripmine.cpp" />
+    <ClCompile Include="..\..\game_shared\vgui_checkbutton2.cpp" />
+    <ClCompile Include="..\..\game_shared\vgui_grid.cpp" />
+    <ClCompile Include="..\..\game_shared\vgui_helpers.cpp" />
+    <ClCompile Include="..\..\game_shared\vgui_listbox.cpp" />
+    <ClCompile Include="..\..\game_shared\vgui_loadtga.cpp" />
+    <ClCompile Include="..\..\game_shared\vgui_scrollbar2.cpp" />
+    <ClCompile Include="..\..\game_shared\vgui_slider2.cpp" />
+    <ClCompile Include="..\..\game_shared\voice_banmgr.cpp" />
+    <ClCompile Include="..\..\pm_shared\pm_debug.c" />
+    <ClCompile Include="..\..\pm_shared\pm_math.c" />
+    <ClCompile Include="..\..\pm_shared\pm_shared.c" />
+    <ClCompile Include="..\..\pm_shared\pm_step.c" />
+    <ClCompile Include="..\..\pm_shared\pm_move_ground.c" />
+    <ClCompile Include="..\..\pm_shared\pm_move_air.c" />
+    <ClCompile Include="..\..\pm_shared\pm_move_water.c" />
+    <ClCompile Include="..\..\pm_shared\pm_ladders.c" />
+    <ClCompile Include="..\..\pm_shared\pm_duck.c" />
+    <ClCompile Include="..\..\pm_shared\pm_hull.c" />
+    <ClCompile Include="..\..\public\interface.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\cl_dll\hud\hud_ammo.h" />
+    <ClInclude Include="..\..\cl_dll\core\camera.h" />
+    <ClInclude Include="..\..\cl_dll\core\cl_dll.h" />
+    <ClInclude Include="..\..\cl_dll\core\cl_util.h" />
+    <ClInclude Include="..\..\cl_dll\entities\entity_visual_registry.h" />
+    <ClInclude Include="..\..\cl_dll\hl\com_weapons.h" />
+    <ClInclude Include="..\..\cl_dll\systems\demo.h" />
+    <ClInclude Include="..\..\cl_dll\events\eventscripts.h" />
+    <ClInclude Include="..\..\cl_dll\events\event_registry.h" />
+    <ClInclude Include="..\..\cl_dll\events\ev_hldm.h" />
+    <ClInclude Include="..\..\cl_dll\hl\client_weapon_manager.h" />
+    <ClInclude Include="..\..\cl_dll\hud\health.h" />
+    <ClInclude Include="..\..\cl_dll\hud\hud.h" />
+    <ClInclude Include="..\..\cl_dll\hud\hud_base.h" />
+    <ClInclude Include="..\..\cl_dll\hud\hud_registry.h" />
+    <ClInclude Include="..\..\cl_dll\hud\hud_servers.h" />
+    <ClInclude Include="..\..\cl_dll\hud\hud_servers_priv.h" />
+    <ClInclude Include="..\..\cl_dll\hud\hud_spectator.h" />
+    <ClInclude Include="..\..\cl_dll\studio\GameStudioModelRenderer.h" />
+
+    <ClInclude Include="..\..\cl_dll\render\interpolation.h" />
+    <ClInclude Include="..\..\cl_dll\render\overview.h" />
+    <ClInclude Include="..\..\cl_dll\input\in_defs.h" />
+    <ClInclude Include="..\..\cl_dll\input\input_hardware.h" />
+    <ClInclude Include="..\..\cl_dll\input\kbutton.h" />
+    <ClInclude Include="..\..\cl_dll\studio\StudioModelRenderer.h" />
+    <ClInclude Include="..\..\cl_dll\studio\studio_death_angles.h" />
+    <ClInclude Include="..\..\cl_dll\render\tri.h" />
+    <ClInclude Include="..\..\cl_dll\render\triangle_render_registry.h" />
+    <ClInclude Include="..\..\cl_dll\core\util_vector.h" />
+    <ClInclude Include="..\..\cl_dll\vgui\vgui_ControlConfigPanel.h" />
+    <ClInclude Include="..\..\cl_dll\vgui\vgui_int.h" />
+    <ClInclude Include="..\..\cl_dll\vgui\vgui_SchemeManager.h" />
+    <ClInclude Include="..\..\cl_dll\vgui\vgui_ScorePanel.h" />
+    <ClInclude Include="..\..\cl_dll\vgui\vgui_ServerBrowser.h" />
+    <ClInclude Include="..\..\cl_dll\vgui\vgui_SpectatorPanel.h" />
+    <ClInclude Include="..\..\cl_dll\vgui\vgui_TeamMenuPanel.h" />
+    <ClInclude Include="..\..\cl_dll\render\view.h" />
+    <ClInclude Include="..\..\cl_dll\core\wrect.h" />
+    <ClInclude Include="..\..\common\parsemsg.h" />
+    <ClInclude Include="..\..\game_shared\vgui_scrollbar2.h" />
+    <ClInclude Include="..\..\game_shared\vgui_slider2.h" />
+    <ClInclude Include="..\..\game_shared\voice_banmgr.h" />
+    <ClInclude Include="..\..\game_shared\voice_status.h" />
+    <ClInclude Include="..\..\pm_shared\pm_debug.h" />
+    <ClInclude Include="..\..\pm_shared\pm_defs.h" />
+    <ClInclude Include="..\..\pm_shared\pm_info.h" />
+    <ClInclude Include="..\..\pm_shared\pm_materials.h" />
+    <ClInclude Include="..\..\pm_shared\pm_movevars.h" />
+    <ClInclude Include="..\..\pm_shared\pm_shared.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <Library Include="..\..\lib\public\game_controls.lib" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

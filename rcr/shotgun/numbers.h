@@ -1,0 +1,45 @@
+#pragma once
+
+#define SG_SCI_AMMO       1
+#define SG_SCI_SPEED      650.0f
+#define SG_SCI_LIFT       150.0f
+#define SG_SCI_GRAVITY    0.75f
+#define SG_SCI_DAMAGE     80.0f
+#define SG_SCI_RECOIL     400.0f
+#define SG_HEV_AMMO       2
+#define SG_HEV_SPEED      200.0f
+#define SG_HEV_ACCEL      1700.0f
+#define SG_HEV_ENGINE     1.0f
+#define SG_HEV_DAMAGE     90.0f
+#define SG_HEV_OFF_DAMAGE 75.0f
+#define SG_HEV_GRAVITY    1.1f
+#define SG_HEV_RECOIL     200.0f
+#define SG_RUN_SPEED      420.0f
+#define SG_RUN_DAMAGE     150.0f
+#define SG_RUN_HEALTH     40.0f
+#define SG_RUN_LIFE       8.0f
+#define SG_RUN_REACH      64.0f
+#define SG_RUN_STEP       0.05f
+#define SG_RUN_LEAP       450.0f
+#define SG_RUN_LEAP_UP    100.0f
+#define SG_RUN_HOP        250.0f
+#define SG_RUN_HOP_UP     420.0f
+#define SG_CRATE_AMMO     6
+#define SG_CRATE_CHARGE   2.0f
+#define SG_POWER_REFIRE   0.5f
+#define SG_RUNNER_ENERGY  14
+#define SG_CRATE_ENERGY   35
+#define SG_CRATE_SPEED    1200.0f
+#define SG_CRATE_LIFT     200.0f
+#define SG_CRATE_RECOIL   800.0f
+#define SG_CRATE_LIFE     30.0f
+#define SG_CRATE_DAMAGE   300.0f
+#define SG_CRATE_RADIUS   625.0f
+#define SG_CRATE_FALLOFF  1.6f
+#define SG_CHARGE_SOUND   "ambience/pulsemachine.wav"
+
+#define SG_PASS_TIME   1.0f
+#define SG_PASS_THICK  192.0f
+#define SG_DIVE_BODY   39.0f
+#define SG_SMALL_HALF  2.0f
+#define SG_SMALL_SCALE 0.25f

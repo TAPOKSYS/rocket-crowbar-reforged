@@ -1,0 +1,7 @@
+// crowbar: lines of sprites/hud.txt (name, resolution, file, x, y, width, height)
+d_crowbar	1280	1280/hud_d_crowbar	0	0	118	32
+d_crowbar_rocket	1280	1280/hud_d_crowbar_rocket	0	0	118	32
+d_crowbar_wave	1280	1280/hud_d_crowbar_wave	0	0	118	32
+d_crowbar	2560	2560/hud_d_crowbar	0	0	231	48
+d_crowbar_rocket	2560	2560/hud_d_crowbar_rocket	0	0	231	48
+d_crowbar_wave	2560	2560/hud_d_crowbar_wave	0	0	231	48

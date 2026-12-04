@@ -1,0 +1,5 @@
+#pragma once
+
+#define GAUSS_WEIGHT 20
+#define GAUSS_MAX_CLIP WEAPON_NOCLIP
+#define GAUSS_DEFAULT_GIVE 20
