@@ -1,0 +1,13 @@
+cl_dll/hud/hud_redraw.cpp
+cl_dll/input/inputw32.cpp
+cl_dll/vgui/vgui_TeamFortressViewport.cpp
+dlls/core/client_networking.cpp
+dlls/core/player.cpp
+dlls/core/player_combat.cpp
+dlls/core/player_network.cpp
+dlls/gameplay/gamerules_scoring.cpp
+dlls/weapons/weapon_defs.h
+rcr/difficulty/cl_difficulty.cpp
+rcr/mp5/cl_hud.cpp
+rcr/mp5/weapon_mp5.cpp
+rcr/rpg/sv_mines.cpp

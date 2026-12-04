@@ -1,0 +1,106 @@
+// Insert inside DESCRIPTION SERVER_OPTIONS, after rcbot_bots.
+	"rcbot_shoot"
+	{
+		"Bots shoot"
+		{ BOOL }
+		{ "1" }
+	}
+
+	"rcbot_weapon_crowbar"
+	{
+		"Bots: Crowbar"
+		{ BOOL }
+		{ "1" }
+	}
+
+	"rcbot_weapon_glock"
+	{
+		"Bots: Pistol"
+		{ BOOL }
+		{ "1" }
+	}
+
+	"rcbot_weapon_python"
+	{
+		"Bots: Magnum"
+		{ BOOL }
+		{ "1" }
+	}
+
+	"rcbot_weapon_mp5"
+	{
+		"Bots: MP5"
+		{ BOOL }
+		{ "1" }
+	}
+
+	"rcbot_weapon_crossbow"
+	{
+		"Bots: Crossbow"
+		{ BOOL }
+		{ "1" }
+	}
+
+	"rcbot_weapon_shotgun"
+	{
+		"Bots: Shotgun"
+		{ BOOL }
+		{ "1" }
+	}
+
+	"rcbot_weapon_rpg"
+	{
+		"Bots: RPG"
+		{ BOOL }
+		{ "1" }
+	}
+
+	"rcbot_weapon_gauss"
+	{
+		"Bots: Gauss"
+		{ BOOL }
+		{ "1" }
+	}
+
+	"rcbot_weapon_egon"
+	{
+		"Bots: Egon"
+		{ BOOL }
+		{ "1" }
+	}
+
+	"rcbot_weapon_hornetgun"
+	{
+		"Bots: Hivehand"
+		{ BOOL }
+		{ "1" }
+	}
+
+	"rcbot_weapon_handgrenade"
+	{
+		"Bots: Grenades"
+		{ BOOL }
+		{ "1" }
+	}
+
+	"rcbot_weapon_satchel"
+	{
+		"Bots: Satchel"
+		{ BOOL }
+		{ "1" }
+	}
+
+	"rcbot_weapon_snark"
+	{
+		"Bots: Snarks"
+		{ BOOL }
+		{ "1" }
+	}
+
+	"rcbot_weapon_lightsaber"
+	{
+		"Bots: Lightsaber"
+		{ BOOL }
+		{ "1" }
+	}
+

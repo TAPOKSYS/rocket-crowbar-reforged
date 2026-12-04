@@ -1,0 +1,17 @@
+// lightsaber: lines of sprites/hud.txt (name, resolution, file, x, y, width, height)
+d_lightsaber	2560	2560/hud_d_lightsaber	0	0	256	48
+d_lightsaber	1280	1280/hud_d_lightsaber	0	0	128	32
+d_lightsaber	640	640/hud_d_lightsaber	0	0	64	16
+d_lightsaber	320	320/hud_d_lightsaber	0	0	48	16
+d_lightsaber_power	2560	2560/hud_d_lightsaber_power	0	0	256	48
+d_lightsaber_power	1280	1280/hud_d_lightsaber_power	0	0	128	32
+d_lightsaber_power	640	640/hud_d_lightsaber_power	0	0	64	16
+d_lightsaber_power	320	320/hud_d_lightsaber_power	0	0	48	16
+d_lightsaber_charge	2560	2560/hud_d_lightsaber_charge	0	0	256	48
+d_lightsaber_charge	1280	1280/hud_d_lightsaber_charge	0	0	128	32
+d_lightsaber_charge	640	640/hud_d_lightsaber_charge	0	0	64	16
+d_lightsaber_charge	320	320/hud_d_lightsaber_charge	0	0	48	16
+d_lightsaber_lightning	2560	2560/hud_d_lightsaber_lightning	0	0	256	48
+d_lightsaber_lightning	1280	1280/hud_d_lightsaber_lightning	0	0	128	32
+d_lightsaber_lightning	640	640/hud_d_lightsaber_lightning	0	0	64	16
+d_lightsaber_lightning	320	320/hud_d_lightsaber_lightning	0	0	48	16

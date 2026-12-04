@@ -1,0 +1,15 @@
+// Valve Game Info file
+//  These are key/value pairs.  Certain mods will use different settings.
+//
+game "Rocket Crowbar Reforged"
+startmap "c0a0"
+trainmap "t0a0"
+mpentity "info_player_deathmatch"
+gamedll "dlls\hl.dll"
+gamedll_linux "dlls/hl.so"
+gamedll_osx "dlls/hl.dylib"
+secure "1"
+type "multiplayer_only"
+animated_title "0"
+hd_background "1"
+fallback_dir "valve"

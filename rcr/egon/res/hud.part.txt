@@ -1,0 +1,17 @@
+// egon: lines of sprites/hud.txt (name, resolution, file, x, y, width, height)
+d_egon_clot	2560	2560/hud_d_egon_clot	0	0	256	48
+d_egon_clot	1280	1280/hud_d_egon_clot	0	0	128	32
+d_egon_clot	640	640hud1	192	128	32	16
+d_egon_clot	320	320hud1	96	240	32	16
+d_egon_stomp	2560	2560/hud_d_egon_stomp	0	0	256	48
+d_egon_stomp	1280	1280/hud_d_egon_stomp	0	0	128	32
+d_egon_stomp	640	640hud1	192	128	32	16
+d_egon_stomp	320	320hud1	96	240	32	16
+d_egon_bomb	2560	2560/hud_d_egon_bomb	0	0	256	48
+d_egon_bomb	1280	1280/hud_d_egon_bomb	0	0	128	32
+d_egon_bomb	640	640hud1	192	128	32	16
+d_egon_bomb	320	320hud1	96	240	32	16
+d_egon_nuke	2560	2560/hud_d_egon_nuke	0	0	256	48
+d_egon_nuke	1280	1280/hud_d_egon_nuke	0	0	128	32
+d_egon_nuke	640	640hud1	192	128	32	16
+d_egon_nuke	320	320hud1	96	240	32	16

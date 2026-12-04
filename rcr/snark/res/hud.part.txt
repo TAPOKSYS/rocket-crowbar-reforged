@@ -1,0 +1,21 @@
+// snark: lines of sprites/hud.txt (name, resolution, file, x, y, width, height)
+d_snark			2560	2560/hud_d_snark	0	0	96	48
+d_snark			1280	1280/hud_d_snark	0	0	64	32
+d_snark			640	640hud1	192	208	32	16
+d_snark			320	320hud1	192	224	32	16
+d_snark_laser	2560	2560/hud_d_snark_laser	0	0	192	48
+d_snark_laser	1280	1280/hud_d_snark_laser	0	0	128	32
+d_snark_laser	640	640hud1	192	208	32	16
+d_snark_laser	320	320hud1	192	224	32	16
+d_snark_kamikaze	2560	2560/hud_d_snark_kamikaze	0	0	192	48
+d_snark_kamikaze	1280	1280/hud_d_snark_kamikaze	0	0	128	32
+d_snark_kamikaze	640	640hud1	192	208	32	16
+d_snark_kamikaze	320	320hud1	192	224	32	16
+d_snark_swarm	2560	2560/hud_d_snark_swarm	0	0	192	48
+d_snark_swarm	1280	1280/hud_d_snark_swarm	0	0	128	32
+d_snark_swarm	640	640hud1	192	208	32	16
+d_snark_swarm	320	320hud1	192	224	32	16
+d_snark_chain	2560	2560/hud_d_snark_chain	0	0	192	48
+d_snark_chain	1280	1280/hud_d_snark_chain	0	0	128	32
+d_snark_chain	640	640hud1	192	208	32	16
+d_snark_chain	320	320hud1	192	224	32	16

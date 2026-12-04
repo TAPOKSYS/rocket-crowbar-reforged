@@ -1,0 +1,17 @@
+// crossbow: lines of sprites/hud.txt (name, resolution, file, x, y, width, height)
+d_crossbow_blast	2560	2560/hud_d_crossbow_blast	0	0	256	48
+d_crossbow_blast	1280	1280/hud_d_crossbow_blast	0	0	128	32
+d_crossbow_blast	640	640hud1	192	80	48	16
+d_crossbow_blast	320	320hud1	48	240	48	16
+d_crossbow_gas	2560	2560/hud_d_crossbow_gas	0	0	256	48
+d_crossbow_gas	1280	1280/hud_d_crossbow_gas	0	0	128	32
+d_crossbow_gas	640	640hud1	192	80	48	16
+d_crossbow_gas	320	320hud1	48	240	48	16
+d_crossbow_shards	2560	2560/hud_d_crossbow_shards	0	0	256	48
+d_crossbow_shards	1280	1280/hud_d_crossbow_shards	0	0	128	32
+d_crossbow_shards	640	640hud1	192	80	48	16
+d_crossbow_shards	320	320hud1	48	240	48	16
+d_crossbow_biggas	2560	2560/hud_d_crossbow_biggas	0	0	256	48
+d_crossbow_biggas	1280	1280/hud_d_crossbow_biggas	0	0	128	32
+d_crossbow_biggas	640	640hud1	192	80	48	16
+d_crossbow_biggas	320	320hud1	48	240	48	16

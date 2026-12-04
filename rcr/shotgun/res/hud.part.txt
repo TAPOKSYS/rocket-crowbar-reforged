@@ -1,0 +1,17 @@
+// shotgun: lines of sprites/hud.txt (name, resolution, file, x, y, width, height)
+d_shotgun_sci	2560	2560/hud_d_shotgun_sci	0	0	256	48
+d_shotgun_sci	1280	1280/hud_d_shotgun_sci	0	0	128	32
+d_shotgun_sci		640	640hud1	192	64	48	16
+d_shotgun_sci		320	320hud1	48	224	48	16
+d_shotgun_hev	2560	2560/hud_d_shotgun_hev	0	0	256	48
+d_shotgun_hev	1280	1280/hud_d_shotgun_hev	0	0	128	32
+d_shotgun_hev		640	640hud1	192	64	48	16
+d_shotgun_hev		320	320hud1	48	224	48	16
+d_shotgun_runner	2560	2560/hud_d_shotgun_runner	0	0	256	48
+d_shotgun_runner	1280	1280/hud_d_shotgun_runner	0	0	128	32
+d_shotgun_runner		640	640hud1	192	64	48	16
+d_shotgun_runner		320	320hud1	48	224	48	16
+d_shotgun_crate	2560	2560/hud_d_shotgun_crate	0	0	256	48
+d_shotgun_crate	1280	1280/hud_d_shotgun_crate	0	0	128	32
+d_shotgun_crate		640	640hud1	192	64	48	16
+d_shotgun_crate		320	320hud1	48	224	48	16

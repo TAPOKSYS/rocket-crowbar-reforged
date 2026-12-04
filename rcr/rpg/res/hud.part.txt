@@ -1,0 +1,17 @@
+// rpg: lines of sprites/hud.txt (name, resolution, file, x, y, width, height)
+d_rpg_sci	2560	2560/hud_d_rpg_sci	0	0	256	48
+d_rpg_sci	1280	1280/hud_d_rpg_sci	0	0	128	32
+d_rpg_sci	640	640hud1	192	96	48	16
+d_rpg_sci	320	320hud1	96	208	48	16
+d_rpg_turret	2560	2560/hud_d_rpg_turret	0	0	256	48
+d_rpg_turret	1280	1280/hud_d_rpg_turret	0	0	128	32
+d_rpg_turret	640	640hud1	192	96	48	16
+d_rpg_turret	320	320hud1	96	208	48	16
+d_rpg_sphere	2560	2560/hud_d_rpg_sphere	0	0	256	48
+d_rpg_sphere	1280	1280/hud_d_rpg_sphere	0	0	128	32
+d_rpg_sphere	640	640hud1	192	96	48	16
+d_rpg_sphere	320	320hud1	96	208	48	16
+d_rpg_candle	2560	2560/hud_d_rpg_candle	0	0	256	48
+d_rpg_candle	1280	1280/hud_d_rpg_candle	0	0	128	32
+d_rpg_candle	640	640hud1	192	96	48	16
+d_rpg_candle	320	320hud1	96	208	48	16

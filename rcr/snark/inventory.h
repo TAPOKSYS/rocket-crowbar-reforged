@@ -1,0 +1,7 @@
+#pragma once
+
+#define SNARK_WEIGHT 5
+#define SNARK_MAX_CARRY 15
+#define SNARK_MAX_CLIP WEAPON_NOCLIP
+#define SNARK_DEFAULT_GIVE 5
+#define AMMO_SNARKBOX_GIVE 5

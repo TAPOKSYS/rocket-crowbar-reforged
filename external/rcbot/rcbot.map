@@ -1,0 +1,8 @@
+{
+	global:
+		rcbot_embed_set_host;
+		rcbot_roam_point;
+		rcbot_embed_give;
+		rcbot_embed_GetEntityAPI;
+	local: *;
+};

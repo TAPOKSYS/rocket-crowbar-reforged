@@ -1,0 +1,431 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{69DDADC0-97F4-419E-86EB-C91781A0D2E0}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>hldll</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <CharacterSet>NotSet</CharacterSet>
+    <PlatformToolset>v142</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>NotSet</CharacterSet>
+    <PlatformToolset>v142</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <LinkIncremental>true</LinkIncremental>
+    <OutDir>$(Configuration)\$(ProjectName)\</OutDir>
+    <IntDir>$(Configuration)\$(ProjectName)\int\</IntDir>
+    <TargetName>hl</TargetName>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <LinkIncremental>false</LinkIncremental>
+    <OutDir>$(Configuration)\$(ProjectName)\</OutDir>
+    <IntDir>$(Configuration)\$(ProjectName)\int\</IntDir>
+    <TargetName>hl</TargetName>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <PrecompiledHeader>
+      </PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;QUIVER;VOXEL;QUAKE2;VALVE_DLL;CLIENT_WEAPONS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <AdditionalIncludeDirectories>..\..\dlls;..\..\dlls\core;..\..\dlls\weapons;..\..\engine;..\..\common;..\..\pm_shared;..\..\game_shared;..\..\public;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <ModuleDefinitionFile>$(ProjectDir)..\..\dlls\hl.def</ModuleDefinitionFile>
+    </Link>
+    <PostBuildEvent>
+      <Command>call ..\..\filecopy.bat $(TargetPath) ..\..\..\game\mod\dlls\$(TargetName).dll
+call ..\..\filecopy.bat $(TargetDir)\$(TargetName).pdb ..\..\..\game\mod\dlls\$(TargetName).pdb</Command>
+    </PostBuildEvent>
+    <PostBuildEvent>
+      <Message>Performing Post-Build Event</Message>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <PrecompiledHeader>
+      </PrecompiledHeader>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;QUIVER;VOXEL;QUAKE2;VALVE_DLL;CLIENT_WEAPONS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>..\..\dlls;..\..\dlls\core;..\..\dlls\weapons;..\..\engine;..\..\common;..\..\pm_shared;..\..\game_shared;..\..\public;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <ModuleDefinitionFile>$(ProjectDir)..\..\dlls\hl.def</ModuleDefinitionFile>
+    </Link>
+    <PostBuildEvent>
+      <Command>call ..\..\filecopy.bat $(TargetPath) ..\..\..\game\mod\dlls\$(TargetName).dll
+call ..\..\filecopy.bat $(TargetDir)\$(TargetName).pdb ..\..\..\game\mod\dlls\$(TargetName).pdb</Command>
+    </PostBuildEvent>
+    <PostBuildEvent>
+      <Message>Performing Post-Build Event</Message>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\dlls\monsters\aflock.cpp" />
+    <ClCompile Include="..\..\dlls\monsters\agrunt.cpp" />
+    <ClCompile Include="..\..\dlls\systems\airtank.cpp" />
+    <ClCompile Include="..\..\dlls\core\animating.cpp" />
+    <ClCompile Include="..\..\dlls\core\animation.cpp" />
+    <ClCompile Include="..\..\dlls\monsters\aircraft_fx.cpp" />
+    <ClCompile Include="..\..\dlls\monsters\apache.cpp" />
+    <ClCompile Include="..\..\dlls\monsters\barnacle.cpp" />
+    <ClCompile Include="..\..\dlls\monsters\barney.cpp" />
+    <ClCompile Include="..\..\dlls\monsters\bigmomma.cpp" />
+    <ClCompile Include="..\..\dlls\monsters\bloater.cpp" />
+    <ClCompile Include="..\..\dlls\world\bmodels.cpp" />
+    <ClCompile Include="..\..\dlls\monsters\bullsquid.cpp" />
+    <ClCompile Include="..\..\dlls\systems\buttons.cpp" />
+    <ClCompile Include="..\..\dlls\core\cbase.cpp" />
+    <ClCompile Include="..\..\dlls\core\combat.cpp" />
+    <ClCompile Include="..\..\dlls\core\combat_damage.cpp" />
+    <ClCompile Include="..\..\dlls\core\combat_gib.cpp" />
+    <ClCompile Include="..\..\dlls\core\client.cpp" />
+    <ClCompile Include="..\..\dlls\core\player_suit.cpp" />
+    <ClCompile Include="..\..\dlls\core\player_combat.cpp" />
+    <ClCompile Include="..\..\dlls\core\player_cheats.cpp" />
+    <ClCompile Include="..\..\dlls\core\client_usermsg.cpp" />
+    <ClCompile Include="..\..\dlls\core\user_message_registry.cpp" />
+    <ClCompile Include="..\..\dlls\core\client_spectator.cpp" />
+    <ClCompile Include="..\..\dlls\core\client_networking.cpp" />
+    <ClCompile Include="..\..\dlls\core\client_commands.cpp" />
+    <ClCompile Include="..\..\dlls\core\client_customization.cpp" />
+    <ClCompile Include="..\..\dlls\monsters\controller.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_crowbar.cpp" />
+    <ClCompile Include="..\..\dlls\ai\defaultai.cpp" />
+    <ClCompile Include="..\..\dlls\systems\doors.cpp" />
+    <ClCompile Include="..\..\dlls\systems\effects_beams.cpp" />
+    <ClCompile Include="..\..\dlls\systems\crash_handler.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_egon.cpp" />
+    <ClCompile Include="..\..\dlls\systems\explode.cpp" />
+    <ClCompile Include="..\..\dlls\ai\flyingmonster.cpp" />
+    <ClCompile Include="..\..\dlls\systems\func_break.cpp" />
+    <ClCompile Include="..\..\dlls\systems\func_tank.cpp" />
+    <ClCompile Include="..\..\dlls\core\game.cpp" />
+    <ClCompile Include="..\..\dlls\gameplay\gamerules.cpp" />
+    <ClCompile Include="..\..\dlls\gameplay\gamerules_factory.cpp" />
+    <ClCompile Include="..\..\dlls\monsters\gargantua.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_gauss.cpp" />
+    <ClCompile Include="..\..\dlls\monsters\genericmonster.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\projectile_grenade.cpp" />
+    <ClCompile Include="..\..\dlls\core\globals.cpp" />
+    <ClCompile Include="..\..\dlls\monsters\gman.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_handgrenade.cpp" />
+    <ClCompile Include="..\..\dlls\monsters\hassassin.cpp" />
+    <ClCompile Include="..\..\dlls\monsters\headcrab.cpp" />
+    <ClCompile Include="..\..\dlls\monsters\hgrunt.cpp" />
+    <ClCompile Include="..\..\dlls\monsters\hgrunt_repel.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\projectile_hornet.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_hornetgun.cpp" />
+    <ClCompile Include="..\..\dlls\monsters\houndeye.cpp" />
+    <ClCompile Include="..\..\dlls\ai\h_ai.cpp" />
+    <ClCompile Include="..\..\dlls\gameplay\h_cine.cpp" />
+    <ClCompile Include="..\..\dlls\systems\h_cycler.cpp" />
+    <ClCompile Include="..\..\dlls\core\h_export.cpp" />
+    <ClCompile Include="..\..\dlls\monsters\ichthyosaur.cpp" />
+    <ClCompile Include="..\..\dlls\monsters\islave.cpp" />
+    <ClCompile Include="..\..\dlls\monsters\leech.cpp" />
+    <ClCompile Include="..\..\dlls\systems\lights.cpp" />
+    <ClCompile Include="..\..\dlls\gameplay\maprules.cpp" />
+    <ClCompile Include="..\..\dlls\ai\monstermaker.cpp" />
+    <ClCompile Include="..\..\dlls\ai\monsters.cpp" />
+    <ClCompile Include="..\..\dlls\ai\monster_relationship_manager.cpp" />
+    <ClCompile Include="..\..\dlls\ai\talk_companion_registry.cpp" />
+    <ClCompile Include="..\..\dlls\ai\monster_combat.cpp" />
+    <ClCompile Include="..\..\dlls\ai\monster_scheduler.cpp" />
+    <ClCompile Include="..\..\dlls\ai\monster_sensors.cpp" />
+    <ClCompile Include="..\..\dlls\ai\monsterstate.cpp" />
+    <ClCompile Include="..\..\dlls\systems\mortar.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_mp5.cpp" />
+    <ClCompile Include="..\..\dlls\gameplay\multiplay_gamerules.cpp" />
+    <ClCompile Include="..\..\dlls\gameplay\gamerules_scoring.cpp" />
+    <ClCompile Include="..\..\dlls\gameplay\gamerules_spawn.cpp" />
+    <ClCompile Include="..\..\dlls\gameplay\gamerules_items.cpp" />
+    <ClCompile Include="..\..\dlls\monsters\nihilanth.cpp" />
+    <ClCompile Include="..\..\dlls\ai\nodes_graph.cpp" />
+    <ClCompile Include="..\..\dlls\ai\nodes_routing.cpp" />
+    <ClCompile Include="..\..\dlls\ai\nodes_links.cpp" />
+    <ClCompile Include="..\..\dlls\ai\nodes_debug.cpp" />
+    <ClCompile Include="..\..\dlls\gameplay\observer.cpp" />
+    <ClCompile Include="..\..\dlls\monsters\osprey.cpp" />
+    <ClCompile Include="..\..\dlls\ai\pathcorner.cpp" />
+    <ClCompile Include="..\..\dlls\ai\playermonster.cpp" />
+    <ClCompile Include="..\..\dlls\core\plane.cpp" />
+    <ClCompile Include="..\..\dlls\world\plats.cpp" />
+    <ClCompile Include="..\..\dlls\core\player.cpp" />
+    <ClCompile Include="..\..\dlls\core\player_input.cpp" />
+    <ClCompile Include="..\..\dlls\core\player_inventory.cpp" />
+    <ClCompile Include="..\..\dlls\core\player_physics.cpp" />
+    <ClCompile Include="..\..\dlls\core\player_network.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_spraycan.cpp" />
+    <ClCompile Include="..\..\dlls\monsters\monster_deadhev.cpp" />
+    <ClCompile Include="..\..\dlls\gameplay\stripweapons.cpp" />
+    <ClCompile Include="..\..\dlls\systems\revertsaved.cpp" />
+    <ClCompile Include="..\..\dlls\systems\info_intermission.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_python.cpp" />
+    <ClCompile Include="..\..\dlls\monsters\rat.cpp" />
+    <ClCompile Include="..\..\dlls\monsters\roach.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_rpg.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_satchel.cpp" />
+    <ClCompile Include="..\..\dlls\gameplay\scripted.cpp" />
+    <ClCompile Include="..\..\dlls\monsters\scientist.cpp" />
+    <ClCompile Include="..\..\dlls\ai\schedule.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_shotgun.cpp" />
+    <ClCompile Include="..\..\dlls\gameplay\singleplay_gamerules.cpp" />
+    <ClCompile Include="..\..\dlls\gameplay\stats.cpp" />
+    <ClCompile Include="..\..\dlls\core\skill.cpp" />
+    <ClCompile Include="..\..\dlls\core\skill_manager.cpp" />
+    <ClCompile Include="..\..\dlls\systems\sound.cpp" />
+    <ClCompile Include="..\..\dlls\systems\sound_ambient.cpp" />
+    <ClCompile Include="..\..\dlls\systems\sound_dsp.cpp" />
+    <ClCompile Include="..\..\dlls\systems\sound_sentences.cpp" />
+    <ClCompile Include="..\..\dlls\systems\sound_speaker.cpp" />
+    <ClCompile Include="..\..\dlls\ai\soundent.cpp" />
+    <ClCompile Include="..\..\dlls\gameplay\spectator.cpp" />
+    <ClCompile Include="..\..\dlls\ai\squadmonster.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_snark.cpp" />
+    <ClCompile Include="..\..\dlls\core\subs.cpp" />
+    <ClCompile Include="..\..\dlls\ai\talkmonster.cpp" />
+    <ClCompile Include="..\..\dlls\gameplay\teamplay_gamerules.cpp" />
+    <ClCompile Include="..\..\dlls\systems\triggers_brush.cpp" />
+    <ClCompile Include="..\..\dlls\systems\triggers_audio.cpp" />
+    <ClCompile Include="..\..\dlls\systems\triggers_point.cpp" />
+    <ClCompile Include="..\..\dlls\monsters\tentacle.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_tripmine.cpp" />
+    <ClCompile Include="..\..\dlls\systems\turrets.cpp" />
+    <ClCompile Include="..\..\dlls\core\util.cpp" />
+    <ClCompile Include="..\..\dlls\core\util_trace.cpp" />
+    <ClCompile Include="..\..\dlls\core\util_saverestore.cpp" />
+    <ClCompile Include="..\..\dlls\core\util_math.cpp" />
+    <ClCompile Include="..\..\dlls\core\util_entity.cpp" />
+    <ClCompile Include="..\..\dlls\core\util_debug.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\projectile_bolt.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\projectile_rocket.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\projectile_satchel.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\projectile_snark.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\projectile_tripmine.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_crossbow.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_damage.cpp" />
+    <ClCompile Include="..\..\dlls\systems\vehicle.cpp" />
+    <ClCompile Include="..\..\dlls\core\wxdebug.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_base.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_registry.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_box.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\player_item_base.cpp" />
+    <ClCompile Include="..\..\dlls\world\world.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_glock.cpp" />
+    <ClCompile Include="..\..\dlls\world\xen.cpp" />
+    <ClCompile Include="..\..\dlls\monsters\zombie.cpp" />
+    <ClCompile Include="..\..\game_shared\voice_gamemgr.cpp" />
+    <ClCompile Include="..\..\pm_shared\pm_debug.c" />
+    <ClCompile Include="..\..\pm_shared\pm_math.c" />
+    <ClCompile Include="..\..\pm_shared\pm_shared.c" />
+    <ClCompile Include="..\..\pm_shared\pm_step.c" />
+    <ClCompile Include="..\..\pm_shared\pm_move_ground.c" />
+    <ClCompile Include="..\..\pm_shared\pm_move_air.c" />
+    <ClCompile Include="..\..\pm_shared\pm_move_water.c" />
+    <ClCompile Include="..\..\pm_shared\pm_ladders.c" />
+    <ClCompile Include="..\..\pm_shared\pm_duck.c" />
+    <ClCompile Include="..\..\pm_shared\pm_hull.c" />
+    <ClCompile Include="..\..\dlls\systems\chargers.cpp" />
+    <ClCompile Include="..\..\dlls\items\items.cpp" />
+    <ClCompile Include="..\..\dlls\items\ammo_items.cpp" />
+    <ClCompile Include="..\..\dlls\items\item_registry.cpp" />
+    <ClCompile Include="..\..\dlls\systems\effects_shooters.cpp" />
+    <ClCompile Include="..\..\dlls\systems\effects_screen.cpp" />
+    <ClCompile Include="..\..\dlls\systems\effects_env.cpp" />
+    <ClCompile Include="..\..\dlls\systems\effects_beverage.cpp" />
+    <ClCompile Include="..\..\dlls\systems\multisource.cpp" />
+    <ClCompile Include="..\..\dlls\systems\env_global.cpp" />
+    <ClCompile Include="..\..\dlls\systems\env_spark.cpp" />
+    <ClCompile Include="..\..\dlls\world\trains.cpp" />
+    <ClCompile Include="..\..\dlls\world\trackchange.cpp" />
+    <ClCompile Include="..\..\dlls\world\guntarget.cpp" />
+    <ClCompile Include="..\..\dlls\world\conveyor.cpp" />
+    <ClCompile Include="..\..\dlls\world\rotating.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\dlls\weapons\ammo_base.h" />
+    <ClInclude Include="..\..\dlls\weapons\weapon_box.h" />
+    <ClInclude Include="..\..\dlls\ai\activity.h" />
+    <ClInclude Include="..\..\dlls\ai\activitymap.h" />
+    <ClInclude Include="..\..\dlls\animation.h" />
+    <ClInclude Include="..\..\dlls\ai\basemonster.h" />
+    <ClInclude Include="..\..\dlls\core\cbase.h" />
+    <ClInclude Include="..\..\dlls\core\cdll_dll.h" />
+    <ClInclude Include="..\..\dlls\core\decals.h" />
+    <ClInclude Include="..\..\dlls\core\client.h" />
+    <ClInclude Include="..\..\dlls\world\world.h" />
+    <ClInclude Include="..\..\dlls\systems\locksound.h" />
+    <ClInclude Include="..\..\dlls\defaultai.h" />
+    <ClInclude Include="..\..\dlls\systems\doors.h" />
+    <ClInclude Include="..\..\dlls\systems\effects.h" />
+    <ClInclude Include="..\..\dlls\core\enginecallback.h" />
+    <ClInclude Include="..\..\dlls\systems\explode.h" />
+    <ClInclude Include="..\..\dlls\core\extdll.h" />
+    <ClInclude Include="..\..\dlls\ai\flyingmonster.h" />
+    <ClInclude Include="..\..\dlls\systems\func_break.h" />
+    <ClInclude Include="..\..\dlls\gameplay\gamerules.h" />
+    <ClInclude Include="..\..\dlls\gameplay\gamerules_factory.h" />
+    <ClInclude Include="..\..\dlls\weapons\projectile_hornet.h" />
+    <ClInclude Include="..\..\dlls\weapons\weapon_hornetgun.h" />
+    <ClInclude Include="..\..\dlls\items\item_base.h" />
+    <ClInclude Include="..\..\dlls\items\item_registry.h" />
+    <ClInclude Include="..\..\dlls\ai\monsterevent.h" />
+    <ClInclude Include="..\..\dlls\ai\monster_combat.h" />
+    <ClInclude Include="..\..\dlls\ai\monster_scheduler.h" />
+    <ClInclude Include="..\..\dlls\ai\monster_sensors.h" />
+    <ClInclude Include="..\..\dlls\ai\squad.h" />
+    <ClInclude Include="..\..\dlls\monsters.h" />
+    <ClInclude Include="..\..\dlls\nodes.h" />
+    <ClInclude Include="..\..\dlls\core\plane.h" />
+    <ClInclude Include="..\..\dlls\core\player.h" />
+    <ClInclude Include="..\..\dlls\core\player_input.h" />
+    <ClInclude Include="..\..\dlls\core\player_inventory.h" />
+    <ClInclude Include="..\..\dlls\core\player_physics.h" />
+    <ClInclude Include="..\..\dlls\core\player_network.h" />
+    <ClInclude Include="..\..\dlls\core\user_message_registry.h" />
+    <ClInclude Include="..\..\dlls\core\client_usermsg.h" />
+    <ClInclude Include="..\..\dlls\core\client_customization.h" />
+    <ClInclude Include="..\..\dlls\core\saverestore.h" />
+    <ClInclude Include="..\..\dlls\schedule.h" />
+    <ClInclude Include="..\..\dlls\gameplay\scripted.h" />
+    <ClInclude Include="..\..\dlls\core\scriptevent.h" />
+    <ClInclude Include="..\..\dlls\core\skill.h" />
+    <ClInclude Include="..\..\dlls\core\skill_manager.h" />
+    <ClInclude Include="..\..\dlls\ai\soundent.h" />
+    <ClInclude Include="..\..\dlls\gameplay\spectator.h" />
+    <ClInclude Include="..\..\dlls\squadmonster.h" />
+    <ClInclude Include="..\..\dlls\ai\talkmonster.h" />
+    <ClInclude Include="..\..\dlls\gameplay\teamplay_gamerules.h" />
+    <ClInclude Include="..\..\dlls\world\trains.h" />
+    <ClInclude Include="..\..\dlls\systems\turrets.h" />
+    <ClInclude Include="..\..\dlls\core\util.h" />
+    <ClInclude Include="..\..\dlls\core\vector.h" />
+    <ClInclude Include="..\..\dlls\weapons\projectile_bolt.h" />
+    <ClInclude Include="..\..\dlls\weapons\projectile_grenade.h" />
+    <ClInclude Include="..\..\dlls\weapons\projectile_hornet.h" />
+    <ClInclude Include="..\..\dlls\weapons\projectile_rocket.h" />
+    <ClInclude Include="..\..\dlls\weapons\projectile_satchel.h" />
+    <ClInclude Include="..\..\dlls\weapons\projectile_snark.h" />
+    <ClInclude Include="..\..\dlls\weapons\projectile_tripmine.h" />
+    <ClInclude Include="..\..\dlls\weapons\weapon_base.h" />
+    <ClInclude Include="..\..\dlls\weapons\weapon_registry.h" />
+    <ClInclude Include="..\..\dlls\weapons\weapon_crossbow.h" />
+    <ClInclude Include="..\..\dlls\weapons\weapon_crowbar.h" />
+    <ClInclude Include="..\..\dlls\weapons\weapon_damage.h" />
+    <ClInclude Include="..\..\dlls\weapons\weapon_defs.h" />
+    <ClInclude Include="..\..\dlls\weapons\weapon_egon.h" />
+    <ClInclude Include="..\..\dlls\weapons\weapon_gauss.h" />
+    <ClInclude Include="..\..\dlls\weapons\weapon_glock.h" />
+    <ClInclude Include="..\..\dlls\weapons\weapon_handgrenade.h" />
+    <ClInclude Include="..\..\dlls\weapons\weapon_hornetgun.h" />
+    <ClInclude Include="..\..\dlls\weapons\weapon_mp5.h" />
+    <ClInclude Include="..\..\dlls\weapons\weapon_python.h" />
+    <ClInclude Include="..\..\dlls\weapons\weapon_rpg.h" />
+    <ClInclude Include="..\..\dlls\weapons\weapon_satchel.h" />
+    <ClInclude Include="..\..\dlls\weapons\weapon_shotgun.h" />
+    <ClInclude Include="..\..\dlls\weapons\weapon_snark.h" />
+    <ClInclude Include="..\..\dlls\weapons\weapon_spraycan.h" />
+    <ClInclude Include="..\..\dlls\weapons\weapon_tripmine.h" />
+    <ClInclude Include="..\..\engine\eiface.h" />
+    <ClInclude Include="..\..\pm_shared\pm_debug.h" />
+    <ClInclude Include="..\..\pm_shared\pm_defs.h" />
+    <ClInclude Include="..\..\pm_shared\pm_info.h" />
+    <ClInclude Include="..\..\pm_shared\pm_materials.h" />
+    <ClInclude Include="..\..\pm_shared\pm_movevars.h" />
+    <ClInclude Include="..\..\pm_shared\pm_shared.h" />
+    <ClInclude Include="..\..\dlls\systems\chargers.h" />
+    <ClInclude Include="..\..\dlls\systems\triggers_brush.h" />
+    <ClInclude Include="..\..\dlls\systems\triggers_point.h" />
+    <ClInclude Include="..\..\dlls\systems\effects_shooters.h" />
+    <ClInclude Include="..\..\dlls\systems\effects_screen.h" />
+    <ClInclude Include="..\..\dlls\systems\effects_env.h" />
+    <ClInclude Include="..\..\dlls\systems\effects_beverage.h" />
+    <ClInclude Include="..\..\dlls\systems\buttons.h" />
+    <ClInclude Include="..\..\dlls\systems\multisource.h" />
+    <ClInclude Include="..\..\dlls\systems\env_global.h" />
+    <ClInclude Include="..\..\dlls\systems\env_spark.h" />
+    <ClInclude Include="..\..\dlls\world\plats.h" />
+    <ClInclude Include="..\..\dlls\world\trackchange.h" />
+    <ClInclude Include="..\..\dlls\world\guntarget.h" />
+    <ClInclude Include="..\..\dlls\world\bmodels.h" />
+    <ClInclude Include="..\..\dlls\world\conveyor.h" />
+    <ClInclude Include="..\..\dlls\world\rotating.h" />
+    <ClInclude Include="..\..\dlls\world\xen.h" />
+    <ClInclude Include="..\..\dlls\monsters\barney.h" />
+    <ClInclude Include="..\..\dlls\monsters\scientist.h" />
+    <ClInclude Include="..\..\dlls\monsters\hgrunt.h" />
+    <ClInclude Include="..\..\dlls\monsters\hassassin.h" />
+    <ClInclude Include="..\..\dlls\monsters\gman.h" />
+    <ClInclude Include="..\..\dlls\monsters\genericmonster.h" />
+    <ClInclude Include="..\..\dlls\monsters\monster_deadhev.h" />
+    <ClInclude Include="..\..\dlls\monsters\aflock.h" />
+    <ClInclude Include="..\..\dlls\monsters\agrunt.h" />
+    <ClInclude Include="..\..\dlls\monsters\aircraft_fx.h" />
+    <ClInclude Include="..\..\dlls\monsters\apache.h" />
+    <ClInclude Include="..\..\dlls\monsters\barnacle.h" />
+    <ClInclude Include="..\..\dlls\monsters\bigmomma.h" />
+    <ClInclude Include="..\..\dlls\monsters\bloater.h" />
+    <ClInclude Include="..\..\dlls\monsters\bullsquid.h" />
+    <ClInclude Include="..\..\dlls\monsters\controller.h" />
+    <ClInclude Include="..\..\dlls\monsters\gargantua.h" />
+    <ClInclude Include="..\..\dlls\monsters\headcrab.h" />
+    <ClInclude Include="..\..\dlls\monsters\houndeye.h" />
+    <ClInclude Include="..\..\dlls\monsters\ichthyosaur.h" />
+    <ClInclude Include="..\..\dlls\monsters\islave.h" />
+    <ClInclude Include="..\..\dlls\monsters\leech.h" />
+    <ClInclude Include="..\..\dlls\monsters\nihilanth.h" />
+    <ClInclude Include="..\..\dlls\monsters\osprey.h" />
+    <ClInclude Include="..\..\dlls\monsters\rat.h" />
+    <ClInclude Include="..\..\dlls\monsters\roach.h" />
+    <ClInclude Include="..\..\dlls\monsters\tentacle.h" />
+    <ClInclude Include="..\..\dlls\monsters\zombie.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

@@ -1,0 +1,9 @@
+// mp5: lines of sprites/hud.txt (name, resolution, file, x, y, width, height)
+d_mp5_blaster	1280	1280/hud_d_mp5_blaster	0	0	128	32
+d_mp5_gas	1280	1280/hud_d_mp5_gas	0	0	128	32
+d_mp5_bouncy	1280	1280/hud_d_mp5_bouncy	0	0	128	32
+d_mp5_pulse	1280	1280/hud_d_mp5_pulse	0	0	128	32
+d_mp5_blaster	2560	2560/hud_d_mp5_blaster	0	0	256	48
+d_mp5_gas	2560	2560/hud_d_mp5_gas	0	0	256	48
+d_mp5_bouncy	2560	2560/hud_d_mp5_bouncy	0	0	256	48
+d_mp5_pulse	2560	2560/hud_d_mp5_pulse	0	0	256	48

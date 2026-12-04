@@ -1,0 +1,17 @@
+// grenade: lines of sprites/hud.txt (name, resolution, file, x, y, width, height)
+d_grenade	2560	2560/hud_d_grenade_f1	0	0	256	48
+d_grenade	1280	1280/hud_d_grenade_f1	0	0	128	32
+d_grenade		640	640hud1	192	160	32	16
+d_grenade		320	320hud1	144	224	32	16
+d_grenade_launch	2560	2560/hud_d_grenade_launch	0	0	256	48
+d_grenade_launch	1280	1280/hud_d_grenade_launch	0	0	128	32
+d_grenade_launch	640	640hud1	192	160	32	16
+d_grenade_launch	320	320hud1	144	224	32	16
+d_grenade_sticky	2560	2560/hud_d_grenade_sticky	0	0	256	48
+d_grenade_sticky	1280	1280/hud_d_grenade_sticky	0	0	128	32
+d_grenade_sticky	640	640hud1	192	160	32	16
+d_grenade_sticky	320	320hud1	144	224	32	16
+d_grenade_gravity	2560	2560/hud_d_grenade_gravity	0	0	256	48
+d_grenade_gravity	1280	1280/hud_d_grenade_gravity	0	0	128	32
+d_grenade_gravity	640	640hud1	192	160	32	16
+d_grenade_gravity	320	320hud1	144	224	32	16

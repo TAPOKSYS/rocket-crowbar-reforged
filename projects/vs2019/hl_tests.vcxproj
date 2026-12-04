@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{A5C22770-F64B-4BA3-94DF-0C8240D83A61}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>hl_tests</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <CharacterSet>NotSet</CharacterSet>
+    <PlatformToolset Condition="'$(PlatformToolset)' == ''">v142</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>NotSet</CharacterSet>
+    <PlatformToolset Condition="'$(PlatformToolset)' == ''">v142</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <LinkIncremental>true</LinkIncremental>
+    <OutDir>$(Configuration)\$(ProjectName)\</OutDir>
+    <IntDir>$(Configuration)\$(ProjectName)\int\</IntDir>
+    <TargetName>hl_tests</TargetName>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <LinkIncremental>false</LinkIncremental>
+    <OutDir>$(Configuration)\$(ProjectName)\</OutDir>
+    <IntDir>$(Configuration)\$(ProjectName)\int\</IntDir>
+    <TargetName>hl_tests</TargetName>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <PrecompiledHeader>
+      </PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;VALVE_DLL;HL_TESTS;CATCH_AMALGAMATED_CUSTOM_MAIN;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <AdditionalIncludeDirectories>..\..\;..\..\tests;..\..\external\catch2;..\..\dlls;..\..\dlls\core;..\..\dlls\weapons;..\..\dlls\gameplay;..\..\cl_dll;..\..\cl_dll\core;..\..\engine;..\..\common;..\..\pm_shared;..\..\game_shared;..\..\public;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <LanguageStandard>stdcpp14</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <PrecompiledHeader>
+      </PrecompiledHeader>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;VALVE_DLL;HL_TESTS;CATCH_AMALGAMATED_CUSTOM_MAIN;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>..\..\;..\..\tests;..\..\external\catch2;..\..\dlls;..\..\dlls\core;..\..\dlls\weapons;..\..\dlls\gameplay;..\..\cl_dll;..\..\cl_dll\core;..\..\engine;..\..\common;..\..\pm_shared;..\..\game_shared;..\..\public;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <LanguageStandard>stdcpp14</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\external\catch2\catch_amalgamated.hpp" />
+    <ClInclude Include="..\..\tests\golden\golden_data.h" />
+    <ClInclude Include="..\..\tests\mock_engine.h" />
+    <ClInclude Include="..\..\tests\mock_client_engine.h" />
+    <ClInclude Include="..\..\cl_dll\hud\hud_base.h" />
+    <ClInclude Include="..\..\cl_dll\hud\hud_registry.h" />
+    <ClInclude Include="..\..\cl_dll\hud\hud_ammo.h" />
+    <ClInclude Include="..\..\cl_dll\render\triangle_render_registry.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\external\catch2\catch_amalgamated.cpp" />
+    <ClCompile Include="..\..\pm_shared\pm_debug.c" />
+    <ClCompile Include="..\..\pm_shared\pm_duck.c" />
+    <ClCompile Include="..\..\pm_shared\pm_hull.c" />
+    <ClCompile Include="..\..\pm_shared\pm_ladders.c" />
+    <ClCompile Include="..\..\pm_shared\pm_math.c" />
+    <ClCompile Include="..\..\pm_shared\pm_move_air.c" />
+    <ClCompile Include="..\..\pm_shared\pm_move_ground.c" />
+    <ClCompile Include="..\..\pm_shared\pm_move_water.c" />
+    <ClCompile Include="..\..\pm_shared\pm_shared.c" />
+    <ClCompile Include="..\..\pm_shared\pm_step.c" />
+    <ClCompile Include="..\..\tests\mock_engine.cpp" />
+    <ClCompile Include="..\..\tests\mock_client_engine.cpp" />
+    <ClCompile Include="..\..\tests\test_combat.cpp" />
+    <ClCompile Include="..\..\tests\test_main.cpp" />
+    <ClCompile Include="..\..\tests\test_pm_movement.cpp" />
+    <ClCompile Include="..\..\tests\test_abi_layout.cpp" />
+    <ClCompile Include="..\..\tests\test_saverestore.cpp" />
+    <ClCompile Include="..\..\tests\test_weapon_pipeline.cpp" />
+    <ClCompile Include="..\..\tests\test_item_registry.cpp" />
+    <ClCompile Include="..\..\tests\test_ai_factions.cpp" />
+    <ClCompile Include="..\..\dlls\weapons\weapon_registry.cpp" />
+    <ClCompile Include="..\..\dlls\items\item_registry.cpp" />
+    <ClCompile Include="..\..\dlls\ai\monster_relationship_manager.cpp" />
+    <ClCompile Include="..\..\dlls\ai\talk_companion_registry.cpp" />
+    <ClCompile Include="..\..\dlls\ai\nodes_graph.cpp" />
+    <ClCompile Include="..\..\dlls\ai\nodes_routing.cpp" />
+    <ClCompile Include="..\..\dlls\ai\nodes_links.cpp" />
+    <ClCompile Include="..\..\cl_dll\hl\client_weapon_manager.cpp" />
+    <ClCompile Include="..\..\cl_dll\events\event_registry.cpp" />
+    <ClCompile Include="..\..\cl_dll\hud\hud_registry.cpp" />
+    <ClCompile Include="..\..\cl_dll\hud\hud_ammo.cpp" />
+    <ClCompile Include="..\..\tests\test_hud_registry.cpp" />
+    <ClCompile Include="..\..\tests\test_triangle_render_registry.cpp" />
+    <ClCompile Include="..\..\tests\test_weapons_resource.cpp" />
+    <ClCompile Include="..\..\tests\test_weapons_pickup.cpp" />
+    <ClCompile Include="..\..\tests\test_client_lifecycle.cpp" />
+    <ClCompile Include="..\..\tests\test_client_studio.cpp" />
+    <ClCompile Include="..\..\tests\test_gamerules_skill.cpp" />
+    <ClCompile Include="..\..\tests\test_gameplay_hooks.cpp" />
+    <ClCompile Include="..\..\tests\test_studio_transform.cpp" />
+    <ClCompile Include="..\..\tests\test_level_transition.cpp" />
+    <ClCompile Include="..\..\dlls\gameplay\gamerules_factory.cpp" />
+    <ClCompile Include="..\..\dlls\core\skill_manager.cpp" />
+    <ClCompile Include="..\..\dlls\core\skill.cpp" />
+    <ClCompile Include="..\..\dlls\core\user_message_registry.cpp" />
+    <ClCompile Include="..\..\cl_dll\entities\entity_visual_registry.cpp" />
+    <ClCompile Include="..\..\cl_dll\render\triangle_render_registry.cpp" />
+    <ClCompile Include="..\..\dlls\systems\chargers.cpp" />
+    <ClCompile Include="..\..\dlls\systems\effects_beams.cpp" />
+    <ClCompile Include="..\..\dlls\systems\crash_handler.cpp" />
+    <ClCompile Include="..\..\dlls\systems\triggers_audio.cpp" />
+    <ClCompile Include="..\..\dlls\systems\sound_sentences.cpp" />
+    <ClCompile Include="..\..\tests\test_effects_beams.cpp" />
+    <ClCompile Include="..\..\tests\test_crash_handler.cpp" />
+    <ClCompile Include="..\..\tests\test_triggers.cpp" />
+    <ClCompile Include="..\..\tests\test_player_customization.cpp" />
+    <ClCompile Include="..\..\tests\test_ai_navigation.cpp" />
+    <ClCompile Include="..\..\tests\test_bodygroup_bounds.cpp" />
+    <ClCompile Include="..\..\tests\test_bounded_strings.cpp" />
+    <ClCompile Include="..\..\tests\test_buttons.cpp" />
+    <ClCompile Include="..\..\tests\test_breakable_lifecycle.cpp" />
+    <ClCompile Include="..\..\tests\test_entity_iteration.cpp" />
+    <ClCompile Include="..\..\tests\test_orphaned_effects.cpp" />
+    <ClCompile Include="..\..\tests\test_monster_drop_hook.cpp" />
+    <ClCompile Include="..\..\tests\test_chargers.cpp" />
+    <ClCompile Include="..\..\tests\test_ai_soundent.cpp" />
+    <ClCompile Include="..\..\dlls\ai\soundent.cpp" />
+    <ClCompile Include="..\..\dlls\core\animation.cpp" />
+    <ClCompile Include="..\..\dlls\systems\buttons.cpp" />
+    <ClCompile Include="..\..\dlls\systems\func_break.cpp" />
+    <ClCompile Include="..\..\dlls\systems\explode.cpp" />
+    <ClCompile Include="..\..\dlls\core\client_customization.cpp" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

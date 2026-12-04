@@ -1,0 +1,7 @@
+#pragma once
+
+#define PYTHON_WEIGHT 15
+#define _357_MAX_CARRY 36
+#define PYTHON_MAX_CLIP 6
+#define PYTHON_DEFAULT_GIVE 6
+#define AMMO_357BOX_GIVE PYTHON_MAX_CLIP

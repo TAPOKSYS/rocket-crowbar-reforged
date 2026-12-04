@@ -1,0 +1,17 @@
+// gauss: lines of sprites/hud.txt (name, resolution, file, x, y, width, height)
+d_gauss_bolt	2560	2560/hud_d_gauss_bolt	0	0	256	48
+d_gauss_bolt	1280	1280/hud_d_gauss_bolt	0	0	128	32
+d_gauss_bolt	640	640hud1	192	112	32	16
+d_gauss_bolt	320	320hud1	96	224	32	16
+d_gauss_ball	2560	2560/hud_d_gauss_ball	0	0	256	48
+d_gauss_ball	1280	1280/hud_d_gauss_ball	0	0	128	32
+d_gauss_ball	640	640hud1	192	112	32	16
+d_gauss_ball	320	320hud1	96	224	32	16
+d_gauss_chain	2560	2560/hud_d_gauss_chain	0	0	256	48
+d_gauss_chain	1280	1280/hud_d_gauss_chain	0	0	128	32
+d_gauss_chain	640	640hud1	192	112	32	16
+d_gauss_chain	320	320hud1	96	224	32	16
+d_gauss_storm	2560	2560/hud_d_gauss_storm	0	0	256	48
+d_gauss_storm	1280	1280/hud_d_gauss_storm	0	0	128	32
+d_gauss_storm	640	640hud1	192	112	32	16
+d_gauss_storm	320	320hud1	96	224	32	16
