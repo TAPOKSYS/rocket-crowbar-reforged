@@ -37,6 +37,30 @@ curl -fsSL https://raw.githubusercontent.com/TAPOKSYS/rocket-crowbar-reforged/ma
 
 The installer finds Half-Life and installs either the ready build or a build from source. Launch parameters on Linux: `-game rcreforged -gl -novid`.
 
+## Starting a server
+
+From the game (Windows and Linux): launch with `-game rcreforged`, choose Create Server, pick a map and start. The host is the admin, so the F4 window works. The number of bots is set in `rcreforged/server.cfg` (`rcbot_bots`).
+
+Dedicated server: install the Half-Life Dedicated Server (Steam app 90) with SteamCMD, copy the mod archive into it so that the `rcreforged` folder sits next to `valve`, and start it.
+
+Windows (`cmd`):
+
+```
+steamcmd.exe +force_install_dir C:\hlds +login anonymous +app_update 90 validate +quit
+cd C:\hlds
+hlds.exe -console -game rcreforged +maxplayers 8 +map crossfire
+```
+
+Linux:
+
+```
+./steamcmd.sh +@sSteamCmdForcePlatformType linux +force_install_dir ~/hlds +login anonymous +app_update 90 validate +quit
+cd ~/hlds
+./hlds_run -game rcreforged +maxplayers 8 +map crossfire
+```
+
+If SteamCMD stops with an error, run the first command again. Open UDP port 27015 on the firewall and the router so other players can connect. Bot administrators are listed in `rcreforged/rcbot/bot_users.ini` (name, password, access level, Steam ID).
+
 ## Building from source
 
 Windows: run `build-win.bat`. It finds Visual Studio (or offers to install Build Tools through winget), builds the 32-bit `hl.dll`, `rcbot.dll` and `client.dll` and copies them into `rcreforged`.
