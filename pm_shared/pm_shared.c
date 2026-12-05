@@ -125,16 +125,20 @@ void PM_CheckParamters( void )
 		pmove->cmd.upmove *= fRatio;
 	}
 
-	if ( pmove->flags & FL_FROZEN ||
-	     pmove->flags & FL_ONTRAIN ||
+	if ( pmove->flags & FL_ONTRAIN ||
 	     pmove->dead )
 	{
 		pmove->cmd.forwardmove = 0;
 		pmove->cmd.sidemove    = 0;
 		pmove->cmd.upmove      = 0;
 	}
-	if ( pmove->flags & FL_FROZEN )
+	else if ( pmove->flags & FL_FROZEN )
+	{
+		pmove->cmd.forwardmove *= 0.1f;
+		pmove->cmd.sidemove    *= 0.1f;
+		pmove->cmd.upmove      *= 0.1f;
 		pmove->cmd.buttons &= ~IN_JUMP;
+	}
 
 	PM_DropPunchAngle( pmove->punchangle );
 

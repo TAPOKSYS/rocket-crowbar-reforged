@@ -695,8 +695,15 @@ int CBotWeapons::GetBestWeaponId(CBot* pBot, edict_t* pEnemy)
 
 	if (!usableWeapons.empty())
 	{
+		// hlrefactor: the priority of the table, changed by what each weapon has done at this range
+		const auto worth = [&](const CBotWeapon* pWeapon)
+		{
+			const float priority = std::max(0.5f, static_cast<float>(pWeapon->GetPriority()) + 1.0f);
+			return pEnemy ? priority * FightWeaponBias(pWeapon->GetID(), fEnemyDist) : priority;
+		};
 		const std::vector<CBotWeapon*>::iterator bestWeapon = std::max_element(
-			usableWeapons.begin(), usableWeapons.end(), CompareBotWeapon());
+			usableWeapons.begin(), usableWeapons.end(),
+			[&](const CBotWeapon* pA, const CBotWeapon* pB) { return worth(pA) < worth(pB); });
 		return (*bestWeapon)->GetID();
 	}
 

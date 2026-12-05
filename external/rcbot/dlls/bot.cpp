@@ -8265,7 +8265,7 @@ void CBot::WorkMoveDirection()
 	if (m_pAvoidEntity && m_bMoveToIsValid) // trying to avoid something
 		bNullMove = false;
 
-	if (bNullMove || pev->flags & FL_FROZEN)
+	if (bNullMove) // a frozen bot still walks: pm_shared slows its commands to a tenth
 	{
 		m_fMoveSpeed = 0.0f;
 		m_fStrafeSpeed = 0.0f;

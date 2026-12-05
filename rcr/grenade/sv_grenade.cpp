@@ -11,6 +11,8 @@
 #include "weapons/weapon_damage.h"
 #include "weapons/projectile_grenade.h"
 #include "rcr/grenade/sv_grenade.h"
+#include "rcr/grenade/sv_launch.h"
+#include "rcr/grenade/sv_register.h"
 #include "rcr/effects/sv_effects.h"
 
 extern int gmsgFlashRing;
@@ -21,7 +23,7 @@ extern int gmsgFlashRing;
 #define FLASH_TIME   3.0f
 
 #define LAUNCH_RADIUS 300.0f
-#define LAUNCH_SPEED  650.0f
+#define LAUNCH_SPEED  900.0f // the launched fall twice as hard, see sv_launch.cpp
 
 #define STICKY_RADIUS 500.0f
 #define STICKY_TIME   5.0f
@@ -40,6 +42,18 @@ extern int gmsgFlashRing;
 #define PULL_LIFT      700.0f
 
 static int s_sSmoke, s_sRing, s_sFlash, s_sGlow, s_sTele;
+
+static cvar_t s_cvarSelf = { "rcr_grenade_self", "1" }; // 1: the grenades work on the one who threw them too
+
+void Grenade_Register( void )
+{
+	CVAR_REGISTER( &s_cvarSelf );
+}
+
+static BOOL SelfHarm( void )
+{
+	return CVAR_GET_FLOAT( "rcr_grenade_self" ) != 0;
+}
 
 static CBaseEntity *Thrower( entvars_t *pev )
 {
@@ -61,8 +75,11 @@ static BOOL IsVictim( CBaseEntity *pTarget, entvars_t *pevSelf, int iFlags )
 	if ( pThrower )
 	{
 		if ( pTarget == pThrower )
-			return FALSE;
-		if ( pTarget->IsPlayer() && g_pGameRules->PlayerRelationship( pThrower, pTarget ) == GR_TEAMMATE )
+		{
+			if ( !SelfHarm() )
+				return FALSE;
+		}
+		else if ( pTarget->IsPlayer() && g_pGameRules->PlayerRelationship( pThrower, pTarget ) == GR_TEAMMATE )
 			return FALSE;
 	}
 	return TRUE;
@@ -494,7 +511,8 @@ void CRlGrenade::Blast( float flDamage )
 
 	CBaseEntity *pThrower = Thrower( pev );
 	float flTakeDamage    = DAMAGE_NO;
-	if ( pThrower )
+	const BOOL bSpare = pThrower && !SelfHarm();
+	if ( bSpare )
 	{
 		flTakeDamage              = pThrower->pev->takedamage;
 		pThrower->pev->takedamage = DAMAGE_NO;
@@ -502,7 +520,7 @@ void CRlGrenade::Blast( float flDamage )
 	pev->owner = pThrower ? pThrower->edict() : NULL;
 	CGrenadeKillName name( pev, m_iKind == RL_GRENADE_STICKY ? "grenade_sticky" : "grenade_gravity" );
 	Detonate();
-	if ( pThrower )
+	if ( bSpare )
 		pThrower->pev->takedamage = flTakeDamage;
 }
 
@@ -514,6 +532,7 @@ void RlGrenade_Precache( void )
 	s_sFlash = PRECACHE_MODEL( "sprites/animglow01.spr" );
 	s_sGlow  = PRECACHE_MODEL( "sprites/xflare1.spr" );
 	s_sTele  = PRECACHE_MODEL( "sprites/b-tele1.spr" );
+	Launch_Precache();
 	PRECACHE_SOUND( "weapons/electro4.wav" );
 	PRECACHE_SOUND( "rcr/flashring.wav" );
 	PRECACHE_SOUND( "weapons/mortarhit.wav" );

@@ -25,16 +25,17 @@
 
 namespace
 {
-	enum { MOVE_STAND, MOVE_LEFT, MOVE_RIGHT, MOVE_DUCK, MOVE_JUMP, MOVES };
+	// the first five keep their numbers: older fight_learn.txt files stay valid
+	enum { MOVE_STAND, MOVE_LEFT, MOVE_RIGHT, MOVE_DUCK, MOVE_JUMP, MOVE_BACK, MOVE_CLOSE, MOVE_ZIGZAG, MOVES };
 	constexpr int LEVELS = 4, RANGES = 3;
-	const char* const MOVE_NAME[MOVES] = { "stand", "left", "right", "duck", "jump" };
+	const char* const MOVE_NAME[MOVES] = { "stand", "left", "right", "duck", "jump", "back", "close", "zigzag" };
 
 	const FightLevel LEVEL[LEVELS] = {
-		// skill time turn  lead viewCos velErr period  stand left   right  duck   jump
-		{ 0.10f, 1.4f, 0.25f, 0.0f, 0.766f, true,  1.0f, { 1.00f, 0,     0,     0,     0 } },     // easy, 80 deg
-		{ 0.20f, 1.0f, 0.50f, 0.4f, 0.707f, false, 1.2f, { 0.30f, 0.35f, 0.35f, 0,     0 } },     // medium, 90
-		{ 0.50f, 0.7f, 0.65f, 0.7f, 0.574f, false, 0.7f, { 0.18f, 0.35f, 0.35f, 0.07f, 0.05f } }, // hard, 110
-		{ 0.75f, 0.4f, 0.80f, 1.0f, 0.423f, false, 0.5f, { 0.06f, 0.35f, 0.35f, 0.12f, 0.12f } }, // hardcore, 130
+		// skill time turn  lead viewCos velErr period  stand left   right  duck   jump   back   close  zigzag
+		{ 0.10f, 1.4f, 0.25f, 0.0f, 0.766f, true,  1.0f, { 1.00f, 0,     0,     0,     0,     0,     0,     0 } },     // easy, 80 deg
+		{ 0.20f, 1.0f, 0.50f, 0.4f, 0.707f, false, 1.2f, { 0.28f, 0.30f, 0.30f, 0,     0,     0.06f, 0.06f, 0 } },     // medium, 90
+		{ 0.50f, 0.7f, 0.65f, 0.7f, 0.574f, false, 0.7f, { 0.16f, 0.28f, 0.28f, 0.06f, 0.04f, 0.05f, 0.05f, 0.08f } }, // hard, 110
+		{ 0.75f, 0.4f, 0.80f, 1.0f, 0.423f, false, 0.5f, { 0.05f, 0.26f, 0.26f, 0.10f, 0.10f, 0.05f, 0.05f, 0.13f } }, // hardcore, 130
 	};
 
 	constexpr float FIGHT_RANGE = 1500.0f;
@@ -56,25 +57,59 @@ namespace
 	cvar_t s_cvar = { "rcbot_difficulty", "2", FCVAR_SERVER };
 	cvar_t s_attack = { "rcbot_attack", "1", FCVAR_SERVER }; // 0 = they only hit back
 
+	// what a move earned in its own short window (score: damage dealt minus taken) and what
+	// it led to in the whole fight (result: +1 the foe fell after it, -1 the bot fell)
 	struct Learned
 	{
 		int n = 0;
 		float score = 0;
+		int nResult = 0;
+		float result = 0;
 	};
 	Learned s_learned[LEVELS][RANGES][MOVES];
+	constexpr float RESULT_WEIGHT = 1.0f; // the end of the fight counts as much as the damage
+	constexpr float FIGHT_GONE = 4.0f;    // seconds without the foe in sight: the fight is over, nothing counts
+	constexpr int FIGHT_MOVES = 24;       // moves of one fight that are remembered
 	bool s_loaded = false, s_dirty = false;
 	float s_nextSave = 0;
+
+	// aiming ahead (projectile weapons): the bot tries several leads and keeps what hits
+	constexpr int WEAPONS = 64, LEADS = 5;
+	const float LEAD_MUL[LEADS] = { 0.5f, 0.75f, 1.0f, 1.25f, 1.5f };
+	struct Aim
+	{
+		int n = 0;
+		float score = 0; // damage in a move window, 50 = 1
+	};
+	Aim s_lead[WEAPONS][LEADS];
+
+	// what a weapon does at a range: damage per second of shooting, 40 = 1
+	constexpr float WEAPON_DPS = 40.0f, WEAPON_POWER = 1.2f;
+	constexpr float WEAPON_BIAS_MIN = 0.6f, WEAPON_BIAS_MAX = 1.6f;
+	constexpr int WEAPON_TRIED = 20;
+	Aim s_weapon[WEAPONS][RANGES];
 
 	struct Move
 	{
 		bool active = false;
-		int level = 0, range = 0, move = MOVE_STAND;
+		int level = 0, range = 0, move = MOVE_STAND, bot = 0, weapon = -1, lead = -1, zig = 0;
 		float start = 0, end = 0, seen = 0;
 		edict_t* foe = nullptr;
 		float foeStart = 0, foeLast = 0, selfStart = 0, selfLast = 0;
 		bool fired = false;
 	};
 	Move s_move[33];
+
+	// one fight of a bot with one foe: the moves that counted, to be given the end of it
+	struct Fight
+	{
+		bool active = false, fired = false;
+		edict_t* foe = nullptr;
+		float seen = 0;
+		int n = 0;
+		struct Used { unsigned char level, range, move; } used[FIGHT_MOVES];
+	};
+	Fight s_fight[33];
 
 	int LevelIndex()
 	{
@@ -87,6 +122,12 @@ namespace
 		return v.health > 0 && v.deadflag == DEAD_NO ? v.health + std::max(0.0f, v.armorvalue) : 0.0f;
 	}
 
+	// the worth of a move: its own window and the end of the fights it was in
+	float Worth(const Learned& l)
+	{
+		return l.score + (l.nResult >= TRIED_ENOUGH ? RESULT_WEIGHT * l.result : 0.0f);
+	}
+
 	void Chances(const int level, const int range, float (&out)[MOVES])
 	{
 		float mean = 0;
@@ -94,7 +135,7 @@ namespace
 		for (int m = 0; m < MOVES; m++)
 			if (LEVEL[level].moves[m] > 0 && s_learned[level][range][m].n >= TRIED_ENOUGH)
 			{
-				mean += s_learned[level][range][m].score;
+				mean += Worth(s_learned[level][range][m]);
 				known++;
 			}
 		if (known > 0)
@@ -105,7 +146,7 @@ namespace
 			const Learned& l = s_learned[level][range][m];
 			float factor = 1.0f;
 			if (l.n >= TRIED_ENOUGH)
-				factor = std::max(FACTOR_MIN, std::min(FACTOR_MAX, std::exp(LEARN_POWER * (l.score - mean))));
+				factor = std::max(FACTOR_MIN, std::min(FACTOR_MAX, std::exp(LEARN_POWER * (Worth(l) - mean))));
 			out[m] = LEVEL[level].moves[m] * factor;
 			sum += out[m];
 		}
@@ -143,12 +184,41 @@ namespace
 				}
 				continue;
 			}
+			int weapon, idx, nResult = 0;
+			float result = 0;
+			if (std::sscanf(line, "lead %d %d %d %f", &weapon, &idx, &n, &score) == 4)
+			{
+				if (weapon >= 0 && weapon < WEAPONS && idx >= 0 && idx < LEADS && n >= 0 && score >= 0.0f && score <= 4.0f)
+				{
+					s_lead[weapon][idx].n = n;
+					s_lead[weapon][idx].score = score;
+				}
+				continue;
+			}
+			if (std::sscanf(line, "weapon %d %d %d %f", &weapon, &idx, &n, &score) == 4)
+			{
+				if (weapon >= 0 && weapon < WEAPONS && idx >= 0 && idx < RANGES && n >= 0 && score >= 0.0f && score <= 4.0f)
+				{
+					s_weapon[weapon][idx].n = n;
+					s_weapon[weapon][idx].score = score;
+				}
+				continue;
+			}
+			// "level range move tries score" and, since the fights count, "... | nResult result" after the bar
 			if (std::sscanf(line, "%d %d %d %d %f", &level, &range, &move, &n, &score) == 5 &&
 				level >= 1 && level <= LEVELS && range >= 0 && range < RANGES && move >= 0 && move < MOVES &&
 				n >= 0 && score >= -1.0f && score <= 1.0f)
 			{
-				s_learned[level - 1][range][move].n = n;
-				s_learned[level - 1][range][move].score = score;
+				Learned& l = s_learned[level - 1][range][move];
+				l.n = n;
+				l.score = score;
+				const char* pBar = std::strchr(line, '|');
+				if (pBar != nullptr && std::sscanf(pBar, "| %d %f", &nResult, &result) == 2 && nResult >= 0 &&
+					result >= -1.0f && result <= 1.0f)
+				{
+					l.nResult = nResult;
+					l.result = result;
+				}
 			}
 		}
 		std::fclose(f);
@@ -169,6 +239,45 @@ namespace
 		// count for at least 0.1%, so that he can change his mind
 		l.score += std::max(0.001f, 1.0f / l.n) * (reward - l.score);
 		s_dirty = true;
+
+		// the move goes into the list of its fight, which is given its end later
+		Fight& e = s_fight[w.bot];
+		if (e.active && e.n < FIGHT_MOVES)
+		{
+			e.used[e.n].level = static_cast<unsigned char>(w.level);
+			e.used[e.n].range = static_cast<unsigned char>(w.range);
+			e.used[e.n].move = static_cast<unsigned char>(w.move);
+			e.n++;
+		}
+
+		// the same window teaches the weapon in hand and, for what flies, the lead
+		if (w.fired && w.weapon >= 0 && w.weapon < WEAPONS)
+		{
+			const float seconds = std::max(0.5f, std::min(w.end, gpGlobals->time) - w.start);
+			Aim& a = s_weapon[w.weapon][w.range];
+			a.n++;
+			a.score += std::max(0.001f, 1.0f / a.n) * (std::min(4.0f, dealt / seconds / WEAPON_DPS) - a.score);
+			if (w.lead >= 0 && LEVEL[w.level].lead > 0)
+			{
+				Aim& d = s_lead[w.weapon][w.lead];
+				d.n++;
+				d.score += std::max(0.001f, 1.0f / d.n) * (std::min(4.0f, dealt / SCORE_DAMAGE) - d.score);
+			}
+		}
+	}
+
+	// the fight is over: a kill or his own death goes back to every move of it
+	void EndFight(Fight& e, const float outcome)
+	{
+		for (int i = 0; i < e.n; i++)
+		{
+			Learned& l = s_learned[e.used[i].level][e.used[i].range][e.used[i].move];
+			l.nResult++;
+			l.result += std::max(0.002f, 1.0f / l.nResult) * (outcome - l.result);
+		}
+		if (e.n > 0)
+			s_dirty = true;
+		e = Fight();
 	}
 
 	void Finish(Move& w)
@@ -196,6 +305,14 @@ namespace
 			chance[MOVE_LEFT] = 0;
 		if (!Safe(pBot, right, 64.0f))
 			chance[MOVE_RIGHT] = 0;
+		// no backing away from a far foe, no coming closer to a near one; and not into a wall or a pit
+		const Vector forward = gpGlobals->v_forward;
+		if (range == 2 || !Safe(pBot, forward * -1.0f, 96.0f))
+			chance[MOVE_BACK] = 0;
+		if (range == 0 || !Safe(pBot, forward, 96.0f))
+			chance[MOVE_CLOSE] = 0;
+		if (!Safe(pBot, right, 64.0f) || !Safe(pBot, right * -1.0f, 64.0f))
+			chance[MOVE_ZIGZAG] = 0;
 		Vector run = pBot->pev->velocity;
 		run.z = 0;
 		const Vector up = pBot->pev->origin + Vector(0, 0, 44);
@@ -217,6 +334,68 @@ namespace
 		}
 		return MOVE_STAND;
 	}
+
+	bool Projectile(const int weapon)
+	{
+		return weapon == VALVE_WEAPON_CROSSBOW || weapon == VALVE_WEAPON_SHOTGUN || weapon == VALVE_WEAPON_RPG ||
+			weapon == VALVE_WEAPON_HORNETGUN; // the same that FightLead leads
+	}
+
+	// which lead to try with this weapon: what hit more is taken more often, all are tried a little
+	int ChooseLead(const int weapon)
+	{
+		if (weapon < 0 || weapon >= WEAPONS)
+			return 2;
+		float mean = 0;
+		int known = 0;
+		for (const Aim& a : s_lead[weapon])
+			if (a.n >= TRIED_ENOUGH)
+			{
+				mean += a.score;
+				known++;
+			}
+		if (known > 0)
+			mean /= known;
+		float chance[LEADS], sum = 0;
+		for (int i = 0; i < LEADS; i++)
+		{
+			const Aim& a = s_lead[weapon][i];
+			chance[i] = a.n >= TRIED_ENOUGH ? std::max(FACTOR_MIN, std::min(FACTOR_MAX, std::exp(LEARN_POWER * (a.score - mean)))) : 1.0f;
+			if (i == 2)
+				chance[i] *= 1.5f; // the lead of the level is the favourite until the others show better
+			sum += chance[i];
+		}
+		float roll = RANDOM_FLOAT(0.0f, sum);
+		for (int i = 0; i < LEADS; i++)
+		{
+			roll -= chance[i];
+			if (roll <= 0)
+				return i;
+		}
+		return 2;
+	}
+}
+
+// how much better or worse than the priority in the weapon table a weapon has done at this range
+float FightWeaponBias(const int weaponId, const float distance)
+{
+	if (!s_loaded)
+		Load();
+	if (weaponId < 0 || weaponId >= WEAPONS)
+		return 1.0f;
+	const int range = distance < 350.0f ? 0 : distance < 800.0f ? 1 : 2;
+	if (s_weapon[weaponId][range].n < WEAPON_TRIED)
+		return 1.0f;
+	float mean = 0;
+	int known = 0;
+	for (int i = 0; i < WEAPONS; i++)
+		if (s_weapon[i][range].n >= WEAPON_TRIED)
+		{
+			mean += s_weapon[i][range].score;
+			known++;
+		}
+	mean /= known; // known >= 1: this weapon itself
+	return std::max(WEAPON_BIAS_MIN, std::min(WEAPON_BIAS_MAX, std::exp(WEAPON_POWER * (s_weapon[weaponId][range].score - mean))));
 }
 
 void FightRegisterCvar()
@@ -347,7 +526,10 @@ Vector FightLead(CBot* pBot, const edict_t* pEnemy)
 	const float flight = std::min(1.5f, (pEnemy->v.origin - pBot->pev->origin).Length() / speed);
 	Vector run = pEnemy->v.velocity;
 	run.z = 0;
-	return run * (flight * FightCurrent().lead);
+	const int index = ENTINDEX(pBot->m_pEdict);
+	const float learned = index >= 1 && index <= 32 && s_move[index].active && s_move[index].lead >= 0 ?
+		LEAD_MUL[s_move[index].lead] : 1.0f;
+	return run * (flight * FightCurrent().lead * learned);
 }
 
 // after NavFrame: only his keys and his sideways step, and only while navigation leaves him free
@@ -366,9 +548,24 @@ void FightFrame(CBot* pBot)
 	if (w.active)
 		w.selfLast = Strength(*pev); // with the hit of this very frame
 
+	// the fight of this bot: ends with the foe falling (+1) or with his own death (FightDied, -1)
+	Fight& e = s_fight[index];
+	if (e.active)
+	{
+		if (e.foe == nullptr || e.foe->free || Strength(e.foe->v) <= 0)
+		{
+			if (e.fired)
+				EndFight(e, 1.0f);
+			else
+				e = Fight();
+		}
+		else if (now < e.seen || now - e.seen > FIGHT_GONE)
+			e = Fight(); // out of sight for long, or a new map: no end to give
+	}
+
 	edict_t* foe = pBot->m_pEnemy;
 	bool bFight = FightMayShoot(pev, foe) && !foe->free && Strength(foe->v) > 0 && pev->deadflag == DEAD_NO && pev->health > 0 &&
-		!(pev->flags & FL_FROZEN) && pev->movetype == MOVETYPE_WALK && pev->waterlevel < 2 && NavFree(pBot) &&
+		pev->movetype == MOVETYPE_WALK && pev->waterlevel < 2 && NavFree(pBot) &&
 		!(pBot->m_pCurrentWeapon != nullptr && (pBot->m_pCurrentWeapon->GetID() == VALVE_WEAPON_CROWBAR ||
 			pBot->m_pCurrentWeapon->GetID() == VALVE_WEAPON_LIGHTSABER));
 	float distance = 0;
@@ -397,9 +594,14 @@ void FightFrame(CBot* pBot)
 		w.active = true;
 		w.level = LevelIndex();
 		w.range = distance < 350.0f ? 0 : distance < 800.0f ? 1 : 2;
+		w.bot = index;
 		w.move = Pick(pBot, w.level, w.range);
+		const int weapon = pBot->m_pCurrentWeapon != nullptr ? pBot->m_pCurrentWeapon->GetID() : -1;
+		w.weapon = weapon;
+		w.lead = Projectile(weapon) ? ChooseLead(weapon) : -1;
+		w.zig = RANDOM_LONG(0, 1);
 		float length = LEVEL[w.level].period * RANDOM_FLOAT(0.7f, 1.3f);
-		if (w.move == MOVE_DUCK || w.move == MOVE_JUMP)
+		if (w.move == MOVE_DUCK || w.move == MOVE_JUMP || w.move == MOVE_ZIGZAG)
 			length = std::max(length, 0.8f);
 		w.start = now;
 		w.end = now + length;
@@ -408,10 +610,23 @@ void FightFrame(CBot* pBot)
 		w.selfStart = Strength(*pev);
 	}
 	w.seen = now;
+	if (!e.active || e.foe != foe)
+	{
+		e = Fight(); // another foe: the old fight has no end to give
+		e.active = true;
+		e.foe = foe;
+	}
+	e.seen = now;
+	const int inHand = pBot->m_pCurrentWeapon != nullptr ? pBot->m_pCurrentWeapon->GetID() : -1;
+	if (inHand != w.weapon)
+	{
+		w.weapon = -1; // changed in the middle of the move: nothing is learned about the weapon
+		w.lead = -1;
+	}
 	w.foeLast = std::min(w.foeLast, Strength(foe->v));
 	w.selfLast = Strength(*pev);
 	if (pev->button & (IN_ATTACK | IN_ATTACK2))
-		w.fired = true;
+		w.fired = e.fired = true;
 
 	// ducking: his own only, except where the way itself is a crawl
 	if (!(pBot->m_iCurrentWaypointFlags & W_FL_CROUCH))
@@ -422,6 +637,16 @@ void FightFrame(CBot* pBot)
 		pev->button |= IN_JUMP;
 
 	float side = w.move == MOVE_LEFT ? -1.0f : w.move == MOVE_RIGHT ? 1.0f : 0.0f;
+	if (w.move == MOVE_ZIGZAG) // the side changes every third of a second
+		side = ((static_cast<int>((now - w.start) / 0.35f) + w.zig) & 1) ? 1.0f : -1.0f;
+	if ((w.move == MOVE_BACK || w.move == MOVE_CLOSE) && (pev->flags & FL_ONGROUND))
+	{
+		// checked every frame: a step back or on toward the foe only where the way is safe
+		UTIL_MakeVectors(Vector(0, pev->angles.y, 0));
+		const float dir = w.move == MOVE_BACK ? -1.0f : 1.0f;
+		if (Safe(pBot, gpGlobals->v_forward * dir, 64.0f))
+			pBot->m_fMoveSpeed = dir * pBot->m_fMaxSpeed;
+	}
 	if (side != 0 && (pev->flags & FL_ONGROUND))
 	{
 		// checked every frame, together with the way forward or back
@@ -438,10 +663,18 @@ void FightDied(CBot* pBot)
 {
 	CountRpgDeath(pBot);
 	const int index = ENTINDEX(pBot->m_pEdict);
-	if (index < 1 || index > 32 || !s_move[index].active)
+	if (index < 1 || index > 32)
 		return;
+	if (!s_move[index].active)
+	{
+		if (s_fight[index].active)
+			EndFight(s_fight[index], -1.0f);
+		return;
+	}
 	s_move[index].selfLast = 0;
 	Finish(s_move[index]);
+	if (s_fight[index].active)
+		EndFight(s_fight[index], -1.0f);
 }
 
 // once a frame, with bots or without
@@ -462,7 +695,7 @@ namespace
 {
 	void WriteLearned(std::FILE* f)
 	{
-		std::fprintf(f, "# level(1-4) range(0 near, 1 middle, 2 far) move tries score(-1..1) | move, chance now\n");
+		std::fprintf(f, "# level(1-4) range(0 near, 1 middle, 2 far) move tries score(-1..1) | fights result(-1..1) | move, chance now\n");
 		for (int level = 0; level < LEVELS; level++)
 			for (int range = 0; range < RANGES; range++)
 			{
@@ -470,9 +703,20 @@ namespace
 				Chances(level, range, chance);
 				for (int m = 0; m < MOVES; m++)
 					if (LEVEL[level].moves[m] > 0)
-						std::fprintf(f, "%d %d %d %d %.4f | %s %.0f%%\n", level + 1, range, m, s_learned[level][range][m].n,
-							s_learned[level][range][m].score, MOVE_NAME[m], chance[m] * 100.0f);
+						std::fprintf(f, "%d %d %d %d %.4f | %d %.4f | %s %.0f%%\n", level + 1, range, m, s_learned[level][range][m].n,
+							s_learned[level][range][m].score, s_learned[level][range][m].nResult, s_learned[level][range][m].result,
+							MOVE_NAME[m], chance[m] * 100.0f);
 			}
+		std::fprintf(f, "# lead: weapon, lead (0.5 0.75 1 1.25 1.5 of the level), tries, damage in a move (50 = 1)\n");
+		for (int w = 0; w < WEAPONS; w++)
+			for (int i = 0; i < LEADS; i++)
+				if (s_lead[w][i].n > 0)
+					std::fprintf(f, "lead %d %d %d %.4f\n", w, i, s_lead[w][i].n, s_lead[w][i].score);
+		std::fprintf(f, "# weapon: weapon, range(0 near, 1 middle, 2 far), tries, damage per second of shooting (40 = 1)\n");
+		for (int w = 0; w < WEAPONS; w++)
+			for (int r = 0; r < RANGES; r++)
+				if (s_weapon[w][r].n > 0)
+					std::fprintf(f, "weapon %d %d %d %.4f\n", w, r, s_weapon[w][r].n, s_weapon[w][r].score);
 		std::fprintf(f, "# rpg: closest range to the enemy, shots and own deaths in the current ten\n");
 		std::fprintf(f, "rpg %.0f %d %d\n", s_rpgRange, s_rpgShots, s_rpgSelf);
 	}

@@ -1,5 +1,6 @@
 #include "core/extdll.h"
 #include "core/util.h"
+#include "shake.h"
 #include "core/cbase.h"
 #include "core/player.h"
 #include "ai/monsters.h"
@@ -63,6 +64,7 @@ class CHgunFreeze : public CBaseEntity
 	float m_flEnd;
 	int m_iUserId;
 	float m_flFrameRate;
+	BOOL m_bFaded;
 };
 
 LINK_ENTITY_TO_CLASS( rcr_freeze, CHgunFreeze );
@@ -76,6 +78,7 @@ void CHgunFreeze::Start( CBaseEntity *pVictim )
 	m_hVictim     = pVictim;
 	m_iUserId     = pVictim->IsPlayer() ? GETPLAYERUSERID( pVictim->edict() ) : 0;
 	m_flFrameRate = pVictim->pev->framerate;
+	m_bFaded      = FALSE;
 	m_flEnd       = gpGlobals->time;
 
 	pVictim->pev->velocity.x = pVictim->pev->velocity.y = 0;
@@ -103,12 +106,11 @@ void CHgunFreeze::HoldThink( void )
 		CBasePlayer *pPlayer = (CBasePlayer *)pVictim;
 		pPlayer->pev->flags |= FL_FROZEN;
 		Fx_Tile( pPlayer, DMG_FREEZE );
-		pPlayer->m_iHideHUD |= HIDEHUD_WEAPONS;
-#if defined( CLIENT_WEAPONS )
-		pPlayer->m_flNextAttack = max( (float)pPlayer->m_flNextAttack, 0.2f );
-#else
-		pPlayer->m_flNextAttack = max( (float)pPlayer->m_flNextAttack, gpGlobals->time + 0.2f );
-#endif
+		if ( !m_bFaded )
+		{
+			m_bFaded = TRUE;
+			UTIL_ScreenFade( pPlayer, Vector( 90, 150, 255 ), 0.3f, 0, 70, FFADE_OUT | FFADE_STAYOUT );
+		}
 	}
 	else
 	{
@@ -129,7 +131,8 @@ void CHgunFreeze::Thaw( void )
 		{
 			CBasePlayer *pPlayer = (CBasePlayer *)pVictim;
 			pPlayer->pev->flags &= ~FL_FROZEN;
-			pPlayer->m_iHideHUD &= ~HIDEHUD_WEAPONS;
+			if ( m_bFaded )
+				UTIL_ScreenFade( pPlayer, Vector( 90, 150, 255 ), 0.5f, 0, 0, FFADE_IN ); // lets the blue go
 			if ( bOurGlow )
 				pPlayer->SetPowerUp( pPlayer->m_bPowerUp );
 		}

@@ -518,7 +518,8 @@ void CBasePlayer::PostThink()
 
 pt_end:
 #if defined( CLIENT_WEAPONS )
-	// Decay timers on weapons
+	// Decay timers on weapons; a frozen player (rcr/hornetgun) waits ten times longer: a tenth of the speed
+	const float dTick = gpGlobals->frametime * ( ( pev->flags & FL_FROZEN ) ? 0.1f : 1.0f );
 	// go through all of the weapons and make a list of the ones to pack
 	for ( int i = 0; i < MAX_ITEM_TYPES; i++ )
 	{
@@ -534,17 +535,17 @@ pt_end:
 
 				if ( gun && gun->UseDecrement() )
 				{
-					gun->m_flNextPrimaryAttack   = max( gun->m_flNextPrimaryAttack - gpGlobals->frametime, -1.0f );
-					gun->m_flNextSecondaryAttack = max( gun->m_flNextSecondaryAttack - gpGlobals->frametime, -0.001f );
+					gun->m_flNextPrimaryAttack   = max( gun->m_flNextPrimaryAttack - dTick, -1.0f );
+					gun->m_flNextSecondaryAttack = max( gun->m_flNextSecondaryAttack - dTick, -0.001f );
 
 					if ( gun->m_flTimeWeaponIdle != 1000 )
 					{
-						gun->m_flTimeWeaponIdle = max( gun->m_flTimeWeaponIdle - gpGlobals->frametime, -0.001f );
+						gun->m_flTimeWeaponIdle = max( gun->m_flTimeWeaponIdle - dTick, -0.001f );
 					}
 
 					if ( gun->pev->fuser1 != 1000 )
 					{
-						gun->pev->fuser1 = max( gun->pev->fuser1 - gpGlobals->frametime, -0.001f );
+						gun->pev->fuser1 = max( gun->pev->fuser1 - dTick, -0.001f );
 					}
 
 					// Only decrement if not flagged as NO_DECREMENT
@@ -559,7 +560,7 @@ pt_end:
 		}
 	}
 
-	m_flNextAttack -= gpGlobals->frametime;
+	m_flNextAttack -= dTick;
 	if ( m_flNextAttack < -0.001 )
 		m_flNextAttack = -0.001;
 

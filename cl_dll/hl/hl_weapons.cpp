@@ -866,12 +866,14 @@ void HUD_WeaponsPostThink( local_state_s *from, local_state_s *to, usercmd_t *cm
 		pto->iuser3                  = pCurrent->m_fireState;
 
 		// Decrement weapon counters, server does this at same time ( during post think, after doing everything else )
-		pto->m_flNextReload -= cmd->msec / 1000.0;
-		pto->m_fNextAimBonus -= cmd->msec / 1000.0;
-		pto->m_flNextPrimaryAttack -= cmd->msec / 1000.0;
-		pto->m_flNextSecondaryAttack -= cmd->msec / 1000.0;
-		pto->m_flTimeWeaponIdle -= cmd->msec / 1000.0;
-		pto->fuser1 -= cmd->msec / 1000.0;
+		// a frozen player (rcr/hornetgun) waits ten times longer: the counters run at a tenth of the speed
+		const double dTick = cmd->msec / 1000.0 * ( ( from->client.flags & FL_FROZEN ) ? 0.1 : 1.0 );
+		pto->m_flNextReload -= dTick;
+		pto->m_fNextAimBonus -= dTick;
+		pto->m_flNextPrimaryAttack -= dTick;
+		pto->m_flNextSecondaryAttack -= dTick;
+		pto->m_flTimeWeaponIdle -= dTick;
+		pto->fuser1 -= dTick;
 
 		to->client.vuser3[2] = pCurrent->m_iSecondaryAmmoType;
 		to->client.vuser4[0] = pCurrent->m_iPrimaryAmmoType;
@@ -917,7 +919,7 @@ void HUD_WeaponsPostThink( local_state_s *from, local_state_s *to, usercmd_t *cm
 	}
 
 	// m_flNextAttack is now part of the weapons, but is part of the player instead
-	to->client.m_flNextAttack -= cmd->msec / 1000.0;
+	to->client.m_flNextAttack -= cmd->msec / 1000.0 * ( ( from->client.flags & FL_FROZEN ) ? 0.1 : 1.0 );
 	if ( to->client.m_flNextAttack < -0.001 )
 	{
 		to->client.m_flNextAttack = -0.001;

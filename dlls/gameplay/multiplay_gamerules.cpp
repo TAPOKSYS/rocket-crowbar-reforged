@@ -350,6 +350,7 @@ typedef struct mapcycle_item_s
 
 	char mapname[32];
 	int minplayers, maxplayers;
+	int played; // shuffle: already picked in this round
 	char rulebuffer[MAX_RULE_BUFFER];
 } mapcycle_item_t;
 
@@ -546,6 +547,7 @@ int ReloadMapCycleFile( char *filename, mapcycle_t *cycle )
 
 				item->minplayers = 0;
 				item->maxplayers = 0;
+				item->played     = 0;
 
 				memset( item->rulebuffer, 0, MAX_RULE_BUFFER );
 
@@ -746,7 +748,6 @@ void CHalfLifeMultiplay ::ChangeLevel( void )
 
 	if ( do_cycle && mapcycle.items )
 	{
-		BOOL keeplooking = FALSE;
 		BOOL found       = FALSE;
 		mapcycle_item_s *item;
 
@@ -756,49 +757,61 @@ void CHalfLifeMultiplay ::ChangeLevel( void )
 		strncpy( szFirstMapInList, STRING( gpGlobals->mapname ), sizeof( szFirstMapInList ) - 1 );
 		szFirstMapInList[sizeof( szFirstMapInList ) - 1] = '\0';
 
-		// Traverse list
-		for ( item = mapcycle.next_item; item->next != mapcycle.next_item; item = item->next )
+		// Random pick: every map once per round, never the current one
+		item = NULL;
+		for ( int pass = 0; pass < 2 && !item; pass++ )
 		{
-			keeplooking = FALSE;
-
-			ASSERT( item != NULL );
-
-			if ( item->minplayers != 0 )
+			int count = 0;
+			mapcycle_item_s *it = mapcycle.items;
+			do
 			{
-				if ( curplayers >= item->minplayers )
-				{
-					found      = TRUE;
-					minplayers = item->minplayers;
-				}
-				else
-				{
-					keeplooking = TRUE;
-				}
-			}
+				if ( !it->played && stricmp( it->mapname, STRING( gpGlobals->mapname ) ) &&
+					( it->minplayers == 0 || curplayers >= it->minplayers ) &&
+					( it->maxplayers == 0 || curplayers <= it->maxplayers ) )
+					count++;
+				it = it->next;
+			} while ( it != mapcycle.items );
 
-			if ( item->maxplayers != 0 )
+			if ( count == 0 )
 			{
-				if ( curplayers <= item->maxplayers )
+				// round finished: start a new one
+				do
 				{
-					found      = TRUE;
-					maxplayers = item->maxplayers;
-				}
-				else
-				{
-					keeplooking = TRUE;
-				}
-			}
-
-			if ( keeplooking )
+					it->played = 0;
+					it         = it->next;
+				} while ( it != mapcycle.items );
 				continue;
+			}
 
-			found = TRUE;
-			break;
+			int pick = RANDOM_LONG( 0, count - 1 );
+			do
+			{
+				if ( !it->played && stricmp( it->mapname, STRING( gpGlobals->mapname ) ) &&
+					( it->minplayers == 0 || curplayers >= it->minplayers ) &&
+					( it->maxplayers == 0 || curplayers <= it->maxplayers ) )
+				{
+					if ( pick-- == 0 )
+					{
+						item = it;
+						break;
+					}
+				}
+				it = it->next;
+			} while ( it != mapcycle.items );
 		}
 
-		if ( !found )
+		if ( item )
 		{
-			item = mapcycle.next_item;
+			found        = TRUE;
+			item->played = 1;
+			if ( item->minplayers != 0 )
+				minplayers = item->minplayers;
+			if ( item->maxplayers != 0 )
+				maxplayers = item->maxplayers;
+		}
+		else
+		{
+			item = mapcycle.next_item; // single map in the cycle
 		}
 
 		// Increment next item pointer

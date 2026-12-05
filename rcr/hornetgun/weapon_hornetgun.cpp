@@ -35,7 +35,7 @@
 #define HGUN_SHOT_COST          1
 #define HGUN_SHOT_DAMAGE        30.0f
 #define HGUN_SHOT_THRESHOLD     60.0f
-#define HGUN_SHOT_TIME          12.0f
+#define HGUN_SHOT_TIME          6.0f
 #define HGUN_CHARGE_COST        5
 #define HGUN_CHARGE_TIME        5.0f
 #define HGUN_CHARGE_MIN         0.5f

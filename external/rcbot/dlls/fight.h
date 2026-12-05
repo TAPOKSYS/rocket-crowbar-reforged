@@ -13,7 +13,7 @@ struct FightLevel
 	float viewCos;    // cosine of half the field of view
 	bool velocityError; // the enemy's speed adds to the aim error
 	float period;     // seconds one move lasts
-	float moves[5];   // starting chance of: stand, left, right, duck, jump; 0 = never
+	float moves[8];   // starting chance of: stand, left, right, duck, jump, back, close, zigzag; 0 = never
 };
 
 void FightRegisterCvar();
@@ -21,6 +21,7 @@ bool FightFreeFire();                      // rcbot_attack 1: every player is a 
 bool FightMayShoot(entvars_t* pev, const edict_t* pEnemy);
 const FightLevel& FightCurrent();
 Vector FightLead(CBot* pBot, const edict_t* pEnemy);
+float FightWeaponBias(int weaponId, float distance); // learned: how much better or worse than its priority a weapon does at this range (1 = nothing learned)
 bool FightUnderSky(const edict_t* pEdict);
 bool FightRpgBanned(CBot* pBot, const edict_t* pEnemy); // indoors or with the enemy close by
 void FightRpgGuard(CBot* pBot);

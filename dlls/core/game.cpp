@@ -13,6 +13,7 @@
  *
  ****/
 #include "rcr/difficulty/sv_difficulty.h"
+#include "rcr/grenade/sv_register.h"
 #include "core/extdll.h"
 #include "eiface.h"
 #include "core/util.h"
@@ -488,6 +489,7 @@ void GameDLLInit( void )
 	CVAR_REGISTER( &rcbot_shoot );
 	CVAR_REGISTER( &rcbot_freeze );
 	Difficulty_Register();
+	Grenade_Register();
 	CVAR_REGISTER( &rcbot_weapon_crowbar );
 	CVAR_REGISTER( &rcbot_weapon_glock );
 	CVAR_REGISTER( &rcbot_weapon_python );
