@@ -23,11 +23,10 @@ void U_Srand( unsigned int seed )
 	glSeed = seed_table[seed & 0xff];
 }
 
-/*
-=====================
-UTIL_SharedRandomLong
-=====================
-*/
+
+
+
+
 int UTIL_SharedRandomLong( unsigned int seed, int low, int high )
 {
 	unsigned int range;
@@ -52,14 +51,12 @@ int UTIL_SharedRandomLong( unsigned int seed, int low, int high )
 	}
 }
 
-/*
-=====================
-UTIL_SharedRandomFloat
-=====================
-*/
+
+
+
+
 float UTIL_SharedRandomFloat( unsigned int seed, float low, float high )
 {
-	//
 	unsigned int range;
 
 	int low_bits, high_bits;
@@ -88,7 +85,6 @@ float UTIL_SharedRandomFloat( unsigned int seed, float low, float high )
 	}
 }
 
-// ripped this out of the engine
 float UTIL_AngleMod( float a )
 {
 	if ( a < 0 )
@@ -99,7 +95,6 @@ float UTIL_AngleMod( float a )
 	{
 		a = a - 360 * ( (int)( a / 360 ) );
 	}
-	// a = (360.0/65536) * ((int)(a*(65536/360.0)) & 65535);
 	return a;
 }
 
@@ -149,7 +144,6 @@ float UTIL_ApproachAngle( float target, float value, float speed )
 
 	float delta = target - value;
 
-	// Speed is assumed to be positive
 	if ( speed < 0 )
 		speed = -speed;
 
@@ -185,8 +179,6 @@ float UTIL_SplineFraction( float value, float scale )
 	value              = scale * value;
 	float valueSquared = value * value;
 
-	// Equivalent to:
-	// return 3 * valueSquared - 2 * valueSquared * value;
 	return 3 * valueSquared - 2 * valueSquared * value;
 }
 
@@ -223,10 +215,6 @@ float UTIL_VecToYaw( const Vector &vec )
 	return VEC_TO_YAW( vec );
 }
 
-//=========================================================
-// UTIL_DotPoints - returns the dot product of a line from
-// src to check and vecdir.
-//=========================================================
 float UTIL_DotPoints( const Vector &vecSrc, const Vector &vecCheck, const Vector &vecDir )
 {
 	Vector2D vec2LOS;

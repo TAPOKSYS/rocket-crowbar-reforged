@@ -12,9 +12,6 @@
  *   use or distribution of this code by or to any unlicensed person is illegal.
  *
  ****/
-//=========================================================
-// Houndeye - spooky sonic dog.
-//=========================================================
 
 #include "core/extdll.h"
 #include "core/util.h"
@@ -44,18 +41,11 @@ TYPEDESCRIPTION CHoundeye::m_SaveData[] =
 
 IMPLEMENT_SAVERESTORE( CHoundeye, CSquadMonster );
 
-//=========================================================
-// Classify - indicates this monster's place in the
-// relationship table.
-//=========================================================
 int CHoundeye ::Classify( void )
 {
 	return CLASS_ALIEN_MONSTER;
 }
 
-//=========================================================
-//  FValidateHintType
-//=========================================================
 BOOL CHoundeye ::FValidateHintType( short sHint )
 {
 	int i;
@@ -80,9 +70,6 @@ BOOL CHoundeye ::FValidateHintType( short sHint )
 	return FALSE;
 }
 
-//=========================================================
-// FCanActiveIdle
-//=========================================================
 BOOL CHoundeye ::FCanActiveIdle( void )
 {
 	if ( InSquad() )
@@ -95,7 +82,6 @@ BOOL CHoundeye ::FCanActiveIdle( void )
 
 			if ( pMember != NULL && pMember != this && pMember->m_iHintNode != NO_NODE )
 			{
-				// someone else in the group is active idling right now!
 				return FALSE;
 			}
 		}
@@ -106,11 +92,6 @@ BOOL CHoundeye ::FCanActiveIdle( void )
 	return TRUE;
 }
 
-//=========================================================
-// CheckRangeAttack1 - overridden for houndeyes so that they
-// try to get within half of their max attack radius before
-// attacking, so as to increase their chances of doing damage.
-//=========================================================
 BOOL CHoundeye ::CheckRangeAttack1( float flDot, float flDist )
 {
 	if ( flDist <= ( HOUNDEYE_MAX_ATTACK_RADIUS * 0.5 ) && flDot >= 0.3 )
@@ -120,10 +101,6 @@ BOOL CHoundeye ::CheckRangeAttack1( float flDot, float flDist )
 	return FALSE;
 }
 
-//=========================================================
-// SetYawSpeed - allows each sequence to have a different
-// turn rate associated with it.
-//=========================================================
 void CHoundeye ::SetYawSpeed( void )
 {
 	int ys;
@@ -132,7 +109,7 @@ void CHoundeye ::SetYawSpeed( void )
 
 	switch ( m_Activity )
 	{
-	case ACT_CROUCHIDLE: // sleeping!
+	case ACT_CROUCHIDLE:
 		ys = 0;
 		break;
 	case ACT_IDLE:
@@ -153,9 +130,6 @@ void CHoundeye ::SetYawSpeed( void )
 	pev->yaw_speed = ys;
 }
 
-//=========================================================
-// SetActivity
-//=========================================================
 void CHoundeye ::SetActivity( Activity NewActivity )
 {
 	int iSequence;
@@ -165,19 +139,16 @@ void CHoundeye ::SetActivity( Activity NewActivity )
 
 	if ( m_MonsterState == MONSTERSTATE_COMBAT && NewActivity == ACT_IDLE && RANDOM_LONG( 0, 1 ) )
 	{
-		// play pissed idle.
 		iSequence = LookupSequence( "madidle" );
 
-		m_Activity = NewActivity; // Go ahead and set this so it doesn't keep trying when the anim is not present
+		m_Activity = NewActivity;
 
-		// In case someone calls this with something other than the ideal activity
 		m_IdealActivity = m_Activity;
 
-		// Set to the desired anim, or default anim if the desired is not present
 		if ( iSequence > ACTIVITY_NOT_AVAILABLE )
 		{
-			pev->sequence = iSequence; // Set to the reset anim (if it's there)
-			pev->frame    = 0;         // FIX: frame counter shouldn't be reset when its the same activity as before
+			pev->sequence = iSequence;
+			pev->frame    = 0;
 			ResetSequenceInfo();
 			SetYawSpeed();
 		}
@@ -198,16 +169,11 @@ void CHoundeye ::SetActivity( Activity NewActivity )
 	}
 }
 
-//=========================================================
-// HandleAnimEvent - catches the monster-specific messages
-// that occur when tagged animation frames are played.
-//=========================================================
 void CHoundeye ::HandleAnimEvent( MonsterEvent_t *pEvent )
 {
 	switch ( pEvent->event )
 	{
 	case HOUND_AE_WARN:
-		// do stuff for this event.
 		WarnSound();
 		break;
 
@@ -228,7 +194,6 @@ void CHoundeye ::HandleAnimEvent( MonsterEvent_t *pEvent )
 	}
 
 	case HOUND_AE_THUMP:
-		// emit the shockwaves
 		SonicAttack();
 		break;
 
@@ -253,9 +218,6 @@ void CHoundeye ::HandleAnimEvent( MonsterEvent_t *pEvent )
 	}
 }
 
-//=========================================================
-// Spawn
-//=========================================================
 void CHoundeye ::Spawn()
 {
 	Precache();
@@ -268,19 +230,16 @@ void CHoundeye ::Spawn()
 	m_bloodColor    = BLOOD_COLOR_YELLOW;
 	pev->effects    = 0;
 	pev->health     = gSkillData.houndeyeHealth;
-	pev->yaw_speed  = 5;   //!!! should we put this in the monster's changeanim function since turn rates may vary with state/anim?
-	m_flFieldOfView = 0.5; // indicates the width of this monster's forward view cone ( as a dotproduct result )
+	pev->yaw_speed  = 5;
+	m_flFieldOfView = 0.5;
 	m_MonsterState  = MONSTERSTATE_NONE;
-	m_fAsleep       = FALSE; // everyone spawns awake
+	m_fAsleep       = FALSE;
 	m_fDontBlink    = FALSE;
 	m_afCapability |= bits_CAP_SQUAD;
 
 	MonsterInit();
 }
 
-//=========================================================
-// Precache - precaches all resources this monster needs
-//=========================================================
 void CHoundeye ::Precache()
 {
 	PRECACHE_MODEL( "models/houndeye.mdl" );
@@ -316,9 +275,6 @@ void CHoundeye ::Precache()
 	m_iSpriteTexture = PRECACHE_MODEL( "sprites/shockwave.spr" );
 }
 
-//=========================================================
-// IdleSound
-//=========================================================
 void CHoundeye ::IdleSound( void )
 {
 	switch ( RANDOM_LONG( 0, 2 ) )
@@ -335,9 +291,6 @@ void CHoundeye ::IdleSound( void )
 	}
 }
 
-//=========================================================
-// IdleSound
-//=========================================================
 void CHoundeye ::WarmUpSound( void )
 {
 	switch ( RANDOM_LONG( 0, 1 ) )
@@ -351,9 +304,6 @@ void CHoundeye ::WarmUpSound( void )
 	}
 }
 
-//=========================================================
-// WarnSound
-//=========================================================
 void CHoundeye ::WarnSound( void )
 {
 	switch ( RANDOM_LONG( 0, 2 ) )
@@ -370,15 +320,12 @@ void CHoundeye ::WarnSound( void )
 	}
 }
 
-//=========================================================
-// AlertSound
-//=========================================================
 void CHoundeye ::AlertSound( void )
 {
 
 	if ( InSquad() && !IsLeader() )
 	{
-		return; // only leader makes ALERT sound.
+		return;
 	}
 
 	switch ( RANDOM_LONG( 0, 2 ) )
@@ -395,9 +342,6 @@ void CHoundeye ::AlertSound( void )
 	}
 }
 
-//=========================================================
-// DeathSound
-//=========================================================
 void CHoundeye ::DeathSound( void )
 {
 	switch ( RANDOM_LONG( 0, 2 ) )
@@ -414,9 +358,6 @@ void CHoundeye ::DeathSound( void )
 	}
 }
 
-//=========================================================
-// PainSound
-//=========================================================
 void CHoundeye ::PainSound( void )
 {
 	switch ( RANDOM_LONG( 0, 2 ) )
@@ -433,10 +374,6 @@ void CHoundeye ::PainSound( void )
 	}
 }
 
-//=========================================================
-// WriteBeamColor - writes a color vector to the network
-// based on the size of the group.
-//=========================================================
 void CHoundeye ::WriteBeamColor( void )
 {
 	BYTE bRed, bGreen, bBlue;
@@ -446,7 +383,6 @@ void CHoundeye ::WriteBeamColor( void )
 		switch ( SquadCount() )
 		{
 		case 2:
-			// no case for 0 or 1, cause those are impossible for monsters in Squads.
 			bRed   = 101;
 			bGreen = 133;
 			bBlue  = 221;
@@ -471,7 +407,6 @@ void CHoundeye ::WriteBeamColor( void )
 	}
 	else
 	{
-		// solo houndeye - weakest beam
 		bRed   = 188;
 		bGreen = 220;
 		bBlue  = 255;
@@ -482,9 +417,6 @@ void CHoundeye ::WriteBeamColor( void )
 	WRITE_BYTE( bBlue );
 }
 
-//=========================================================
-// SonicAttack
-//=========================================================
 void CHoundeye ::SonicAttack( void )
 {
 	float flAdjustedDamage;
@@ -508,7 +440,6 @@ void CHoundeye ::SonicAttack( void )
 		g_pGameRules->OnMonsterAttackDetonation( this, "sonic_blast", pev->origin );
 	}
 
-	// blast circles
 	MESSAGE_BEGIN( MSG_PAS, SVC_TEMPENTITY, pev->origin );
 	WRITE_BYTE( TE_BEAMCYLINDER );
 	WRITE_COORD( pev->origin.x );
@@ -516,18 +447,18 @@ void CHoundeye ::SonicAttack( void )
 	WRITE_COORD( pev->origin.z + 16 );
 	WRITE_COORD( pev->origin.x );
 	WRITE_COORD( pev->origin.y );
-	WRITE_COORD( pev->origin.z + 16 + HOUNDEYE_MAX_ATTACK_RADIUS / .2 ); // reach damage radius over .3 seconds
+	WRITE_COORD( pev->origin.z + 16 + HOUNDEYE_MAX_ATTACK_RADIUS / .2 );
 	WRITE_SHORT( m_iSpriteTexture );
-	WRITE_BYTE( 0 );  // startframe
-	WRITE_BYTE( 0 );  // framerate
-	WRITE_BYTE( 2 );  // life
-	WRITE_BYTE( 16 ); // width
-	WRITE_BYTE( 0 );  // noise
+	WRITE_BYTE( 0 );
+	WRITE_BYTE( 0 );
+	WRITE_BYTE( 2 );
+	WRITE_BYTE( 16 );
+	WRITE_BYTE( 0 );
 
 	WriteBeamColor();
 
-	WRITE_BYTE( 255 ); // brightness
-	WRITE_BYTE( 0 );   // speed
+	WRITE_BYTE( 255 );
+	WRITE_BYTE( 0 );
 	MESSAGE_END();
 
 	MESSAGE_BEGIN( MSG_PAS, SVC_TEMPENTITY, pev->origin );
@@ -537,41 +468,35 @@ void CHoundeye ::SonicAttack( void )
 	WRITE_COORD( pev->origin.z + 16 );
 	WRITE_COORD( pev->origin.x );
 	WRITE_COORD( pev->origin.y );
-	WRITE_COORD( pev->origin.z + 16 + ( HOUNDEYE_MAX_ATTACK_RADIUS / 2 ) / .2 ); // reach damage radius over .3 seconds
+	WRITE_COORD( pev->origin.z + 16 + ( HOUNDEYE_MAX_ATTACK_RADIUS / 2 ) / .2 );
 	WRITE_SHORT( m_iSpriteTexture );
-	WRITE_BYTE( 0 );  // startframe
-	WRITE_BYTE( 0 );  // framerate
-	WRITE_BYTE( 2 );  // life
-	WRITE_BYTE( 16 ); // width
-	WRITE_BYTE( 0 );  // noise
+	WRITE_BYTE( 0 );
+	WRITE_BYTE( 0 );
+	WRITE_BYTE( 2 );
+	WRITE_BYTE( 16 );
+	WRITE_BYTE( 0 );
 
 	WriteBeamColor();
 
-	WRITE_BYTE( 255 ); // brightness
-	WRITE_BYTE( 0 );   // speed
+	WRITE_BYTE( 255 );
+	WRITE_BYTE( 0 );
 	MESSAGE_END();
 
 	CBaseEntity *pEntity = NULL;
-	// iterate on all entities in the vicinity.
 	while ( ( pEntity = UTIL_FindEntityInSphere( pEntity, pev->origin, HOUNDEYE_MAX_ATTACK_RADIUS ) ) != NULL )
 	{
 		if ( pEntity->pev->takedamage != DAMAGE_NO )
 		{
 			if ( !FClassnameIs( pEntity->pev, "monster_houndeye" ) )
-			{ // houndeyes don't hurt other houndeyes with their attack
+			{
 
-				// houndeyes do FULL damage if the ent in question is visible. Half damage otherwise.
-				// This means that you must get out of the houndeye's attack range entirely to avoid damage.
-				// Calculate full damage first
 
 				if ( SquadCount() > 1 )
 				{
-					// squad gets attack bonus.
 					flAdjustedDamage = gSkillData.houndeyeDmgBlast + gSkillData.houndeyeDmgBlast * ( HOUNDEYE_SQUAD_BONUS * ( SquadCount() - 1 ) );
 				}
 				else
 				{
-					// solo
 					flAdjustedDamage = gSkillData.houndeyeDmgBlast;
 				}
 
@@ -583,19 +508,14 @@ void CHoundeye ::SonicAttack( void )
 				{
 					if ( pEntity->IsPlayer() )
 					{
-						// if this entity is a client, and is not in full view, inflict half damage. We do this so that players still
-						// take the residual damage if they don't totally leave the houndeye's effective radius. We restrict it to clients
-						// so that monsters in other parts of the level don't take the damage and get pissed.
 						flAdjustedDamage *= 0.5;
 					}
 					else if ( !FClassnameIs( pEntity->pev, "func_breakable" ) && !FClassnameIs( pEntity->pev, "func_pushable" ) )
 					{
-						// do not hurt nonclients through walls, but allow damage to be done to breakables
 						flAdjustedDamage = 0;
 					}
 				}
 
-				// ALERT ( at_aiconsole, "Damage: %f\n", flAdjustedDamage );
 
 				if ( flAdjustedDamage > 0 )
 				{
@@ -606,9 +526,6 @@ void CHoundeye ::SonicAttack( void )
 	}
 }
 
-//=========================================================
-// start task
-//=========================================================
 void CHoundeye ::StartTask( Task_t *pTask )
 {
 	m_iTaskStatus = TASKSTATUS_RUNNING;
@@ -617,26 +534,26 @@ void CHoundeye ::StartTask( Task_t *pTask )
 	{
 	case TASK_HOUND_FALL_ASLEEP:
 	{
-		m_fAsleep     = TRUE; // signal that hound is lying down (must stand again before doing anything else!)
+		m_fAsleep     = TRUE;
 		m_iTaskStatus = TASKSTATUS_COMPLETE;
 		break;
 	}
 	case TASK_HOUND_WAKE_UP:
 	{
-		m_fAsleep     = FALSE; // signal that hound is standing again
+		m_fAsleep     = FALSE;
 		m_iTaskStatus = TASKSTATUS_COMPLETE;
 		break;
 	}
 	case TASK_HOUND_OPEN_EYE:
 	{
-		m_fDontBlink  = FALSE; // turn blinking back on and that code will automatically open the eye
+		m_fDontBlink  = FALSE;
 		m_iTaskStatus = TASKSTATUS_COMPLETE;
 		break;
 	}
 	case TASK_HOUND_CLOSE_EYE:
 	{
 		pev->skin    = 0;
-		m_fDontBlink = TRUE; // tell blink code to leave the eye alone.
+		m_fDontBlink = TRUE;
 		break;
 	}
 	case TASK_HOUND_THREAT_DISPLAY:
@@ -653,40 +570,39 @@ void CHoundeye ::StartTask( Task_t *pTask )
 	{
 		m_IdealActivity = ACT_RANGE_ATTACK1;
 
-		/*
-		            if ( InSquad() )
-		            {
-		                // see if there is a battery to connect to.
-		                CSquadMonster *pSquad = m_pSquadLeader;
 
-		                while ( pSquad )
-		                {
-		                    if ( pSquad->m_iMySlot == bits_SLOT_HOUND_BATTERY )
-		                    {
-		                        // draw a beam.
-		                        MESSAGE_BEGIN( MSG_BROADCAST, SVC_TEMPENTITY );
-		                            WRITE_BYTE( TE_BEAMENTS );
-		                            WRITE_SHORT( ENTINDEX( this->edict() ) );
-		                            WRITE_SHORT( ENTINDEX( pSquad->edict() ) );
-		                            WRITE_SHORT( m_iSpriteTexture );
-		                            WRITE_BYTE( 0 ); // framestart
-		                            WRITE_BYTE( 0 ); // framerate
-		                            WRITE_BYTE( 10 ); // life
-		                            WRITE_BYTE( 40 );  // width
-		                            WRITE_BYTE( 10 );   // noise
-		                            WRITE_BYTE( 0  );   // r, g, b
-		                            WRITE_BYTE( 50 );   // r, g, b
-		                            WRITE_BYTE( 250);   // r, g, b
-		                            WRITE_BYTE( 255 );	// brightness
-		                            WRITE_BYTE( 30 );		// speed
-		                        MESSAGE_END();
-		                        break;
-		                    }
 
-		                    pSquad = pSquad->m_pSquadNext;
-		                }
-		            }
-		*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 		break;
 	}
@@ -708,9 +624,6 @@ void CHoundeye ::StartTask( Task_t *pTask )
 	}
 }
 
-//=========================================================
-// RunTask
-//=========================================================
 void CHoundeye ::RunTask( Task_t *pTask )
 {
 	switch ( pTask->iTask )
@@ -760,9 +673,9 @@ void CHoundeye ::RunTask( Task_t *pTask )
 		WRITE_COORD( pev->origin.x );
 		WRITE_COORD( pev->origin.y );
 		WRITE_COORD( pev->origin.z + 16 );
-		WRITE_BYTE( 50 * life + 100 );   // radius
-		WRITE_BYTE( pev->frame / 25.0 ); // count
-		WRITE_BYTE( life * 10 );         // life
+		WRITE_BYTE( 50 * life + 100 );
+		WRITE_BYTE( pev->frame / 25.0 );
+		WRITE_BYTE( life * 10 );
 		MESSAGE_END();
 
 		if ( m_fSequenceFinished )
@@ -781,31 +694,25 @@ void CHoundeye ::RunTask( Task_t *pTask )
 	}
 }
 
-//=========================================================
-// PrescheduleThink
-//=========================================================
 void CHoundeye::PrescheduleThink( void )
 {
-	// if the hound is mad and is running, make hunt noises.
 	if ( m_MonsterState == MONSTERSTATE_COMBAT && m_Activity == ACT_RUN && RANDOM_FLOAT( 0, 1 ) < 0.2 )
 	{
 		WarnSound();
 	}
 
-	// at random, initiate a blink if not already blinking or sleeping
 	if ( !m_fDontBlink )
 	{
 		if ( ( pev->skin == 0 ) && RANDOM_LONG( 0, 0x7F ) == 0 )
-		{ // start blinking!
+		{
 			pev->skin = HOUNDEYE_EYE_FRAMES - 1;
 		}
 		else if ( pev->skin != 0 )
-		{ // already blinking
+		{
 			pev->skin--;
 		}
 	}
 
-	// if you are the leader, average the origins of each pack member to get an approximate center.
 	if ( IsLeader() )
 	{
 		CSquadMonster *pSquadMember;
@@ -834,9 +741,6 @@ void CHoundeye::PrescheduleThink( void )
 	}
 }
 
-//=========================================================
-// AI Schedules Specific to this monster
-//=========================================================
 Task_t tlHoundGuardPack[] =
     {
         { TASK_STOP_MOVING, (float)0 },
@@ -853,14 +757,13 @@ Schedule_t slHoundGuardPack[] =
               bits_COND_PROVOKED |
               bits_COND_HEAR_SOUND,
 
-          bits_SOUND_COMBAT | // sound flags
+          bits_SOUND_COMBAT |
               bits_SOUND_WORLD |
               bits_SOUND_MEAT |
               bits_SOUND_PLAYER,
           "GuardPack" },
 };
 
-// primary range attack
 Task_t tlHoundYell1[] =
     {
         { TASK_STOP_MOVING, (float)0 },
@@ -892,7 +795,6 @@ Schedule_t slHoundRangeAttack[] =
           "HoundRangeAttack2" },
 };
 
-// lie down and fall asleep
 Task_t tlHoundSleep[] =
     {
         { TASK_STOP_MOVING, (float)0 },
@@ -903,8 +805,6 @@ Task_t tlHoundSleep[] =
         { TASK_HOUND_FALL_ASLEEP, (float)0 },
         { TASK_WAIT_RANDOM, (float)25 },
         { TASK_HOUND_CLOSE_EYE, (float)0 },
-        //{ TASK_WAIT,				(float)10				},
-        //{ TASK_WAIT_RANDOM,			(float)10				},
 };
 
 Schedule_t slHoundSleep[] =
@@ -922,7 +822,6 @@ Schedule_t slHoundSleep[] =
           "Hound Sleep" },
 };
 
-// wake and stand up lazily
 Task_t tlHoundWakeLazy[] =
     {
         { TASK_STOP_MOVING, (float)0 },
@@ -941,7 +840,6 @@ Schedule_t slHoundWakeLazy[] =
           "WakeLazy" },
 };
 
-// wake and stand up with great urgency!
 Task_t tlHoundWakeUrgent[] =
     {
         { TASK_HOUND_OPEN_EYE, (float)0 },
@@ -1013,7 +911,6 @@ Schedule_t slHoundHopRetreat[] =
           "Hound Hop Retreat" },
 };
 
-// hound fails in combat with client in the PVS
 Task_t tlHoundCombatFailPVS[] =
     {
         { TASK_STOP_MOVING, 0 },
@@ -1032,7 +929,6 @@ Schedule_t slHoundCombatFailPVS[] =
           "HoundCombatFailPVS" },
 };
 
-// hound fails in combat with no client in the PVS. Don't keep peeping!
 Task_t tlHoundCombatFailNoPVS[] =
     {
         { TASK_STOP_MOVING, 0 },
@@ -1069,14 +965,10 @@ DEFINE_CUSTOM_SCHEDULES( CHoundeye ){
 
 IMPLEMENT_CUSTOM_SCHEDULES( CHoundeye, CSquadMonster );
 
-//=========================================================
-// GetScheduleOfType
-//=========================================================
 Schedule_t *CHoundeye ::GetScheduleOfType( int Type )
 {
 	if ( m_fAsleep )
 	{
-		// if the hound is sleeping, must wake and stand!
 		if ( HasConditions( bits_COND_HEAR_SOUND ) )
 		{
 			CSound *pWakeSound;
@@ -1089,22 +981,18 @@ Schedule_t *CHoundeye ::GetScheduleOfType( int Type )
 
 				if ( FLSoundVolume( pWakeSound ) >= HOUNDEYE_SOUND_STARTLE_VOLUME )
 				{
-					// awakened by a loud sound
 					return &slHoundWakeUrgent[0];
 				}
 			}
-			// sound was not loud enough to scare the bejesus out of houndeye
 			return &slHoundWakeLazy[0];
 		}
 		else if ( HasConditions( bits_COND_NEW_ENEMY ) )
 		{
-			// get up fast, to fight.
 			return &slHoundWakeUrgent[0];
 		}
 
 		else
 		{
-			// hound is waking up on its own
 			return &slHoundWakeLazy[0];
 		}
 	}
@@ -1112,7 +1000,6 @@ Schedule_t *CHoundeye ::GetScheduleOfType( int Type )
 	{
 	case SCHED_IDLE_STAND:
 	{
-		// we may want to sleep instead of stand!
 		if ( InSquad() && !IsLeader() && !m_fAsleep && RANDOM_LONG( 0, 29 ) < 1 )
 		{
 			return &slHoundSleep[0];
@@ -1125,14 +1012,13 @@ Schedule_t *CHoundeye ::GetScheduleOfType( int Type )
 	case SCHED_RANGE_ATTACK1:
 	{
 		return &slHoundRangeAttack[0];
-		/*
-		            if ( InSquad() )
-		            {
-		                return &slHoundRangeAttack[ RANDOM_LONG( 0, 1 ) ];
-		            }
 
-		            return &slHoundRangeAttack[ 1 ];
-		*/
+
+
+
+
+
+
 	}
 	case SCHED_SPECIAL_ATTACK1:
 	{
@@ -1156,12 +1042,10 @@ Schedule_t *CHoundeye ::GetScheduleOfType( int Type )
 		{
 			if ( !FNullEnt( FIND_CLIENT_IN_PVS( edict() ) ) )
 			{
-				// client in PVS
 				return &slHoundCombatFailPVS[0];
 			}
 			else
 			{
-				// client has taken off!
 				return &slHoundCombatFailNoPVS[0];
 			}
 		}
@@ -1177,19 +1061,14 @@ Schedule_t *CHoundeye ::GetScheduleOfType( int Type )
 	}
 }
 
-//=========================================================
-// GetSchedule
-//=========================================================
 Schedule_t *CHoundeye ::GetSchedule( void )
 {
 	switch ( m_MonsterState )
 	{
 	case MONSTERSTATE_COMBAT:
 	{
-		// dead enemy
 		if ( HasConditions( bits_COND_ENEMY_DEAD ) )
 		{
-			// call base class, all code to handle dead enemies is centralized there.
 			return CBaseMonster ::GetSchedule();
 		}
 
@@ -1203,7 +1082,6 @@ Schedule_t *CHoundeye ::GetSchedule( void )
 
 				if ( tr.flFraction == 1.0 )
 				{
-					// it's clear behind, so the hound will jump
 					return GetScheduleOfType( SCHED_HOUND_HOP_RETREAT );
 				}
 			}

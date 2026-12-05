@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_TASKBAR_H
 #define VGUI_TASKBAR_H
@@ -35,6 +30,6 @@ class VGUIAPI TaskBar : public Panel
 	Panel *_tray;
 };
 
-} // namespace vgui
+}
 
 #endif

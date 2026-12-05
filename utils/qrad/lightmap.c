@@ -26,11 +26,10 @@ vec3_t face_centroids[MAX_MAP_EDGES];
 int facelinks[MAX_MAP_FACES];
 int planelinks[2][MAX_MAP_PLANES];
 
-/*
-============
-LinkPlaneFaces
-============
-*/
+
+
+
+
 void LinkPlaneFaces( void )
 {
 	int i;
@@ -46,11 +45,10 @@ void LinkPlaneFaces( void )
 
 #endif
 
-/*
-============
-PairEdges
-============
-*/
+
+
+
+
 void PairEdges( void )
 {
 	int i, j, k, n;
@@ -76,12 +74,10 @@ void PairEdges( void )
 
 			if ( e->faces[0] && e->faces[1] )
 			{
-				// determine if coplanar
 				if ( e->faces[0]->planenum == e->faces[1]->planenum )
 					e->coplanar = true;
 				else if ( smoothing_threshold > 0 )
 				{
-					// see if they fall into a "smoothing group" based on angle of the normals
 					vec3_t normals[2];
 					double cos_normals_angle;
 					for ( n = 0; n < 2; n++ )
@@ -102,13 +98,12 @@ void PairEdges( void )
 	}
 }
 
-/*
-=================================================================
 
-  POINT TRIANGULATION
 
-=================================================================
-*/
+
+
+
+
 
 typedef struct triedge_s
 {
@@ -123,7 +118,7 @@ typedef struct triangle_s
 	triedge_t *edges[3];
 } triangle_t;
 
-#define MAX_TRI_POINTS 2048 // Was 1024 originally.
+#define MAX_TRI_POINTS 2048
 #define MAX_TRI_EDGES ( MAX_TRI_POINTS * 6 )
 #define MAX_TRI_TRIS ( MAX_TRI_POINTS * 2 )
 
@@ -139,11 +134,10 @@ typedef struct
 	triangle_t tris[MAX_TRI_TRIS];
 } triangulation_t;
 
-/*
-===============
-AllocTriangulation
-===============
-*/
+
+
+
+
 triangulation_t *AllocTriangulation( dplane_t *plane )
 {
 	triangulation_t *t = NULL;
@@ -165,11 +159,10 @@ triangulation_t *AllocTriangulation( dplane_t *plane )
 	return t;
 }
 
-/*
-===============
-FreeTriangulation
-===============
-*/
+
+
+
+
 void FreeTriangulation( triangulation_t *tr )
 {
 	HANDLE h = GlobalHandle( tr );
@@ -235,11 +228,10 @@ triangle_t *AllocTriangle( triangulation_t *trian )
 	return t;
 }
 
-/*
-============
-TriEdge_r
-============
-*/
+
+
+
+
 void TriEdge_r( triangulation_t *trian, triedge_t *e )
 {
 	int i, bestp;
@@ -249,18 +241,16 @@ void TriEdge_r( triangulation_t *trian, triedge_t *e )
 	triangle_t *nt;
 
 	if ( e->tri )
-		return; // allready connected by someone
+		return;
 
-	// find the point with the best angle
 	p0   = trian->points[e->p0]->origin;
 	p1   = trian->points[e->p1]->origin;
 	best = 1.1f;
 	for ( i = 0; i < trian->numpoints; i++ )
 	{
 		p = trian->points[i]->origin;
-		// a 0 dist will form a degenerate triangle
 		if ( DotProduct( p, e->normal ) - e->dist < 0 )
-			continue; // behind edge
+			continue;
 		VectorSubtract( p0, p, v1 );
 		VectorSubtract( p1, p, v2 );
 		if ( !VectorNormalize( v1 ) )
@@ -275,9 +265,8 @@ void TriEdge_r( triangulation_t *trian, triedge_t *e )
 		}
 	}
 	if ( best >= 1 )
-		return; // edge doesn't match anything
+		return;
 
-	// make a new triangle
 	nt           = AllocTriangle( trian );
 	nt->edges[0] = e;
 	nt->edges[1] = FindEdge( trian, e->p1, bestp );
@@ -288,11 +277,10 @@ void TriEdge_r( triangulation_t *trian, triedge_t *e )
 	TriEdge_r( trian, FindEdge( trian, e->p0, bestp ) );
 }
 
-/*
-============
-TriangulatePoints
-============
-*/
+
+
+
+
 void TriangulatePoints( triangulation_t *trian )
 {
 	vec_t d, bestd;
@@ -304,7 +292,6 @@ void TriangulatePoints( triangulation_t *trian )
 	if ( trian->numpoints < 2 )
 		return;
 
-	// find the two closest points
 	bestd = 9999;
 	for ( i = 0; i < trian->numpoints; i++ )
 	{
@@ -329,11 +316,10 @@ void TriangulatePoints( triangulation_t *trian )
 	TriEdge_r( trian, e2 );
 }
 
-/*
-===============
-AddPatchToTriangulation
-===============
-*/
+
+
+
+
 void AddPatchToTriangulation( patch_t *patch, triangulation_t *trian )
 {
 	int pnum;
@@ -345,11 +331,10 @@ void AddPatchToTriangulation( patch_t *patch, triangulation_t *trian )
 	trian->numpoints++;
 }
 
-/*
-===============
-LerpTriangle
-===============
-*/
+
+
+
+
 void LerpTriangle( triangulation_t *trian, triangle_t *t, vec3_t point, vec3_t result )
 {
 	patch_t *p1, *p2, *p3;
@@ -407,17 +392,16 @@ qboolean PointInTriangle( vec3_t point, triangle_t *t )
 		e = t->edges[i];
 		d = DotProduct( e->normal, point ) - e->dist;
 		if ( d < 0 )
-			return false; // not inside
+			return false;
 	}
 
 	return true;
 }
 
-/*
-===============
-SampleTriangulation
-===============
-*/
+
+
+
+
 void SampleTriangulation( vec3_t point, triangulation_t *trian, triangle_t **last_tri, vec3_t result )
 {
 	triangle_t *t;
@@ -439,7 +423,6 @@ void SampleTriangulation( vec3_t point, triangulation_t *trian, triangle_t **las
 		return;
 	}
 
-	// try the last one that worked first
 	if ( *last_tri )
 	{
 		if ( PointInTriangle( point, *last_tri ) )
@@ -449,7 +432,6 @@ void SampleTriangulation( vec3_t point, triangulation_t *trian, triangle_t **las
 		}
 	}
 
-	// search for triangles
 	for ( t = trian->tris, j = 0; j < trian->numtris; t++, j++ )
 	{
 		if ( t == *last_tri )
@@ -458,21 +440,19 @@ void SampleTriangulation( vec3_t point, triangulation_t *trian, triangle_t **las
 		if ( !PointInTriangle( point, t ) )
 			continue;
 
-		// this is it
 		*last_tri = t;
 		LerpTriangle( trian, t, point, result );
 		return;
 	}
 
-	// search for exterior edge
 	for ( e = trian->edges, j = 0; j < trian->numedges; e++, j++ )
 	{
 		if ( e->tri )
-			continue; // not an exterior edge
+			continue;
 
 		d = DotProduct( point, e->normal ) - e->dist;
 		if ( d < 0 )
-			continue; // not in front of edge
+			continue;
 
 		p0 = trian->points[e->p0];
 		p1 = trian->points[e->p1];
@@ -492,7 +472,6 @@ void SampleTriangulation( vec3_t point, triangulation_t *trian, triangle_t **las
 		return;
 	}
 
-	// search for nearest point
 	best = 99999;
 	p1   = NULL;
 	for ( j = 0; j < trian->numpoints; j++ )
@@ -513,13 +492,12 @@ void SampleTriangulation( vec3_t point, triangulation_t *trian, triangle_t **las
 	VectorCopy( p1->totallight, result );
 }
 
-/*
-=================================================================
 
-  LIGHTMAP SAMPLE GENERATION
 
-=================================================================
-*/
+
+
+
+
 
 #define SINGLEMAP ( 18 * 18 * 4 )
 
@@ -533,11 +511,11 @@ typedef struct
 
 	int numsurfpt;
 	vec3_t surfpt[SINGLEMAP];
-	vec3_t facemid; // world coordinates of center
+	vec3_t facemid;
 
 	vec3_t texorg;
-	vec3_t worldtotex[2]; // s = (world - texorg) . worldtotex[0]
-	vec3_t textoworld[2]; // world = texorg + s * textoworld[0]
+	vec3_t worldtotex[2];
+	vec3_t textoworld[2];
 
 	vec_t exactmins[2], exactmaxs[2];
 
@@ -547,14 +525,13 @@ typedef struct
 	dface_t *face;
 } lightinfo_t;
 
-/*
-================
-CalcFaceExtents
 
-Fills in s->texmins[] and s->texsize[]
-also sets exactmins[] and exactmaxs[]
-================
-*/
+
+
+
+
+
+
 void CalcFaceExtents( lightinfo_t *l )
 {
 	dface_t *s;
@@ -606,13 +583,12 @@ void CalcFaceExtents( lightinfo_t *l )
 	}
 }
 
-/*
-================
-CalcFaceVectors
 
-Fills in texorg, worldtotex. and textoworld
-================
-*/
+
+
+
+
+
 void CalcFaceVectors( lightinfo_t *l )
 {
 	texinfo_t *tex;
@@ -623,19 +599,15 @@ void CalcFaceVectors( lightinfo_t *l )
 
 	tex = &texinfo[l->face->texinfo];
 
-	// convert from float to double
 	for ( i = 0; i < 2; i++ )
 		for ( j = 0; j < 3; j++ )
 			l->worldtotex[i][j] = tex->vecs[i][j];
 
-	// calculate a normal to the texture axis.  points can be moved along this
-	// without changing their S/T
 	texnormal[0] = tex->vecs[1][1] * tex->vecs[0][2] - tex->vecs[1][2] * tex->vecs[0][1];
 	texnormal[1] = tex->vecs[1][2] * tex->vecs[0][0] - tex->vecs[1][0] * tex->vecs[0][2];
 	texnormal[2] = tex->vecs[1][0] * tex->vecs[0][1] - tex->vecs[1][1] * tex->vecs[0][0];
 	VectorNormalize( texnormal );
 
-	// flip it towards plane normal
 	distscale = DotProduct( texnormal, l->facenormal );
 	if ( !distscale )
 		Error( "Texture axis perpendicular to face" );
@@ -645,8 +617,6 @@ void CalcFaceVectors( lightinfo_t *l )
 		VectorSubtract( vec3_origin, texnormal, texnormal );
 	}
 
-	// distscale is the ratio of the distance along the texture normal to
-	// the distance along the plane normal
 	distscale = 1 / distscale;
 
 	for ( i = 0; i < 2; i++ )
@@ -658,24 +628,21 @@ void CalcFaceVectors( lightinfo_t *l )
 		VectorScale( l->textoworld[i], ( 1 / len ) * ( 1 / len ), l->textoworld[i] );
 	}
 
-	// calculate texorg on the texture plane
 	for ( i = 0; i < 3; i++ )
 		l->texorg[i] = -tex->vecs[0][3] * l->textoworld[0][i] - tex->vecs[1][3] * l->textoworld[1][i];
 
-	// project back to the face plane
 	dist = DotProduct( l->texorg, l->facenormal ) - l->facedist - 1;
 	dist *= distscale;
 	VectorMA( l->texorg, -dist, texnormal, l->texorg );
 }
 
-/*
-=================
-CalcPoints
 
-For each texture aligned grid point, back project onto the plane
-to get the world xyz value of the sample point
-=================
-*/
+
+
+
+
+
+
 void CalcPoints( lightinfo_t *l )
 {
 	int i;
@@ -701,7 +668,6 @@ void CalcPoints( lightinfo_t *l )
 
 	l->numsurfpt = w * h;
 
-	// get the origin offset for rotating bmodels
 	VectorCopy( face_offset[l->surfnum], origin );
 
 	for ( t = 0; t < h; t++ )
@@ -711,10 +677,8 @@ void CalcPoints( lightinfo_t *l )
 			us = starts + s * step;
 			ut = startt + t * step;
 
-			// if a line can be traced from surf to facemid, the point is good
 			for ( i = 0; i < 64; i++ )
 			{
-				// calculate texture point
 				dleaf_t *luxelleaf;
 
 				for ( j = 0; j < 3; j++ )
@@ -723,15 +687,13 @@ void CalcPoints( lightinfo_t *l )
 
 				luxelleaf = PointInLeaf( surf );
 
-				// Make sure we are "in the world"(Not the zero leaf)
 				if ( luxelleaf != dleafs )
 				{
 #if defined( BUGGY_TEST )
 					if ( TestLine_r( 0, l->facemid, surf ) == CONTENTS_EMPTY )
 #endif
-						break; // got it
+						break;
 				}
-				// nudge it
 				if ( i & 1 )
 				{
 					if ( us > mids )
@@ -767,7 +729,6 @@ void CalcPoints( lightinfo_t *l )
 	}
 }
 
-//==============================================================
 
 typedef struct
 {
@@ -785,11 +746,10 @@ directlight_t *directlights[MAX_MAP_LEAFS];
 facelight_t facelight[MAX_MAP_FACES];
 int numdlights;
 
-/*
-==================
-FindTargetEntity
-==================
-*/
+
+
+
+
 entity_t *FindTargetEntity( char *target )
 {
 	int i;
@@ -805,11 +765,10 @@ entity_t *FindTargetEntity( char *target )
 	return NULL;
 }
 
-/*
-=============
-CreateDirectLights
-=============
-*/
+
+
+
+
 #define DIRECT_SCALE 0.1f
 void CreateDirectLights( void )
 {
@@ -826,9 +785,6 @@ void CreateDirectLights( void )
 
 	numdlights = 0;
 
-	//
-	// surfaces
-	//
 	for ( i = 0, p = patches; i < num_patches; i++, p++ )
 	{
 		if ( VectorAvg( p->totallight ) >= dlight_threshold )
@@ -851,12 +807,9 @@ void CreateDirectLights( void )
 			VectorScale( dl->intensity, DIRECT_SCALE, dl->intensity );
 		}
 
-		VectorFill( p->totallight, 0 ); // all sent now  // BUGBUG for progressive refinement runs
+		VectorFill( p->totallight, 0 );
 	}
 
-	//
-	// entities
-	//
 	for ( i = 0; i < (unsigned)num_entities; i++ )
 	{
 		char *pLight;
@@ -883,25 +836,20 @@ void CreateDirectLights( void )
 		dl->style = (int)FloatForKey( e, "style" );
 
 		pLight = ValueForKey( e, "_light" );
-		// scanf into doubles, then assign, so it is vec_t size independent
 		r = g = b = scaler = 0;
 		argCnt             = sscanf( pLight, "%lf %lf %lf %lf", &r, &g, &b, &scaler );
 		dl->intensity[0]   = (float)r;
 		if ( argCnt == 1 )
 		{
-			// The R,G,B values are all equal.
 			dl->intensity[1] = dl->intensity[2] = (float)r;
 		}
 		else if ( argCnt == 3 || argCnt == 4 )
 		{
-			// Save the other two G,B values.
 			dl->intensity[1] = (float)g;
 			dl->intensity[2] = (float)b;
 
-			// Did we also get an "intensity" scaler value too?
 			if ( argCnt == 4 )
 			{
-				// Scale the normalized 0-255 R,G,B values by the intensity scaler
 				dl->intensity[0] = dl->intensity[0] / 255 * (float)scaler;
 				dl->intensity[1] = dl->intensity[1] / 255 * (float)scaler;
 				dl->intensity[2] = dl->intensity[2] / 255 * (float)scaler;
@@ -936,7 +884,7 @@ void CreateDirectLights( void )
 			dl->stopdot  = (float)cos( dl->stopdot / 180 * Q_PI );
 
 			if ( target[0] )
-			{ // point towards target
+			{
 				e2 = FindTargetEntity( target );
 				if ( !e2 )
 					printf( "WARNING: light at (%i %i %i) has missing target\n",
@@ -951,7 +899,7 @@ void CreateDirectLights( void )
 				}
 			}
 			else
-			{ // point down angle
+			{
 				vec3_t vAngles;
 				GetVectorForKey( e, "angles", vAngles );
 
@@ -968,7 +916,6 @@ void CreateDirectLights( void )
 				}
 				else
 				{
-					// if we don't have a specific "angle" use the "angles" YAW
 					if ( !angle )
 					{
 						angle = vAngles[1];
@@ -982,7 +929,6 @@ void CreateDirectLights( void )
 				angle = FloatForKey( e, "pitch" );
 				if ( !angle )
 				{
-					// if we don't have a specific "pitch" use the "angles" PITCH
 					angle = vAngles[0];
 				}
 
@@ -993,7 +939,7 @@ void CreateDirectLights( void )
 			if ( FloatForKey( e, "_sky" ) || !strcmp( name, "light_environment" ) )
 			{
 				dl->type     = emit_skylight;
-				dl->stopdot2 = FloatForKey( e, "_sky" ); // hack stopdot2 to a sky key number
+				dl->stopdot2 = FloatForKey( e, "_sky" );
 			}
 		}
 		else
@@ -1017,11 +963,10 @@ void CreateDirectLights( void )
 	qprintf( "%i direct lights\n", numdlights );
 }
 
-/*
-=============
-DeleteDirectLights
-=============
-*/
+
+
+
+
 
 void DeleteDirectLights( void )
 {
@@ -1036,11 +981,10 @@ void DeleteDirectLights( void )
 		}
 }
 
-/*
-=============
-GatherSampleLight
-=============
-*/
+
+
+
+
 #define NUMVERTEXNORMALS 162
 float r_avertexnormals[NUMVERTEXNORMALS][3] = {
 #include "..\..\engine\anorms.h"
@@ -1066,24 +1010,20 @@ void GatherSampleLight( vec3_t pos, byte *pvs, vec3_t normal, vec3_t *sample, by
 		{
 			for ( ; l; l = l->next )
 			{
-				// skylights work fundamentally differently than normal lights
 				if ( l->type == emit_skylight )
 				{
-					// only allow one of each sky type to hit any given point
 					if ( sky_used )
 						continue;
 					sky_used = l;
 
-					// make sure the angle is okay
 					dot = -DotProduct( normal, l->normal );
 					if ( dot <= ON_EPSILON / 10 )
 						continue;
 
-					// search back to see if we can hit a sky brush
 					VectorScale( l->normal, -10000, delta );
 					VectorAdd( pos, delta, delta );
 					if ( TestLine_r( 0, pos, delta ) != CONTENTS_SKY )
-						continue; // occluded
+						continue;
 
 					VectorScale( l->intensity, dot, add );
 				}
@@ -1093,7 +1033,7 @@ void GatherSampleLight( vec3_t pos, byte *pvs, vec3_t normal, vec3_t *sample, by
 					dist = VectorNormalize( delta );
 					dot  = DotProduct( delta, normal );
 					if ( dot <= ON_EPSILON / 10 )
-						continue; // behind sample surface
+						continue;
 
 					if ( dist < 1.0 )
 						dist = 1.0;
@@ -1108,7 +1048,7 @@ void GatherSampleLight( vec3_t pos, byte *pvs, vec3_t normal, vec3_t *sample, by
 					case emit_surface:
 						dot2 = -DotProduct( delta, l->normal );
 						if ( dot2 <= ON_EPSILON / 10 )
-							continue; // behind light surface
+							continue;
 						ratio = dot * dot2 / ( dist * dist );
 						VectorScale( l->intensity, ratio, add );
 						break;
@@ -1116,7 +1056,7 @@ void GatherSampleLight( vec3_t pos, byte *pvs, vec3_t normal, vec3_t *sample, by
 					case emit_spotlight:
 						dot2 = -DotProduct( delta, l->normal );
 						if ( dot2 <= l->stopdot2 )
-							continue; // outside light cone
+							continue;
 						ratio = dot * dot2 / ( dist * dist );
 						if ( dot2 <= l->stopdot )
 							ratio *= ( dot2 - l->stopdot2 ) / ( l->stopdot - l->stopdot2 );
@@ -1130,7 +1070,7 @@ void GatherSampleLight( vec3_t pos, byte *pvs, vec3_t normal, vec3_t *sample, by
 				if ( VectorMaximum( add ) > ( l->style ? coring : 0 ) )
 				{
 					if ( l->type != emit_skylight && TestLine_r( 0, pos, l->origin ) != CONTENTS_EMPTY )
-						continue; // occluded
+						continue;
 
 					for ( style_index = 0; style_index < MAXLIGHTMAPS; style_index++ )
 						if ( styles[style_index] == l->style || styles[style_index] == 255 )
@@ -1164,16 +1104,14 @@ void GatherSampleLight( vec3_t pos, byte *pvs, vec3_t normal, vec3_t *sample, by
 		total[0] = total[1] = total[2] = 0.0;
 		for ( j = 0; j < NUMVERTEXNORMALS; j++ )
 		{
-			// make sure the angle is okay
 			dot = -DotProduct( normal, r_avertexnormals[j] );
 			if ( dot <= ON_EPSILON / 10 )
 				continue;
 
-			// search back to see if we can hit a sky brush
 			VectorScale( r_avertexnormals[j], -10000, delta );
 			VectorAdd( pos, delta, delta );
 			if ( TestLine_r( 0, pos, delta ) != CONTENTS_SKY )
-				continue; // occluded
+				continue;
 
 			VectorScale( sky_intensity, dot, add );
 			VectorAdd( total, add, total );
@@ -1201,15 +1139,14 @@ void GatherSampleLight( vec3_t pos, byte *pvs, vec3_t normal, vec3_t *sample, by
 	}
 }
 
-/*
-=============
-AddSampleToPatch
 
-Take the sample's collected light and
-add it back into the apropriate patch
-for the radiosity pass.
-=============
-*/
+
+
+
+
+
+
+
 void AddSampleToPatch( sample_t *s, int facenum )
 {
 	patch_t *patch;
@@ -1223,7 +1160,6 @@ void AddSampleToPatch( sample_t *s, int facenum )
 
 	for ( patch = face_patches[facenum]; patch; patch = patch->next )
 	{
-		// see if the point is in this patch (roughly)
 		WindingBounds( patch->winding, mins, maxs );
 		for ( i = 0; i < 3; i++ )
 		{
@@ -1233,15 +1169,12 @@ void AddSampleToPatch( sample_t *s, int facenum )
 				goto nextpatch;
 		}
 
-		// add the sample to the patch
 		patch->samples++;
 		VectorAdd( patch->samplelight, s->light, patch->samplelight );
-		// return;
 
 	nextpatch:;
 	}
 
-	// don't worry if some samples don't find a patch
 }
 
 void GetPhongNormal( int facenum, vec3_t spot, vec3_t phongnormal )
@@ -1258,11 +1191,6 @@ void GetPhongNormal( int facenum, vec3_t spot, vec3_t phongnormal )
 
 	if ( smoothing_threshold != 0 )
 	{
-		// Calculate modified point normal for surface
-		// Use the edge normals iff they are defined.  Bend the surface towards the edge normal(s)
-		// Crude first attempt: find nearest edge normal and do a simple interpolation with facenormal.
-		// Second attempt: find edge points+center that bound the point and do a three-point triangulation(baricentric)
-		// Better third attempt: generate the point normals for all vertices and do baricentric triangulation.
 
 		for ( j = 0; j < f->numedges; j++ )
 		{
@@ -1293,7 +1221,6 @@ void GetPhongNormal( int facenum, vec3_t spot, vec3_t phongnormal )
 				VectorCopy( dvertexes[dedges[-e].v[0]].point, p2 );
 			}
 
-			// Build vectors from the middle of the face to the edge vertexes and the sample pos.
 			VectorSubtract( p1, face_centroids[facenum], v1 );
 			VectorSubtract( p2, face_centroids[facenum], v2 );
 			VectorSubtract( spot, face_centroids[facenum], vspot );
@@ -1303,10 +1230,8 @@ void GetPhongNormal( int facenum, vec3_t spot, vec3_t phongnormal )
 			a1 = ( bb * DotProduct( v1, vspot ) - ab * DotProduct( vspot, v2 ) ) / ( aa * bb - ab * ab );
 			a2 = ( DotProduct( vspot, v2 ) - a1 * ab ) / bb;
 
-			// Test center to sample vector for inclusion between center to vertex vectors (Use dot product of vectors)
 			if ( a1 >= 0.0 && a2 >= 0.0 )
 			{
-				// calculate distance from edge to pos
 				vec3_t temp;
 				VectorAdd( es->interface_normal, es1->interface_normal, n1 );
 
@@ -1320,7 +1245,6 @@ void GetPhongNormal( int facenum, vec3_t spot, vec3_t phongnormal )
 					VectorCopy( facenormal, n2 );
 				VectorNormalize( n2 );
 
-				// Interpolate between the center and edge normals based on sample position
 				VectorScale( facenormal, 1.0 - a1 - a2, phongnormal );
 				VectorScale( n1, a1, temp );
 				VectorAdd( phongnormal, temp, phongnormal );
@@ -1333,11 +1257,10 @@ void GetPhongNormal( int facenum, vec3_t spot, vec3_t phongnormal )
 	}
 }
 
-/*
-=============
-BuildFacelights
-=============
-*/
+
+
+
+
 void BuildFacelights( int facenum )
 {
 	dface_t *f;
@@ -1354,25 +1277,19 @@ void BuildFacelights( int facenum )
 
 	f = &dfaces[facenum];
 
-	//
-	// some surfaces don't need lightmaps
-	//
 	f->lightofs = -1;
 	for ( j = 0; j < MAXLIGHTMAPS; j++ )
 		f->styles[j] = 255;
 
 	if ( texinfo[f->texinfo].flags & TEX_SPECIAL )
-		return; // non-lit texture
+		return;
 
-	f->styles[0] = 0; // Everyone gets the style zero map.
+	f->styles[0] = 0;
 
 	memset( &l, 0, sizeof( l ) );
 	l.surfnum = facenum;
 	l.face    = f;
 
-	//
-	// rotate plane
-	//
 	VectorCopy( dplanes[f->planenum].normal, l.facenormal );
 	l.facedist = dplanes[f->planenum].dist;
 	if ( f->side )
@@ -1405,7 +1322,6 @@ void BuildFacelights( int facenum )
 		for ( k = 0; k < MAXLIGHTMAPS; k++ )
 			VectorCopy( spot, facelight[facenum].samples[k][i].pos );
 
-		// get the PVS for the pos to limit the number of checks
 		if ( !visdatasize )
 		{
 			memset( pvs, 255, ( numleafs + 7 ) / 8 );
@@ -1428,7 +1344,6 @@ void BuildFacelights( int facenum )
 		for ( j = 0; j < MAXLIGHTMAPS; j++ )
 			VectorFill( sampled[j], 0 );
 
-		// If we are doing "extra" samples, oversample the direct light around the point.
 		if ( extra )
 		{
 			int weighting[3][3] = { { 5, 9, 5 }, { 9, 16, 9 }, { 5, 9, 5 } };
@@ -1446,7 +1361,6 @@ void BuildFacelights( int facenum )
 						vec3_t subsampled[MAXLIGHTMAPS];
 						for ( j = 0; j < MAXLIGHTMAPS; j++ )
 							VectorFill( subsampled[j], 0 );
-						// Calculate the point one third of the way toward the "subsample point"
 						VectorCopy( l.surfpt[i], pos );
 						VectorAdd( pos, l.surfpt[i], pos );
 						VectorAdd( pos, l.surfpt[subsample], pos );
@@ -1482,14 +1396,13 @@ void BuildFacelights( int facenum )
 		}
 	}
 
-	// average up the direct light on each patch for radiosity
 	if ( numbounce > 0 )
 	{
 		for ( patch = face_patches[facenum]; patch; patch = patch->next )
 		{
 			if ( patch->samples )
 			{
-				vec3_t v; // BUGBUG: Use a weighted average instead?
+				vec3_t v;
 				VectorScale( patch->samplelight, ( 1.0f / patch->samples ), v );
 				VectorAdd( patch->totallight, v, patch->totallight );
 				VectorAdd( patch->directlight, v, patch->directlight );
@@ -1497,7 +1410,6 @@ void BuildFacelights( int facenum )
 		}
 	}
 
-	// add an ambient term if desired
 	if ( ambient[0] || ambient[1] || ambient[2] )
 	{
 		for ( j = 0; j < MAXLIGHTMAPS && f->styles[j] != 255; j++ )
@@ -1512,10 +1424,7 @@ void BuildFacelights( int facenum )
 		}
 	}
 
-	// light from dlight_threshold and above is sent out, but the
-	// texture itself should still be full bright
 
-	// if( VectorAvg( face_patches[facenum]->baselight ) >= dlight_threshold)	// Now all lighted surfaces glow
 	{
 		for ( j = 0; j < MAXLIGHTMAPS && f->styles[j] != 255; j++ )
 		{
@@ -1530,24 +1439,22 @@ void BuildFacelights( int facenum )
 	}
 }
 
-/*
-=============
-ProgressiveRefinement
 
-Progressive mesh refinement of the patches
-=============
-*/
+
+
+
+
+
 
 int ProgressiveRefinement()
 {
 	return 0;
 }
 
-/*
-=============
-PrecompLightmapOffsets
-=============
-*/
+
+
+
+
 
 void PrecompLightmapOffsets()
 {
@@ -1565,7 +1472,7 @@ void PrecompLightmapOffsets()
 		fl = &facelight[facenum];
 
 		if ( texinfo[f->texinfo].flags & TEX_SPECIAL )
-			continue; // non-lit texture
+			continue;
 
 		for ( lightstyles = 0; lightstyles < MAXLIGHTMAPS; lightstyles++ )
 			if ( f->styles[lightstyles] == 255 )
@@ -1579,14 +1486,13 @@ void PrecompLightmapOffsets()
 	}
 }
 
-/*
-=============
-FinalLightFace
 
-Add the indirect lighting on top of the direct
-lighting and save into final map format
-=============
-*/
+
+
+
+
+
+
 void FinalLightFace( int facenum )
 {
 	dface_t *f, *f2;
@@ -1606,7 +1512,7 @@ void FinalLightFace( int facenum )
 	fl = &facelight[facenum];
 
 	if ( texinfo[f->texinfo].flags & TEX_SPECIAL )
-		return; // non-lit texture
+		return;
 
 	for ( lightstyles = 0; lightstyles < MAXLIGHTMAPS; lightstyles++ )
 		if ( f->styles[lightstyles] == 255 )
@@ -1615,9 +1521,6 @@ void FinalLightFace( int facenum )
 	if ( !lightstyles )
 		return;
 
-	//
-	// set up the triangulation
-	//
 	if ( numbounce > 0 )
 	{
 		trian = AllocTriangulation( &dplanes[f->planenum] );
@@ -1646,9 +1549,6 @@ void FinalLightFace( int facenum )
 
 		TriangulatePoints( trian );
 	}
-	//
-	// sample the triangulation
-	//
 	minlight = FloatForKey( face_entity[facenum], "_minlight" ) * 128;
 
 	for ( k = 0; k < lightstyles; k++ )
@@ -1657,9 +1557,6 @@ void FinalLightFace( int facenum )
 		samp     = fl->samples[k];
 		for ( j = 0; j < fl->numsamples; j++, samp++ )
 		{
-			// Should be a VectorCopy, but we scale by 2 to compensate for an earlier lighting flaw
-			// Specifically, the directlight contribution was included in the bounced light AND the directlight
-			// Since many of the levels were built with this assumption, this "fudge factor" compensates for it.
 			VectorScale( samp->light, 2.0, lb );
 
 			if ( numbounce > 0 && k == 0 )
@@ -1670,15 +1567,12 @@ void FinalLightFace( int facenum )
 
 			VectorScale( lb, lightscale, lb );
 
-			// clip from the bottom first
 			for ( i = 0; i < 3; i++ )
 				if ( lb[i] < minlight )
 					lb[i] = minlight;
 
-			// clip from the top
 			if ( lb[0] > maxlight || lb[1] > maxlight || lb[2] > maxlight )
 			{
-				// find max value and scale the whole color down;
 				float max = lb[0] > lb[1] ? lb[0] : lb[1];
 				max       = max > lb[2] ? max : lb[2];
 
@@ -1686,7 +1580,6 @@ void FinalLightFace( int facenum )
 					lb[i] = ( lb[i] * maxlight ) / max;
 			}
 
-			// gamma adjust
 			if ( gamma != 1.0 )
 				for ( i = 0; i < 3; i++ )
 					lb[i] = (float)pow( lb[i] / 256.0f, gamma ) * 256.0f;

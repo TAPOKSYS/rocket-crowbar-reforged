@@ -32,30 +32,25 @@
 extern DLL_GLOBAL ULONG g_ulModelIndexPlayer;
 extern DLL_GLOBAL ULONG g_ulFrameCount;
 
-////////////////////////////////////////////////////////
-// PAS and PVS routines for client messaging
-//
 
-/*
-================
-SetupVisibility
 
-A client can have a separate "view entity" indicating that his/her view should depend on the origin of that
-view entity.  If that's the case, then pViewEntity will be non-NULL and will be used.  Otherwise, the current
-entity's origin is used.  Either is offset by the view_ofs to get the eye position.
 
-From the eye position, we set up the PAS and PVS to use for filtering network messages to the client.  At this point, we could
- override the actual PAS or PVS values, or use a different origin.
 
-NOTE:  Do not cache the values of pas and pvs, as they depend on reusable memory in the engine, they are only good for this one frame
-================
-*/
+
+
+
+
+
+
+
+
+
+
 void SetupVisibility( edict_t *pViewEntity, edict_t *pClient, unsigned char **pvs, unsigned char **pas )
 {
 	Vector org;
 	edict_t *pView = pClient;
 
-	// Find the client's PVS
 	if ( pViewEntity )
 	{
 		pView = pViewEntity;
@@ -63,8 +58,8 @@ void SetupVisibility( edict_t *pViewEntity, edict_t *pClient, unsigned char **pv
 
 	if ( pClient->v.flags & FL_PROXY )
 	{
-		*pvs = NULL; // the spectator proxy sees
-		*pas = NULL; // and hears everything
+		*pvs = NULL;
+		*pas = NULL;
 		return;
 	}
 
@@ -80,24 +75,22 @@ void SetupVisibility( edict_t *pViewEntity, edict_t *pClient, unsigned char **pv
 
 #include "entity_state.h"
 
-/*
-AddToFullPack
 
-Return 1 if the entity state has been filled in for the ent and the entity will be propagated to the client, 0 otherwise
 
-state is the server maintained copy of the state info that is transmitted to the client
-a MOD could alter values copied into state to send the "host" a different look for a particular entity update, etc.
-e and ent are the entity that is being added to the update, if 1 is returned
-host is the player's edict of the player whom we are sending the update to
-player is 1 if the ent/e is a player and 0 otherwise
-pSet is either the PAS or PVS that we previous set up.  We can use it to ask the engine to filter the entity against the PAS or PVS.
-we could also use the pas/ pvs that we set in SetupVisibility, if we wanted to.  Caching the value is valid in that case, but still only for the current frame
-*/
+
+
+
+
+
+
+
+
+
+
 int AddToFullPack( struct entity_state_s *state, int e, edict_t *ent, edict_t *host, int hostflags, int player, unsigned char *pSet )
 {
 	int i;
 
-	// don't send if flagged for NODRAW and it's not the host getting the message
 	if ( ( ent->v.effects & EF_NODRAW ) &&
 	     ( ent != host ) )
 		return 0;
@@ -108,14 +101,11 @@ int AddToFullPack( struct entity_state_s *state, int e, edict_t *ent, edict_t *h
 	if ( !ent->v.modelindex || !STRING( ent->v.model ) )
 		return 0;
 
-	// Don't send spectators to other players
 	if ( ( ent->v.flags & FL_SPECTATOR ) && ( ent != host ) )
 	{
 		return 0;
 	}
 
-	// Ignore if not the host and not touching a PVS/PAS leaf
-	// If pSet is NULL, then the test will always succeed and the entity will be added to the update
 	if ( ent != host )
 	{
 		if ( !ENGINE_CHECK_VISIBILITY( (const struct edict_s *)ent, pSet ) )
@@ -124,7 +114,6 @@ int AddToFullPack( struct entity_state_s *state, int e, edict_t *ent, edict_t *h
 		}
 	}
 
-	// Don't send entity to local client if the client says it's predicting the entity itself.
 	if ( ent->v.flags & FL_SKIPLOCALHOST )
 	{
 		if ( ( hostflags & 1 ) && ( ent->v.owner == host ) )
@@ -135,7 +124,6 @@ int AddToFullPack( struct entity_state_s *state, int e, edict_t *ent, edict_t *h
 	{
 		UTIL_SetGroupTrace( host->v.groupinfo, GROUP_OP_AND );
 
-		// Should always be set, of course
 		if ( ent->v.groupinfo )
 		{
 			if ( g_groupop == GROUP_OP_AND )
@@ -155,22 +143,15 @@ int AddToFullPack( struct entity_state_s *state, int e, edict_t *ent, edict_t *h
 
 	memset( state, 0, sizeof( *state ) );
 
-	// Assign index so we can track this entity from frame to frame and
-	//  delta from it.
 	state->number     = e;
 	state->entityType = ENTITY_NORMAL;
 
-	// Flag custom entities.
 	if ( ent->v.flags & FL_CUSTOMENTITY )
 	{
 		state->entityType = ENTITY_BEAM;
 	}
 
-	//
-	// Copy state data
-	//
 
-	// Round animtime to nearest millisecond
 	state->animtime = (int)( 1000.0 * ent->v.animtime ) / 1000.0;
 
 	memcpy( state->origin, ent->v.origin, 3 * sizeof( float ) );
@@ -193,8 +174,6 @@ int AddToFullPack( struct entity_state_s *state, int e, edict_t *ent, edict_t *h
 		state->skin = 1;
 	state->effects = ent->v.effects;
 
-	// This non-player entity is being moved by the game .dll and not the physics simulation system
-	//  make sure that we interpolate it's position on the client if it moves
 	if ( !player &&
 	     ent->v.animtime &&
 	     ent->v.velocity[0] == 0 &&
@@ -241,21 +220,17 @@ int AddToFullPack( struct entity_state_s *state, int e, edict_t *ent, edict_t *h
 	{
 		int owner = ENTINDEX( ent->v.owner );
 
-		// Only care if owned by a player
 		if ( owner >= 1 && owner <= gpGlobals->maxClients )
 		{
 			state->owner = owner;
 		}
 	}
 
-	// Protocol state initialization
-	// Class is overridden for non-players to signify a breakable glass object ( sort of a class? )
 	if ( !player )
 	{
 		state->playerclass = ent->v.playerclass;
 	}
 
-	// Special stuff for players only
 	if ( player )
 	{
 		memcpy( state->basevelocity, ent->v.basevelocity, 3 * sizeof( float ) );
@@ -266,8 +241,6 @@ int AddToFullPack( struct entity_state_s *state, int e, edict_t *ent, edict_t *h
 		state->friction     = ent->v.friction;
 
 		state->gravity = ent->v.gravity;
-		//		state->team			= ent->v.team;
-		//
 		state->usehull = ( ent->v.flags & FL_DUCKING ) ? 1 : 0;
 		state->health  = ent->v.health;
 	}
@@ -281,16 +254,14 @@ int AddToFullPack( struct entity_state_s *state, int e, edict_t *ent, edict_t *h
 	return 1;
 }
 
-// defaults for clientinfo messages
 #define DEFAULT_VIEWHEIGHT 28
 
-/*
-===================
-CreateBaseline
 
-Creates baselines used for network encoding, especially for player data since players are not spawned until connect time.
-===================
-*/
+
+
+
+
+
 void CreateBaseline( int player, int eindex, struct entity_state_s *baseline, struct edict_s *entity, int playermodelindex, vec3_t player_mins, vec3_t player_maxs )
 {
 	baseline->origin = entity->v.origin;
@@ -298,7 +269,6 @@ void CreateBaseline( int player, int eindex, struct entity_state_s *baseline, st
 	baseline->frame  = entity->v.frame;
 	baseline->skin   = (short)entity->v.skin;
 
-	// render information
 	baseline->rendermode    = (byte)entity->v.rendermode;
 	baseline->renderamt     = (byte)entity->v.renderamt;
 	baseline->rendercolor.r = (byte)entity->v.rendercolor.x;
@@ -327,7 +297,7 @@ void CreateBaseline( int player, int eindex, struct entity_state_s *baseline, st
 		baseline->maxs = entity->v.maxs;
 
 		baseline->colormap   = 0;
-		baseline->modelindex = entity->v.modelindex; // SV_ModelIndex(pr_strings + entity->v.model);
+		baseline->modelindex = entity->v.modelindex;
 		baseline->movetype   = entity->v.movetype;
 
 		baseline->scale     = entity->v.scale;
@@ -370,14 +340,13 @@ void Entity_FieldInit( struct delta_s *pFields )
 	entity_field_alias[FIELD_ANGLES2].field = DELTA_FINDFIELD( pFields, entity_field_alias[FIELD_ANGLES2].name );
 }
 
-/*
-==================
-Entity_Encode
 
-Callback for sending entity_state_t info over network.
-Script configuration handling
-==================
-*/
+
+
+
+
+
+
 void Entity_Encode( struct delta_s *pFields, const unsigned char *from, const unsigned char *to )
 {
 	entity_state_t *f, *t;
@@ -393,7 +362,6 @@ void Entity_Encode( struct delta_s *pFields, const unsigned char *from, const un
 	f = (entity_state_t *)from;
 	t = (entity_state_t *)to;
 
-	// Never send origin to local player, it's sent with more resolution in clientdata_t structure
 	localplayer = ( t->number - 1 ) == ENGINE_CURRENT_PLAYER();
 	if ( localplayer )
 	{
@@ -442,13 +410,12 @@ void Player_FieldInit( struct delta_s *pFields )
 	player_field_alias[FIELD_ORIGIN2].field = DELTA_FINDFIELD( pFields, player_field_alias[FIELD_ORIGIN2].name );
 }
 
-/*
-==================
-Player_Encode
 
-Callback for sending entity_state_t for players info over network.
-==================
-*/
+
+
+
+
+
 void Player_Encode( struct delta_s *pFields, const unsigned char *from, const unsigned char *to )
 {
 	entity_state_t *f, *t;
@@ -464,7 +431,6 @@ void Player_Encode( struct delta_s *pFields, const unsigned char *from, const un
 	f = (entity_state_t *)from;
 	t = (entity_state_t *)to;
 
-	// Never send origin to local player, it's sent with more resolution in clientdata_t structure
 	localplayer = ( t->number - 1 ) == ENGINE_CURRENT_PLAYER();
 	if ( localplayer )
 	{
@@ -524,14 +490,13 @@ void Custom_Entity_FieldInit( struct delta_s *pFields )
 	custom_entity_field_alias[CUSTOMFIELD_ANIMTIME].field = DELTA_FINDFIELD( pFields, custom_entity_field_alias[CUSTOMFIELD_ANIMTIME].name );
 }
 
-/*
-==================
-Custom_Encode
 
-Callback for sending entity_state_t info ( for custom entities ) over network.
-Script configuration handling
-==================
-*/
+
+
+
+
+
+
 void Custom_Encode( struct delta_s *pFields, const unsigned char *from, const unsigned char *to )
 {
 	entity_state_t *f, *t;
@@ -569,21 +534,18 @@ void Custom_Encode( struct delta_s *pFields, const unsigned char *from, const un
 		DELTA_UNSETBYINDEX( pFields, custom_entity_field_alias[CUSTOMFIELD_SEQUENCE].field );
 	}
 
-	// animtime is compared by rounding first
-	// see if we really shouldn't actually send it
 	if ( (int)f->animtime == (int)t->animtime )
 	{
 		DELTA_UNSETBYINDEX( pFields, custom_entity_field_alias[CUSTOMFIELD_ANIMTIME].field );
 	}
 }
 
-/*
-=================
-RegisterEncoders
 
-Allows game .dll to override network encoding of certain types of entities and tweak values, etc.
-=================
-*/
+
+
+
+
+
 void RegisterEncoders( void )
 {
 	DELTA_ADDENCODER( "Entity_Encode", Entity_Encode );
@@ -607,12 +569,10 @@ int GetWeaponData( struct edict_s *player, struct weapon_data_s *info )
 	if ( !pl )
 		return 1;
 
-	// go through all of the weapons and make a list of the ones to pack
 	for ( i = 0; i < MAX_ITEM_TYPES; i++ )
 	{
 		if ( pl->m_rgpPlayerItems[i] )
 		{
-			// there's a weapon here. Should I pack it?
 			CBasePlayerItem *pPlayerItem = pl->m_rgpPlayerItems[i];
 
 			while ( pPlayerItem )
@@ -620,7 +580,6 @@ int GetWeaponData( struct edict_s *player, struct weapon_data_s *info )
 				gun = dynamic_cast< CBasePlayerWeapon * >( pPlayerItem->GetWeaponPtr() );
 				if ( gun && gun->UseDecrement() )
 				{
-					// Get The ID.
 					memset( &II, 0, sizeof( II ) );
 					gun->GetItemInfo( &II );
 
@@ -643,7 +602,6 @@ int GetWeaponData( struct edict_s *player, struct weapon_data_s *info )
 						item->iuser2                  = gun->m_fInAttack;
 						item->iuser3                  = gun->m_fireState;
 
-						//						item->m_flPumpTime				= max( gun->m_flPumpTime, -0.001f );
 					}
 				}
 				pPlayerItem = pPlayerItem->m_pNext;
@@ -656,14 +614,13 @@ int GetWeaponData( struct edict_s *player, struct weapon_data_s *info )
 	return 1;
 }
 
-/*
-=================
-UpdateClientData
 
-Data sent to current client only
-engine sets cd to 0 before calling.
-=================
-*/
+
+
+
+
+
+
 void UpdateClientData( const edict_t *ent, int sendweapons, struct clientdata_s *cd )
 {
 	if ( !ent || !ent->pvPrivateData )
@@ -672,7 +629,6 @@ void UpdateClientData( const edict_t *ent, int sendweapons, struct clientdata_s 
 	CBasePlayer *pl   = dynamic_cast< CBasePlayer   *>( CBasePlayer::Instance( pev ) );
 	entvars_t *pevOrg = NULL;
 
-	// if user is spectating different player in First person, override some vars
 	if ( pl && pl->pev->iuser1 == OBS_IN_EYE )
 	{
 		if ( pl->m_hObserverTarget )
@@ -693,7 +649,6 @@ void UpdateClientData( const edict_t *ent, int sendweapons, struct clientdata_s 
 	cd->watertype  = pev->watertype;
 	cd->weapons    = pev->weapons;
 
-	// Vectors
 	cd->origin     = pev->origin;
 	cd->velocity   = pev->velocity;
 	cd->view_ofs   = pev->view_ofs;
@@ -714,10 +669,8 @@ void UpdateClientData( const edict_t *ent, int sendweapons, struct clientdata_s 
 
 	cd->pushmsec = pev->pushmsec;
 
-	// Spectator mode
 	if ( pevOrg != NULL )
 	{
-		// don't use spec vars from chased player
 		cd->iuser1 = pevOrg->iuser1;
 		cd->iuser2 = pevOrg->iuser2;
 	}
@@ -773,14 +726,13 @@ void UpdateClientData( const edict_t *ent, int sendweapons, struct clientdata_s 
 #endif
 }
 
-/*
-=================
-CmdStart
 
-We're about to run this usercmd for the specified player.  We can set up groupinfo and masking here, etc.
-This is the time to examine the usercmd for anything extra.  This call happens even if think does not.
-=================
-*/
+
+
+
+
+
+
 void CmdStart( const edict_t *player, const struct usercmd_s *cmd, unsigned int random_seed )
 {
 	entvars_t *pev  = (entvars_t *)&player->v;
@@ -797,13 +749,12 @@ void CmdStart( const edict_t *player, const struct usercmd_s *cmd, unsigned int 
 	pl->random_seed = random_seed;
 }
 
-/*
-=================
-CmdEnd
 
-Each cmdstart is exactly matched with a cmd end, clean up any group trace flags, etc. here
-=================
-*/
+
+
+
+
+
 void CmdEnd( const edict_t *player )
 {
 	entvars_t *pev  = (entvars_t *)&player->v;
@@ -817,52 +768,45 @@ void CmdEnd( const edict_t *player )
 	}
 }
 
-/*
-================================
-ConnectionlessPacket
 
- Return 1 if the packet is valid.  Set response_buffer_size if you want to send a response packet.  Incoming, it holds the max
-  size of the response_buffer, so you must zero it out if you choose not to respond.
-================================
-*/
+
+
+
+
+
+
 int ConnectionlessPacket( const struct netadr_s *net_from, const char *args, char *response_buffer, int *response_buffer_size )
 {
-	// Parse stuff from args
 	int max_buffer_size = *response_buffer_size;
 
-	// Zero it out since we aren't going to respond.
-	// If we wanted to response, we'd write data into response_buffer
 	*response_buffer_size = 0;
 
-	// Since we don't listen for anything here, just respond that it's a bogus message
-	// If we didn't reject the message, we'd return 1 for success instead.
 	return 0;
 }
 
-/*
-================================
-GetHullBounds
 
-  Engine calls this to enumerate player collision hulls, for prediction.  Return 0 if the hullnumber doesn't exist.
-================================
-*/
+
+
+
+
+
 int GetHullBounds( int hullnumber, float *mins, float *maxs )
 {
 	int iret = 0;
 
 	switch ( hullnumber )
 	{
-	case 0: // Normal player
+	case 0:
 		mins = VEC_HULL_MIN;
 		maxs = VEC_HULL_MAX;
 		iret = 1;
 		break;
-	case 1: // Crouched player
+	case 1:
 		mins = VEC_DUCK_HULL_MIN;
 		maxs = VEC_DUCK_HULL_MAX;
 		iret = 1;
 		break;
-	case 2: // Point based hull
+	case 2:
 		mins = Vector( 0, 0, 0 );
 		maxs = Vector( 0, 0, 0 );
 		iret = 1;
@@ -872,14 +816,13 @@ int GetHullBounds( int hullnumber, float *mins, float *maxs )
 	return iret;
 }
 
-/*
-================================
-CreateInstancedBaselines
 
-Create pseudo-baselines for items that aren't placed in the map at spawn time, but which are likely
-to be created during play ( e.g., grenades, ammo packs, projectiles, corpses, etc. )
-================================
-*/
+
+
+
+
+
+
 void CreateInstancedBaselines( void )
 {
 	int iret = 0;
@@ -887,33 +830,28 @@ void CreateInstancedBaselines( void )
 
 	memset( &state, 0, sizeof( state ) );
 
-	// Create any additional baselines here for things like grendates, etc.
-	// iret = ENGINE_INSTANCE_BASELINE( pc->pev->classname, &state );
 
-	// Destroy objects.
-	// UTIL_Remove( pc );
 }
 
-/*
-================================
-InconsistentFile
-
-One of the ENGINE_FORCE_UNMODIFIED files failed the consistency check for the specified player
- Return 0 to allow the client to continue, 1 to force immediate disconnection ( with an optional disconnect message of up to 256 characters )
-================================
 
 
-/*
-================================
-AllowLagCompensation
 
- The game .dll should return 1 if lag compensation should be allowed ( could also just set
-  the sv_unlag cvar.
- Most games right now should return 0, until client-side weapon prediction code is written
-  and tested for them ( note you can predict weapons, but not do lag compensation, too,
-  if you want.
-================================
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 int AllowLagCompensation( void )
 {
 	return 1;

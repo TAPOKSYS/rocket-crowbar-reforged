@@ -17,7 +17,7 @@
 
 #include "core/cbase.h"
 
-#define MAX_MULTI_TARGETS 16 // maximum number of targets a single multi_manager entity may be assigned.
+#define MAX_MULTI_TARGETS 16
 #define MS_MAX_TARGETS 32
 
 class CMultiSource : public CPointEntity
@@ -41,4 +41,4 @@ class CMultiSource : public CPointEntity
 	string_t m_globalstate;
 };
 
-#endif // MULTISOURCE_H
+#endif

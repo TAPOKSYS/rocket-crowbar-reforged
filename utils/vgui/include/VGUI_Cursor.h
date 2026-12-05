@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_CURSOR_H
 #define VGUI_CURSOR_H
@@ -57,6 +52,6 @@ class VGUIAPI Cursor
 	virtual DefaultCursor getDefaultCursor();
 };
 
-} // namespace vgui
+}
 
 #endif

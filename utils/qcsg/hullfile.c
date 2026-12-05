@@ -11,11 +11,10 @@
 #include "csg.h"
 
 extern vec3_t hull_size[NUM_HULLS][2];
-/*
-============
-CheckHullFile
-============
-*/
+
+
+
+
 void CheckHullFile( qboolean hullfile, char *filename )
 {
 	FILE *f;
@@ -27,7 +26,6 @@ void CheckHullFile( qboolean hullfile, char *filename )
 	if ( !hullfile )
 		return;
 
-	// Open up hull file
 	f = fopen( filename, "r" );
 	if ( !f )
 	{

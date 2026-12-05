@@ -279,4 +279,4 @@ class CLightning : public CBeam
 	float m_radius;
 };
 
-#endif // EFFECTS_H
+#endif

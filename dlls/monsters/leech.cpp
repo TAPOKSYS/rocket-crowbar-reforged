@@ -12,27 +12,6 @@
  *   use or distribution of this code by or to any unlicensed person is illegal.
  *
  ****/
-//=========================================================
-// leech - basic little swimming monster
-//=========================================================
-//
-// Development notes:
-// Steering force model for attack
-// DONE:Attack animation control / damage
-// DONE:Establish range of up/down motion and steer around vertical obstacles
-// DONE:Re-evaluate height periodically
-// DONE:Fall (MOVETYPE_TOSS) and play different anim if out of water
-// Test in complex room (c2a3?)
-// DONE:Sounds? - Kelly will fix
-// Blood cloud? Hurt effect?
-// Group behavior?
-// DONE:Save/restore
-// Flop animation - just bind to ACT_TWITCH
-// Fix fatal push into wall case
-//
-// Try this on a bird
-// Try this on a model with hulls/tracehull?
-//
 
 #include "float.h"
 #include "core/extdll.h"
@@ -79,18 +58,14 @@ void CLeech::Spawn( void )
 {
 	Precache();
 	SET_MODEL( ENT( pev ), "models/leech.mdl" );
-	// Just for fun
-	//	SET_MODEL(ENT(pev), "models/icky.mdl");
 
-	//	UTIL_SetSize( pev, g_vecZero, g_vecZero );
 	UTIL_SetSize( pev, Vector( -1, -1, 0 ), Vector( 1, 1, 2 ) );
-	// Don't push the minz down too much or the water check will fail because this entity is really point-sized
 	pev->solid    = SOLID_SLIDEBOX;
 	pev->movetype = MOVETYPE_FLY;
 	SetBits( pev->flags, FL_SWIM );
 	pev->health = gSkillData.leechHealth;
 
-	m_flFieldOfView = -0.5; // 180 degree FOV
+	m_flFieldOfView = -0.5;
 	m_flDistLook    = 750;
 	MonsterInit();
 	SetThink( &CLeech::SwimThink );
@@ -112,7 +87,6 @@ void CLeech::Activate( void )
 
 void CLeech::RecalculateWaterlevel( void )
 {
-	// Calculate boundaries
 	Vector vecTest = pev->origin - Vector( 0, 0, 400 );
 
 	TraceResult tr;
@@ -125,7 +99,6 @@ void CLeech::RecalculateWaterlevel( void )
 
 	m_top = UTIL_WaterLevel( pev->origin, pev->origin.z, pev->origin.z + 400 ) - 1;
 
-	// Chop off 20% of the outside range
 	float newBottom = m_bottom * 0.8 + m_top * 0.2;
 	m_top           = m_bottom * 0.2 + m_top * 0.8;
 	m_bottom        = newBottom;
@@ -140,7 +113,6 @@ void CLeech::SwitchLeechState( void )
 	{
 		m_hEnemy = NULL;
 		SetState( MONSTERSTATE_IDLE );
-		// We may be up against the player, so redo the side checks
 		m_sideTime = 0;
 	}
 	else
@@ -182,7 +154,6 @@ void CLeech::Precache( void )
 {
 	int i;
 
-	// PRECACHE_MODEL("models/icky.mdl");
 	PRECACHE_MODEL( "models/leech.mdl" );
 
 	for ( i = 0; i < ARRAYSIZE( pAttackSounds ); i++ )
@@ -195,7 +166,6 @@ int CLeech::TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, float f
 {
 	pev->velocity = g_vecZero;
 
-	// Nudge the leech away from the damage
 	if ( pevInflictor )
 	{
 		pev->velocity = ( pev->origin - pevInflictor->origin ).Normalize() * 25;
@@ -224,14 +194,13 @@ void CLeech::HandleAnimEvent( MonsterEvent_t *pEvent )
 			dir    = dir.Normalize();
 			face   = face.Normalize();
 
-			if ( DotProduct( dir, face ) > 0.9 ) // Only take damage if the leech is facing the prey
+			if ( DotProduct( dir, face ) > 0.9 )
 				pEnemy->TakeDamage( pev, pev, gSkillData.leechDmgBite, DMG_SLASH );
 		}
 		m_stateTime -= 2;
 		break;
 
 	case LEECH_AE_FLOP:
-		// Play flop sound
 		break;
 
 	default:
@@ -247,27 +216,19 @@ void CLeech::MakeVectors( void )
 	UTIL_MakeVectors( tmp );
 }
 
-//
-// ObstacleDistance - returns normalized distance to obstacle
-//
 float CLeech::ObstacleDistance( CBaseEntity *pTarget )
 {
 	TraceResult tr;
 	Vector vecTest;
 
-	// use VELOCITY, not angles, not all boids point the direction they are flying
-	// Vector vecDir = UTIL_VecToAngles( pev->velocity );
 	MakeVectors();
 
-	// check for obstacle ahead
 	vecTest = pev->origin + gpGlobals->v_forward * LEECH_CHECK_DIST;
 	UTIL_TraceLine( pev->origin, vecTest, missile, edict(), &tr );
 
 	if ( tr.fStartSolid )
 	{
 		pev->speed = -LEECH_SWIM_SPEED * 0.5;
-		//		ALERT( at_console, "Stuck from (%f %f %f) to (%f %f %f)\n", pev->oldorigin.x, pev->oldorigin.y, pev->oldorigin.z, pev->origin.x, pev->origin.y, pev->origin.z );
-		//		UTIL_SetOrigin( pev, pev->oldorigin );
 	}
 
 	if ( tr.flFraction != 1.0 )
@@ -285,7 +246,6 @@ float CLeech::ObstacleDistance( CBaseEntity *pTarget )
 
 	if ( m_sideTime < gpGlobals->time )
 	{
-		// extra wide checks
 		vecTest = pev->origin + gpGlobals->v_right * LEECH_SIZEX * 2 + gpGlobals->v_forward * LEECH_CHECK_DIST;
 		UTIL_TraceLine( pev->origin, vecTest, missile, edict(), &tr );
 		if ( tr.flFraction != 1.0 )
@@ -296,7 +256,6 @@ float CLeech::ObstacleDistance( CBaseEntity *pTarget )
 		if ( tr.flFraction != 1.0 )
 			return tr.flFraction;
 
-		// Didn't hit either side, so stop testing for another 0.5 - 1 seconds
 		m_sideTime = gpGlobals->time + RANDOM_FLOAT( 0.5, 1 );
 	}
 	return 1.0;
@@ -321,12 +280,10 @@ void CLeech::DeadThink( void )
 	StudioFrameAdvance();
 	pev->nextthink = gpGlobals->time + 0.1;
 
-	// Apply damage velocity, but keep out of the walls
 	if ( pev->velocity.x != 0 || pev->velocity.y != 0 )
 	{
 		TraceResult tr;
 
-		// Look 0.5 seconds ahead
 		UTIL_TraceLine( pev->origin, pev->origin + pev->velocity * 0.5, missile, edict(), &tr );
 		if ( tr.flFraction != 1.0 )
 		{
@@ -363,7 +320,6 @@ void CLeech::UpdateMotion( void )
 	else
 		m_IdealActivity = ACT_SWIM;
 
-	// lean
 	float targetPitch, delta;
 	delta = m_height - pev->origin.z;
 
@@ -376,20 +332,17 @@ void CLeech::UpdateMotion( void )
 
 	pev->angles.x = UTIL_Approach( targetPitch, pev->angles.x, 60 * LEECH_FRAMETIME );
 
-	// bank
 	pev->avelocity.z = -( pev->angles.z + ( pev->avelocity.y * 0.25 ) );
 
 	if ( m_MonsterState == MONSTERSTATE_COMBAT && HasConditions( bits_COND_CAN_MELEE_ATTACK1 ) )
 		m_IdealActivity = ACT_MELEE_ATTACK1;
 
-	// Out of water check
 	if ( !pev->waterlevel )
 	{
 		pev->movetype   = MOVETYPE_TOSS;
 		m_IdealActivity = ACT_TWITCH;
 		pev->velocity   = g_vecZero;
 
-		// Animation will intersect the floor if either of these is non-zero
 		pev->angles.z = 0;
 		pev->angles.x = 0;
 
@@ -401,7 +354,7 @@ void CLeech::UpdateMotion( void )
 		pev->movetype = MOVETYPE_FLY;
 		pev->flags &= ~FL_ONGROUND;
 		RecalculateWaterlevel();
-		m_waterTime = gpGlobals->time + 2; // Recalc again soon, water may be rising
+		m_waterTime = gpGlobals->time + 2;
 	}
 
 	if ( m_Activity != m_IdealActivity )
@@ -468,9 +421,7 @@ void CLeech::SwimThink( void )
 			SwitchLeechState();
 		else
 		{
-			// Chase the enemy's eyes
 			m_height = pTarget->pev->origin.z + pTarget->pev->view_ofs.z - 5;
-			// Clip to viable water area
 			if ( m_height < m_bottom )
 				m_height = m_bottom;
 			else if ( m_height > m_top )
@@ -479,7 +430,6 @@ void CLeech::SwimThink( void )
 			location.z += ( pTarget->pev->view_ofs.z );
 			if ( location.Length() < 40 )
 				SetConditions( bits_COND_CAN_MELEE_ATTACK1 );
-			// Turn towards target ent
 			targetYaw = UTIL_VecToYaw( location );
 
 			targetYaw = UTIL_AngleDiff( targetYaw, UTIL_AngleMod( pev->angles.y ) );
@@ -504,10 +454,8 @@ void CLeech::SwimThink( void )
 		if ( RANDOM_LONG( 0, 100 ) < 10 )
 			targetYaw = RANDOM_LONG( -30, 30 );
 		pTarget = NULL;
-		// oldorigin test
 		if ( ( pev->origin - pev->oldorigin ).Length() < 1 )
 		{
-			// If leech didn't move, there must be something blocking it, so try to turn
 			m_sideTime = 0;
 		}
 
@@ -519,10 +467,8 @@ void CLeech::SwimThink( void )
 	if ( m_obstacle < 0.1 )
 		m_obstacle = 0.1;
 
-	// is the way ahead clear?
 	if ( m_obstacle == 1.0 )
 	{
-		// if the leech is turning, stop the trend.
 		if ( m_flTurning != 0 )
 		{
 			m_flTurning = 0;
@@ -535,13 +481,11 @@ void CLeech::SwimThink( void )
 	else
 	{
 		m_obstacle = 1.0 / m_obstacle;
-		// IF we get this far in the function, the leader's path is blocked!
 		m_fPathBlocked = TRUE;
 
-		if ( m_flTurning == 0 ) // something in the way and leech is not already turning to avoid
+		if ( m_flTurning == 0 )
 		{
 			Vector vecTest;
-			// measure clearance on left and right to pick the best dir to turn
 			vecTest = pev->origin + ( gpGlobals->v_right * LEECH_SIZEX ) + ( gpGlobals->v_forward * LEECH_CHECK_DIST );
 			UTIL_TraceLine( pev->origin, vecTest, missile, edict(), &tr );
 			flRightSide = tr.flFraction;
@@ -550,7 +494,6 @@ void CLeech::SwimThink( void )
 			UTIL_TraceLine( pev->origin, vecTest, missile, edict(), &tr );
 			flLeftSide = tr.flFraction;
 
-			// turn left, right or random depending on clearance ratio
 			float delta = ( flRightSide - flLeftSide );
 			if ( delta > 0.1 || ( delta > -0.1 && RANDOM_LONG( 0, 100 ) < 50 ) )
 				m_flTurning = -LEECH_TURN_RATE;
@@ -569,13 +512,10 @@ void CLeech::Killed( entvars_t *pevAttacker, int iGib )
 	Vector vecSplatDir;
 	TraceResult tr;
 
-	// ALERT(at_aiconsole, "Leech: killed\n");
-	//  tell owner ( if any ) that we're dead.This is mostly for MonsterMaker functionality.
 	CBaseEntity *pOwner = CBaseEntity::Instance( pev->owner );
 	if ( pOwner )
 		pOwner->DeathNotice( pev );
 
-	// When we hit the ground, play the "death_end" activity
 	if ( pev->waterlevel )
 	{
 		pev->angles.z = 0;

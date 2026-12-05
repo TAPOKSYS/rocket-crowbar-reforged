@@ -1,13 +1,7 @@
 ﻿//========= Copyright � 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
-// Author: Michael S. Booth (mike@turtlerockstudios.com), 2003
 
-#pragma warning( disable : 4530 ) // STL uses exceptions, but we are not compiling with them - ignore warning
+#pragma warning( disable : 4530 )
 
 #define DEFINE_EVENT_NAMES
 
@@ -29,11 +23,9 @@
 
 #include "tutor.h"
 
-const float smokeRadius = 115.0f; ///< for smoke grenades
+const float smokeRadius = 115.0f;
 
-// #define CHECK_PERFORMANCE
 #ifdef CHECK_PERFORMANCE
-// crude performance timing
 static CPerformanceCounter perfCounter;
 
 struct PerfInfo
@@ -48,10 +40,9 @@ static int perfDataCount = 0;
 static int perfFileIndex = 0;
 #endif
 
-/**
- * Convert name to GameEventType
- * Location query helper function
- */
+
+
+
 GameEventType NameToGameEvent( const char *name )
 {
 	for ( int i = 0; GameEventName[i]; ++i )
@@ -61,20 +52,16 @@ GameEventType NameToGameEvent( const char *name )
 	return EVENT_INVALID;
 }
 
-//--------------------------------------------------------------------------------------------------------------
 CBotManager::CBotManager()
 {
 	InitBotTrig();
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Invoked when the round is restarting
- */
+
+
 void CBotManager::RestartRound( void )
 {
 #ifdef CHECK_PERFORMANCE
-	// dump previous round's performance
 	char filename[80];
 	snprintf( filename, sizeof( filename ), "perfdata%02X.txt", perfFileIndex++ );
 	FILE *fp = fopen( filename, "w" );
@@ -93,13 +80,10 @@ void CBotManager::RestartRound( void )
 	DestroyAllGrenades();
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Invoked at the start of each frame
- */
+
+
 void CBotManager::StartFrame( void )
 {
-	// debug smoke grenade visualization
 	if ( cv_bot_debug.value == 5 )
 	{
 		Vector edge, lastEdge;
@@ -109,7 +93,6 @@ void CBotManager::StartFrame( void )
 		{
 			ActiveGrenade *ag = *iter;
 
-			// lazy validation
 			if ( !ag->IsValid() )
 			{
 				delete ag;
@@ -152,9 +135,6 @@ void CBotManager::StartFrame( void )
 		}
 	}
 
-	//
-	// Process each active bot
-	//
 
 #ifdef CHECK_PERFORMANCE
 	static double lastTime = 0.0f;
@@ -193,10 +173,8 @@ void CBotManager::StartFrame( void )
 #endif
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return the filename for this map's "nav map" file
- */
+
+
 const char *CBotManager::GetNavMapFilename( void ) const
 {
 	static char filename[256];
@@ -204,16 +182,13 @@ const char *CBotManager::GetNavMapFilename( void ) const
 	return filename;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Invoked when given player does given event (some events have NULL player).
- * Events are propogated to all bots.
- *
- * Central game event dispatcher for bot behavior triggers
- */
+
+
+
+
+
 void CBotManager::OnEvent( GameEventType event, CBaseEntity *entity, CBaseEntity *other )
 {
-	// propogate event to all bots
 	for ( int i = 1; i <= gpGlobals->maxClients; ++i )
 	{
 		CBasePlayer *player = static_cast< CBasePlayer * >( UTIL_PlayerByIndex( i ) );
@@ -230,7 +205,6 @@ void CBotManager::OnEvent( GameEventType event, CBaseEntity *entity, CBaseEntity
 		if ( !player->IsBot() )
 			continue;
 
-		// do not send self-generated event
 		if ( entity == player )
 			continue;
 
@@ -245,20 +219,16 @@ void CBotManager::OnEvent( GameEventType event, CBaseEntity *entity, CBaseEntity
 		g_pHostages->OnEvent( event, entity, other );
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Add an active grenade to the bot's awareness
- */
+
+
 void CBotManager::AddGrenade( int type, CGrenade *grenade )
 {
 	ActiveGrenade *ag = new ActiveGrenade( type, grenade );
 	m_activeGrenadeList.push_back( ag );
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * The grenade entity in the world is going away
- */
+
+
 void CBotManager::RemoveGrenade( CGrenade *grenade )
 {
 	for ( ActiveGrenadeList::iterator iter = m_activeGrenadeList.begin(); iter != m_activeGrenadeList.end(); ++iter )
@@ -273,10 +243,8 @@ void CBotManager::RemoveGrenade( CGrenade *grenade )
 	}
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Destroy any invalid active grenades
- */
+
+
 void CBotManager::ValidateActiveGrenades( void )
 {
 	ActiveGrenadeList::iterator iter = m_activeGrenadeList.begin();
@@ -296,7 +264,6 @@ void CBotManager::ValidateActiveGrenades( void )
 	}
 }
 
-//--------------------------------------------------------------------------------------------------------------
 void CBotManager::DestroyAllGrenades( void )
 {
 	for ( ActiveGrenadeList::iterator iter = m_activeGrenadeList.begin(); iter != m_activeGrenadeList.end(); ++iter )
@@ -305,10 +272,8 @@ void CBotManager::DestroyAllGrenades( void )
 	m_activeGrenadeList.clear();
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return true if position is inside a smoke cloud
- */
+
+
 bool CBotManager::IsInsideSmokeCloud( const Vector *pos )
 {
 	ActiveGrenadeList::iterator iter = m_activeGrenadeList.begin();
@@ -316,7 +281,6 @@ bool CBotManager::IsInsideSmokeCloud( const Vector *pos )
 	{
 		ActiveGrenade *ag = *iter;
 
-		// lazy validation
 		if ( !ag->IsValid() )
 		{
 			delete ag;
@@ -340,19 +304,16 @@ bool CBotManager::IsInsideSmokeCloud( const Vector *pos )
 	return false;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return true if line intersects smoke volume
- * Determine the length of the line of sight covered by each smoke cloud,
- * and sum them (overlap is additive for obstruction).
- * If the overlap exceeds the threshold, the bot can't see through.
- */
+
+
+
+
+
 bool CBotManager::IsLineBlockedBySmoke( const Vector *from, const Vector *to )
 {
 	const float smokeRadiusSq = smokeRadius * smokeRadius;
-	float totalSmokedLength   = 0.0f; // distance along line of sight covered by smoke
+	float totalSmokedLength   = 0.0f;
 
-	// compute unit vector and length of line of sight segment
 	Vector sightDir   = *to - *from;
 	float sightLength = sightDir.NormalizeInPlace();
 
@@ -361,7 +322,6 @@ bool CBotManager::IsLineBlockedBySmoke( const Vector *from, const Vector *to )
 	{
 		ActiveGrenade *ag = *iter;
 
-		// lazy validation
 		if ( !ag->IsValid() )
 		{
 			delete ag;
@@ -381,10 +341,8 @@ bool CBotManager::IsLineBlockedBySmoke( const Vector *from, const Vector *to )
 
 			float alongDist = DotProduct( toGrenade, sightDir );
 
-			// compute closest point to grenade along line of sight ray
 			Vector close;
 
-			// constrain closest point to line segment
 			if ( alongDist < 0.0f )
 				close = *from;
 			else if ( alongDist >= sightLength )
@@ -392,13 +350,11 @@ bool CBotManager::IsLineBlockedBySmoke( const Vector *from, const Vector *to )
 			else
 				close = *from + sightDir * alongDist;
 
-			// if closest point is within smoke radius, the line overlaps the smoke cloud
 			Vector toClose = close - *smokeOrigin;
 			float lengthSq = toClose.LengthSquared();
 
 			if ( lengthSq < smokeRadiusSq )
 			{
-				// some portion of the ray intersects the cloud
 
 				float fromSq = toGrenade.LengthSquared();
 				float toSq   = ( *smokeOrigin - *to ).LengthSquared();
@@ -407,50 +363,38 @@ bool CBotManager::IsLineBlockedBySmoke( const Vector *from, const Vector *to )
 				{
 					if ( toSq < smokeRadiusSq )
 					{
-						// both 'from' and 'to' lie within the cloud
-						// entire length is smoked
 						totalSmokedLength += ( *to - *from ).Length();
 					}
 					else
 					{
-						// 'from' is inside the cloud, 'to' is outside
-						// compute half of total smoked length as if ray crosses entire cloud chord
 						float halfSmokedLength = sqrt( smokeRadiusSq - lengthSq );
 
 						if ( alongDist > 0.0f )
 						{
-							// ray goes thru 'close'
 							totalSmokedLength += halfSmokedLength + ( close - *from ).Length();
 						}
 						else
 						{
-							// ray starts after 'close'
 							totalSmokedLength += halfSmokedLength - ( close - *from ).Length();
 						}
 					}
 				}
 				else if ( toSq < smokeRadiusSq )
 				{
-					// 'from' is outside the cloud, 'to' is inside
-					// compute half of total smoked length as if ray crosses entire cloud chord
 					float halfSmokedLength = sqrt( smokeRadiusSq - lengthSq );
 
 					Vector v = *to - *smokeOrigin;
 					if ( DotProduct( v, sightDir ) > 0.0f )
 					{
-						// ray goes thru 'close'
 						totalSmokedLength += halfSmokedLength + ( close - *to ).Length();
 					}
 					else
 					{
-						// ray ends before 'close'
 						totalSmokedLength += halfSmokedLength - ( close - *to ).Length();
 					}
 				}
 				else
 				{
-					// 'from' and 'to' lie outside of the cloud - the line of sight completely crosses it
-					// determine the length of the chord that crosses the cloud
 					float smokedLength = 2.0f * sqrt( smokeRadiusSq - lengthSq );
 
 					totalSmokedLength += smokedLength;
@@ -459,9 +403,7 @@ bool CBotManager::IsLineBlockedBySmoke( const Vector *from, const Vector *to )
 		}
 	}
 
-	// define how much smoke a bot can see thru
 	const float maxSmokedLength = 0.7f * smokeRadius;
 
-	// return true if the total length of smoke-covered line-of-sight is too much
 	return ( totalSmokedLength > maxSmokedLength );
 }

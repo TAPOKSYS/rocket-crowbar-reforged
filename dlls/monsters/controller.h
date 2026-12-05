@@ -18,16 +18,13 @@
 #include "ai/squadmonster.h"
 #include "systems/effects.h"
 
-//=========================================================
-// Monster's Anim Events Go Here
-//=========================================================
 #define CONTROLLER_AE_HEAD_OPEN 1
 #define CONTROLLER_AE_BALL_SHOOT 2
 #define CONTROLLER_AE_SMALL_SHOOT 3
 #define CONTROLLER_AE_POWERUP_FULL 4
 #define CONTROLLER_AE_POWERUP_HALF 5
 
-#define CONTROLLER_FLINCH_DELAY 2 // at most one flinch every n secs
+#define CONTROLLER_FLINCH_DELAY 2
 
 class CController : public CSquadMonster
 {
@@ -43,9 +40,9 @@ class CController : public CSquadMonster
 	void HandleAnimEvent( MonsterEvent_t *pEvent );
 
 	void RunAI( void );
-	BOOL CheckRangeAttack1( float flDot, float flDist ); // balls
-	BOOL CheckRangeAttack2( float flDot, float flDist ); // head
-	BOOL CheckMeleeAttack1( float flDot, float flDist ); // block, throw
+	BOOL CheckRangeAttack1( float flDot, float flDist );
+	BOOL CheckRangeAttack2( float flDot, float flDist );
+	BOOL CheckMeleeAttack1( float flDot, float flDist );
 	Schedule_t *GetSchedule( void );
 	Schedule_t *GetScheduleOfType( int Type );
 	void StartTask( Task_t *pTask );
@@ -82,10 +79,10 @@ class CController : public CSquadMonster
 	void GibMonster( void );
 	void UpdateOnRemove( void );
 
-	CSprite *m_pBall[2];   // hand balls
-	int m_iBall[2];        // how bright it should be
-	float m_iBallTime[2];  // when it should be that color
-	int m_iBallCurrent[2]; // current brightness
+	CSprite *m_pBall[2];
+	int m_iBall[2];
+	float m_iBallTime[2];
+	int m_iBallCurrent[2];
 
 	Vector m_vecEstVelocity;
 
@@ -93,9 +90,6 @@ class CController : public CSquadMonster
 	int m_fInCombat;
 };
 
-//=========================================================
-// Controller bouncy ball attack
-//=========================================================
 class CControllerHeadBall : public CBaseMonster
 {
   public:
@@ -112,9 +106,6 @@ class CControllerHeadBall : public CBaseMonster
 	EHANDLE m_hOwner;
 };
 
-//=========================================================
-// Controller direct zap energy ball
-//=========================================================
 class CControllerZapBall : public CBaseMonster
 {
   public:
@@ -126,4 +117,4 @@ class CControllerZapBall : public CBaseMonster
 	EHANDLE m_hOwner;
 };
 
-#endif // MONSTERS_CONTROLLER_H
+#endif

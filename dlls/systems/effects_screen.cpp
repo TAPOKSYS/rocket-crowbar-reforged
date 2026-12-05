@@ -18,12 +18,11 @@
 #include "systems/effects_screen.h"
 #include "shake.h"
 
-// Screen shake definitions
 LINK_ENTITY_TO_CLASS( env_shake, CShake );
 
-#define SF_SHAKE_EVERYONE 0x0001 // Don't check radius
-#define SF_SHAKE_DISRUPT 0x0002  // Disrupt controls
-#define SF_SHAKE_INAIR 0x0004    // Shake players in air
+#define SF_SHAKE_EVERYONE 0x0001
+#define SF_SHAKE_DISRUPT 0x0002
+#define SF_SHAKE_INAIR 0x0004
 
 void CShake::Spawn( void )
 {
@@ -69,11 +68,10 @@ void CShake::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useTyp
 	UTIL_ScreenShake( pev->origin, Amplitude(), Frequency(), Duration(), Radius() );
 }
 
-// Screen fade definitions
 LINK_ENTITY_TO_CLASS( env_fade, CFade );
 
-#define SF_FADE_IN 0x0001       // Fade in, not out
-#define SF_FADE_MODULATE 0x0002 // Modulate, don't blend
+#define SF_FADE_IN 0x0001
+#define SF_FADE_MODULATE 0x0002
 #define SF_FADE_ONLYONE 0x0004
 
 void CFade::Spawn( void )
@@ -126,7 +124,6 @@ void CFade::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType
 	SUB_UseTargets( this, USE_TOGGLE, 0 );
 }
 
-// Message definitions
 LINK_ENTITY_TO_CLASS( env_message, CMessage );
 
 void CMessage::Spawn( void )
@@ -138,26 +135,25 @@ void CMessage::Spawn( void )
 
 	switch ( pev->impulse )
 	{
-	case 1: // Medium radius
+	case 1:
 		pev->speed = ATTN_STATIC;
 		break;
 
-	case 2: // Large radius
+	case 2:
 		pev->speed = ATTN_NORM;
 		break;
 
-	case 3: // EVERYWHERE
+	case 3:
 		pev->speed = ATTN_NONE;
 		break;
 
 	default:
-	case 0: // Small radius
+	case 0:
 		pev->speed = ATTN_IDLE;
 		break;
 	}
 	pev->impulse = 0;
 
-	// No volume, use normal
 	if ( pev->scale <= 0 )
 		pev->scale = 1.0;
 }

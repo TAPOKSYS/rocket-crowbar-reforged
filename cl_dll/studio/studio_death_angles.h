@@ -1,9 +1,8 @@
-/***
- *
- *	Studio Model Dead Player Angle Latching Interface
- *	Prevents dead player corpse models from rotating with view angles.
- *
- ****/
+
+
+
+
+
 
 #pragma once
 
@@ -22,4 +21,4 @@ void StudioLatchDeadPlayerAngles( int playerIndex, const float *angles );
 }
 #endif
 
-#endif // STUDIO_DEATH_ANGLES_H
+#endif

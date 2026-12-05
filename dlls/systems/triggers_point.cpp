@@ -8,9 +8,6 @@
 #include "systems/triggers_point.h"
 #include "systems/triggers_brush.h"
 
-//=========================================================
-// CAutoTrigger
-//=========================================================
 LINK_ENTITY_TO_CLASS( trigger_auto, CAutoTrigger );
 
 TYPEDESCRIPTION CAutoTrigger::m_SaveData[] =
@@ -69,9 +66,6 @@ void CAutoTrigger::Think( void )
 	}
 }
 
-//=========================================================
-// CTriggerRelay
-//=========================================================
 LINK_ENTITY_TO_CLASS( trigger_relay, CTriggerRelay );
 
 TYPEDESCRIPTION CTriggerRelay::m_SaveData[] =
@@ -115,9 +109,6 @@ void CTriggerRelay::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE
 		UTIL_Remove( this );
 }
 
-//=========================================================
-// CFireAndDie
-//=========================================================
 LINK_ENTITY_TO_CLASS( fireanddie, CFireAndDie );
 
 void CFireAndDie::Spawn( void )
@@ -136,9 +127,6 @@ void CFireAndDie::Think( void )
 	UTIL_Remove( this );
 }
 
-//=========================================================
-// CTriggerChangeTarget
-//=========================================================
 LINK_ENTITY_TO_CLASS( trigger_changetarget, CTriggerChangeTarget );
 
 TYPEDESCRIPTION CTriggerChangeTarget::m_SaveData[] =
@@ -178,9 +166,6 @@ void CTriggerChangeTarget::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, U
 	}
 }
 
-//=========================================================
-// CMultiManager
-//=========================================================
 LINK_ENTITY_TO_CLASS( multi_manager, CMultiManager );
 
 TYPEDESCRIPTION CMultiManager::m_SaveData[] =
@@ -320,9 +305,6 @@ void CMultiManager::ManagerReport( void )
 }
 #endif
 
-//=========================================================
-// CTriggerCamera
-//=========================================================
 LINK_ENTITY_TO_CLASS( trigger_camera, CTriggerCamera );
 
 TYPEDESCRIPTION CTriggerCamera::m_SaveData[] =
@@ -561,9 +543,6 @@ void CTriggerCamera::Move()
 	pev->velocity  = ( ( pev->movedir * pev->speed ) * fraction ) + ( pev->velocity * ( 1 - fraction ) );
 }
 
-//=========================================================
-// CRenderFxManager
-//=========================================================
 LINK_ENTITY_TO_CLASS( env_render, CRenderFxManager );
 
 void CRenderFxManager::Spawn( void )
@@ -598,9 +577,6 @@ void CRenderFxManager::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_T
 	}
 }
 
-//=========================================================
-// CTargetCDAudio
-//=========================================================
 LINK_ENTITY_TO_CLASS( target_cdaudio, CTargetCDAudio );
 
 void CTargetCDAudio::KeyValue( KeyValueData *pkvd )

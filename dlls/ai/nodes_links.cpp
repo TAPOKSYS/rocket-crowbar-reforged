@@ -12,9 +12,6 @@
  *   use or distribution of this code by or to any unlicensed person is illegal.
  *
  ****/
-//=========================================================
-// nodes_links.cpp - AI node graph link creation, validation, and hash indexing.
-//=========================================================
 
 #include "core/extdll.h"
 #include "core/util.h"
@@ -27,19 +24,6 @@
 
 extern DLL_GLOBAL edict_t *g_pBodyQueueHead;
 
-//=========================================================
-// CGraph - LinkEntForLink - sometimes the ent that blocks
-// a path is a usable door, in which case the monster just
-// needs to face the door and fire it. In other cases, the
-// monster needs to operate a button or lever to get the
-// door to open. This function will return a pointer to the
-// button if the monster needs to hit a button to open the
-// door, or returns a pointer to the door if the monster
-// need only use the door.
-//
-// pNode is the node the monster will be standing on when it
-// will need to stop and trigger the ent.
-//=========================================================
 entvars_t *CGraph ::LinkEntForLink( CLink *pLink, CNode *pNode )
 {
 	edict_t *pentSearch;
@@ -52,21 +36,21 @@ entvars_t *CGraph ::LinkEntForLink( CLink *pLink, CNode *pNode )
 	if ( !pevLinkEnt )
 		return NULL;
 
-	pentSearch = NULL; // start search at the top of the ent list.
+	pentSearch = NULL;
 
 	if ( FClassnameIs( pevLinkEnt, "func_door" ) || FClassnameIs( pevLinkEnt, "func_door_rotating" ) )
 	{
 		if ( ( pevLinkEnt->spawnflags & SF_DOOR_USE_ONLY ) )
-		{ // door is use only, so the door is all the monster has to worry about
+		{
 			return pevLinkEnt;
 		}
 
 		while ( 1 )
 		{
-			pentTrigger = FIND_ENTITY_BY_TARGET( pentSearch, STRING( pevLinkEnt->targetname ) ); // find the button or trigger
+			pentTrigger = FIND_ENTITY_BY_TARGET( pentSearch, STRING( pevLinkEnt->targetname ) );
 
 			if ( FNullEnt( pentTrigger ) )
-			{ // no trigger found
+			{
 				return pevLinkEnt;
 			}
 
@@ -74,13 +58,12 @@ entvars_t *CGraph ::LinkEntForLink( CLink *pLink, CNode *pNode )
 			pevTrigger = VARS( pentTrigger );
 
 			if ( FClassnameIs( pevTrigger, "func_button" ) || FClassnameIs( pevTrigger, "func_rot_button" ) )
-			{ // only buttons are handled right now.
+			{
 
-				// trace from the node to the trigger, make sure it's one we can see from the node.
 				UTIL_TraceLine( pNode->m_vecOrigin, VecBModelOrigin( pevTrigger ), ignore_monsters, g_pBodyQueueHead, &tr );
 
 				if ( VARS( tr.pHit ) == pevTrigger )
-				{ // good to go!
+				{
 					return VARS( tr.pHit );
 				}
 			}
@@ -93,18 +76,12 @@ entvars_t *CGraph ::LinkEntForLink( CLink *pLink, CNode *pNode )
 	}
 }
 
-//=========================================================
-// CGraph - HandleLinkEnt - a brush ent is between two
-// nodes that would otherwise be able to see each other.
-// Given the monster's capability, determine whether
-// or not the monster can go this way.
-//=========================================================
 int CGraph ::HandleLinkEnt( int iNode, entvars_t *pevLinkEnt, int afCapMask, NODEQUERY queryType )
 {
 	CBaseEntity *pDoor;
 
 	if ( !m_fGraphPresent || !m_fGraphPointersSet )
-	{ // protect us in the case that the node graph isn't available
+	{
 		ALERT( at_aiconsole, "Graph not ready!\n" );
 		return FALSE;
 	}
@@ -129,9 +106,8 @@ int CGraph ::HandleLinkEnt( int iNode, entvars_t *pevLinkEnt, int afCapMask, NOD
 		}
 	}
 
-	// func_door
 	if ( FClassnameIs( pevLinkEnt, "func_door" ) || FClassnameIs( pevLinkEnt, "func_door_rotating" ) )
-	{ // ent is a door.
+	{
 
 		pDoor = ( CBaseEntity::Instance( pevLinkEnt ) );
 		if ( !pDoor )
@@ -140,15 +116,14 @@ int CGraph ::HandleLinkEnt( int iNode, entvars_t *pevLinkEnt, int afCapMask, NOD
 		}
 
 		if ( ( pevLinkEnt->spawnflags & SF_DOOR_USE_ONLY ) )
-		{ // door is use only.
+		{
 
 			if ( ( afCapMask & bits_CAP_OPEN_DOORS ) )
-			{ // let monster right through if he can open doors
+			{
 				return TRUE;
 			}
 			else
 			{
-				// monster should try for it if the door is open and looks as if it will stay that way
 				if ( pDoor->GetToggleState() == TS_AT_TOP && ( pevLinkEnt->spawnflags & SF_DOOR_NO_AUTO_RETURN ) )
 				{
 					return TRUE;
@@ -158,9 +133,8 @@ int CGraph ::HandleLinkEnt( int iNode, entvars_t *pevLinkEnt, int afCapMask, NOD
 			}
 		}
 		else
-		{ // door must be opened with a button or trigger field.
+		{
 
-			// monster should try for it if the door is open and looks as if it will stay that way
 			if ( pDoor->GetToggleState() == TS_AT_TOP && ( pevLinkEnt->spawnflags & SF_DOOR_NO_AUTO_RETURN ) )
 			{
 				return TRUE;
@@ -174,7 +148,6 @@ int CGraph ::HandleLinkEnt( int iNode, entvars_t *pevLinkEnt, int afCapMask, NOD
 			return FALSE;
 		}
 	}
-	// func_breakable
 	else if ( FClassnameIs( pevLinkEnt, "func_breakable" ) && queryType == NODEGRAPH_STATIC )
 	{
 		return TRUE;
@@ -188,14 +161,6 @@ int CGraph ::HandleLinkEnt( int iNode, entvars_t *pevLinkEnt, int afCapMask, NOD
 	return FALSE;
 }
 
-//=========================================================
-// CGraph - LinkVisibleNodes - the first, most basic
-// function of node graph creation, this connects every
-// node to every other node that it can see. Expects a
-// pointer to an empty connection pool and a file pointer
-// to write progress to. Returns the total number of initial
-// links.
-//=========================================================
 int CGraph ::LinkVisibleNodes( CLink *pLinkPool, FILE *file, int *piBadNode )
 {
 	int i, j, z;
@@ -218,12 +183,12 @@ int CGraph ::LinkVisibleNodes( CLink *pLinkPool, FILE *file, int *piBadNode )
 		fprintf( file, "----------------------------------------------------------------------------\n" );
 	}
 
-	cTotalLinks      = 0; // start with no connections
+	cTotalLinks      = 0;
 	cMaxInitialLinks = 0;
 
 	for ( i = 0; i < m_cNodes; i++ )
 	{
-		cLinksThisNode = 0; // reset this count for each node.
+		cLinksThisNode = 0;
 
 		if ( file )
 		{
@@ -231,19 +196,18 @@ int CGraph ::LinkVisibleNodes( CLink *pLinkPool, FILE *file, int *piBadNode )
 		}
 
 		for ( z = 0; z < MAX_NODE_INITIAL_LINKS; z++ )
-		{                                               // clear out the important fields in the link pool for this node
-			pLinkPool[cTotalLinks + z].m_iSrcNode  = i; // so each link knows which node it originates from
+		{
+			pLinkPool[cTotalLinks + z].m_iSrcNode  = i;
 			pLinkPool[cTotalLinks + z].m_iDestNode = 0;
 			pLinkPool[cTotalLinks + z].m_pLinkEnt  = NULL;
 		}
 
 		m_pNodes[i].m_iFirstLink = cTotalLinks;
 
-		// now build a list of every other node that this node can see
 		for ( j = 0; j < m_cNodes; j++ )
 		{
 			if ( j == i )
-			{ // don't connect to self!
+			{
 				continue;
 			}
 
@@ -265,7 +229,7 @@ int CGraph ::LinkVisibleNodes( CLink *pLinkPool, FILE *file, int *piBadNode )
 				continue;
 
 			if ( tr.flFraction != 1.0 )
-			{ // trace hit a brush ent, trace backwards to make sure that this ent is the only thing in the way.
+			{
 
 				pTraceEnt = tr.pHit;
 
@@ -355,12 +319,6 @@ int CGraph ::LinkVisibleNodes( CLink *pLinkPool, FILE *file, int *piBadNode )
 	return cTotalLinks;
 }
 
-//=========================================================
-// CGraph - RejectInlineLinks - expects a pointer to a link
-// pool, and a pointer to and already-open file ( if you
-// want status reports written to disk ). RETURNS the number
-// of connections that were rejected
-//=========================================================
 int CGraph ::RejectInlineLinks( CLink *pLinkPool, FILE *file )
 {
 	int i, j, k;

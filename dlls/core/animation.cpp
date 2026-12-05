@@ -22,7 +22,6 @@ typedef int BOOL;
 #define TRUE 1
 #define FALSE 0
 
-// Internal animation definitions extracted from engine headers
 typedef int qboolean;
 typedef unsigned char byte;
 #include "../utils/common/mathlib.h"
@@ -196,12 +195,9 @@ void SequencePrecache( void *pmodel, const char *pSequenceName )
 
 		for ( int i = 0; i < pseqdesc->numevents; i++ )
 		{
-			// Don't send client-side events to the server AI
 			if ( pevent[i].event >= EVENT_CLIENT )
 				continue;
 
-			// Verify sound precache status before allocating string copy
-			// of it's name if it is.
 			if ( IsSoundEvent( pevent[i].event ) )
 			{
 				if ( !strlen( pevent[i].options ) )
@@ -293,7 +289,6 @@ int GetAnimationEvent( void *pmodel, entvars_t *pev, MonsterEvent_t *pMonsterEve
 
 	for ( ; index < pseqdesc->numevents; index++ )
 	{
-		// Don't send client-side events to the server AI
 		if ( pevent[index].event >= EVENT_CLIENT )
 			continue;
 
@@ -319,7 +314,6 @@ float SetController( void *pmodel, entvars_t *pev, int iController, float flValu
 
 	mstudiobonecontroller_t *pbonecontroller = (mstudiobonecontroller_t *)( (byte *)pstudiohdr + pstudiohdr->bonecontrollerindex );
 
-	// find first controller that matches the index
 	for ( i = 0; i < pstudiohdr->numbonecontrollers; i++, pbonecontroller++ )
 	{
 		if ( pbonecontroller->index == iController )
@@ -328,15 +322,12 @@ float SetController( void *pmodel, entvars_t *pev, int iController, float flValu
 	if ( i >= pstudiohdr->numbonecontrollers )
 		return flValue;
 
-	// wrap 0..360 if it's a rotational controller
 
 	if ( pbonecontroller->type & ( STUDIO_XR | STUDIO_YR | STUDIO_ZR ) )
 	{
-		// Invert value if controller bounds are reversed
 		if ( pbonecontroller->end < pbonecontroller->start )
 			flValue = -flValue;
 
-		// does the controller not wrap?
 		if ( pbonecontroller->start + 359.0 >= pbonecontroller->end )
 		{
 			if ( flValue > ( ( pbonecontroller->start + pbonecontroller->end ) / 2.0 ) + 180 )
@@ -381,11 +372,9 @@ float SetBlending( void *pmodel, entvars_t *pev, int iBlender, float flValue )
 
 	if ( pseqdesc->blendtype[iBlender] & ( STUDIO_XR | STUDIO_YR | STUDIO_ZR ) )
 	{
-		// Invert value if controller bounds are reversed
 		if ( pseqdesc->blendend[iBlender] < pseqdesc->blendstart[iBlender] )
 			flValue = -flValue;
 
-		// does the controller not wrap?
 		if ( pseqdesc->blendstart[iBlender] + 359.0 >= pseqdesc->blendend[iBlender] )
 		{
 			if ( flValue > ( ( pseqdesc->blendstart[iBlender] + pseqdesc->blendend[iBlender] ) / 2.0 ) + 180 )
@@ -418,7 +407,6 @@ int FindTransition( void *pmodel, int iEndingAnim, int iGoalAnim, int *piDir )
 	mstudioseqdesc_t *pseqdesc;
 	pseqdesc = (mstudioseqdesc_t *)( (byte *)pstudiohdr + pstudiohdr->seqindex );
 
-	// bail if we're going to or from a node 0
 	if ( pseqdesc[iEndingAnim].entrynode == 0 || pseqdesc[iGoalAnim].entrynode == 0 )
 	{
 		return iGoalAnim;
@@ -426,7 +414,6 @@ int FindTransition( void *pmodel, int iEndingAnim, int iGoalAnim, int *piDir )
 
 	int iEndNode;
 
-	// ALERT( at_console, "from %d to %d: ", pEndNode->iEndNode, pGoalNode->iStartNode );
 
 	if ( *piDir > 0 )
 	{
@@ -452,7 +439,6 @@ int FindTransition( void *pmodel, int iEndingAnim, int iGoalAnim, int *piDir )
 
 	int i;
 
-	// look for someone going
 	for ( i = 0; i < pstudiohdr->numseq; i++ )
 	{
 		if ( pseqdesc[i].entrynode == iEndNode && pseqdesc[i].exitnode == iInternNode )

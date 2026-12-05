@@ -14,9 +14,6 @@
  ****/
 #if !defined( OEM_BUILD ) && !defined( HLDEMO_BUILD )
 
-//=========================================================
-// icthyosaur - evin, satan fish monster
-//=========================================================
 
 #include "core/extdll.h"
 #include "core/util.h"
@@ -123,9 +120,6 @@ void CIchthyosaur ::PainSound( void )
 	EMIT_ICKY_SOUND( CHAN_VOICE, pPainSounds );
 }
 
-//=========================================================
-// monster-specific tasks and states
-//=========================================================
 enum
 {
 	TASK_ICHTHYOSAUR_CIRCLE_ENEMY = LAST_COMMON_TASK + 1,
@@ -133,9 +127,6 @@ enum
 	TASK_ICHTHYOSAUR_FLOAT,
 };
 
-//=========================================================
-// AI Schedules Specific to this monster
-//=========================================================
 
 static Task_t tlSwimAround[] =
     {
@@ -217,18 +208,11 @@ DEFINE_CUSTOM_SCHEDULES( CIchthyosaur ){
 };
 IMPLEMENT_CUSTOM_SCHEDULES( CIchthyosaur, CFlyingMonster );
 
-//=========================================================
-// Classify - indicates this monster's place in the
-// relationship table.
-//=========================================================
 int CIchthyosaur ::Classify( void )
 {
 	return CLASS_ALIEN_MONSTER;
 }
 
-//=========================================================
-// CheckMeleeAttack1
-//=========================================================
 BOOL CIchthyosaur ::CheckMeleeAttack1( float flDot, float flDist )
 {
 	if ( flDot >= 0.7 && m_flEnemyTouched > gpGlobals->time - 0.2 )
@@ -240,7 +224,6 @@ BOOL CIchthyosaur ::CheckMeleeAttack1( float flDot, float flDist )
 
 void CIchthyosaur::BiteTouch( CBaseEntity *pOther )
 {
-	// bite if we hit who we want to eat
 	if ( pOther == m_hEnemy )
 	{
 		m_flEnemyTouched = gpGlobals->time;
@@ -263,10 +246,6 @@ void CIchthyosaur::CombatUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE
 	}
 }
 
-//=========================================================
-// CheckRangeAttack1  - swim in for a chomp
-//
-//=========================================================
 BOOL CIchthyosaur ::CheckRangeAttack1( float flDot, float flDist )
 {
 	if ( flDot > -0.7 && ( m_bOnAttack || ( flDist <= 192 && m_idealDist <= 192 ) ) )
@@ -277,18 +256,11 @@ BOOL CIchthyosaur ::CheckRangeAttack1( float flDot, float flDist )
 	return FALSE;
 }
 
-//=========================================================
-// SetYawSpeed - allows each sequence to have a different
-// turn rate associated with it.
-//=========================================================
 void CIchthyosaur ::SetYawSpeed( void )
 {
 	pev->yaw_speed = 100;
 }
 
-//=========================================================
-// Killed - overrides CFlyingMonster.
-//
 void CIchthyosaur ::Killed( entvars_t *pevAttacker, int iGib )
 {
 	CBaseMonster::Killed( pevAttacker, iGib );
@@ -297,20 +269,15 @@ void CIchthyosaur ::Killed( entvars_t *pevAttacker, int iGib )
 
 void CIchthyosaur::BecomeDead( void )
 {
-	pev->takedamage = DAMAGE_YES; // don't let autoaim aim at corpses.
+	pev->takedamage = DAMAGE_YES;
 
-	// give the corpse half of the monster's original maximum health.
 	pev->health     = pev->max_health / 2;
-	pev->max_health = 5; // max_health now becomes a counter for how many blood decals the corpse can place.
+	pev->max_health = 5;
 }
 
 #define ICHTHYOSAUR_AE_SHAKE_RIGHT 1
 #define ICHTHYOSAUR_AE_SHAKE_LEFT 2
 
-//=========================================================
-// HandleAnimEvent - catches the monster-specific messages
-// that occur when tagged animation frames are played.
-//=========================================================
 void CIchthyosaur ::HandleAnimEvent( MonsterEvent_t *pEvent )
 {
 	int bDidAttack = FALSE;
@@ -362,9 +329,6 @@ void CIchthyosaur ::HandleAnimEvent( MonsterEvent_t *pEvent )
 	}
 }
 
-//=========================================================
-// Spawn
-//=========================================================
 void CIchthyosaur ::Spawn()
 {
 	Precache();
@@ -381,7 +345,7 @@ void CIchthyosaur ::Spawn()
 	m_MonsterState  = MONSTERSTATE_NONE;
 	SetBits( pev->flags, FL_SWIM );
 	SetFlyingSpeed( ICHTHYOSAUR_SPEED );
-	SetFlyingMomentum( 2.5 ); // Set momentum constant
+	SetFlyingMomentum( 2.5 );
 
 	m_afCapability = bits_CAP_RANGE_ATTACK1 | bits_CAP_SWIM;
 
@@ -401,9 +365,6 @@ void CIchthyosaur ::Spawn()
 	m_SaveVelocity = pev->velocity;
 }
 
-//=========================================================
-// Precache - precaches all resources this monster needs
-//=========================================================
 void CIchthyosaur ::Precache()
 {
 	PRECACHE_MODEL( "models/icky.mdl" );
@@ -416,12 +377,8 @@ void CIchthyosaur ::Precache()
 	PRECACHE_SOUND_ARRAY( pPainSounds );
 }
 
-//=========================================================
-// GetSchedule
-//=========================================================
 Schedule_t *CIchthyosaur::GetSchedule()
 {
-	// ALERT( at_console, "GetSchedule( )\n" );
 	switch ( m_MonsterState )
 	{
 	case MONSTERSTATE_IDLE:
@@ -434,12 +391,10 @@ Schedule_t *CIchthyosaur::GetSchedule()
 
 	case MONSTERSTATE_COMBAT:
 		m_flMaxSpeed = 400;
-		// eat them
 		if ( HasConditions( bits_COND_CAN_MELEE_ATTACK1 ) )
 		{
 			return GetScheduleOfType( SCHED_MELEE_ATTACK1 );
 		}
-		// chase them down and eat them
 		if ( HasConditions( bits_COND_CAN_RANGE_ATTACK1 ) )
 		{
 			return GetScheduleOfType( SCHED_CHASE_ENEMY );
@@ -459,11 +414,8 @@ Schedule_t *CIchthyosaur::GetSchedule()
 	return CFlyingMonster ::GetSchedule();
 }
 
-//=========================================================
-//=========================================================
 Schedule_t *CIchthyosaur ::GetScheduleOfType( int Type )
 {
-	// ALERT( at_console, "GetScheduleOfType( %d ) %d\n", Type, m_bOnAttack );
 	switch ( Type )
 	{
 	case SCHED_IDLE_WALK:
@@ -481,11 +433,6 @@ Schedule_t *CIchthyosaur ::GetScheduleOfType( int Type )
 	return CBaseMonster ::GetScheduleOfType( Type );
 }
 
-//=========================================================
-// Start task - selects the correct activity and performs
-// any necessary calculations to start the next task on the
-// schedule.
-//=========================================================
 void CIchthyosaur::StartTask( Task_t *pTask )
 {
 	switch ( pTask->iTask )
@@ -539,7 +486,6 @@ void CIchthyosaur ::RunTask( Task_t *pTask )
 
 			Vector vecPos = vecFrom + vecDelta * m_idealDist + vecSwim * 32;
 
-			// ALERT( at_console, "vecPos %.0f %.0f %.0f\n", vecPos.x, vecPos.y, vecPos.z );
 
 			TraceResult tr;
 
@@ -550,7 +496,6 @@ void CIchthyosaur ::RunTask( Task_t *pTask )
 
 			m_SaveVelocity = m_SaveVelocity * 0.8 + 0.2 * ( vecPos - pev->origin ).Normalize() * m_flightSpeed;
 
-			// ALERT( at_console, "m_SaveVelocity %.2f %.2f %.2f\n", m_SaveVelocity.x, m_SaveVelocity.y, m_SaveVelocity.z );
 
 			if ( HasConditions( bits_COND_ENEMY_FACING_ME ) && m_hEnemy->FVisible( this ) )
 			{
@@ -586,7 +531,6 @@ void CIchthyosaur ::RunTask( Task_t *pTask )
 					m_flightSpeed += 4;
 				}
 			}
-			// ALERT( at_console, "%.0f\n", m_idealDist );
 		}
 		else
 		{
@@ -595,7 +539,6 @@ void CIchthyosaur ::RunTask( Task_t *pTask )
 
 		if ( m_flNextAlert < gpGlobals->time )
 		{
-			// ALERT( at_console, "AlertSound()\n");
 			AlertSound();
 			m_flNextAlert = gpGlobals->time + RANDOM_FLOAT( 3, 5 );
 		}
@@ -627,7 +570,6 @@ void CIchthyosaur ::RunTask( Task_t *pTask )
 		{
 			pev->velocity.z -= 8;
 		}
-		// ALERT( at_console, "%f\n", pev->velocity.z );
 		break;
 
 	default:
@@ -650,7 +592,6 @@ float CIchthyosaur::VectorToPitch( const Vector &vec )
 	return pitch;
 }
 
-//=========================================================
 void CIchthyosaur::Move( float flInterval )
 {
 	CFlyingMonster::Move( flInterval );
@@ -706,7 +647,6 @@ float CIchthyosaur ::ChangePitch( int pitchSpeed )
 		float delta       = gpGlobals->time - m_flLastPitchTime;
 		m_flLastPitchTime = gpGlobals->time;
 
-		// Clamp delta like the engine does with frametime
 		if ( delta > 0.25f )
 			delta = 0.25f;
 
@@ -739,7 +679,6 @@ float CIchthyosaur::ChangeYaw( int yawSpeed )
 		float delta      = gpGlobals->time - m_flLastZYawTime;
 		m_flLastZYawTime = gpGlobals->time;
 
-		// Clamp delta like the engine does with frametime
 		if ( delta > 0.25f )
 			delta = 0.25f;
 
@@ -751,7 +690,7 @@ float CIchthyosaur::ChangeYaw( int yawSpeed )
 
 Activity CIchthyosaur::GetStoppedActivity( void )
 {
-	if ( pev->movetype != MOVETYPE_FLY ) // Ground idle activity fallback
+	if ( pev->movetype != MOVETYPE_FLY )
 		return ACT_IDLE;
 	return ACT_WALK;
 }
@@ -771,7 +710,6 @@ void CIchthyosaur::MonsterThink( void )
 		{
 			Swim();
 
-			// blink the eye
 			if ( m_flBlink < gpGlobals->time )
 			{
 				pev->skin = EYE_CLOSED;
@@ -827,7 +765,6 @@ void CIchthyosaur::Swim()
 			SetActivity( ACT_WALK );
 		if ( m_IdealActivity == ACT_WALK )
 			pev->framerate = m_flightSpeed / 150.0;
-		// ALERT( at_console, "walk %.2f\n", pev->framerate );
 	}
 	else
 	{
@@ -835,19 +772,17 @@ void CIchthyosaur::Swim()
 			SetActivity( ACT_RUN );
 		if ( m_IdealActivity == ACT_RUN )
 			pev->framerate = m_flightSpeed / 150.0;
-		// ALERT( at_console, "run  %.2f\n", pev->framerate );
 	}
 
-/*
-	if (!m_pBeam)
-	{
-	    m_pBeam = CBeam::BeamCreate( "sprites/laserbeam.spr", 80 );
-	    m_pBeam->PointEntInit( pev->origin + m_SaveVelocity, entindex( ) );
-	    m_pBeam->SetEndAttachment( 1 );
-	    m_pBeam->SetColor( 255, 180, 96 );
-	    m_pBeam->SetBrightness( 192 );
-	}
-*/
+
+
+
+
+
+
+
+
+
 #define PROBE_LENGTH 150
 	Angles   = UTIL_VecToAngles( m_SaveVelocity );
 	Angles.x = -Angles.x;
@@ -865,7 +800,6 @@ void CIchthyosaur::Swim()
 
 	Angles = Vector( -pev->angles.x, pev->angles.y, pev->angles.z );
 	UTIL_MakeVectorsPrivate( Angles, Forward, Right, Up );
-	// ALERT( at_console, "%f : %f\n", Angles.x, Forward.z );
 
 	float flDot = DotProduct( Forward, m_SaveVelocity );
 	if ( flDot > 0.5 )
@@ -875,21 +809,15 @@ void CIchthyosaur::Swim()
 	else
 		pev->velocity = m_SaveVelocity = m_SaveVelocity * 80;
 
-	// ALERT( at_console, "%.0f %.0f\n", m_flightSpeed, pev->velocity.Length() );
 
-	// ALERT( at_console, "Steer %f %f %f\n", SteeringVector.x, SteeringVector.y, SteeringVector.z );
 
-	/*
-	    m_pBeam->SetStartPos( pev->origin + pev->velocity );
-	    m_pBeam->RelinkBeam( );
-	*/
 
-	// ALERT( at_console, "speed %f\n", m_flightSpeed );
+
+
+
 
 	Angles = UTIL_VecToAngles( m_SaveVelocity );
 
-	// Smooth Pitch
-	//
 	if ( Angles.x > 180 )
 		Angles.x = Angles.x - 360;
 	pev->angles.x = UTIL_Approach( Angles.x, pev->angles.x, 50 * 0.1 );
@@ -898,10 +826,7 @@ void CIchthyosaur::Swim()
 	if ( pev->angles.x > 80 )
 		pev->angles.x = 80;
 
-	// Smooth Yaw and generate Roll
-	//
 	float turn = 360;
-	// ALERT( at_console, "Y %.0f %.0f\n", Angles.y, pev->angles.y );
 
 	if ( fabs( Angles.y - pev->angles.y ) < fabs( turn ) )
 	{
@@ -918,7 +843,6 @@ void CIchthyosaur::Swim()
 
 	float speed = m_flightSpeed * 0.1;
 
-	// ALERT( at_console, "speed %.0f %f\n", turn, speed );
 	if ( fabs( turn ) > speed )
 	{
 		if ( turn < 0.0 )
@@ -938,12 +862,9 @@ void CIchthyosaur::Swim()
 
 	yaw_adj = yaw_adj * 0.8 + turn;
 
-	// ALERT( at_console, "yaw %f : %f\n", turn, yaw_adj );
 
 	SetBoneController( 0, -yaw_adj / 4.0 );
 
-	// Roll Smoothing
-	//
 	turn = 360;
 	if ( fabs( Angles.z - pev->angles.z ) < fabs( turn ) )
 	{
@@ -980,12 +901,11 @@ void CIchthyosaur::Swim()
 
 	UTIL_MakeVectorsPrivate( Vector( -Angles.x, Angles.y, Angles.z ), Forward, Right, Up );
 
-	// UTIL_MoveToOrigin ( ENT(pev), pev->origin + Forward * speed, speed, MOVE_STRAFE );
 }
 
 Vector CIchthyosaur::DoProbe( const Vector &Probe )
 {
-	Vector WallNormal = Vector( 0, 0, -1 ); // WATER normal is Straight Down for fish.
+	Vector WallNormal = Vector( 0, 0, -1 );
 	float frac;
 	BOOL bBumpedSomething = ProbeZ( pev->origin, Probe, &frac );
 

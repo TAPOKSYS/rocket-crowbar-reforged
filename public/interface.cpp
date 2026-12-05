@@ -4,38 +4,25 @@
 #include "interface.h"
 
 #if !defined( _WIN32 )
-// Linux doesn't have this function so this emulates its functionality
-//
-//
 void *GetModuleHandle( const char *name )
 {
 	void *handle;
 
 	if ( name == NULL )
 	{
-		// hmm, how can this be handled under linux....
-		// is it even needed?
 		return NULL;
 	}
 
 	if ( ( handle = dlopen( name, RTLD_NOW ) ) == NULL )
 	{
-		// printf("Error:%s\n",dlerror());
-		//  couldn't open this file
 		return NULL;
 	}
 
-	// read "man dlopen" for details
-	// in short dlopen() inc a ref count
-	// so dec the ref count by performing the close
 	dlclose( handle );
 	return handle;
 }
 #endif
 
-// ------------------------------------------------------------------------------------ //
-// InterfaceReg.
-// ------------------------------------------------------------------------------------ //
 InterfaceReg *InterfaceReg::s_pInterfaceRegs = NULL;
 
 InterfaceReg::InterfaceReg( InstantiateInterfaceFn fn, const char *pName )
@@ -46,9 +33,6 @@ InterfaceReg::InterfaceReg( InstantiateInterfaceFn fn, const char *pName )
 	s_pInterfaceRegs = this;
 }
 
-// ------------------------------------------------------------------------------------ //
-// CreateInterface.
-// ------------------------------------------------------------------------------------ //
 EXPORT_FUNCTION void *CreateInterface( const char *pName, int *pReturnCode )
 {
 	InterfaceReg *pCur;
@@ -72,7 +56,6 @@ EXPORT_FUNCTION void *CreateInterface( const char *pName, int *pReturnCode )
 	return NULL;
 }
 
-// BEN-NOTE: unifying this on all platforms
 #if 0
 #ifdef LINUX
 static IBaseInterface *CreateInterfaceLocal( const char *pName, int *pReturnCode )
@@ -97,31 +80,19 @@ static IBaseInterface *CreateInterfaceLocal( const char *pName, int *pReturnCode
 	}
 	return NULL;	
 }
-#endif // LINUX
-#endif // 0
+#endif
+#endif
 
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #include "windows.h"
 #endif
 
-//-----------------------------------------------------------------------------
-// Purpose: returns a pointer to a function, given a module
-// Input  : pModuleName - module name
-//			*pName - proc name
-//-----------------------------------------------------------------------------
-// static hlds_run wants to use this function
 static void *Sys_GetProcAddress( const char *pModuleName, const char *pName )
 {
 	return GetProcAddress( GetModuleHandle( pModuleName ), pName );
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: returns a pointer to a function, given a module
-// Input  : pModuleName - module name
-//			*pName - proc name
-//-----------------------------------------------------------------------------
-// hlds_run wants to use this function
 void *Sys_GetProcAddress( void *pModuleHandle, const char *pName )
 {
 #if defined( _WIN32 )
@@ -131,11 +102,6 @@ void *Sys_GetProcAddress( void *pModuleHandle, const char *pName )
 #endif
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Loads a DLL/component from disk and returns a handle to it
-// Input  : *pModuleName - filename of the component
-// Output : opaque handle to the module (hides system dependency)
-//-----------------------------------------------------------------------------
 CSysModule *Sys_LoadModule( const char *pModuleName )
 {
 #if defined( _WIN32 )
@@ -184,11 +150,6 @@ CSysModule *Sys_LoadModule( const char *pModuleName )
 	return reinterpret_cast< CSysModule * >( hDLL );
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Unloads a DLL/component from
-// Input  : *pModuleName - filename of the component
-// Output : opaque handle to the module (hides system dependency)
-//-----------------------------------------------------------------------------
 void Sys_UnloadModule( CSysModule *pModule )
 {
 	if ( !pModule )
@@ -202,12 +163,6 @@ void Sys_UnloadModule( CSysModule *pModule )
 #endif
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: returns a pointer to a function, given a module
-// Input  : module - windows HMODULE from Sys_LoadModule()
-//			*pName - proc name
-// Output : factory for this module
-//-----------------------------------------------------------------------------
 CreateInterfaceFn Sys_GetFactory( CSysModule *pModule )
 {
 	if ( !pModule )
@@ -217,49 +172,24 @@ CreateInterfaceFn Sys_GetFactory( CSysModule *pModule )
 #if defined( _WIN32 )
 	return reinterpret_cast< CreateInterfaceFn >( GetProcAddress( hDLL, CREATEINTERFACE_PROCNAME ) );
 #else
-	// Linux gives this error:
-	//../public/interface.cpp: In function `IBaseInterface *(*Sys_GetFactory
-	//(CSysModule *)) (const char *, int *)':
-	//../public/interface.cpp:154: ISO C++ forbids casting between
-	// pointer-to-function and pointer-to-object
-	//
-	// so lets get around it :)
 	return (CreateInterfaceFn)( GetProcAddress( hDLL, CREATEINTERFACE_PROCNAME ) );
 #endif
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: returns the instance of this module
-// Output : interface_instance_t
-//-----------------------------------------------------------------------------
 CreateInterfaceFn Sys_GetFactoryThis( void )
 {
-	// BEN-NOTE: unifying this on all platforms
-// #ifdef LINUX
 #if 0
 	return CreateInterfaceLocal;
 #else
 	return CreateInterface;
-#endif // LINUX
+#endif
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: returns the instance of the named module
-// Input  : *pModuleName - name of the module
-// Output : interface_instance_t - instance of that module
-//-----------------------------------------------------------------------------
 CreateInterfaceFn Sys_GetFactory( const char *pModuleName )
 {
 #if defined( _WIN32 )
 	return static_cast< CreateInterfaceFn >( Sys_GetProcAddress( pModuleName, CREATEINTERFACE_PROCNAME ) );
 #else
-	// Linux gives this error:
-	//../public/interface.cpp: In function `IBaseInterface *(*Sys_GetFactory
-	//(const char *)) (const char *, int *)':
-	//../public/interface.cpp:186: invalid static_cast from type `void *' to
-	// type `IBaseInterface *(*) (const char *, int *)'
-	//
-	// so lets use the old style cast.
 	return (CreateInterfaceFn)( Sys_GetProcAddress( pModuleName, CREATEINTERFACE_PROCNAME ) );
 #endif
 }

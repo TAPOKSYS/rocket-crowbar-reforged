@@ -1,9 +1,6 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
 #ifdef UNFINISHED
 
-// mhook.cpp - functions for list of hooked events (class MHookList)
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -36,26 +33,21 @@
  *
  */
 
-#include <errno.h>		// strerror, etc
+#include <errno.h>
 
-#include <extdll.h>		// always
+#include <extdll.h>
 
-#include "mhook.h"		// me
-#include "mplugin.h"	// class MPlugin, etc
-#include "mqueue.h"		// class MFuncQueue, etc
-#include "metamod.h"	// global Plugins, etc
-#include "log_meta.h"	// META_ERROR, etc
-#include "osdep.h"		// MUTEX_INIT, etc
-#include "types_meta.h"	// mBOOL
+#include "mhook.h"
+#include "mplugin.h"
+#include "mqueue.h"
+#include "metamod.h"
+#include "log_meta.h"
+#include "osdep.h"
+#include "types_meta.h"
 
 
-///// class MHook:
 
-// Note: values are assigned with member initialization lists rather than
-// using assignment statements, to satisfy -Weffc++, and as described in
-// O'Reilly "C++: The Core Language" page 109.
 
-// Constructor, generic
 MHook::MHook(void)
 	: index(-1), type(H_NONE), plid(NULL), pl_index(0), pfnHandle(NULL),
 	  event(EV_NONE), match(NULL)
@@ -63,7 +55,6 @@ MHook::MHook(void)
 	return;
 }
 
-// Constructor for Game Event
 MHook::MHook(int idx, plid_t pid, game_event_t evt, event_func_t pfn)
 	: index(idx), type(H_EVENT), plid(pid), pl_index(0), pfnHandle(pfn),
 	  event(evt), match(NULL)
@@ -75,7 +66,6 @@ MHook::MHook(int idx, plid_t pid, game_event_t evt, event_func_t pfn)
 	return;
 }
 
-// Constructor for Log matches
 MHook::MHook(int idx, plid_t pid, hook_t tp, const char *cp, logmatch_func_t pfn)
 	: index(idx), type(tp), plid(pid), pl_index(0), pfnHandle(pfn),
 	  event(EV_NONE), match(cp)
@@ -87,23 +77,12 @@ MHook::MHook(int idx, plid_t pid, hook_t tp, const char *cp, logmatch_func_t pfn
 	return;
 }
 
-// Call the hook directly.  This should be done only from the main
-// thread.
-//
-// meta_errno values:
-//  - ME_BADREQ		missing necessary info
-//  - ME_NOTFOUND	couldn't find plugin for this hook ?
-//  - ME_SKIPPED	plugin isn't running (paused, etc)
-//  - ME_ARGUMENT	unrecognized hook type
 mBOOL MHook::call(event_args_t *args, const char *logline) {
 	MPlugin *plug;
-	// missing necessary data
 	if(type==H_NONE || !pfnHandle)
 		RETURN_ERRNO(mFALSE, ME_BADREQ);
-	// no event for event hook
 	if(type==H_EVENT && event==EV_NONE)
 		RETURN_ERRNO(mFALSE, ME_BADREQ);
-	// no match string for logline hook
 	if(type!=H_EVENT && !match)
 		RETURN_ERRNO(mFALSE, ME_BADREQ);
 
@@ -112,7 +91,6 @@ mBOOL MHook::call(event_args_t *args, const char *logline) {
 		RETURN_ERRNO(mFALSE, ME_NOTFOUND);
 	}
 
-	// Skip any paused plugins, for instance...
 	if(plug->status!=PL_RUNNING)
 		RETURN_ERRNO(mFALSE, ME_SKIPPED);
 
@@ -142,12 +120,6 @@ mBOOL MHook::call(event_args_t *args, const char *logline) {
 	return(mTRUE);
 }
 
-// Place function in the queue, to be subsequently called by the main
-// thread.  This should be done only from the log parsing thread.
-//
-// meta_errno values:
-//  - ME_ARGUMENT	null queue, event args, or logline
-//  - ME_NOMEM		malloc failed for new entry to queue
 mBOOL MHook::enqueue(MFuncQueue *mfq, event_args_t *args, const char *logline) {
 	func_item_t *fp;
 
@@ -167,25 +139,15 @@ mBOOL MHook::enqueue(MFuncQueue *mfq, event_args_t *args, const char *logline) {
 }
 
 
-///// class MHookList:
 
-// Constructor
 MHookList::MHookList(void)
 	: size(MAX_HOOKS), endlist(0), mx_hlist()
 {
-	// initialize array
 	memset(hlist, 0, sizeof(hlist));
 	endlist=0;
 	MUTEX_INIT(&mx_hlist);
 }
 
-// Add a GameEvent hook to the list.
-// Returns index of hook (hookid); zero on failure.
-// meta_errno values:
-//  - ME_ARGUMENT		null plid or pfn
-//  - ME_BADREQ			no event specified
-//  - ME_MAXREACHED		reached max hooks
-//  - ME_NOMEM			couldn't malloc to create MHook entry
 int MHookList::add(plid_t plid, game_event_t event, event_func_t pfnHandle)
 {
 	int i;
@@ -195,7 +157,6 @@ int MHookList::add(plid_t plid, game_event_t event, event_func_t pfnHandle)
 	if(event == EV_NONE)
 		RETURN_ERRNO(0, ME_BADREQ);
 
-	// any open slots?
 	if(endlist==size) {
 		plugin_info_t *plinfo;
 		plinfo=(plugin_info_t *) plid;
@@ -203,9 +164,6 @@ int MHookList::add(plid_t plid, game_event_t event, event_func_t pfnHandle)
 		RETURN_ERRNO(0, ME_MAXREACHED);
 	}
 
-	// Find either:
-	//  - a slot in the list that's not being used (malloc'd)
-	//  - the end of the list
 	for(i=0; hlist[i]; i++);
 	if(i==endlist)
 		endlist++;
@@ -214,7 +172,6 @@ int MHookList::add(plid_t plid, game_event_t event, event_func_t pfnHandle)
 	hlist[i] = new MHook(i+1, plid, event, pfnHandle);
 	MXunlock();
 
-	// malloc failed?
 	if(!hlist[i]) {
 		plugin_info_t *plinfo;
 		plinfo=(plugin_info_t *) plid;
@@ -225,14 +182,6 @@ int MHookList::add(plid_t plid, game_event_t event, event_func_t pfnHandle)
 	return(i);
 }
 
-// Add a LogEvent hook (trigger, string, or regex) to the list.
-// Returns index of hook (hookid); zero on failure.
-// meta_errno values:
-//  - ME_ARGUMENT		null plid, match string, or pfn
-//  - ME_BADREQ			hook type is none or event (should be trigger, string, 
-//  					or regex)
-//  - ME_MAXREACHED		reached max hooks
-//  - ME_NOMEM			couldn't malloc to create MHook entry
 int MHookList::add(plid_t plid, hook_t type, const char *match, 
 		logmatch_func_t pfnHandle)
 {
@@ -243,7 +192,6 @@ int MHookList::add(plid_t plid, hook_t type, const char *match,
 	if(type == H_NONE || type == H_EVENT)
 		RETURN_ERRNO(0, ME_BADREQ);
 
-	// any open slots?
 	if(endlist==size) {
 		plugin_info_t *plinfo;
 		plinfo=(plugin_info_t *) plid;
@@ -251,9 +199,6 @@ int MHookList::add(plid_t plid, hook_t type, const char *match,
 		RETURN_ERRNO(0, ME_MAXREACHED);
 	}
 
-	// Find either:
-	//  - a slot in the list that's not being used (malloc'd)
-	//  - the end of the list
 	for(i=0; hlist[i]; i++);
 	if(i==endlist)
 		endlist++;
@@ -262,7 +207,6 @@ int MHookList::add(plid_t plid, hook_t type, const char *match,
 	hlist[i] = new MHook(i+1, plid, type, match, pfnHandle);
 	MXunlock();
 
-	// malloc failed?
 	if(!hlist[i]) {
 		plugin_info_t *plinfo;
 		plinfo=(plugin_info_t *) plid;
@@ -273,11 +217,6 @@ int MHookList::add(plid_t plid, hook_t type, const char *match,
 	return(i);
 }
 
-// Remove hook at the given index in list.
-//
-// meta_errno values:
-//  - ME_NOTFOUND	no hook at that index
-//  - ME_BADREQ		plugin trying to remove another plugin's hook?
 mBOOL MHookList::remove(plid_t plid, int hindex) {
 	int i=hindex;
 	if(!hlist[i])
@@ -292,7 +231,6 @@ mBOOL MHookList::remove(plid_t plid, int hindex) {
 	return(mTRUE);
 }
 
-// Remove any hooks for the specified plugin.
 int MHookList::remove_all(plid_t plid) {
 	int i;
 	int count=0;
@@ -309,13 +247,6 @@ int MHookList::remove_all(plid_t plid) {
 	return(count);
 }
 
-// Call a hook directly.  This should only be done from the main thread,
-// and then only for pre-determined-event hooks.  Note logline is allowed
-// to be empty, as some events aren't logmsg-detected.
-//
-// meta_errno values:
-//  - ME_ARGUMENT	null args
-//  - ME_BADREQ		args doesn't correspond to an Event hook
 mBOOL MHookList::call(event_args_t *evargs, const char *logline) 
 {
 	int i;
@@ -334,12 +265,6 @@ mBOOL MHookList::call(event_args_t *evargs, const char *logline)
 	return(mTRUE);
 }
 
-// Find any matching hooks, and place them in the queue, to be subsequently
-// called by the main thread.  This should be done only from the log
-// parsing thread.
-// meta_errno values:
-//  - ME_ARGUMENT	null args
-//  - ME_BADREQ		invalid hook type
 mBOOL MHookList::enqueue(MFuncQueue *mfq, hook_t htype, event_args_t *evargs,
 		const char *logline) 
 {
@@ -385,7 +310,6 @@ mBOOL MHookList::enqueue(MFuncQueue *mfq, hook_t htype, event_args_t *evargs,
 		RETURN_ERRNO(mFALSE, ret);
 }
 
-// Return a string corresponding to the hook type.
 char *MHookList::str_htype(hook_t htype) {
 	switch(htype) {
 		case H_NONE:	return("NONE");
@@ -397,4 +321,4 @@ char *MHookList::str_htype(hook_t htype) {
 	}
 }
 
-#endif /* UNFINISHED */
+#endif

@@ -12,17 +12,13 @@
  *   without written permission from Valve LLC.
  *
  ****/
-// pm_math.c -- math primitives
 
 #include "mathlib.h"
 #include "const.h"
 #include <math.h>
 
-// up / down
 #define PITCH 0
-// left / right
 #define YAW 1
-// fall over
 #define ROLL 2
 
 #pragma warning( disable : 4244 )
@@ -124,7 +120,6 @@ void AngleMatrix( const vec3_t angles, float ( *matrix )[4] )
 	sr    = sin( angle );
 	cr    = cos( angle );
 
-	// matrix = (YAW * PITCH) * ROLL
 	matrix[0][0] = cp * cy;
 	matrix[1][0] = cp * sy;
 	matrix[2][0] = -sp;
@@ -154,7 +149,6 @@ void AngleIMatrix( const vec3_t angles, float matrix[3][4] )
 	sr    = sin( angle );
 	cr    = cos( angle );
 
-	// matrix = (YAW * PITCH) * ROLL
 	matrix[0][0] = cp * cy;
 	matrix[0][1] = cp * sy;
 	matrix[0][2] = -sp;
@@ -173,7 +167,6 @@ void AngleIMatrix( const vec3_t angles, float matrix[3][4] )
 void NormalizeAngles( float *angles )
 {
 	int i;
-	// Normalize angles
 	for ( i = 0; i < 3; i++ )
 	{
 		if ( angles[i] > 180.0 )
@@ -187,15 +180,14 @@ void NormalizeAngles( float *angles )
 	}
 }
 
-/*
-===================
-InterpolateAngles
 
-Interpolate Euler angles.
-Continuous quaternion-based angle interpolation
-Frac is 0.0 to 1.0 ( i.e., should probably be clamped, but doesn't have to be )
-===================
-*/
+
+
+
+
+
+
+
 void InterpolateAngles( float *start, float *end, float *output, float frac )
 {
 	int i;
@@ -226,12 +218,11 @@ void InterpolateAngles( float *start, float *end, float *output, float frac )
 	NormalizeAngles( output );
 }
 
-/*
-===================
-AngleBetweenVectors
 
-===================
-*/
+
+
+
+
 float AngleBetweenVectors( const vec3_t v1, const vec3_t v2 )
 {
 	float angle;
@@ -319,7 +310,7 @@ float Length( const vec3_t v )
 
 	for ( i = 0; i < 3; i++ )
 		length += v[i] * v[i];
-	length = sqrt( length ); // Vector magnitude calculation
+	length = sqrt( length );
 
 	return length;
 }
@@ -338,7 +329,7 @@ float VectorNormalize( vec3_t v )
 	float length, ilength;
 
 	length = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
-	length = sqrt( length ); // Vector magnitude calculation
+	length = sqrt( length );
 
 	if ( length )
 	{

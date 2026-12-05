@@ -8,7 +8,6 @@
  *
  ****/
 
-// tjunc.c
 
 #include "bsp5.h"
 
@@ -44,7 +43,6 @@ void PrintFace( face_t *f )
 		printf( "(%5.2f, %5.2f, %5.2f)\n", f->pts[i][0], f->pts[i][1], f->pts[i][2] );
 }
 
-//============================================================================
 
 #define NUM_HASH 1024
 
@@ -85,14 +83,13 @@ static unsigned HashVec( vec3_t vec )
 	return h;
 }
 
-//============================================================================
 
 void CanonicalVector( vec3_t vec )
 {
 	VectorNormalize( vec );
-	if ( vec[0] > 0 /* EQUAL_EPSILON */ )
+	if ( vec[0] > 0  )
 		return;
-	else if ( vec[0] < 0 /* -EQUAL_EPSILON */ )
+	else if ( vec[0] < 0  )
 	{
 		VectorSubtract( vec3_origin, vec, vec );
 		return;
@@ -100,9 +97,9 @@ void CanonicalVector( vec3_t vec )
 	else
 		vec[0] = 0;
 
-	if ( vec[1] > 0 /* EQUAL_EPSILON */ )
+	if ( vec[1] > 0  )
 		return;
-	else if ( vec[1] < 0 /*-EQUAL_EPSILON*/ )
+	else if ( vec[1] < 0  )
 	{
 		VectorSubtract( vec3_origin, vec, vec );
 		return;
@@ -110,9 +107,9 @@ void CanonicalVector( vec3_t vec )
 	else
 		vec[1] = 0;
 
-	if ( vec[2] > 0 /* EQUAL_EPSILON */ )
+	if ( vec[2] > 0  )
 		return;
-	else if ( vec[2] < 0 /*-EQUAL_EPSILON*/ )
+	else if ( vec[2] < 0  )
 	{
 		VectorSubtract( vec3_origin, vec, vec );
 		return;
@@ -187,13 +184,11 @@ wedge_t *FindEdge( vec3_t p1, vec3_t p2, vec_t *t1, vec_t *t2 )
 	return w;
 }
 
-/*
-===============
-AddVert
 
-===============
-*/
-// #define	T_EPSILON	0.01
+
+
+
+
 #define T_EPSILON ON_EPSILON
 
 void AddVert( wedge_t *w, vec_t t )
@@ -210,7 +205,6 @@ void AddVert( wedge_t *w, vec_t t )
 		v = v->next;
 	} while ( 1 );
 
-	// insert a new wvert before v
 	if ( numwverts == MAXWVERTS )
 		Error( "AddVert: numwverts == MAXWVERTS" );
 
@@ -224,12 +218,11 @@ void AddVert( wedge_t *w, vec_t t )
 	v->prev       = newv;
 }
 
-/*
-===============
-AddEdge
 
-===============
-*/
+
+
+
+
 void AddEdge( vec3_t p1, vec3_t p2 )
 {
 	wedge_t *w;
@@ -240,12 +233,11 @@ void AddEdge( vec3_t p1, vec3_t p2 )
 	AddVert( w, t2 );
 }
 
-/*
-===============
-AddFaceEdges
 
-===============
-*/
+
+
+
+
 void AddFaceEdges( face_t *f )
 {
 	int i, j;
@@ -257,9 +249,7 @@ void AddFaceEdges( face_t *f )
 	}
 }
 
-//============================================================================
 
-// a specially allocated face that can hold hundreds of edges if needed
 byte superfacebuf[8192];
 face_t *superface     = (face_t *)superfacebuf;
 int MAXSUPERFACEEDGES = ( sizeof( superfacebuf ) - sizeof( face_t ) + sizeof( superface->pts ) ) / sizeof( vec3_t );
@@ -280,8 +270,7 @@ void SplitFaceForTjunc( face_t *f, face_t *original )
 	do
 	{
 		if ( f->numpoints <= MAXPOINTS )
-		{ // the face is now small enough without more cutting
-			// so copy it back to the original
+		{
 			*original          = *f;
 			original->original = chain;
 			original->next     = newlist;
@@ -292,7 +281,6 @@ void SplitFaceForTjunc( face_t *f, face_t *original )
 		tjuncfaces++;
 
 	restart:
-		// find the last corner
 		VectorSubtract( f->pts[f->numpoints - 1], f->pts[0], dir );
 		VectorNormalize( dir );
 		for ( lastcorner = f->numpoints - 1; lastcorner > 0; lastcorner-- )
@@ -306,7 +294,6 @@ void SplitFaceForTjunc( face_t *f, face_t *original )
 			}
 		}
 
-		// find the first corner
 		VectorSubtract( f->pts[1], f->pts[0], dir );
 		VectorNormalize( dir );
 		for ( firstcorner = 1; firstcorner < f->numpoints - 1; firstcorner++ )
@@ -322,7 +309,6 @@ void SplitFaceForTjunc( face_t *f, face_t *original )
 
 		if ( firstcorner + 2 >= MAXPOINTS )
 		{
-			// rotate the point winding
 			VectorCopy( f->pts[0], test );
 			for ( i = 1; i < f->numpoints; i++ )
 			{
@@ -332,8 +318,6 @@ void SplitFaceForTjunc( face_t *f, face_t *original )
 			goto restart;
 		}
 
-		// cut off as big a piece as possible, less than MAXPOINTS, and not
-		// past lastcorner
 
 		new = NewFaceFromFace( f );
 		if ( f->original )
@@ -364,12 +348,11 @@ void SplitFaceForTjunc( face_t *f, face_t *original )
 	} while ( 1 );
 }
 
-/*
-===============
-FixFaceEdges
 
-===============
-*/
+
+
+
+
 void FixFaceEdges( face_t *f )
 {
 	int i, j, k;
@@ -393,7 +376,6 @@ restart:
 		if ( v->t < t2 - T_EPSILON )
 		{
 			tjuncs++;
-			// insert a new vertex here
 			for ( k = superface->numpoints; k > j; k-- )
 			{
 				VectorCopy( superface->pts[k - 1], superface->pts[k] );
@@ -414,12 +396,10 @@ restart:
 		return;
 	}
 
-	// the face needs to be split into multiple faces because of too many edges
 
 	SplitFaceForTjunc( superface, f );
 }
 
-//============================================================================
 
 void tjunc_find_r( node_t *node )
 {
@@ -456,12 +436,11 @@ void tjunc_fix_r( node_t *node )
 	tjunc_fix_r( node->children[1] );
 }
 
-/*
-===========
-tjunc
 
-===========
-*/
+
+
+
+
 void tjunc( node_t *headnode )
 {
 	vec3_t maxs, mins;
@@ -472,11 +451,7 @@ void tjunc( node_t *headnode )
 	if ( notjunc )
 		return;
 
-	//
-	// identify all points on common edges
-	//
 
-	// origin points won't allways be inside the map, so extend the hash area
 	for ( i = 0; i < 3; i++ )
 	{
 		if ( fabs( headnode->maxs[i] ) > fabs( headnode->mins[i] ) )
@@ -494,9 +469,6 @@ void tjunc( node_t *headnode )
 
 	qprintf( "%i world edges  %i edge points\n", numwedges, numwverts );
 
-	//
-	// add extra vertexes on edges where needed
-	//
 	tjuncs = tjuncfaces = 0;
 
 	tjunc_fix_r( headnode );

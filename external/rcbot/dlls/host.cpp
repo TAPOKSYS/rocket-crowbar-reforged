@@ -1,10 +1,8 @@
-// What the bot needs from the game, taken from the table that hl.so hands over.
 #include "extdll.h"
 #include "rcbot_host.h"
 
 const rcbot_host_t* g_pRcbotHost = nullptr;
 
-// must be called before GiveFnptrsToDll; 0 = the game and the bot do not match
 extern "C" int rcbot_embed_set_host(const rcbot_host_t* pHost)
 {
 	if (pHost == nullptr || pHost->version != RCBOT_HOST_VERSION || pHost->size != sizeof(rcbot_host_t))

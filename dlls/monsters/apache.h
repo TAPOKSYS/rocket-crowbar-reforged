@@ -74,7 +74,7 @@ class CApache : public CBaseMonster
 	float m_flLastSeen;
 	float m_flPrevSeen;
 
-	int m_iSoundState; // don't save this
+	int m_iSoundState;
 
 	int m_iSpriteTexture;
 	int m_iExplode;
@@ -102,4 +102,4 @@ class CApacheHVR : public CGrenade
 	Vector m_vecForward;
 };
 
-#endif // MONSTERS_APACHE_H
+#endif

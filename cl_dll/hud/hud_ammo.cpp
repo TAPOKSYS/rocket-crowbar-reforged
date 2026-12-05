@@ -26,9 +26,8 @@
 #include "hud/weapon_hud.h"
 #include "vgui/vgui_TeamFortressViewport.h"
 
-WEAPON *gpActiveSel; // NULL means off, 1 means just the menu bar, otherwise
-                     // this points to the active weapon menu item
-WEAPON *gpLastSel;   // Last weapon menu selection
+WEAPON *gpActiveSel;
+WEAPON *gpLastSel;
 
 int g_weaponselect = 0;
 #else
@@ -96,7 +95,6 @@ int WeaponsResource ::HasAmmo( WEAPON *p )
 	if ( !p )
 		return FALSE;
 
-	// weapons with no max ammo can always be selected
 	if ( p->iMax1 == -1 )
 		return TRUE;
 
@@ -191,7 +189,7 @@ void WeaponsResource ::LoadWeaponSprites( WEAPON *pWeapon )
 	}
 	else
 	{
-		pWeapon->hZoomedCrosshair  = pWeapon->hCrosshair; // default to non-zoomed crosshair
+		pWeapon->hZoomedCrosshair  = pWeapon->hCrosshair;
 		pWeapon->rcZoomedCrosshair = pWeapon->rcCrosshair;
 	}
 
@@ -204,7 +202,7 @@ void WeaponsResource ::LoadWeaponSprites( WEAPON *pWeapon )
 	}
 	else
 	{
-		pWeapon->hZoomedAutoaim  = pWeapon->hZoomedCrosshair; // default to zoomed crosshair
+		pWeapon->hZoomedAutoaim  = pWeapon->hZoomedCrosshair;
 		pWeapon->rcZoomedAutoaim = pWeapon->rcZoomedCrosshair;
 	}
 
@@ -255,7 +253,6 @@ void WeaponsResource ::LoadWeaponSprites( WEAPON *pWeapon )
 		pWeapon->hAmmo2 = 0;
 }
 
-// Returns the first weapon for a given slot.
 WEAPON *WeaponsResource ::GetFirstPos( int iSlot )
 {
 	WEAPON *pret = NULL;
@@ -286,16 +283,16 @@ WEAPON *WeaponsResource ::GetNextActivePos( int iSlot, int iSlotPos )
 }
 
 #if !defined( HL_TESTS )
-int giBucketHeight, giBucketWidth, giABHeight, giABWidth; // Ammo Bar width and height
+int giBucketHeight, giBucketWidth, giABHeight, giABWidth;
 
-HSPRITE ghsprBuckets; // Sprite for top row of weapons menu
+HSPRITE ghsprBuckets;
 
-DECLARE_MESSAGE( m_Ammo, CurWeapon );  // Current weapon and clip
-DECLARE_MESSAGE( m_Ammo, WeaponList ); // new weapon type
-DECLARE_MESSAGE( m_Ammo, AmmoX );      // update known ammo type's count
-DECLARE_MESSAGE( m_Ammo, AmmoPickup ); // flashes an ammo pickup record
-DECLARE_MESSAGE( m_Ammo, WeapPickup ); // flashes a weapon pickup record
-DECLARE_MESSAGE( m_Ammo, HideWeapon ); // hides the weapon, ammo, and crosshair displays temporarily
+DECLARE_MESSAGE( m_Ammo, CurWeapon );
+DECLARE_MESSAGE( m_Ammo, WeaponList );
+DECLARE_MESSAGE( m_Ammo, AmmoX );
+DECLARE_MESSAGE( m_Ammo, AmmoPickup );
+DECLARE_MESSAGE( m_Ammo, WeapPickup );
+DECLARE_MESSAGE( m_Ammo, HideWeapon );
 DECLARE_MESSAGE( m_Ammo, ItemPickup );
 DECLARE_MESSAGE( m_Ammo, WpnEvo );
 DECLARE_MESSAGE( m_Ammo, PwrUp );
@@ -318,7 +315,6 @@ DECLARE_COMMAND( m_Ammo, Close );
 DECLARE_COMMAND( m_Ammo, NextWeapon );
 DECLARE_COMMAND( m_Ammo, PrevWeapon );
 
-// width of ammo fonts
 #define AMMO_SMALL_WIDTH 10
 #define AMMO_LARGE_WIDTH 20
 
@@ -354,9 +350,9 @@ int CHudAmmo::Init( void )
 	Reset();
 
 	CVAR_CREATE( "hud_drawhistory_time", "5", 0 );
-	CVAR_CREATE( "hud_fastswitch", "0", FCVAR_ARCHIVE ); // controls whether or not weapons can be selected in one keypress
+	CVAR_CREATE( "hud_fastswitch", "0", FCVAR_ARCHIVE );
 
-	m_iFlags |= HUD_ACTIVE; //!!!
+	m_iFlags |= HUD_ACTIVE;
 
 	gWR.Init();
 	gHR.Init();
@@ -367,7 +363,7 @@ int CHudAmmo::Init( void )
 void CHudAmmo::Reset( void )
 {
 	m_fFade = 0;
-	m_iFlags |= HUD_ACTIVE; //!!!
+	m_iFlags |= HUD_ACTIVE;
 
 	gpActiveSel            = NULL;
 	gHUD.m_iHideHUDDisplay = 0;
@@ -379,7 +375,6 @@ void CHudAmmo::Reset( void )
 
 int CHudAmmo::VidInit( void )
 {
-	// Load sprites for buckets (top row of weapon menu)
 	m_HUD_bucket0   = gHUD.GetSpriteIndex( "bucket1" );
 	m_HUD_selection = gHUD.GetSpriteIndex( "selection" );
 
@@ -401,7 +396,6 @@ int CHudAmmo::VidInit( void )
 	if ( m_HUD_bucket0 >= 0 )
 		gHR.iHistoryGap = max( gHR.iHistoryGap, gHUD.GetSpriteRect( m_HUD_bucket0 ).bottom - gHUD.GetSpriteRect( m_HUD_bucket0 ).top );
 
-	// If we've already loaded weapons, let's get new sprites
 	gWR.LoadAllWeaponSprites();
 
 	const char *pszDir = NULL;
@@ -458,7 +452,6 @@ int CHudAmmo::MsgFunc_AmmoPickup( const char *pszName, int iSize, void *pbuf )
 	int iIndex = READ_BYTE();
 	int iCount = ( iSize >= 3 ) ? READ_SHORT() : READ_BYTE();
 
-	// Add ammo to the history
 	gHR.AddToHistory( HISTSLOT_AMMO, iIndex, abs( iCount ) );
 
 	return 1;
@@ -469,7 +462,6 @@ int CHudAmmo::MsgFunc_WeapPickup( const char *pszName, int iSize, void *pbuf )
 	BEGIN_READ( pbuf, iSize );
 	int iIndex = READ_BYTE();
 
-	// Add the weapon to the history
 	gHR.AddToHistory( HISTSLOT_WEAP, iIndex );
 
 	return 1;
@@ -480,7 +472,6 @@ int CHudAmmo::MsgFunc_ItemPickup( const char *pszName, int iSize, void *pbuf )
 	BEGIN_READ( pbuf, iSize );
 	const char *szName = READ_STRING();
 
-	// Add the weapon to the history
 	gHR.AddToHistory( HISTSLOT_ITEM, szName );
 
 	return 1;
@@ -789,10 +780,8 @@ int CHudAmmo::Draw( float flTime )
 	if ( ( gHUD.m_iHideHUDDisplay & ( HIDEHUD_WEAPONS | HIDEHUD_ALL ) ) )
 		return 1;
 
-	// Draw Weapon Menu
 	DrawWList( flTime );
 
-	// Draw ammo pickup history
 	gHR.DrawAmmoHistory( flTime );
 
 	if ( !( m_iFlags & HUD_ACTIVE ) )
@@ -882,7 +871,7 @@ int CHudAmmo::Draw( float flTime )
 	}
 	return 1;
 }
-#endif // !defined( HL_TESTS )
+#endif
 
 client_sprite_t *GetSpriteList( client_sprite_t *pList, const char *psz, int iRes, int iCount )
 {
@@ -903,9 +892,6 @@ client_sprite_t *GetSpriteList( client_sprite_t *pList, const char *psz, int iRe
 }
 
 #if !defined( HL_TESTS )
-//=========================================================
-// Secondary Ammo HUD Implementation
-//=========================================================
 
 DECLARE_MESSAGE( m_AmmoSecondary, SecAmmoVal );
 DECLARE_MESSAGE( m_AmmoSecondary, SecAmmoIcon );
@@ -919,7 +905,7 @@ int CHudAmmoSecondary ::Init( void )
 	m_HUD_ammoicon = 0;
 
 	for ( int i = 0; i < MAX_SEC_AMMO_VALUES; i++ )
-		m_iAmmoAmounts[i] = -1; // -1 means don't draw this value
+		m_iAmmoAmounts[i] = -1;
 
 	Reset();
 
@@ -941,22 +927,20 @@ int CHudAmmoSecondary ::Draw( float flTime )
 	if ( ( gHUD.m_iHideHUDDisplay & ( HIDEHUD_WEAPONS | HIDEHUD_ALL ) ) )
 		return 1;
 
-	// draw secondary ammo icons above normal ammo readout
 	int a, x, y, r, g, b, AmmoWidth;
 	UnpackRGB( r, g, b, RGB_YELLOWISH );
 	a = max< int >( MIN_ALPHA, m_fFade );
 	if ( m_fFade > 0 )
-		m_fFade -= ( gHUD.m_flTimeDelta * 20 ); // slowly lower alpha to fade out icons
+		m_fFade -= ( gHUD.m_flTimeDelta * 20 );
 	ScaleColors( r, g, b, a );
 
 	AmmoWidth = gHUD.GetSpriteRect( gHUD.m_HUD_number_0 ).right - gHUD.GetSpriteRect( gHUD.m_HUD_number_0 ).left;
 
-	y = ScreenHeight - ( gHUD.m_iFontHeight * 4 ); // this is one font height higher than the weapon ammo values
+	y = ScreenHeight - ( gHUD.m_iFontHeight * 4 );
 	x = ScreenWidth - AmmoWidth;
 
 	if ( m_HUD_ammoicon )
 	{
-		// Draw the ammo icon
 		x -= ( gHUD.GetSpriteRect( m_HUD_ammoicon ).right - gHUD.GetSpriteRect( m_HUD_ammoicon ).left );
 		y -= ( gHUD.GetSpriteRect( m_HUD_ammoicon ).top - gHUD.GetSpriteRect( m_HUD_ammoicon ).bottom );
 
@@ -964,27 +948,23 @@ int CHudAmmoSecondary ::Draw( float flTime )
 		SPR_DrawAdditive( 0, x, y, &gHUD.GetSpriteRect( m_HUD_ammoicon ) );
 	}
 	else
-	{ // move the cursor by the '0' char instead, since we don't have an icon to work with
+	{
 		x -= AmmoWidth;
 		y -= ( gHUD.GetSpriteRect( gHUD.m_HUD_number_0 ).top - gHUD.GetSpriteRect( gHUD.m_HUD_number_0 ).bottom );
 	}
 
-	// draw the ammo counts, in reverse order, from right to left
 	for ( int i = MAX_SEC_AMMO_VALUES - 1; i >= 0; i-- )
 	{
 		if ( m_iAmmoAmounts[i] < 0 )
-			continue; // negative ammo amounts imply that they shouldn't be drawn
+			continue;
 
-		// half a char gap between the ammo number and the previous pic
 		x -= ( AmmoWidth / 2 );
 
-		// draw the number, right-aligned
 		x -= ( gHUD.GetNumWidth( m_iAmmoAmounts[i], DHN_DRAWZERO ) * AmmoWidth );
 		gHUD.DrawHudNumber( x, y, DHN_DRAWZERO, m_iAmmoAmounts[i], r, g, b );
 
 		if ( i != 0 )
 		{
-			// draw the divider bar
 			x -= ( AmmoWidth / 2 );
 			FillRGBA( x, y, ( AmmoWidth / 10 ), gHUD.m_iFontHeight, r, g, b, a );
 		}
@@ -993,9 +973,6 @@ int CHudAmmoSecondary ::Draw( float flTime )
 	return 1;
 }
 
-// Message handler for Secondary Ammo Value
-// accepts one value:
-//		string:  sprite name
 int CHudAmmoSecondary ::MsgFunc_SecAmmoIcon( const char *pszName, int iSize, void *pbuf )
 {
 	BEGIN_READ( pbuf, iSize );
@@ -1004,11 +981,6 @@ int CHudAmmoSecondary ::MsgFunc_SecAmmoIcon( const char *pszName, int iSize, voi
 	return 1;
 }
 
-// Message handler for Secondary Ammo Icon
-// Sets an ammo value
-// takes two values:
-//		byte:  ammo index
-//		byte:  ammo value
 int CHudAmmoSecondary ::MsgFunc_SecAmmoVal( const char *pszName, int iSize, void *pbuf )
 {
 	BEGIN_READ( pbuf, iSize );
@@ -1020,7 +992,6 @@ int CHudAmmoSecondary ::MsgFunc_SecAmmoVal( const char *pszName, int iSize, void
 	m_iAmmoAmounts[index] = READ_BYTE();
 	m_iFlags |= HUD_ACTIVE;
 
-	// check to see if there is anything left to draw
 	int count = 0;
 	for ( int i = 0; i < MAX_SEC_AMMO_VALUES; i++ )
 	{
@@ -1028,21 +999,17 @@ int CHudAmmoSecondary ::MsgFunc_SecAmmoVal( const char *pszName, int iSize, void
 	}
 
 	if ( count == 0 )
-	{ // the ammo fields are all empty, so turn off this hud area
+	{
 		m_iFlags &= ~HUD_ACTIVE;
 		return 1;
 	}
 
-	// make the icons light up
 	m_fFade = 200.0f;
 
 	return 1;
 }
-#endif // !defined( HL_TESTS )
+#endif
 
-//=========================================================
-// Ammo & Item Pickup History HUD Implementation
-//=========================================================
 
 HistoryResource gHR;
 
@@ -1053,7 +1020,6 @@ HistoryResource gHR;
 #define MAX_ITEM_NAME 32
 int HISTORY_DRAW_TIME = 5;
 
-// keep a list of items
 struct ITEM_INFO
 {
 	char szName[MAX_ITEM_NAME];
@@ -1064,9 +1030,8 @@ struct ITEM_INFO
 void HistoryResource ::AddToHistory( int iType, int iId, int iCount )
 {
 	if ( iType == HISTSLOT_AMMO && !iCount )
-		return; // no amount, so don't add
+		return;
 
-	// Guard against duplicate weapon pickup dispatches in the same acquisition window
 	if ( iType == HISTSLOT_WEAP )
 	{
 		int iPrevSlot = ( iCurrentHistorySlot > 0 ) ? ( iCurrentHistorySlot - 1 ) : ( MAX_HISTORY - 1 );
@@ -1078,12 +1043,11 @@ void HistoryResource ::AddToHistory( int iType, int iId, int iCount )
 	}
 
 	if ( ( ( ( AMMO_PICKUP_GAP * iCurrentHistorySlot ) + AMMO_PICKUP_PICK_HEIGHT ) > AMMO_PICKUP_HEIGHT_MAX ) || ( iCurrentHistorySlot >= MAX_HISTORY ) )
-	{ // the pic would have to be drawn too high
-		// so start from the bottom
+	{
 		iCurrentHistorySlot = 0;
 	}
 
-	HIST_ITEM *freeslot = &rgAmmoHistory[iCurrentHistorySlot++]; // default to just writing to the first slot
+	HIST_ITEM *freeslot = &rgAmmoHistory[iCurrentHistorySlot++];
 	HISTORY_DRAW_TIME   = CVAR_GET_FLOAT( "hud_drawhistory_time" );
 
 	freeslot->type        = iType;
@@ -1098,18 +1062,16 @@ void HistoryResource ::AddToHistory( int iType, const char *szName, int iCount )
 		return;
 
 	if ( ( ( ( AMMO_PICKUP_GAP * iCurrentHistorySlot ) + AMMO_PICKUP_PICK_HEIGHT ) > AMMO_PICKUP_HEIGHT_MAX ) || ( iCurrentHistorySlot >= MAX_HISTORY ) )
-	{ // the pic would have to be drawn too high
-		// so start from the bottom
+	{
 		iCurrentHistorySlot = 0;
 	}
 
-	HIST_ITEM *freeslot = &rgAmmoHistory[iCurrentHistorySlot++]; // default to just writing to the first slot
+	HIST_ITEM *freeslot = &rgAmmoHistory[iCurrentHistorySlot++];
 
-	// I am really unhappy with all the code in this file
 
 	int i = gHUD.GetSpriteIndex( szName );
 	if ( i == -1 )
-		return; // unknown sprite name, don't add it to history
+		return;
 
 	freeslot->iId    = i;
 	freeslot->type   = iType;
@@ -1131,9 +1093,6 @@ void HistoryResource ::CheckClearHistory( void )
 }
 
 #if !defined( HL_TESTS )
-//
-// Draw Ammo pickup history
-//
 int HistoryResource ::DrawAmmoHistory( float flTime )
 {
 	for ( int i = 0; i < MAX_HISTORY; i++ )
@@ -1143,7 +1102,7 @@ int HistoryResource ::DrawAmmoHistory( float flTime )
 			rgAmmoHistory[i].DisplayTime = min( rgAmmoHistory[i].DisplayTime, gHUD.m_flTime + HISTORY_DRAW_TIME );
 
 			if ( rgAmmoHistory[i].DisplayTime <= flTime )
-			{ // pic drawing time has expired
+			{
 				memset( &rgAmmoHistory[i], 0, sizeof( HIST_ITEM ) );
 				CheckClearHistory();
 			}
@@ -1157,16 +1116,14 @@ int HistoryResource ::DrawAmmoHistory( float flTime )
 				float scale = ( rgAmmoHistory[i].DisplayTime - flTime ) * 80;
 				ScaleColors( r, g, b, min< int >( scale, 255 ) );
 
-				// Draw the pic
 				int ypos = ScreenHeight - ( AMMO_PICKUP_PICK_HEIGHT + ( AMMO_PICKUP_GAP * i ) );
 				int xpos = ScreenWidth - ( rcPic.right - rcPic.left ) - 4;
-				if ( spr && *spr ) // weapon isn't loaded yet so just don't draw the pic
-				{                  // the dll has to make sure it has sent info the weapons you need
+				if ( spr && *spr )
+				{
 					SPR_Set( *spr, r, g, b );
 					SPR_DrawAdditive( 0, xpos, ypos, &rcPic );
 				}
 
-				// Draw the number
 				gHUD.DrawHudNumberString( xpos - 10, ypos, xpos - 100, rgAmmoHistory[i].iCount, r, g, b );
 			}
 			else if ( rgAmmoHistory[i].type == HISTSLOT_WEAP )
@@ -1174,13 +1131,13 @@ int HistoryResource ::DrawAmmoHistory( float flTime )
 				WEAPON *weap = gWR.GetWeapon( rgAmmoHistory[i].iId );
 
 				if ( !weap )
-					return 1; // we don't know about the weapon yet, so don't draw anything
+					return 1;
 
 				int r, g, b;
 				UnpackRGB( r, g, b, RGB_YELLOWISH );
 
 				if ( !gWR.HasAmmo( weap ) )
-					UnpackRGB( r, g, b, RGB_REDISH ); // if the weapon doesn't have ammo, display it as red
+					UnpackRGB( r, g, b, RGB_REDISH );
 
 				float scale = ( rgAmmoHistory[i].DisplayTime - flTime ) * 80;
 				ScaleColors( r, g, b, min< int >( scale, 255 ) );
@@ -1198,7 +1155,7 @@ int HistoryResource ::DrawAmmoHistory( float flTime )
 				int r, g, b;
 
 				if ( !rgAmmoHistory[i].iId )
-					continue; // sprite not loaded
+					continue;
 
 				wrect_t rect = gHUD.GetSpriteRect( rgAmmoHistory[i].iId );
 
@@ -1217,5 +1174,5 @@ int HistoryResource ::DrawAmmoHistory( float flTime )
 
 	return 1;
 }
-#endif // !defined( HL_TESTS )
+#endif
 

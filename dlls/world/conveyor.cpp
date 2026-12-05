@@ -27,11 +27,10 @@ void CFuncConveyor::Spawn( void )
 	if ( !( pev->spawnflags & SF_CONVEYOR_VISUAL ) )
 		SetBits( pev->flags, FL_CONVEYOR );
 
-	// HACKHACK - This is to allow for some special effects
 	if ( pev->spawnflags & SF_CONVEYOR_NOTSOLID )
 	{
 		pev->solid = SOLID_NOT;
-		pev->skin  = 0; // Don't want the engine thinking we've got special contents on this brush
+		pev->skin  = 0;
 	}
 
 	if ( pev->speed == 0 )
@@ -40,10 +39,8 @@ void CFuncConveyor::Spawn( void )
 	UpdateSpeed( pev->speed );
 }
 
-// HACKHACK -- This is ugly, but encode the speed in the rendercolor to avoid adding more data to the network stream
 void CFuncConveyor::UpdateSpeed( float speed )
 {
-	// Encode it as an integer with 4 fractional bits
 	int speedCode = (int)( fabs( speed ) * 16.0 );
 
 	if ( speed < 0 )

@@ -12,11 +12,6 @@
  *   without written permission from Valve LLC.
  *
  ****/
-//
-// battery.cpp
-//
-// implementation of CHudBattery class
-//
 
 #include "hud.h"
 #include "cl_util.h"
@@ -45,7 +40,7 @@ int CHudBattery::VidInit( void )
 	int HUD_suit_empty = gHUD.GetSpriteIndex( "suit_empty" );
 	int HUD_suit_full  = gHUD.GetSpriteIndex( "suit_full" );
 
-	m_hSprite1 = m_hSprite2 = 0; // delaying get sprite handles until we know the sprites are loaded
+	m_hSprite1 = m_hSprite2 = 0;
 	m_prc1                  = &gHUD.GetSpriteRect( HUD_suit_empty );
 	m_prc2                  = &gHUD.GetSpriteRect( HUD_suit_full );
 	m_iHeight               = m_prc2->bottom - m_prc1->top;
@@ -96,9 +91,9 @@ int CHudBattery::Draw( float flTime )
 	if ( m_iBatMax > 0 )
 		fScale = 1.0 / (float)m_iBatMax;
 
-	rc.top += m_iHeight * ( (float)( m_iBatMax - ( min( m_iBatMax, m_iBat ) ) ) * fScale ); // battery can go from 0 to m_iBatMax so * fScale goes from 0 to 1
+	rc.top += m_iHeight * ( (float)( m_iBatMax - ( min( m_iBatMax, m_iBat ) ) ) * fScale );
 #else
-	rc.top += m_iHeight * ( (float)( 100 - ( min( 100, m_iBat ) ) ) * 0.01 ); // battery can go from 0 to 100 so * 0.01 goes from 0 to 1
+	rc.top += m_iHeight * ( (float)( 100 - ( min( 100, m_iBat ) ) ) * 0.01 );
 #endif
 
 	UnpackRGB( r, g, b, RGB_YELLOWISH );
@@ -106,7 +101,6 @@ int CHudBattery::Draw( float flTime )
 	if ( !( gHUD.m_iWeaponBits & ( 1 << ( WEAPON_SUIT ) ) ) )
 		return 1;
 
-	// Has health changed? Flash the health #
 	if ( m_fFade )
 	{
 		if ( m_fFade > FADE_TIME )
@@ -119,7 +113,6 @@ int CHudBattery::Draw( float flTime )
 			m_fFade = 0;
 		}
 
-		// Fade the health number back to dim
 
 		a = MIN_ALPHA + ( m_fFade / FADE_TIME ) * 128;
 	}
@@ -134,10 +127,8 @@ int CHudBattery::Draw( float flTime )
 
 	int width = ( m_prc1->right - m_prc1->left );
 
-	// this used to just be ScreenWidth/5 but that caused real issues at higher resolutions. Instead, base it on the width of this sprite.
 	x = 3 * width;
 
-	// make sure we have the right sprite handles
 	if ( !m_hSprite1 )
 		m_hSprite1 = gHUD.GetSprite( gHUD.GetSpriteIndex( "suit_empty" ) );
 	if ( !m_hSprite2 )

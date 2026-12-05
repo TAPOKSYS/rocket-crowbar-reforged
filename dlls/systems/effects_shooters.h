@@ -18,7 +18,7 @@
 #include "core/cbase.h"
 #include "ai/monsters.h"
 
-#define SF_GIBSHOOTER_REPEATABLE 1 // allows a gibshooter to be refired
+#define SF_GIBSHOOTER_REPEATABLE 1
 
 class CGibShooter : public CBaseDelay
 {
@@ -53,4 +53,4 @@ class CEnvShooter : public CGibShooter
 	CGib *CreateGib( void );
 };
 
-#endif // EFFECTS_SHOOTERS_H
+#endif

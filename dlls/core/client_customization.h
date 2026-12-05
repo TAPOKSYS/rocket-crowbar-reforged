@@ -26,11 +26,8 @@ typedef struct edict_s edict_t;
 struct customization_s;
 typedef struct customization_s customization_t;
 
-// Validates and clamps custom decal animation frame counts (1 to 7 inclusive).
-// Returns -1 if invalid or not present.
 int ValidateCustomDecalFrames( int nFrames );
 
-// Client customization buffer for managing pre-spawn resource registrations (Build 10210+)
 class CPlayerCustomizationBuffer
 {
   public:
@@ -42,13 +39,9 @@ class CPlayerCustomizationBuffer
 	static void ClearPendingDecalFrames( int clientIndex );
 	static void ClearAll( void );
 
-	// Applies any pending decal frames to the spawning player.
-	// If no pending frames exist, defaults to -1 (none).
 	static void ApplyPendingDecalFrames( int clientIndex, CBasePlayer *pPlayer );
 
-	// Handles engine PlayerCustomization callback, buffering if pPlayer is NULL
-	// on a connecting client edict, or updating pPlayer directly if spawned.
 	static void HandlePlayerCustomization( edict_t *pEntity, customization_t *pCust );
 };
 
-#endif // CLIENT_CUSTOMIZATION_H
+#endif

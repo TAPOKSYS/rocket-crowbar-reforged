@@ -120,7 +120,6 @@ void CBaseWallCharger::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_T
 		Off();
 	}
 
-	// If player does not have suit, or there is no juice left, play deny sound
 	if ( ( m_iJuice <= 0 ) || ( !( pActivator->pev->weapons & ( 1 << WEAPON_SUIT ) ) ) )
 	{
 		if ( m_flSoundTime <= gpGlobals->time )
@@ -131,7 +130,6 @@ void CBaseWallCharger::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_T
 		return;
 	}
 
-	// If player is already at maximum capacity, terminate charging action and emit denial sound
 	if ( !CanGiveResource( pActivator ) )
 	{
 		if ( m_iOn > 0 )
@@ -167,7 +165,6 @@ void CBaseWallCharger::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_T
 		EMIT_SOUND( ENT( pev ), CHAN_STATIC, (char *)GetLoopSound(), GetSoundVolume(), ATTN_NORM );
 	}
 
-	// charge the player
 	if ( GiveResource( pActivator ) )
 	{
 		m_iJuice--;
@@ -177,7 +174,6 @@ void CBaseWallCharger::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_T
 		Off();
 	}
 
-	// govern the rate of charge
 	m_flNextCharge = gpGlobals->time + 0.1;
 }
 
@@ -190,7 +186,6 @@ void CBaseWallCharger::Recharge( void )
 
 void CBaseWallCharger::Off( void )
 {
-	// Stop looping sound.
 	if ( m_iOn > 1 )
 		STOP_SOUND( ENT( pev ), CHAN_STATIC, (char *)GetLoopSound() );
 

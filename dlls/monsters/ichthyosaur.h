@@ -86,8 +86,8 @@ class CIchthyosaur : public CFlyingMonster
 
 	float m_flNextAlert;
 
-	float m_flLastPitchTime; // Last frame time pitch was changed
-	float m_flLastZYawTime;  // Last frame time Z was changed when yaw was changed
+	float m_flLastPitchTime;
+	float m_flLastZYawTime;
 
 	static const char *pIdleSounds[];
 	static const char *pAlertSounds[];
@@ -104,4 +104,4 @@ class CIchthyosaur : public CFlyingMonster
 	void PainSound( void );
 };
 
-#endif // MONSTERS_ICHTHYOSAUR_H
+#endif

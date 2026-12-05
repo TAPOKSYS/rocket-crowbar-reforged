@@ -5,7 +5,7 @@
 #include <VGUI_ActionSignal.h>
 #include <VGUI_InputSignal.h>
 #include <VGUI_Button.h>
-#include "vgui_TeamFortressViewport.h" // Since many handlers depend on gViewPort and macros like MAX_COMMAND_SIZE
+#include "vgui_TeamFortressViewport.h"
 
 class CommandButton;
 class Button;
@@ -18,11 +18,9 @@ class CCommandMenu : public vgui::Panel
 	int m_iXOffset;
 	int m_iYOffset;
 
-	// Buttons in this menu
 	CommandButton *m_aButtons[MAX_BUTTONS];
 	int m_iButtons;
 
-	// opens menu from top to bottom (0 = default), or from bottom to top (1)?
 	int m_iDirection;
 
   public:
@@ -119,7 +117,6 @@ class CMenuHandler_StringCommandWatch : public CMenuHandler_StringCommand
 	{
 		CMenuHandler_StringCommand::actionPerformed( panel );
 
-		// Try to guess the player's new team (it'll be corrected if it's wrong)
 		if ( !strcmp( m_pszCommand, "jointeam 1" ) )
 			g_iTeamNumber = 1;
 		else if ( !strcmp( m_pszCommand, "jointeam 2" ) )
@@ -163,7 +160,6 @@ class CMenuHandler_PopupSubMenuInput : public vgui::InputSignal
 
 	virtual void cursorMoved( int x, int y, vgui::Panel *panel )
 	{
-		// gViewPort->SetCurrentCommandMenu( m_pSubMenu );
 	}
 
 	virtual void cursorEntered( vgui::Panel *panel )
@@ -262,7 +258,6 @@ class CMenuHandler_ToggleCvar : public vgui::ActionSignal
 		else
 			m_cvar->value = 1.0f;
 
-		// hide the menu
 		gViewPort->HideCommandMenu();
 
 		gViewPort->UpdateSpectatorPanel();
@@ -288,4 +283,4 @@ class CMenuHandler_SpectateFollow : public vgui::ActionSignal
 	}
 };
 
-#endif // VGUI_COMMANDMENUPANEL_H
+#endif

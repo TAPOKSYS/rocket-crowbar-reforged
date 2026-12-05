@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef CONTROLCONFIGPANEL_H
 #define CONTROLCONFIGPANEL_H
@@ -18,7 +13,7 @@ class TablePanel;
 class ScrollPanel;
 class InputStream;
 class Label;
-} // namespace vgui
+}
 
 class ControlConfigPanel : public vgui::Panel
 {

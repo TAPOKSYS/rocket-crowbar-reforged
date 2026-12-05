@@ -17,9 +17,9 @@ inline edict_t *ENT( const entvars_t *pev )
 void DBG_AssertFunction( BOOL fExpr, const char *szExpr, const char *szFile, int szLine, const char *szMessage );
 #define ASSERT( f ) DBG_AssertFunction( f, #f, __FILE__, __LINE__, NULL )
 #define ASSERTSZ( f, sz ) DBG_AssertFunction( f, #f, __FILE__, __LINE__, sz )
-#else // !DEBUG
+#else
 #define ASSERT( f )
 #define ASSERTSZ( f, sz )
-#endif // !DEBUG
+#endif
 
 extern void UTIL_LogPrintf( char *fmt, ... );

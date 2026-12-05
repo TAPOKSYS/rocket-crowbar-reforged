@@ -1,6 +1,3 @@
-// vgui_SpectatorPanel.h: interface for the SpectatorPanel class.
-//
-//////////////////////////////////////////////////////////////////////
 
 #ifndef SPECTATORPANEL_H
 #define SPECTATORPANEL_H
@@ -21,7 +18,6 @@ using namespace vgui;
 #define SPECTATOR_PANEL_CMD_CAMERA 6
 #define SPECTATOR_PANEL_CMD_PLAYERS 7
 
-// spectator panel sizes
 #define PANEL_HEIGHT 64
 
 #define BANNER_WIDTH 256
@@ -35,7 +31,7 @@ using namespace vgui;
 
 #define TEAM_NUMBER 2
 
-class SpectatorPanel : public Panel //, public vgui::CDefaultInputSignal
+class SpectatorPanel : public Panel
 {
 
   public:
@@ -44,7 +40,6 @@ class SpectatorPanel : public Panel //, public vgui::CDefaultInputSignal
 
 	void ActionSignal( int cmd );
 
-	// InputSignal overrides.
   public:
 	void Initialize();
 	void Update();
@@ -54,9 +49,6 @@ class SpectatorPanel : public Panel //, public vgui::CDefaultInputSignal
 	void ShowMenu( bool isVisible );
 
 	DropDownButton *m_OptionButton;
-	//	CommandButton     *	m_HideButton;
-	// ColorButton	  *	m_PrevPlayerButton;
-	// ColorButton	  *	m_NextPlayerButton;
 	CImageButton *m_PrevPlayerButton;
 	CImageButton *m_NextPlayerButton;
 	DropDownButton *m_CamButton;
@@ -101,4 +93,4 @@ class CSpectatorHandler_Command : public ActionSignal
 	}
 };
 
-#endif // !defined SPECTATORPANEL_H
+#endif

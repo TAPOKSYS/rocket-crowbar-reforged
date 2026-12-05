@@ -13,7 +13,7 @@
  *
  ****/
 
-#define DMG_IMAGE_LIFE 2 // seconds that image is up
+#define DMG_IMAGE_LIFE 2
 
 #define DMG_IMAGE_POISON 0
 #define DMG_IMAGE_ACID 1
@@ -23,7 +23,6 @@
 #define DMG_IMAGE_NERVE 5
 #define DMG_IMAGE_RAD 6
 #define DMG_IMAGE_SHOCK 7
-// tf defines
 #define DMG_IMAGE_CALTROP 8
 #define DMG_IMAGE_TRANQ 9
 #define DMG_IMAGE_CONCUSS 10
@@ -35,9 +34,7 @@
 #define NUM_DMG_TYPES 16
 #include "damage_defs.h"
 
-// TF Healing Additions for TakeHealth
 #define DMG_IGNORE_MAXHEALTH DMG_IGNITE
-// TF Redefines since we never use the originals
 #define DMG_NAIL DMG_SLASH
 #define DMG_NOT_SELF DMG_FREEZE
 
@@ -51,9 +48,6 @@ typedef struct
 	int x, y;
 } DAMAGE_IMAGE;
 
-//
-//-----------------------------------------------------
-//
 class CHudHealth : public CHudBase
 {
   public:

@@ -18,11 +18,11 @@
 #pragma once
 
 #include <assert.h>
-#include <stdio.h>  // NULL
-#include <stdlib.h> // atoi
-#include <math.h>   // sqrt
-#include <string.h> // strcpy
-#include <ctype.h>  // isspace
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+#include <string.h>
+#include <ctype.h>
 #include "mathlib.h"
 #include "const.h"
 #include "minmax.h"
@@ -60,15 +60,15 @@ extern int pm_shared_initialized;
 typedef struct
 {
 	int planenum;
-	short children[2]; // negative numbers are contents
+	short children[2];
 } dclipnode_t;
 
 typedef struct mplane_s
 {
-	vec3_t normal; // surface normal
-	float dist;    // closest appoach to origin
-	byte type;     // for texture axis selection and fast side tests
-	byte signbits; // signx + signy<<1 + signz<<1
+	vec3_t normal;
+	float dist;
+	byte type;
+	byte signbits;
 	byte pad[2];
 } mplane_t;
 
@@ -82,7 +82,6 @@ typedef struct hull_s
 	vec3_t clip_maxs;
 } hull_t;
 
-// Ducking time
 #define TIME_TO_DUCK 0.4
 #define VEC_DUCK_HULL_MIN -18
 #define VEC_DUCK_HULL_MAX 18
@@ -96,10 +95,10 @@ typedef struct hull_s
 #define VEC_VIEW 28
 #define STOP_EPSILON 0.1
 
-#define CTEXTURESMAX 512    // max number of textures loaded
-#define CBTEXTURENAMEMAX 13 // only load first n chars of name
+#define CTEXTURESMAX 512
+#define CBTEXTURENAMEMAX 13
 
-#define CHAR_TEX_CONCRETE 'C' // texture types
+#define CHAR_TEX_CONCRETE 'C'
 #define CHAR_TEX_METAL 'M'
 #define CHAR_TEX_DIRT 'D'
 #define CHAR_TEX_VENT 'V'
@@ -111,15 +110,15 @@ typedef struct hull_s
 #define CHAR_TEX_GLASS 'Y'
 #define CHAR_TEX_FLESH 'F'
 
-#define STEP_CONCRETE 0 // default step sound
-#define STEP_METAL 1    // metal floor
-#define STEP_DIRT 2     // dirt, sand, rock
-#define STEP_VENT 3     // ventillation duct
-#define STEP_GRATE 4    // metal grating
-#define STEP_TILE 5     // floor tiles
-#define STEP_SLOSH 6    // shallow liquid puddle
-#define STEP_WADE 7     // wading in liquid
-#define STEP_LADDER 8   // climbing ladder
+#define STEP_CONCRETE 0
+#define STEP_METAL 1
+#define STEP_DIRT 2
+#define STEP_VENT 3
+#define STEP_GRATE 4
+#define STEP_TILE 5
+#define STEP_SLOSH 6
+#define STEP_WADE 7
+#define STEP_LADDER 8
 
 #define PLAYER_FATAL_FALL_SPEED 1024
 #define PLAYER_MAX_SAFE_FALL_SPEED 580
@@ -211,4 +210,4 @@ void PM_DropPunchAngle( vec3_t punchangle );
 void PM_CheckParamters( void );
 void PM_ReduceTimers( void );
 
-#endif // PM_LOCAL_H
+#endif

@@ -28,17 +28,6 @@
  *    version.
  *
  */
- //////////////////////////////////////////////////
- // RCBOT : Paul Murphy @ {cheeseh@rcbot.net}
- //
- // (http://www.rcbot.net)
- //
- // rc_compress.h
- //
- // Compression utilities using miniz for
- // visibility tables and learned data files
- //
- //////////////////////////////////////////////////
 
 #ifndef RC_COMPRESS_H
 #define RC_COMPRESS_H
@@ -46,7 +35,6 @@
 #include <cstdio>
 #include <cstdint>
 
-// Compressed file header magic: "RCZ\0"
 constexpr char RCZ_MAGIC[4] = { 'R', 'C', 'Z', '\0' };
 constexpr uint32_t RCZ_VERSION = 1;
 
@@ -60,31 +48,16 @@ struct RCZHeader
 };
 #pragma pack(pop)
 
-// Compress a memory buffer and write it to a file.
-// Returns true on success, false on failure.
 bool RCZ_CompressToFile(const char* filename, const void* pData, uint32_t dataSize);
 
-// Read a compressed file into a memory buffer.
-// pOutData must point to a buffer of at least expectedSize bytes.
-// Returns true on success, false on failure (including if the file is not compressed).
 bool RCZ_DecompressFromFile(const char* filename, void* pOutData, uint32_t expectedSize);
 
-// Check if a file has the RCZ compressed header.
 bool RCZ_IsCompressedFile(const char* filename);
 
-// Compress a memory buffer and write it to an already-open FILE.
-// Returns true on success, false on failure.
 bool RCZ_CompressToFileHandle(std::FILE* fp, const void* pData, uint32_t dataSize);
 
-// Read a compressed block from an already-open FILE into a memory buffer.
-// pOutData must point to a buffer of at least expectedSize bytes.
-// Returns true on success, false on failure.
 bool RCZ_DecompressFromFileHandle(std::FILE* fp, void* pOutData, uint32_t expectedSize);
 
-// Decompress a compressed file entirely into a newly-allocated memory buffer.
-// On success, *ppOutData is set to the allocated buffer and *pOutSize is set to its size.
-// The caller must free *ppOutData with std::free() when done.
-// Returns true on success, false on failure.
 bool RCZ_DecompressFileToMemory(const char* filename, unsigned char** ppOutData, uint32_t* pOutSize);
 
-#endif // RC_COMPRESS_H
+#endif

@@ -12,19 +12,18 @@
 *   without written permission from Valve LLC.
 *
 ****/
-/*
 
-Class Hierachy
 
-CBaseEntity
-	CBaseDelay
-		CBaseToggle
-			CBaseItem
-			CBaseMonster
-				CBaseCycler
-				CBasePlayer
-				CBaseGroup
-*/
+
+
+
+
+
+
+
+
+
+
 #ifndef CBASE_H
 #define CBASE_H
 
@@ -32,20 +31,19 @@ CBaseEntity
 #pragma GCC system_header
 #endif
 
-constexpr int MAX_PATH_SIZE = 10; // max number of nodes available for a path.
+constexpr int MAX_PATH_SIZE = 10;
 
-// These are caps bits to indicate what an object's capabilities (currently used for save/restore and level transitions)
 enum : uint32_t {
 	FCAP_CUSTOMSAVE = 0x00000001,
-	FCAP_ACROSS_TRANSITION = 0x00000002, // should transfer between transitions
-	FCAP_MUST_SPAWN = 0x00000004,		// Spawn after restore
-	FCAP_DONT_SAVE = 0x80000000,		// Don't save this
-	FCAP_IMPULSE_USE = 0x00000008,		// can be used by the player
-	FCAP_CONTINUOUS_USE = 0x00000010,	// can be used by the player
-	FCAP_ONOFF_USE = 0x00000020,		// can be used by the player
-	FCAP_DIRECTIONAL_USE = 0x00000040,	// Player sends +/- 1 when using (currently only tracktrains)
-	FCAP_MASTER = 0x00000080,			// Can be used to "master" other entities (like multisource)
-	FCAP_FORCE_TRANSITION = 0x00000080  // ALWAYS goes across transitions
+	FCAP_ACROSS_TRANSITION = 0x00000002,
+	FCAP_MUST_SPAWN = 0x00000004,
+	FCAP_DONT_SAVE = 0x80000000,
+	FCAP_IMPULSE_USE = 0x00000008,
+	FCAP_CONTINUOUS_USE = 0x00000010,
+	FCAP_ONOFF_USE = 0x00000020,
+	FCAP_DIRECTIONAL_USE = 0x00000040,
+	FCAP_MASTER = 0x00000080,
+	FCAP_FORCE_TRANSITION = 0x00000080
 };
 
 #include "saverestore.h"
@@ -55,7 +53,6 @@ enum : uint32_t {
 #include "monsterevent.h"
 #endif
 
-// C functions for external declarations that call the appropriate C++ methods
 
 #ifndef __linux__
 #if defined(_MSC_VER) || defined(__BORLANDC__)
@@ -98,7 +95,6 @@ typedef void (CBaseEntity::* BASEPTR)();
 typedef void (CBaseEntity::* ENTITYFUNCPTR)(CBaseEntity* pOther);
 typedef void (CBaseEntity::* USEPTR)(CBaseEntity* pActivator, CBaseEntity* pCaller, USE_TYPE useType, float value);
 
-// For CLASSIFY
 enum : std::uint8_t
 {
 	CLASS_NONE = 0,
@@ -113,9 +109,9 @@ enum : std::uint8_t
 	CLASS_ALIEN_PREDATOR = 9,
 	CLASS_INSECT = 10,
 	CLASS_PLAYER_ALLY = 11,
-	CLASS_PLAYER_BIOWEAPON = 12, // hornets and snarks.launched by players
-	CLASS_ALIEN_BIOWEAPON = 13, // hornets and snarks.launched by the alien menace
-	CLASS_BARNACLE = 99 // special because no one pays attention to it, and it eats a wide cross-section of creatures.
+	CLASS_PLAYER_BIOWEAPON = 12,
+	CLASS_ALIEN_BIOWEAPON = 13,
+	CLASS_BARNACLE = 99
 };
 
 class CBaseEntity;
@@ -123,11 +119,8 @@ class CBaseMonster;
 class CBasePlayerItem;
 class CSquadMonster;
 
-constexpr int SF_NORESPAWN = (1 << 30);// !!!set this bit on guns and stuff that should never respawn.; 
+constexpr int SF_NORESPAWN = (1 << 30);
 
-//
-// EHANDLE. Safe way to point to CBaseEntities who may die between frames
-//
 class EHANDLE
 {
 private:
@@ -145,22 +138,15 @@ public:
 	CBaseEntity* operator ->();
 };
 
-//
-// Base Entity.  All entity types derive from this
-//
 class CBaseEntity
 {
 public:
 	virtual ~CBaseEntity() = default;
-	// Constructor.  Set engine to use C/C++ callback functions
-	// pointers to engine data
-	entvars_t* pev;		// Don't need to save/restore this pointer, the engine resets it
+	entvars_t* pev;
 
-	// path corners
-	CBaseEntity* m_pGoalEnt;// path corner we are heading towards
-	CBaseEntity* m_pLink;// used for temporary link-list operations.
+	CBaseEntity* m_pGoalEnt;
+	CBaseEntity* m_pLink;
 
-	// initialization functions
 	virtual void	Spawn() {}
 	virtual void	Precache() {}
 	virtual void	KeyValue(KeyValueData* pkvd) { pkvd->fHandled = 0; }
@@ -169,13 +155,10 @@ public:
 	virtual int		ObjectCaps() { return FCAP_ACROSS_TRANSITION; }
 	virtual void	Activate() {}
 
-	// Setup the object->object collision box (pev->mins / pev->maxs is the object->world collision box)
 	virtual void	SetObjectCollisionBox();
 
-	// Classify - returns the type of group (i.e, "houndeye", or "human military" so that monsters with different classnames
-	// still realize that they are teammates. (overridden for monsters that form groups)
 	virtual int Classify() { return CLASS_NONE; }
-	virtual void DeathNotice(entvars_t* pevChild) {}// monster maker children use this to tell the monster maker that they have died.
+	virtual void DeathNotice(entvars_t* pevChild) {}
 
 	static	TYPEDESCRIPTION m_SaveData[];
 
@@ -198,7 +181,6 @@ public:
 	virtual int		IsMoving() { return pev->velocity != g_vecZero; }
 	virtual void	OverrideReset() {}
 	virtual int		DamageDecal(int bitsDamageType);
-	// This is ONLY used by the node graph to test movement through a door
 	virtual void	SetToggleState(int state) {}
 	virtual void    StartSneaking() {}
 	virtual void    StopSneaking() {}
@@ -213,10 +195,8 @@ public:
 	virtual bool	IsNetClient() { return false; }
 	virtual const char* TeamID() { return ""; }
 
-	//	virtual void	SetActivator( CBaseEntity *pActivator ) {}
 	virtual CBaseEntity* GetNextTarget();
 
-	// fundamental callbacks
 	void (CBaseEntity ::* m_pfnThink)();
 	void (CBaseEntity ::* m_pfnTouch)(CBaseEntity* pOther);
 	void (CBaseEntity ::* m_pfnUse)(CBaseEntity* pActivator, CBaseEntity* pCaller, USE_TYPE useType, float value);
@@ -232,14 +212,12 @@ public:
 	}
 	virtual void Blocked(CBaseEntity* pOther) { if (m_pfnBlocked) (this->*m_pfnBlocked)(pOther); }
 
-	// allow engine to allocate instance data
 	void* operator new(size_t stAllocateBlock, entvars_t* pev)
 	{
 		return (void*)ALLOC_PRIVATE(ENT(pev), stAllocateBlock);
 	}
 
-	// don't use this.
-#if _MSC_VER >= 1200 // only build this code if MSVC++ 6.0 or higher
+#if _MSC_VER >= 1200
 	void operator delete(void* pMem, entvars_t* pev)
 	{
 		pev->flags |= FL_KILLME;
@@ -248,7 +226,6 @@ public:
 
 	void UpdateOnRemove();
 
-	// common member functions
 	void EXPORT SUB_Remove();
 	void EXPORT SUB_DoNothing();
 	void EXPORT SUB_StartFadeOut();
@@ -260,7 +237,6 @@ public:
 	virtual CBaseEntity* Respawn() { return nullptr; }
 
 	virtual void SUB_UseTargets(CBaseEntity* pActivator, USE_TYPE useType, float value);
-	// Do the bounding boxes of these two intersect?
 	int		Intersects(CBaseEntity* pOther);
 	void	MakeDormant();
 	int		IsDormant();
@@ -302,14 +278,13 @@ public:
 		return nullptr;
 	}
 
-	// Ugly code to lookup all functions to make sure they are exported when set.
 #ifdef _DEBUG
 	void FunctionCheck(void* pFunction, char* name)
 	{
 #ifndef __linux__
 		if (pFunction && !NAME_FOR_FUNCTION((unsigned long)(pFunction)))
 			ALERT(at_error, "No EXPORT: %s:%s (%08lx)\n", STRING(pev->classname), name, (unsigned long)pFunction);
-#endif // __linux__
+#endif
 	}
 
 	BASEPTR	ThinkSet(BASEPTR func, char* name)
@@ -339,12 +314,9 @@ public:
 
 #endif
 
-	// virtual functions used by a few classes
 
-	// used by monsters that are created by the MonsterMaker
 	virtual	void UpdateOwner() {}
 
-	//
 	static CBaseEntity* Create(char* szName, const Vector& vecOrigin, const Vector& vecAngles, edict_t* pentOwner = nullptr);
 
 	virtual bool FBecomeProne() { return false; }
@@ -352,17 +324,16 @@ public:
 	EOFFSET eoffset() const { return OFFSET(pev); }
 	int	  entindex() const { return ENTINDEX(edict()); }
 
-	virtual Vector Center() { return (pev->absmax + pev->absmin) * 0.5; } // center point of entity
-	virtual Vector EyePosition() { return pev->origin + pev->view_ofs; } // position of eyes
-	virtual Vector EarPosition() { return pev->origin + pev->view_ofs; } // position of ears
-	virtual Vector BodyTarget(const Vector& posSrc) { return Center(); } // position to shoot at
+	virtual Vector Center() { return (pev->absmax + pev->absmin) * 0.5; }
+	virtual Vector EyePosition() { return pev->origin + pev->view_ofs; }
+	virtual Vector EarPosition() { return pev->origin + pev->view_ofs; }
+	virtual Vector BodyTarget(const Vector& posSrc) { return Center(); }
 
 	virtual int Illumination() { return GETENTITYILLUM(ENT(pev)); }
 
 	virtual	bool FVisible(CBaseEntity* pEntity);
 	virtual	bool FVisible(const Vector& vecOrigin);
 
-	//We use this variables to store each ammo count.
 	int ammo_9mm;
 	int ammo_357;
 	int ammo_bolts;
@@ -371,7 +342,6 @@ public:
 	int ammo_uranium;
 	int ammo_hornets;
 	int ammo_argrens;
-	//Special stuff for grenades and satchels.
 	float m_flStartThrow;
 	float m_flReleaseThrow;
 	int m_chargeReady;
@@ -381,9 +351,6 @@ public:
 	int m_fireState;
 };
 
-// Ugly technique to override base member functions
-// Normally it's illegal to cast a pointer to a member function of a derived class to a pointer to a
-// member function of a base class.  static_cast is a sleezy way around that problem.
 
 #ifdef _DEBUG
 
@@ -406,32 +373,28 @@ class CPointEntity : public CBaseEntity
 public:
 	void	Spawn() override;
 	int	ObjectCaps() override { return CBaseEntity::ObjectCaps() & ~FCAP_ACROSS_TRANSITION; }
-	//private:
 };
 
-typedef struct locksounds			// sounds that doors and buttons make when locked/unlocked
+typedef struct locksounds
 {
-	string_t	sLockedSound;		// sound a door makes when it's locked
-	string_t	sLockedSentence;	// sentence group played when door is locked
-	string_t	sUnlockedSound;		// sound a door makes when it's unlocked
-	string_t	sUnlockedSentence;	// sentence group played when door is unlocked
+	string_t	sLockedSound;
+	string_t	sLockedSentence;
+	string_t	sUnlockedSound;
+	string_t	sUnlockedSentence;
 
-	int		iLockedSentence;		// which sentence in sentence group to play next
-	int		iUnlockedSentence;		// which sentence in sentence group to play next
+	int		iLockedSentence;
+	int		iUnlockedSentence;
 
-	float	flwaitSound;			// time delay between playing consecutive 'locked/unlocked' sounds
-	float	flwaitSentence;			// time delay between playing consecutive sentences
-	BYTE	bEOFLocked;				// true if hit end of list of locked sentences
-	BYTE	bEOFUnlocked;			// true if hit end of list of unlocked sentences
+	float	flwaitSound;
+	float	flwaitSentence;
+	BYTE	bEOFLocked;
+	BYTE	bEOFUnlocked;
 } locksound_t;
 
 void PlayLockSounds(entvars_t* pev, locksound_t* pls, int flocked, int fbutton);
 
-//
-// MultiSouce
-//
 
-constexpr int MAX_MULTI_TARGETS = 16; // maximum number of targets a single multi_manager entity may be assigned.;
+constexpr int MAX_MULTI_TARGETS = 16;
 constexpr int MS_MAX_TARGETS = 32;
 
 class CMultiSource : public CPointEntity
@@ -455,9 +418,6 @@ public:
 	string_t	m_globalstate;
 };
 
-//
-// generic Delay entity.
-//
 class CBaseDelay : public CBaseEntity
 {
 public:
@@ -469,7 +429,6 @@ public:
 	int		Restore(CRestore& restore) override;
 
 	static	TYPEDESCRIPTION m_SaveData[];
-	// common member functions
 	void SUB_UseTargets(CBaseEntity* pActivator, USE_TYPE useType, float value) override;
 	void EXPORT DelayThink();
 };
@@ -482,14 +441,13 @@ public:
 
 	static	TYPEDESCRIPTION m_SaveData[];
 
-	// Basic Monster Animation functions
-	float StudioFrameAdvance(float flInterval = 0.0f); // accumulate animation frame time from last time called until now
+	float StudioFrameAdvance(float flInterval = 0.0f);
 	int	 GetSequenceFlags();
 	int  LookupActivity(int activity);
 	int  LookupActivityHeaviest(int activity);
 	int  LookupSequence(const char* label);
 	void ResetSequenceInfo();
-	void DispatchAnimEvents(float flFutureInterval = 0.1f); // Handle events that have happend since last time called up until X seconds into the future
+	void DispatchAnimEvents(float flFutureInterval = 0.1f);
 	virtual void HandleAnimEvent(MonsterEvent_t* pEvent) {}
 	float SetBoneController(int iController, float flValue);
 	void InitBoneControllers();
@@ -503,18 +461,14 @@ public:
 	int ExtractBbox(int sequence, float* mins, float* maxs);
 	void SetSequenceBox();
 
-	// animation needs
-	float				m_flFrameRate;		// computed FPS for current sequence
-	float				m_flGroundSpeed;	// computed linear movement rate for current sequence
-	float				m_flLastEventCheck;	// last time the event list was checked
-	bool				m_fSequenceFinished;// flag set when StudioAdvanceFrame moves across a frame boundry
-	bool				m_fSequenceLoops;	// true if the sequence loops
+	float				m_flFrameRate;
+	float				m_flGroundSpeed;
+	float				m_flLastEventCheck;
+	bool				m_fSequenceFinished;
+	bool				m_fSequenceLoops;
 };
 
-//
-// generic Toggle entity.
-//
-constexpr int SF_ITEM_USE_ONLY = 256;//  ITEM_USE_ONLY = BUTTON_USE_ONLY = DOOR_USE_ONLY!!!; 
+constexpr int SF_ITEM_USE_ONLY = 256;
 
 class CBaseToggle : public CBaseAnimating
 {
@@ -522,26 +476,26 @@ public:
 	void				KeyValue(KeyValueData* pkvd) override;
 
 	TOGGLE_STATE		m_toggle_state;
-	float				m_flActivateFinished;//like attack_finished, but for doors
-	float				m_flMoveDistance;// how far a door should slide or rotate
+	float				m_flActivateFinished;
+	float				m_flMoveDistance;
 	float				m_flWait;
 	float				m_flLip;
-	float				m_flTWidth;// for plats
-	float				m_flTLength;// for plats
+	float				m_flTWidth;
+	float				m_flTLength;
 
 	Vector				m_vecPosition1;
 	Vector				m_vecPosition2;
 	Vector				m_vecAngle1;
 	Vector				m_vecAngle2;
 
-	int					m_cTriggersLeft;		// trigger_counter only, # of activations remaining
+	int					m_cTriggersLeft;
 	float				m_flHeight;
 	EHANDLE				m_hActivator;
 	void (CBaseToggle::* m_pfnCallWhenMoveDone)();
 	Vector				m_vecFinalDest;
 	Vector				m_vecFinalAngle;
 
-	int					m_bitsDamageInflict;	// DMG_ damage type that the door or tigger does
+	int					m_bitsDamageInflict;
 
 	int		Save(CSave& save) override;
 	int		Restore(CRestore& restore) override;
@@ -551,7 +505,6 @@ public:
 	int		GetToggleState() override { return m_toggle_state; }
 	float	GetDelay() override { return m_flWait; }
 
-	// common member functions
 	void LinearMove(Vector	vecDest, float flSpeed);
 	void EXPORT LinearMoveDone();
 	void AngularMove(Vector vecDestAngle, float flSpeed);
@@ -562,15 +515,10 @@ public:
 	static void			AxisDir(entvars_t* pev);
 	static float		AxisDelta(int flags, const Vector& angle1, const Vector& angle2);
 
-	string_t m_sMaster;		// If this button has a master switch, this is the targetname.
-	// A master switch must be of the multisource type. If all
-	// of the switches in the multisource have been triggered, then
-	// the button will be allowed to operate. Otherwise, it will be
-	// deactivated.
+	string_t m_sMaster;
 };
 #define SetMoveDone( a ) m_pfnCallWhenMoveDone = static_cast <void (CBaseToggle::*)(void)> (a)
 
-// people gib if their health is <= this at the time of death
 enum : std::int8_t
 {
 	GIB_HEALTH_VALUE = (-30)
@@ -578,91 +526,85 @@ enum : std::int8_t
 
 enum : std::uint8_t
 {
-	ROUTE_SIZE = 8, // how many waypoints a monster can store at one time
-	MAX_OLD_ENEMIES = 4 // how many old enemies to remember
+	ROUTE_SIZE = 8,
+	MAX_OLD_ENEMIES = 4
 };
 
 enum : std::uint16_t
 {
-	bits_CAP_DUCK = ( 1 << 0 ), // crouch
-	bits_CAP_JUMP = ( 1 << 1 ), // jump/leap
-	bits_CAP_STRAFE = ( 1 << 2 ), // strafe ( walk/run sideways)
-	bits_CAP_SQUAD = ( 1 << 3 ), // can form squads
-	bits_CAP_SWIM = ( 1 << 4 ), // proficiently navigate in water
-	bits_CAP_CLIMB = ( 1 << 5 ), // climb ladders/ropes
-	bits_CAP_USE = ( 1 << 6 ), // open doors/push buttons/pull levers
-	bits_CAP_HEAR = ( 1 << 7 ), // can hear forced sounds
-	bits_CAP_AUTO_DOORS = ( 1 << 8 ), // can trigger auto doors
-	bits_CAP_OPEN_DOORS = ( 1 << 9 ), // can open manual doors
-	bits_CAP_TURN_HEAD = ( 1 << 10)// can turn head, always bone controller 0
+	bits_CAP_DUCK = ( 1 << 0 ),
+	bits_CAP_JUMP = ( 1 << 1 ),
+	bits_CAP_STRAFE = ( 1 << 2 ),
+	bits_CAP_SQUAD = ( 1 << 3 ),
+	bits_CAP_SWIM = ( 1 << 4 ),
+	bits_CAP_CLIMB = ( 1 << 5 ),
+	bits_CAP_USE = ( 1 << 6 ),
+	bits_CAP_HEAR = ( 1 << 7 ),
+	bits_CAP_AUTO_DOORS = ( 1 << 8 ),
+	bits_CAP_OPEN_DOORS = ( 1 << 9 ),
+	bits_CAP_TURN_HEAD = ( 1 << 10)
 };
 
 enum : std::uint16_t
 {
-	bits_CAP_RANGE_ATTACK1 = (1 << 11), // can do a range attack 1
-	bits_CAP_RANGE_ATTACK2 = (1 << 12), // can do a range attack 2
-	bits_CAP_MELEE_ATTACK1 = (1 << 13), // can do a melee attack 1
-	bits_CAP_MELEE_ATTACK2 = (1 << 14)// can do a melee attack 2
+	bits_CAP_RANGE_ATTACK1 = (1 << 11),
+	bits_CAP_RANGE_ATTACK2 = (1 << 12),
+	bits_CAP_MELEE_ATTACK1 = (1 << 13),
+	bits_CAP_MELEE_ATTACK2 = (1 << 14)
 };
 
 enum : std::uint16_t
 {
-	bits_CAP_FLY = (1 << 15)// can fly, move all around
+	bits_CAP_FLY = (1 << 15)
 };
 
 #define bits_CAP_DOORS_GROUP    (bits_CAP_USE | bits_CAP_AUTO_DOORS | bits_CAP_OPEN_DOORS)
 
-// used by suit voice to indicate damage sustained and repaired type to player
 
-// instant damage
 
 enum : std::uint16_t
 {
-	DMG_GENERIC = 0, // generic damage was done
-	DMG_CRUSH = (1 << 0), // crushed by falling or moving object
-	DMG_BULLET = (1 << 1), // shot
-	DMG_SLASH = (1 << 2), // cut, clawed, stabbed
-	DMG_BURN = (1 << 3), // heat burned
-	DMG_FREEZE = (1 << 4), // frozen
-	DMG_FALL = (1 << 5), // fell too far
-	DMG_BLAST = (1 << 6), // explosive blast damage
-	DMG_CLUB = (1 << 7), // crowbar, punch, headbutt
-	DMG_SHOCK = (1 << 8), // electric shock
-	DMG_SONIC = (1 << 9), // sound pulse shockwave
-	DMG_ENERGYBEAM = (1 << 10), // laser or other high energy beam
-	DMG_NEVERGIB = (1 << 12), // with this bit OR'd in, no damage type will be able to gib victims upon death
-	DMG_ALWAYSGIB = (1 << 13), // with this bit OR'd in, any damage type can be made to gib victims upon death.
-	DMG_DROWN = (1 << 14) // Drowning
+	DMG_GENERIC = 0,
+	DMG_CRUSH = (1 << 0),
+	DMG_BULLET = (1 << 1),
+	DMG_SLASH = (1 << 2),
+	DMG_BURN = (1 << 3),
+	DMG_FREEZE = (1 << 4),
+	DMG_FALL = (1 << 5),
+	DMG_BLAST = (1 << 6),
+	DMG_CLUB = (1 << 7),
+	DMG_SHOCK = (1 << 8),
+	DMG_SONIC = (1 << 9),
+	DMG_ENERGYBEAM = (1 << 10),
+	DMG_NEVERGIB = (1 << 12),
+	DMG_ALWAYSGIB = (1 << 13),
+	DMG_DROWN = (1 << 14)
 };
-// time-based damage
 enum : std::int16_t
 {
-	DMG_TIMEBASED = (~(0x3fff))	// mask for time-based damage
+	DMG_TIMEBASED = (~(0x3fff))
 };
 
 enum
 {
-	DMG_PARALYZE = (1 << 15), // slows affected creature down
-	DMG_NERVEGAS = (1 << 16), // nerve toxins, very bad
-	DMG_POISON = (1 << 17), // blood poisioning
-	DMG_RADIATION = (1 << 18), // radiation exposure
-	DMG_DROWNRECOVER = (1 << 19), // drowning recovery
-	DMG_ACID = (1 << 20), // toxic chemicals or acid burns
-	DMG_SLOWBURN = (1 << 21), // in an oven
-	DMG_SLOWFREEZE = (1 << 22), // in a subzero freezer
-	DMG_MORTAR = (1 << 23)	// Hit by air raid (done to distinguish grenade from mortar)
+	DMG_PARALYZE = (1 << 15),
+	DMG_NERVEGAS = (1 << 16),
+	DMG_POISON = (1 << 17),
+	DMG_RADIATION = (1 << 18),
+	DMG_DROWNRECOVER = (1 << 19),
+	DMG_ACID = (1 << 20),
+	DMG_SLOWBURN = (1 << 21),
+	DMG_SLOWFREEZE = (1 << 22),
+	DMG_MORTAR = (1 << 23)
 };
 
-// these are the damage types that are allowed to gib corpses
 #define DMG_GIB_CORPSE		( DMG_CRUSH | DMG_FALL | DMG_BLAST | DMG_SONIC | DMG_CLUB )
 
-// these are the damage types that have client hud art
 #define DMG_SHOWNHUD		(DMG_POISON | DMG_ACID | DMG_FREEZE | DMG_SLOWFREEZE | DMG_DROWN | DMG_BURN | DMG_SLOWBURN | DMG_NERVEGAS | DMG_RADIATION | DMG_SHOCK)
 
-// NOTE: tweak these values based on gameplay feedback:
 
-constexpr unsigned PARALYZE_DURATION = 2;       // number of 2 second intervals to take damage
-constexpr float PARALYZE_DAMAGE = 1.0f;    // damage to take each 2 second interval
+constexpr unsigned PARALYZE_DURATION = 2;
+constexpr float PARALYZE_DAMAGE = 1.0f;
 
 constexpr unsigned NERVEGAS_DURATION = 2;
 constexpr float NERVEGAS_DAMAGE = 5.0f;
@@ -695,26 +637,20 @@ enum : std::uint8_t
 	CDMG_TIMEBASED = 8
 };
 
-// when calling KILLED(), a value that governs gib behavior is expected to be
-// one of these three values
 enum : std::uint8_t
 {
-	GIB_NORMAL = 0,	// gib if entity was overkilled
-	GIB_NEVER = 1,	// never gib, no matter how much death damage is done ( freezing, etc )
-	GIB_ALWAYS = 2	// always gib ( Houndeye Shock, Barnacle Bite )
+	GIB_NORMAL = 0,
+	GIB_NEVER = 1,
+	GIB_ALWAYS = 2
 };
 
-//class CBaseMonster;
 class CCineMonster;
 class CSound;
 
 #include "basemonster.h"
 
-char* ButtonSound(int sound);				// get string of button sound number
+char* ButtonSound(int sound);
 
-//
-// Generic Button
-//
 class CBaseButton : public CBaseToggle
 {
 public:
@@ -741,56 +677,43 @@ public:
 	BUTTON_CODE	ButtonResponseToTouch();
 
 	static	TYPEDESCRIPTION m_SaveData[];
-	// Buttons that don't take damage can be IMPULSE used
 	int	ObjectCaps() override { return (CBaseToggle::ObjectCaps() & ~FCAP_ACROSS_TRANSITION) | (pev->takedamage ? 0 : FCAP_IMPULSE_USE); }
 
-	bool	m_fStayPushed;	// button stays pushed in until touched again?
-	bool	m_fRotating;		// a rotating button?  default is a sliding button.
+	bool	m_fStayPushed;
+	bool	m_fRotating;
 
-	string_t m_strChangeTarget;	// if this field is not null, this is an index into the engine string array.
-	// when this button is touched, it's target entity's TARGET field will be set
-	// to the button's ChangeTarget. This allows you to make a func_train switch paths, etc.
+	string_t m_strChangeTarget;
 
-	locksound_t m_ls;			// door lock sounds
+	locksound_t m_ls;
 
-	BYTE	m_bLockedSound;		// ordinals from entity selection
+	BYTE	m_bLockedSound;
 	BYTE	m_bLockedSentence;
 	BYTE	m_bUnlockedSound;
 	BYTE	m_bUnlockedSentence;
 	int		m_sounds;
 };
 
-//
-// Weapons
-//
 
 constexpr int BAD_WEAPON = 0x00007FFF;
 
-//
-// Converts a entvars_t * to a class pointer
-// It will allocate the class and entity if necessary
-//
 template <class T> T* GetClassPtr(T* a)
 {
 	entvars_t* pev = (entvars_t*)a;
 
-	// allocate entity if necessary
 	if (pev == nullptr)
 		pev = VARS(CREATE_ENTITY());
 
-	// get the private data
 	a = (T*)GET_PRIVATE(ENT(pev));
 
 	if (a == nullptr)
 	{
-		// allocate private data
 		a = new(pev) T;
 		a->pev = pev;
 	}
 	return a;
 }
 
-constexpr int TRACER_FREQ = 4;// Tracers fire every 4 bullets; 
+constexpr int TRACER_FREQ = 4;
 
 typedef struct _SelAmmo
 {
@@ -800,12 +723,6 @@ typedef struct _SelAmmo
 	BYTE	Ammo2;
 } SelAmmo;
 
-// this moved here from world.cpp, to allow classes to be derived from it
-//=======================
-// CWorld
-//
-// This spawns first when each level begins.
-//=======================
 class CWorld : public CBaseEntity
 {
 public:
@@ -814,9 +731,6 @@ public:
 	void KeyValue(KeyValueData* pkvd) override;
 };
 
-//
-// tank stuff
-//
 
 enum : std::uint16_t
 {
@@ -837,10 +751,6 @@ enum TANKBULLET : std::uint8_t
 	TANK_BULLET_12MM = 3,
 };
 
-//			Custom damage
-//			env_laser (duration is 0.5 rate of fire)
-//			rockets
-//			explosion?
 
 class CFuncTank : public CBaseEntity
 {
@@ -861,7 +771,6 @@ public:
 	void	StartRotSound();
 	void	StopRotSound();
 
-	// Bmodels don't go across transitions
 	int	ObjectCaps() override { return CBaseEntity::ObjectCaps() & ~FCAP_ACROSS_TRANSITION; }
 
 	bool IsActive() const { return (pev->spawnflags & SF_TANK_ACTIVE) ? true : false; }
@@ -870,7 +779,6 @@ public:
 	bool CanFire() const { return (gpGlobals->time - m_lastSightTime) < m_persist; }
 	bool		InRange(float range);
 
-	// Acquire a target.  pPlayer is a player in the PVS
 	edict_t* FindTarget(edict_t* pPlayer);
 
 	void		TankTrace(const Vector& vecStart, const Vector& vecForward, const Vector& vecSpread, TraceResult& tr);
@@ -900,33 +808,32 @@ protected:
 	float		m_flNextAttack;
 	Vector		m_vecControllerUsePos;
 
-	float		m_yawCenter;	// "Center" yaw
-	float		m_yawRate;		// Max turn rate to track targets
-	float		m_yawRange;		// Range of turning motion (one-sided: 30 is +/- 30 degress from center)
-	// Zero is full rotation
-	float		m_yawTolerance;	// Tolerance angle
+	float		m_yawCenter;
+	float		m_yawRate;
+	float		m_yawRange;
+	float		m_yawTolerance;
 
-	float		m_pitchCenter;	// "Center" pitch
-	float		m_pitchRate;	// Max turn rate on pitch
-	float		m_pitchRange;	// Range of pitch motion as above
-	float		m_pitchTolerance;	// Tolerance angle
+	float		m_pitchCenter;
+	float		m_pitchRate;
+	float		m_pitchRange;
+	float		m_pitchTolerance;
 
-	float		m_fireLast;		// Last time I fired
-	float		m_fireRate;		// How many rounds/second
-	float		m_lastSightTime;// Last time I saw target
-	float		m_persist;		// Persistence of firing (how long do I shoot when I can't see)
-	float		m_minRange;		// Minimum range to aim/track
-	float		m_maxRange;		// Max range to aim/track
+	float		m_fireLast;
+	float		m_fireRate;
+	float		m_lastSightTime;
+	float		m_persist;
+	float		m_minRange;
+	float		m_maxRange;
 
-	Vector		m_barrelPos;	// Length of the freakin barrel
-	float		m_spriteScale;	// Scale of any sprites we shoot
+	Vector		m_barrelPos;
+	float		m_spriteScale;
 	int			m_iszSpriteSmoke;
 	int			m_iszSpriteFlash;
-	TANKBULLET	m_bulletType;	// Bullet type
-	int			m_iBulletDamage; // 0 means use Bullet type's default damage
+	TANKBULLET	m_bulletType;
+	int			m_iBulletDamage;
 
-	Vector		m_sightOrigin;	// Last sight of target
-	int			m_spread;		// firing spread
-	int			m_iszMaster;	// Master entity (game_team_master or multisource)
+	Vector		m_sightOrigin;
+	int			m_spread;
+	int			m_iszMaster;
 };
-#endif // CBASE_H
+#endif

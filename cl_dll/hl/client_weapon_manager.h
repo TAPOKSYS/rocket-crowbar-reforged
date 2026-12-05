@@ -24,7 +24,6 @@ class CBasePlayerWeapon;
 struct entvars_s;
 typedef struct entvars_s entvars_t;
 
-// Client prediction entity limit (safely expanded from 32 to 64 to match weapondata[64])
 #define MAX_CLIENT_ENTITIES 64
 
 class IClientWeaponFactory
@@ -37,23 +36,18 @@ class IClientWeaponFactory
 class ClientWeaponManager
 {
   public:
-	// Lifecycle
 	static void Init( CBasePlayer *pPlayer );
 	static void Shutdown( void );
 
-	// Entity preparation & storage
 	static void PrepEntity( CBaseEntity *pEntity, CBasePlayer *pWeaponOwner );
 
-	// Weapon registry & lookup
 	static void RegisterWeapon( int iWeaponId, CBasePlayerWeapon *pInstance );
 	static CBasePlayerWeapon *GetWeapon( int iWeaponId );
 	static CBasePlayerWeapon *GetWeaponByIndex( int iIndex );
 	static int GetMaxWeapons( void );
 
-	// Custom weapon registration for mod extensions
 	static void RegisterCustomFactory( IClientWeaponFactory *pFactory );
 
-	// Entity vars debugging/metrics
 	static int GetEntityCount( void );
 	static void Clear( void );
 };

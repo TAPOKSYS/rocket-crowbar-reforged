@@ -17,7 +17,7 @@
 
 #include "ai/talkmonster.h"
 
-#define NUM_SCIENTIST_HEADS 4 // four heads available for scientist model
+#define NUM_SCIENTIST_HEADS 4
 enum
 {
 	HEAD_GLASSES  = 0,
@@ -47,16 +47,10 @@ enum
 	TASK_MOVE_TO_TARGET_RANGE_SCARED,
 };
 
-//=========================================================
-// Monster's Anim Events Go Here
-//=========================================================
 #define SCIENTIST_AE_HEAL ( 1 )
 #define SCIENTIST_AE_NEEDLEON ( 2 )
 #define SCIENTIST_AE_NEEDLEOFF ( 3 )
 
-//=======================================================
-// Scientist
-//=======================================================
 
 class CScientist : public CTalkMonster
 {
@@ -77,14 +71,13 @@ class CScientist : public CTalkMonster
 	int ISoundMask( void );
 	void DeclineFollowing( void );
 
-	float CoverRadius( void ) { return 1200; } // Need more room for cover because scientists want to get far away!
+	float CoverRadius( void ) { return 1200; }
 	BOOL DisregardEnemy( CBaseEntity *pEnemy ) { return !pEnemy->IsAlive() || ( gpGlobals->time - m_fearTime ) > 15; }
 
 	BOOL CanHeal( void );
 	void Heal( void );
 	void Scream( void );
 
-	// Override these to set behavior
 	Schedule_t *GetScheduleOfType( int Type );
 	Schedule_t *GetSchedule( void );
 	MONSTERSTATE GetIdealState( void );
@@ -110,26 +103,19 @@ class CScientist : public CTalkMonster
 	float m_fearTime;
 };
 
-//=========================================================
-// Dead Scientist PROP
-//=========================================================
 class CDeadScientist : public CBaseMonster
 {
   public:
 	void Spawn( void );
 	int Classify( void ) { return CLASS_HUMAN_PASSIVE; }
 
-	// passed into Precache which is non-const
 	char *GetScientistModel() const;
 
 	void KeyValue( KeyValueData *pkvd );
-	int m_iPose; // which sequence to display
+	int m_iPose;
 	static char *m_szPoses[7];
 };
 
-//=========================================================
-// Sitting Scientist PROP
-//=========================================================
 class CSittingScientist : public CScientist
 {
   public:
@@ -151,4 +137,4 @@ class CSittingScientist : public CScientist
 	float m_flResponseDelay;
 };
 
-#endif // MONSTERS_SCIENTIST_H
+#endif

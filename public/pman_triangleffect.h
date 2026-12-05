@@ -6,10 +6,10 @@
 #endif
 
 #define TRI_COLLIDEWORLD 0x00000020
-#define TRI_COLLIDEALL 0x00001000  // will collide with world and slideboxes
-#define TRI_COLLIDEKILL 0x00004000 // tent is removed upon collision with anything
+#define TRI_COLLIDEALL 0x00001000
+#define TRI_COLLIDEKILL 0x00004000
 #define TRI_SPIRAL 0x00008000
-#define TRI_ANIMATEDIE 0x00016000 // animate once and then die
+#define TRI_ANIMATEDIE 0x00016000
 #define TRI_WATERTRACE 0x00032000
 
 #define CULL_FRUSTUM_POINT ( 1 << 0 )
@@ -21,12 +21,11 @@
 #define LIGHT_COLOR ( 1 << 5 )
 #define LIGHT_INTENSITY ( 1 << 6 )
 
-#define RENDER_FACEPLAYER ( 1 << 7 )         // m_vAngles == Player view angles
-#define RENDER_FACEPLAYER_ROTATEZ ( 1 << 8 ) // Just like above but m_vAngles.z is untouched so the sprite can rotate.
+#define RENDER_FACEPLAYER ( 1 << 7 )
+#define RENDER_FACEPLAYER_ROTATEZ ( 1 << 8 )
 
 #include "pman_particlemem.h"
 
-// pure virtual baseclass
 class CCoreTriangleEffect
 {
   private:
@@ -35,12 +34,11 @@ class CCoreTriangleEffect
 	bool m_bInPVS;
 
 	int m_iCollisionFlags;
-	float m_flPlayerDistance; // Used for sorting the particles, DO NOT TOUCH.
+	float m_flPlayerDistance;
 
   public:
 	void *operator new( size_t size )
 	{
-		// Requested size should match size of class.
 		if ( size != sizeof( CCoreTriangleEffect ) )
 #ifdef _WIN32
 			throw "Error in requested size of new particle class instance.";
@@ -50,7 +48,7 @@ class CCoreTriangleEffect
 
 		return ( (CCoreTriangleEffect *)CMiniMem::Instance()->newBlock() );
 
-	} // this asks for a new block of memory from the MiniMen class
+	}
 
 	virtual void Think( float time )                                                                          = 0;
 	virtual bool CheckVisibility( void )                                                                      = 0;
@@ -68,20 +66,20 @@ class CCoreTriangleEffect
 	virtual void InitializeSprite( Vector org, Vector normal, model_s *sprite, float size, float brightness ) = 0;
 	virtual void Force( void )                                                                                = 0;
 
-	float m_flSize;          // scale of object
-	float m_flScaleSpeed;    // speed at which object expands
-	float m_flContractSpeed; // speed at which object expands
+	float m_flSize;
+	float m_flScaleSpeed;
+	float m_flContractSpeed;
 
 	float m_flStretchX;
 	float m_flStretchY;
 
-	float m_flBrightness; // transparency of object
-	float m_flFadeSpeed;  // speed at which object fades
+	float m_flBrightness;
+	float m_flFadeSpeed;
 
-	float m_flTimeCreated; // time object was instanced
-	float m_flDieTime;     // time to remove an object
+	float m_flTimeCreated;
+	float m_flDieTime;
 
-	float m_flGravity; // how effected by gravity is this object
+	float m_flGravity;
 	float m_flAfterDampGrav;
 	float m_flDampingVelocity;
 	float m_flDampingTime;
@@ -91,8 +89,8 @@ class CCoreTriangleEffect
 	int m_iFrame;
 	int m_iRendermode;
 
-	Vector m_vOrigin; // object's position
-	Vector m_vAngles; // normal angles of object
+	Vector m_vOrigin;
+	Vector m_vAngles;
 
 	Vector m_vAVelocity;
 
@@ -187,9 +185,6 @@ class CCoreTriangleEffect
   protected:
 	static bool CheckSize( int size )
 	{
-		// This check will help prevent a class frome being defined later,
-		//  that is larger than the max size MemoryPool is expecting,
-		//  from being successfully allocated.
 		if ( size > (unsigned long)CMiniMem::Instance()->MaxBlockSize() )
 		{
 #ifdef _WIN32
@@ -202,4 +197,4 @@ class CCoreTriangleEffect
 	}
 };
 
-#endif // TRIANGLEEFFECT_H__
+#endif

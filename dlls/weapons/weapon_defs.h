@@ -17,13 +17,11 @@
 
 #include "core/vector.h"
 
-// Constant items
 #define ITEM_HEALTHKIT 1
 #define ITEM_ANTIDOTE 2
 #define ITEM_SECURITY 3
 #define ITEM_BATTERY 4
 
-// Weapon IDs
 #define WEAPON_NONE 0
 #define WEAPON_CROWBAR 1
 #define WEAPON_GLOCK 2
@@ -73,23 +71,22 @@
 typedef enum
 {
 	BULLET_NONE = 0,
-	BULLET_PLAYER_9MM,      // glock
-	BULLET_PLAYER_MP5,      // mp5
-	BULLET_PLAYER_357,      // python
-	BULLET_PLAYER_BUCKSHOT, // shotgun
-	BULLET_PLAYER_CROWBAR,  // crowbar swipe
+	BULLET_PLAYER_9MM,
+	BULLET_PLAYER_MP5,
+	BULLET_PLAYER_357,
+	BULLET_PLAYER_BUCKSHOT,
+	BULLET_PLAYER_CROWBAR,
 
 	BULLET_MONSTER_9MM,
 	BULLET_MONSTER_MP5,
 	BULLET_MONSTER_12MM,
 } Bullet;
 
-// Item flags
 #define ITEM_FLAG_SELECTONEMPTY 1
 #define ITEM_FLAG_NOAUTORELOAD 2
 #define ITEM_FLAG_NOAUTOSWITCHEMPTY 4
 #define ITEM_FLAG_LIMITINWORLD 8
-#define ITEM_FLAG_EXHAUSTIBLE 16 // A player can totally exhaust their ammo supply and lose this weapon
+#define ITEM_FLAG_EXHAUSTIBLE 16
 #define ITEM_FLAG_NOAUTOSWITCHTO 32
 
 #define WEAPON_IS_ONTARGET 0x40
@@ -98,15 +95,15 @@ typedef struct
 {
 	int iSlot;
 	int iPosition;
-	const char *pszAmmo1; // ammo 1 type
-	int iMaxAmmo1;        // max ammo 1
-	const char *pszAmmo2; // ammo 2 type
-	int iMaxAmmo2;        // max ammo 2
+	const char *pszAmmo1;
+	int iMaxAmmo1;
+	const char *pszAmmo2;
+	int iMaxAmmo2;
 	const char *pszName;
 	int iMaxClip;
 	int iId;
 	int iFlags;
-	int iWeight; // value used to determine this weapon's importance in autoselection
+	int iWeight;
 } ItemInfo;
 
 typedef struct
@@ -115,7 +112,6 @@ typedef struct
 	int iId;
 } AmmoInfo;
 
-// Sound volume and flash constants
 #define LOUD_GUN_VOLUME 1000
 #define NORMAL_GUN_VOLUME 600
 #define QUIET_GUN_VOLUME 200
@@ -130,7 +126,6 @@ typedef struct
 
 #define WEAPON_ACTIVITY_VOLUME 64
 
-// Vector dispersion cones
 #define VECTOR_CONE_1DEGREES Vector( 0.00873, 0.00873, 0.00873 )
 #define VECTOR_CONE_2DEGREES Vector( 0.01745, 0.01745, 0.01745 )
 #define VECTOR_CONE_3DEGREES Vector( 0.02618, 0.02618, 0.02618 )
@@ -144,4 +139,4 @@ typedef struct
 #define VECTOR_CONE_15DEGREES Vector( 0.13053, 0.13053, 0.13053 )
 #define VECTOR_CONE_20DEGREES Vector( 0.17365, 0.17365, 0.17365 )
 
-#endif // WEAPON_DEFS_H
+#endif

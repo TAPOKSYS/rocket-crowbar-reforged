@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #include <assert.h>
 #include "vgui_grid.h"
@@ -17,9 +12,6 @@ using namespace vgui;
 		return 0;                \
 	}
 
-// ------------------------------------------------------------------------------ //
-// CGrid::CGridEntry.
-// ------------------------------------------------------------------------------ //
 
 CGrid::CGridEntry::CGridEntry()
 {
@@ -31,9 +23,6 @@ CGrid::CGridEntry::~CGridEntry()
 {
 }
 
-// ------------------------------------------------------------------------------ //
-// CGrid.
-// ------------------------------------------------------------------------------ //
 
 CGrid::CGrid()
 {
@@ -266,7 +255,6 @@ void CGrid::paint()
 
 	Panel::paint();
 
-	// walk the grid looking for underlined rows
 	int x = 0, y = 0;
 	for ( int row = 0; row < m_yRows; row++ )
 	{
@@ -286,9 +274,6 @@ void CGrid::paintBackground()
 	Panel::paintBackground();
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: sets underline color for a particular row
-//-----------------------------------------------------------------------------
 void CGrid::SetRowUnderline( int row, bool enabled, int offset, int r, int g, int b, int a )
 {
 	CGridEntry *cell   = GridEntry( 0, row );

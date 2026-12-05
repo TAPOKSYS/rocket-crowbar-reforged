@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_REPAINTSIGNAL_H
 #define VGUI_REPAINTSIGNAL_H
@@ -18,6 +13,6 @@ class RepaintSignal
 	virtual void panelRepainted( Panel *panel ) = 0;
 };
 
-} // namespace vgui
+}
 
 #endif

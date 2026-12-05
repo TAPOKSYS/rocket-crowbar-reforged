@@ -12,13 +12,12 @@
  *   without written permission from Valve LLC.
  *
  ****/
-/*
 
-===== mortar.cpp ========================================================
 
-  the "LaBuznik" mortar device
 
-*/
+
+
+
 
 #include "core/extdll.h"
 #include "core/util.h"
@@ -35,7 +34,6 @@ class CFuncMortarField : public CBaseToggle
 	void Precache( void );
 	void KeyValue( KeyValueData *pkvd );
 
-	// Bmodels don't go across transitions
 	virtual int ObjectCaps( void ) { return CBaseToggle ::ObjectCaps() & ~FCAP_ACROSS_TRANSITION; }
 
 	virtual int Save( CSave &save );
@@ -96,11 +94,10 @@ void CFuncMortarField ::KeyValue( KeyValueData *pkvd )
 	}
 }
 
-// Drop bombs from above
 void CFuncMortarField ::Spawn( void )
 {
 	pev->solid = SOLID_NOT;
-	SET_MODEL( ENT( pev ), STRING( pev->model ) ); // set size and link into world
+	SET_MODEL( ENT( pev ), STRING( pev->model ) );
 	pev->movetype = MOVETYPE_NONE;
 	SetBits( pev->effects, EF_NODRAW );
 	SetUse( &CFuncMortarField::FieldUse );
@@ -114,7 +111,6 @@ void CFuncMortarField ::Precache( void )
 	PRECACHE_MODEL( "sprites/lgtning.spr" );
 }
 
-// If connected to a table, then use the table controllers, else hit where the trigger is.
 void CFuncMortarField ::FieldUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
 {
 	Vector vecStart;
@@ -125,16 +121,16 @@ void CFuncMortarField ::FieldUse( CBaseEntity *pActivator, CBaseEntity *pCaller,
 
 	switch ( m_fControl )
 	{
-	case 0: // random
+	case 0:
 		break;
-	case 1: // Trigger Activator
+	case 1:
 		if ( pActivator != NULL )
 		{
 			vecStart.x = pActivator->pev->origin.x;
 			vecStart.y = pActivator->pev->origin.y;
 		}
 		break;
-	case 2: // table
+	case 2:
 	{
 		CBaseEntity *pController;
 
@@ -219,7 +215,6 @@ void CMortar::Precache()
 void CMortar::MortarExplode( void )
 {
 #if 1
-	// mortar beam
 	MESSAGE_BEGIN( MSG_BROADCAST, SVC_TEMPENTITY );
 	WRITE_BYTE( TE_BEAMPOINTS );
 	WRITE_COORD( pev->origin.x );
@@ -229,16 +224,16 @@ void CMortar::MortarExplode( void )
 	WRITE_COORD( pev->origin.y );
 	WRITE_COORD( pev->origin.z + 1024 );
 	WRITE_SHORT( m_spriteTexture );
-	WRITE_BYTE( 0 );   // framerate
-	WRITE_BYTE( 0 );   // framerate
-	WRITE_BYTE( 1 );   // life
-	WRITE_BYTE( 40 );  // width
-	WRITE_BYTE( 0 );   // noise
-	WRITE_BYTE( 255 ); // r, g, b
-	WRITE_BYTE( 160 ); // r, g, b
-	WRITE_BYTE( 100 ); // r, g, b
-	WRITE_BYTE( 128 ); // brightness
-	WRITE_BYTE( 0 );   // speed
+	WRITE_BYTE( 0 );
+	WRITE_BYTE( 0 );
+	WRITE_BYTE( 1 );
+	WRITE_BYTE( 40 );
+	WRITE_BYTE( 0 );
+	WRITE_BYTE( 255 );
+	WRITE_BYTE( 160 );
+	WRITE_BYTE( 100 );
+	WRITE_BYTE( 128 );
+	WRITE_BYTE( 0 );
 	MESSAGE_END();
 #endif
 

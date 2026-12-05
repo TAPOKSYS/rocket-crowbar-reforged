@@ -17,17 +17,14 @@
 
 #include "ai/squadmonster.h"
 
-//=========================================================
-// monster-specific DEFINE's
-//=========================================================
-#define GRUNT_CLIP_SIZE 36   // how many bullets in a clip? - NOTE: 3 round burst sound, so keep as 3 * x!
-#define GRUNT_VOL 0.35       // volume of grunt sounds
-#define GRUNT_ATTN ATTN_NORM // attenutation of grunt sentences
+#define GRUNT_CLIP_SIZE 36
+#define GRUNT_VOL 0.35
+#define GRUNT_ATTN ATTN_NORM
 #define HGRUNT_LIMP_HEALTH 20
-#define HGRUNT_DMG_HEADSHOT ( DMG_BULLET | DMG_CLUB ) // damage types that can kill a grunt with a single headshot.
-#define HGRUNT_NUM_HEADS 2                            // how many grunt heads are there?
-#define HGRUNT_MINIMUM_HEADSHOT_DAMAGE 15             // must do at least this much damage in one shot to head to score a headshot kill
-#define HGRUNT_SENTENCE_VOLUME (float)0.35            // volume of grunt sentences
+#define HGRUNT_DMG_HEADSHOT ( DMG_BULLET | DMG_CLUB )
+#define HGRUNT_NUM_HEADS 2
+#define HGRUNT_MINIMUM_HEADSHOT_DAMAGE 15
+#define HGRUNT_SENTENCE_VOLUME (float)0.35
 
 #define HGRUNT_9MMAR ( 1 << 0 )
 #define HGRUNT_HANDGRENADE ( 1 << 1 )
@@ -44,9 +41,6 @@
 #define GUN_SHOTGUN 1
 #define GUN_NONE 2
 
-//=========================================================
-// Monster's Anim Events Go Here
-//=========================================================
 #define HGRUNT_AE_RELOAD ( 2 )
 #define HGRUNT_AE_KICK ( 3 )
 #define HGRUNT_AE_BURST1 ( 4 )
@@ -55,16 +49,13 @@
 #define HGRUNT_AE_GREN_TOSS ( 7 )
 #define HGRUNT_AE_GREN_LAUNCH ( 8 )
 #define HGRUNT_AE_GREN_DROP ( 9 )
-#define HGRUNT_AE_CAUGHT_ENEMY ( 10 ) // grunt established sight with an enemy (player only) that had previously eluded the squad.
-#define HGRUNT_AE_DROP_GUN ( 11 )     // grunt (probably dead) is dropping his mp5.
+#define HGRUNT_AE_CAUGHT_ENEMY ( 10 )
+#define HGRUNT_AE_DROP_GUN ( 11 )
 
-//=========================================================
-// monster-specific schedule types
-//=========================================================
 enum
 {
 	SCHED_GRUNT_SUPPRESS = LAST_COMMON_SCHEDULE + 1,
-	SCHED_GRUNT_ESTABLISH_LINE_OF_FIRE, // move to a location to set up an attack against the enemy. (usually when a friendly is in the way).
+	SCHED_GRUNT_ESTABLISH_LINE_OF_FIRE,
 	SCHED_GRUNT_COVER_AND_RELOAD,
 	SCHED_GRUNT_SWEEP,
 	SCHED_GRUNT_FOUND_ENEMY,
@@ -72,13 +63,10 @@ enum
 	SCHED_GRUNT_REPEL_ATTACK,
 	SCHED_GRUNT_REPEL_LAND,
 	SCHED_GRUNT_WAIT_FACE_ENEMY,
-	SCHED_GRUNT_TAKECOVER_FAILED, // special schedule type that forces analysis of conditions and picks the best possible schedule to recover from this type of failure.
+	SCHED_GRUNT_TAKECOVER_FAILED,
 	SCHED_GRUNT_ELOF_FAIL,
 };
 
-//=========================================================
-// monster-specific tasks
-//=========================================================
 enum
 {
 	TASK_GRUNT_FACE_TOSS_DIR = LAST_COMMON_TASK + 1,
@@ -98,9 +86,6 @@ enum
 	HGRUNT_SENT_TAUNT,
 };
 
-//=========================================================
-// monster-specific conditions
-//=========================================================
 #define bits_COND_GRUNT_NOFIRE ( bits_COND_SPECIAL1 )
 
 class CHGrunt : public CSquadMonster
@@ -147,8 +132,6 @@ class CHGrunt : public CSquadMonster
 	CUSTOM_SCHEDULES;
 	static TYPEDESCRIPTION m_SaveData[];
 
-	// checking the feasibility of a grenade toss is kind of costly, so we do it every couple of seconds,
-	// not every server frame.
 	float m_flNextGrenadeCheck;
 	float m_flNextPainTime;
 	float m_flLastEnemySightTime;
@@ -157,7 +140,7 @@ class CHGrunt : public CSquadMonster
 
 	BOOL m_fThrowGrenade;
 	BOOL m_fStanding;
-	BOOL m_fFirstEncounter; // only put on the handsign show in the squad's first encounter.
+	BOOL m_fFirstEncounter;
 	int m_cClipSize;
 
 	int m_voicePitch;
@@ -170,22 +153,15 @@ class CHGrunt : public CSquadMonster
 	static const char *pGruntSentences[];
 };
 
-//=========================================================
-// CHGruntRepel - when triggered, spawns a monster_human_grunt
-// repelling down a line.
-//=========================================================
 class CHGruntRepel : public CBaseMonster
 {
   public:
 	void Spawn( void );
 	void Precache( void );
 	void EXPORT RepelUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
-	int m_iSpriteTexture; // Don't save, precache
+	int m_iSpriteTexture;
 };
 
-//=========================================================
-// DEAD HGRUNT PROP
-//=========================================================
 class CDeadHGrunt : public CBaseMonster
 {
   public:
@@ -194,8 +170,8 @@ class CDeadHGrunt : public CBaseMonster
 
 	void KeyValue( KeyValueData *pkvd );
 
-	int m_iPose; // which sequence to display -- temporary, don't need to save
+	int m_iPose;
 	static char *m_szPoses[3];
 };
 
-#endif // MONSTERS_HGRUNT_H
+#endif

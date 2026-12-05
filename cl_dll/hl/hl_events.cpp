@@ -18,13 +18,12 @@
 #include "event_api.h"
 #include "events/event_registry.h"
 
-/*
-======================
-Game_HookEvents
 
-Associate script file name with callback functions via EventRegistry.
-======================
-*/
+
+
+
+
+
 void Game_HookEvents( void )
 {
 	EventRegistry::HookAllEvents();

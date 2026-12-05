@@ -12,19 +12,18 @@ struct edict_s
 {
 	qboolean	free;
 	int			serialnumber;
-	link_t		area;				// linked to a division node or leaf
+	link_t		area;
 
-	int			headnode;			// -1 to use normal leaf check
+	int			headnode;
 	int			num_leafs;
 	short		leafnums[MAX_ENT_LEAFS];
 
-	float		freetime;			// sv.time when the object was freed
+	float		freetime;
 
-	void*		pvPrivateData;		// Alloced and freed by engine, used by DLLs
+	void*		pvPrivateData;
 
-	entvars_t	v;					// C exported fields from progs
+	entvars_t	v;
 
-	// other fields from progs come immediately after
 };
 
 #endif

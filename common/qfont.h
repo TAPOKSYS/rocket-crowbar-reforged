@@ -18,7 +18,6 @@
 #pragma once
 #endif
 
-// Font stuff
 
 #define NUM_GLYPHS 256
 #include "basetypes.h"
@@ -38,4 +37,4 @@ typedef struct qfont_s
 	byte data[4];
 } qfont_t;
 
-#endif // qfont.h
+#endif

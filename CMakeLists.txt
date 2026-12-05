@@ -261,7 +261,7 @@ if(BUILD_CLIENT)
     if(MSVC)
         target_link_libraries(client PRIVATE
             "${CMAKE_CURRENT_SOURCE_DIR}/utils/vgui/lib/win32_vc16/vgui.lib"
-            "${CMAKE_CURRENT_SOURCE_DIR}/lib/public/sdl2.lib"
+            "${CMAKE_CURRENT_SOURCE_DIR}/lib/public/SDL2.lib"
             wsock32
         )
         add_custom_command(TARGET client POST_BUILD

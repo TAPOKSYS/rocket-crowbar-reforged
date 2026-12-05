@@ -37,4 +37,4 @@ class CItem : public CBaseEntity
 	LINK_ENTITY_TO_CLASS( entityName, className );                                        \
 	REGISTER_ITEM( entityName, 0 );
 
-#endif // ITEM_BASE_H
+#endif

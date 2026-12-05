@@ -1,23 +1,15 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #include <string.h>
 #include <stdlib.h>
 #include "interface.h"
 
-#ifndef _WIN32 // LINUX
+#ifndef _WIN32
 #include <dlfcn.h>
-#include <unistd.h> // getcwd
-#include <stdio.h>  // sprintf
+#include <unistd.h>
+#include <stdio.h>
 #endif
 
-// ------------------------------------------------------------------------------------ //
-// InterfaceReg.
-// ------------------------------------------------------------------------------------ //
 InterfaceReg *InterfaceReg::s_pInterfaceRegs = NULL;
 
 InterfaceReg::InterfaceReg( InstantiateInterfaceFn fn, const char *pName )
@@ -28,9 +20,6 @@ InterfaceReg::InterfaceReg( InstantiateInterfaceFn fn, const char *pName )
 	s_pInterfaceRegs = this;
 }
 
-// ------------------------------------------------------------------------------------ //
-// CreateInterface.
-// ------------------------------------------------------------------------------------ //
 EXPORT_FUNCTION IBaseInterface *CreateInterface( const char *pName, int *pReturnCode )
 {
 	InterfaceReg *pCur;
@@ -65,11 +54,9 @@ HINTERFACEMODULE Sys_LoadModule( const char *pModuleName )
 	return (HINTERFACEMODULE)LoadLibrary( pModuleName );
 }
 
-#else // LINUX
+#else
 HINTERFACEMODULE Sys_LoadModule( const char *pModuleName )
 {
-	// Linux dlopen() doesn't look in the current directory for libraries.
-	// We tell it to, so people don't have to 'install' libraries as root.
 
 	char szCwd[1024];
 	char szAbsoluteLibFilename[1024];
@@ -94,7 +81,7 @@ void Sys_FreeModule( HINTERFACEMODULE hModule )
 	FreeLibrary( (HMODULE)hModule );
 }
 
-#else // LINUX
+#else
 void Sys_FreeModule( HINTERFACEMODULE hModule )
 {
 	if ( !hModule )
@@ -105,20 +92,11 @@ void Sys_FreeModule( HINTERFACEMODULE hModule )
 
 #endif
 
-//-----------------------------------------------------------------------------
-// Purpose: returns the instance of this module
-// Output : interface_instance_t
-//-----------------------------------------------------------------------------
 CreateInterfaceFn Sys_GetFactoryThis( void )
 {
 	return CreateInterface;
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: returns the instance of the named module
-// Input  : *pModuleName - name of the module
-// Output : interface_instance_t - instance of that module
-//-----------------------------------------------------------------------------
 
 #ifdef _WIN32
 CreateInterfaceFn Sys_GetFactory( HINTERFACEMODULE hModule )
@@ -129,7 +107,7 @@ CreateInterfaceFn Sys_GetFactory( HINTERFACEMODULE hModule )
 	return (CreateInterfaceFn)GetProcAddress( (HMODULE)hModule, CREATEINTERFACE_PROCNAME );
 }
 
-#else // LINUX
+#else
 CreateInterfaceFn Sys_GetFactory( HINTERFACEMODULE hModule )
 {
 	if ( !hModule )

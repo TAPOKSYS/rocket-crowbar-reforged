@@ -15,19 +15,15 @@ void EMIT_SOUND_DYN( edict_t *entity, int channel, const char *sample, float vol
 		EMIT_SOUND_DYN2( entity, channel, sample, volume, attenuation, flags, pitch );
 }
 
-// play a specific sentence over the HEV suit speaker - just pass player entity, and !sentencename
 
 int fTextureTypeInit = FALSE;
 
-#define CTEXTURESMAX 512 // max number of textures loaded
+#define CTEXTURESMAX 512
 
 int gcTextures = 0;
-char grgszTextureName[CTEXTURESMAX][CBTEXTURENAMEMAX]; // texture names
-char grgchTextureType[CTEXTURESMAX];                   // parallel array of texture types
+char grgszTextureName[CTEXTURESMAX][CBTEXTURENAMEMAX];
+char grgchTextureType[CTEXTURESMAX];
 
-// open materials.txt,  get size, alloc space,
-// save in array.  Only works first time called,
-// ignored on subsequent calls.
 
 void TEXTURETYPE_Init()
 {
@@ -50,10 +46,8 @@ void TEXTURETYPE_Init()
 	if ( !pMemFile )
 		return;
 
-	// for each line in the file...
 	while ( memfgets( pMemFile, fileSize, filePos, buffer, 511 ) != NULL && ( gcTextures < CTEXTURESMAX ) )
 	{
-		// skip whitespace
 		i = 0;
 		while ( buffer[i] && isspace( buffer[i] ) )
 			i++;
@@ -61,21 +55,17 @@ void TEXTURETYPE_Init()
 		if ( !buffer[i] )
 			continue;
 
-		// skip comment lines
 		if ( buffer[i] == '/' || !isalpha( buffer[i] ) )
 			continue;
 
-		// get texture type
 		grgchTextureType[gcTextures] = toupper( buffer[i++] );
 
-		// skip whitespace
 		while ( buffer[i] && isspace( buffer[i] ) )
 			i++;
 
 		if ( !buffer[i] )
 			continue;
 
-		// get sentence name
 		j = i;
 		while ( buffer[j] && !isspace( buffer[j] ) )
 			j++;
@@ -83,7 +73,6 @@ void TEXTURETYPE_Init()
 		if ( !buffer[j] )
 			continue;
 
-		// null-terminate name and save in sentences array
 		j         = min( j, CBTEXTURENAMEMAX - 1 + i );
 		buffer[j] = 0;
 		strncpy( &( grgszTextureName[gcTextures][0] ), &( buffer[i] ), CBTEXTURENAMEMAX - 1 );
@@ -96,15 +85,10 @@ void TEXTURETYPE_Init()
 	fTextureTypeInit = TRUE;
 }
 
-// given texture name, find texture type
-// if not found, return type 'concrete'
 
-// NOTE: this routine should ONLY be called if the
-// current texture under the player changes!
 
 char TEXTURETYPE_Find( char *name )
 {
-	// CONSIDER: pre-sort texture names and perform faster binary search here
 
 	for ( int i = 0; i < gcTextures; i++ )
 	{
@@ -115,13 +99,9 @@ char TEXTURETYPE_Find( char *name )
 	return CHAR_TEX_CONCRETE;
 }
 
-// play a strike sound based on the texture that was hit by the attack traceline.  VecSrc/VecEnd are the
-// original traceline endpoints used by the attacker, iBulletType is the type of bullet that hit the texture.
-// returns volume of strike instrument (crowbar) to play
 
 float TEXTURETYPE_PlaySound( TraceResult *ptr, Vector vecSrc, Vector vecEnd, int iBulletType )
 {
-	// hit the world, try to play sound based on texture material type
 
 	char chTextureType;
 	float fvol;
@@ -142,20 +122,15 @@ float TEXTURETYPE_PlaySound( TraceResult *ptr, Vector vecSrc, Vector vecEnd, int
 	chTextureType = 0;
 
 	if ( pEntity && pEntity->Classify() != CLASS_NONE && pEntity->Classify() != CLASS_MACHINE )
-		// hit body
 		chTextureType = CHAR_TEX_FLESH;
 	else
 	{
-		// hit world
 
-		// find texture under strike, get material type
 
-		// copy trace vector into array for trace_texture
 
 		vecSrc.CopyToArray( rgfl1 );
 		vecEnd.CopyToArray( rgfl2 );
 
-		// get texture from entity or world (world is ent(0))
 		if ( pEntity )
 			pTextureName = TRACE_TEXTURE( ENT( pEntity->pev ), rgfl1, rgfl2 );
 		else
@@ -163,19 +138,15 @@ float TEXTURETYPE_PlaySound( TraceResult *ptr, Vector vecSrc, Vector vecEnd, int
 
 		if ( pTextureName )
 		{
-			// strip leading '-0' or '+0~' or '{' or '!'
 			if ( *pTextureName == '-' || *pTextureName == '+' )
 				pTextureName += 2;
 
 			if ( *pTextureName == '{' || *pTextureName == '!' || *pTextureName == '~' || *pTextureName == ' ' )
 				pTextureName++;
-			// '}}'
 			strncpy( szbuffer, pTextureName, CBTEXTURENAMEMAX - 1 );
 			szbuffer[CBTEXTURENAMEMAX - 1] = 0;
 
-			// ALERT ( at_console, "texture hit: %s\n", szbuffer);
 
-			// get texture type
 			chTextureType = TEXTURETYPE_Find( szbuffer );
 		}
 	}
@@ -256,7 +227,7 @@ float TEXTURETYPE_PlaySound( TraceResult *ptr, Vector vecSrc, Vector vecEnd, int
 		break;
 	case CHAR_TEX_FLESH:
 		if ( iBulletType == BULLET_PLAYER_CROWBAR )
-			return 0.0; // crowbar already makes this sound
+			return 0.0;
 		fvol    = 1.0;
 		fvolbar = 0.2;
 		rgsz[0] = "weapons/bullet_hit1.wav";
@@ -266,23 +237,20 @@ float TEXTURETYPE_PlaySound( TraceResult *ptr, Vector vecSrc, Vector vecEnd, int
 		break;
 	}
 
-	// did we hit a breakable?
 
 	if ( pEntity && FClassnameIs( pEntity->pev, "func_breakable" ) )
 	{
-		// drop volumes, the object will already play a damaged sound
 		fvol /= 1.5;
 		fvolbar /= 2.0;
 	}
 	else if ( chTextureType == CHAR_TEX_COMPUTER )
 	{
-		// play random spark if computer
 
 		if ( ptr->flFraction != 1.0 && RANDOM_LONG( 0, 1 ) )
 		{
 			UTIL_Sparks( ptr->vecEndPos );
 
-			float flVolume = RANDOM_FLOAT( 0.7, 1.0 ); // random volume range
+			float flVolume = RANDOM_FLOAT( 0.7, 1.0 );
 			switch ( RANDOM_LONG( 0, 1 ) )
 			{
 			case 0:
@@ -291,20 +259,12 @@ float TEXTURETYPE_PlaySound( TraceResult *ptr, Vector vecSrc, Vector vecEnd, int
 			case 1:
 				UTIL_EmitAmbientSound( ENT( 0 ), ptr->vecEndPos, "buttons/spark6.wav", flVolume, ATTN_NORM, 0, 100 );
 				break;
-				// case 0: EMIT_SOUND(ENT(pev), CHAN_VOICE, "buttons/spark5.wav", flVolume, ATTN_NORM);	break;
-				// case 1: EMIT_SOUND(ENT(pev), CHAN_VOICE, "buttons/spark6.wav", flVolume, ATTN_NORM);	break;
 			}
 		}
 	}
 
-	// play material hit sound
 	UTIL_EmitAmbientSound( ENT( 0 ), ptr->vecEndPos, rgsz[RANDOM_LONG( 0, cnt - 1 )], fvol, fattn, 0, 96 + RANDOM_LONG( 0, 0xf ) );
-	// EMIT_SOUND_DYN( ENT(m_pPlayer->pev), CHAN_WEAPON, rgsz[RANDOM_LONG(0,cnt-1)], fvol, ATTN_NORM, 0, 96 + RANDOM_LONG(0,0xf));
 
 	return fvolbar;
 }
 
-// ===================================================================================
-//
-// Speaker class. Used for announcements per level, for door lock/unlock spoken voice.
-//

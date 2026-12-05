@@ -12,10 +12,6 @@
  *   without written permission from Valve LLC.
  *
  ****/
-//=========================================================
-// Monster Maker - this is an entity that creates monsters
-// in the game.
-//=========================================================
 
 #include "core/extdll.h"
 #include "core/util.h"
@@ -23,14 +19,10 @@
 #include "ai/monsters.h"
 #include "core/saverestore.h"
 
-// Monstermaker spawnflags
-#define SF_MONSTERMAKER_START_ON 1    // start active ( if has targetname )
-#define SF_MONSTERMAKER_CYCLIC 4      // drop one monster every time fired.
-#define SF_MONSTERMAKER_MONSTERCLIP 8 // Children are blocked by monsterclip
+#define SF_MONSTERMAKER_START_ON 1
+#define SF_MONSTERMAKER_CYCLIC 4
+#define SF_MONSTERMAKER_MONSTERCLIP 8
 
-//=========================================================
-// MonsterMaker - this ent creates monsters during the game.
-//=========================================================
 class CMonsterMaker : public CBaseMonster
 {
   public:
@@ -40,7 +32,7 @@ class CMonsterMaker : public CBaseMonster
 	void EXPORT ToggleUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
 	void EXPORT CyclicUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
 	void EXPORT MakerThink( void );
-	void DeathNotice( entvars_t *pevChild ); // monster maker children use this to tell the monster maker that they have died.
+	void DeathNotice( entvars_t *pevChild );
 	void MakeMonster( void );
 
 	virtual int Save( CSave &save );
@@ -48,17 +40,17 @@ class CMonsterMaker : public CBaseMonster
 
 	static TYPEDESCRIPTION m_SaveData[];
 
-	string_t m_iszMonsterClassname; // classname of the monster(s) that will be created.
+	string_t m_iszMonsterClassname;
 
-	int m_cNumMonsters; // max number of monsters this ent can create
+	int m_cNumMonsters;
 
-	int m_cLiveChildren;    // how many monsters made by this monster maker that are currently alive
-	int m_iMaxLiveChildren; // max number of monsters that this maker may have out at one time.
+	int m_cLiveChildren;
+	int m_iMaxLiveChildren;
 
-	float m_flGround; // z coord of the ground under me, used to make sure no monsters are under the maker when it drops a new child
+	float m_flGround;
 
 	BOOL m_fActive;
-	BOOL m_fFadeChildren; // should we make the children fadeout?
+	BOOL m_fFadeChildren;
 };
 
 LINK_ENTITY_TO_CLASS( monstermaker, CMonsterMaker );
@@ -108,26 +100,26 @@ void CMonsterMaker ::Spawn()
 	{
 		if ( pev->spawnflags & SF_MONSTERMAKER_CYCLIC )
 		{
-			SetUse( &CMonsterMaker::CyclicUse ); // drop one monster each time we fire
+			SetUse( &CMonsterMaker::CyclicUse );
 		}
 		else
 		{
-			SetUse( &CMonsterMaker::ToggleUse ); // so can be turned on/off
+			SetUse( &CMonsterMaker::ToggleUse );
 		}
 
 		if ( FBitSet( pev->spawnflags, SF_MONSTERMAKER_START_ON ) )
-		{ // start making monsters as soon as monstermaker spawns
+		{
 			m_fActive = TRUE;
 			SetThink( &CMonsterMaker::MakerThink );
 		}
 		else
-		{ // wait to be activated.
+		{
 			m_fActive = FALSE;
 			SetThink( &CMonsterMaker::SUB_DoNothing );
 		}
 	}
 	else
-	{ // no targetname, just start.
+	{
 		pev->nextthink = gpGlobals->time + m_flDelay;
 		m_fActive      = TRUE;
 		SetThink( &CMonsterMaker::MakerThink );
@@ -152,22 +144,18 @@ void CMonsterMaker ::Precache( void )
 	UTIL_PrecacheOther( STRING( m_iszMonsterClassname ) );
 }
 
-//=========================================================
-// MakeMonster-  this is the code that drops the monster
-//=========================================================
 void CMonsterMaker::MakeMonster( void )
 {
 	edict_t *pent;
 	entvars_t *pevCreate;
 
 	if ( m_iMaxLiveChildren > 0 && m_cLiveChildren >= m_iMaxLiveChildren )
-	{ // not allowed to make a new one yet. Too many live ones out right now.
+	{
 		return;
 	}
 
 	if ( !m_flGround )
 	{
-		// set altitude. Now that I'm activated, any breakables, etc should be out from under me.
 		TraceResult tr;
 
 		UTIL_TraceLine( pev->origin, pev->origin - Vector( 0, 0, 2048 ), ignore_monsters, ENT( pev ), &tr );
@@ -183,7 +171,6 @@ void CMonsterMaker::MakeMonster( void )
 	int count = UTIL_EntitiesInBox( pList, 2, mins, maxs, FL_CLIENT | FL_MONSTER );
 	if ( count )
 	{
-		// don't build a stack of monsters!
 		return;
 	}
 
@@ -195,10 +182,8 @@ void CMonsterMaker::MakeMonster( void )
 		return;
 	}
 
-	// If I have a target, fire!
 	if ( !FStringNull( pev->target ) )
 	{
-		// delay already overloaded for this entity, so can't call SUB_UseTargets()
 		FireTargets( STRING( pev->target ), this, this, USE_TOGGLE, 0 );
 	}
 
@@ -207,7 +192,6 @@ void CMonsterMaker::MakeMonster( void )
 	pevCreate->angles = pev->angles;
 	SetBits( pevCreate->spawnflags, SF_MONSTER_FALL_TO_GROUND );
 
-	// Children hit monsterclip brushes
 	if ( pev->spawnflags & SF_MONSTERMAKER_MONSTERCLIP )
 		SetBits( pevCreate->spawnflags, SF_MONSTER_HITMONSTERCLIP );
 
@@ -216,33 +200,24 @@ void CMonsterMaker::MakeMonster( void )
 
 	if ( !FStringNull( pev->netname ) )
 	{
-		// if I have a netname (overloaded), give the child monster that name as a targetname
 		pevCreate->targetname = pev->netname;
 	}
 
-	m_cLiveChildren++; // count this monster
+	m_cLiveChildren++;
 	m_cNumMonsters--;
 
 	if ( m_cNumMonsters == 0 )
 	{
-		// Disable this forever.  Don't kill it because it still gets death notices
 		SetThink( NULL );
 		SetUse( NULL );
 	}
 }
 
-//=========================================================
-// CyclicUse - drops one monster from the monstermaker
-// each time we call this.
-//=========================================================
 void CMonsterMaker::CyclicUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
 {
 	MakeMonster();
 }
 
-//=========================================================
-// ToggleUse - activates/deactivates the monster maker
-//=========================================================
 void CMonsterMaker ::ToggleUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
 {
 	if ( !ShouldToggle( useType, m_fActive ) )
@@ -262,9 +237,6 @@ void CMonsterMaker ::ToggleUse( CBaseEntity *pActivator, CBaseEntity *pCaller, U
 	pev->nextthink = gpGlobals->time;
 }
 
-//=========================================================
-// MakerThink - creates a new monster every so often
-//=========================================================
 void CMonsterMaker ::MakerThink( void )
 {
 	pev->nextthink = gpGlobals->time + m_flDelay;
@@ -272,11 +244,8 @@ void CMonsterMaker ::MakerThink( void )
 	MakeMonster();
 }
 
-//=========================================================
-//=========================================================
 void CMonsterMaker ::DeathNotice( entvars_t *pevChild )
 {
-	// ok, we've gotten the deathnotice from our child, now clear out its owner if we don't want it to fade.
 	m_cLiveChildren--;
 
 	if ( !m_fFadeChildren )

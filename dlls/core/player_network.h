@@ -46,4 +46,4 @@ extern int gmsgTeamNames;
 extern int gmsgStatusText;
 extern int gmsgStatusValue;
 
-#endif // PLAYER_NETWORK_H
+#endif

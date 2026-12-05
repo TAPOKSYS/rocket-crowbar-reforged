@@ -18,7 +18,7 @@ enum TANKBULLET
 };
 
 extern Vector gTankSpread[];
-#define MAX_FIRING_SPREADS 5 // gTankSpread size is 5 in the original file
+#define MAX_FIRING_SPREADS 5
 
 class CFuncTank : public CBaseEntity
 {
@@ -39,7 +39,6 @@ class CFuncTank : public CBaseEntity
 	void StartRotSound( void );
 	void StopRotSound( void );
 
-	// Bmodels don't go across transitions
 	virtual int ObjectCaps( void ) { return CBaseEntity ::ObjectCaps() & ~FCAP_ACROSS_TRANSITION; }
 
 	inline BOOL IsActive( void ) { return ( pev->spawnflags & SF_TANK_ACTIVE ) ? TRUE : FALSE; }
@@ -58,7 +57,6 @@ class CFuncTank : public CBaseEntity
 	inline BOOL CanFire( void ) { return ( gpGlobals->time - m_lastSightTime ) < m_persist; }
 	BOOL InRange( float range );
 
-	// Acquire a target.  pPlayer is a player in the PVS
 	edict_t *FindTarget( edict_t *pPlayer );
 
 	void TankTrace( const Vector &vecStart, const Vector &vecForward, const Vector &vecSpread, TraceResult &tr );
@@ -86,34 +84,33 @@ class CFuncTank : public CBaseEntity
 	float m_flNextAttack;
 	Vector m_vecControllerUsePos;
 
-	float m_yawCenter;    // "Center" yaw
-	float m_yawRate;      // Max turn rate to track targets
-	float m_yawRange;     // Range of turning motion (one-sided: 30 is +/- 30 degress from center)
-	                      // Zero is full rotation
-	float m_yawTolerance; // Tolerance angle
+	float m_yawCenter;
+	float m_yawRate;
+	float m_yawRange;
+	float m_yawTolerance;
 
-	float m_pitchCenter;    // "Center" pitch
-	float m_pitchRate;      // Max turn rate on pitch
-	float m_pitchRange;     // Range of pitch motion as above
-	float m_pitchTolerance; // Tolerance angle
+	float m_pitchCenter;
+	float m_pitchRate;
+	float m_pitchRange;
+	float m_pitchTolerance;
 
-	float m_fireLast;      // Last time I fired
-	float m_fireRate;      // How many rounds/second
-	float m_lastSightTime; // Last time I saw target
-	float m_persist;       // Persistence of firing (how long do I shoot when I can't see)
-	float m_minRange;      // Minimum range to aim/track
-	float m_maxRange;      // Max range to aim/track
+	float m_fireLast;
+	float m_fireRate;
+	float m_lastSightTime;
+	float m_persist;
+	float m_minRange;
+	float m_maxRange;
 
-	Vector m_barrelPos;  // Length of the freakin barrel
-	float m_spriteScale; // Scale of any sprites we shoot
+	Vector m_barrelPos;
+	float m_spriteScale;
 	int m_iszSpriteSmoke;
 	int m_iszSpriteFlash;
-	TANKBULLET m_bulletType; // Bullet type
-	int m_iBulletDamage;     // 0 means use Bullet type's default damage
+	TANKBULLET m_bulletType;
+	int m_iBulletDamage;
 
-	Vector m_sightOrigin; // Last sight of target
-	int m_spread;         // firing spread
-	int m_iszMaster;      // Master entity (game_team_master or multisource)
+	Vector m_sightOrigin;
+	int m_spread;
+	int m_iszMaster;
 };
 
 class CFuncTankGun : public CFuncTank
@@ -156,4 +153,4 @@ class CFuncTankRocket : public CFuncTank
 	void Fire( const Vector &barrelEnd, const Vector &forward, entvars_t *pevAttacker );
 };
 
-#endif // FUNC_TANK_H
+#endif

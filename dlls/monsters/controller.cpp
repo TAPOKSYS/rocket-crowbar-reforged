@@ -14,9 +14,6 @@
  ****/
 #if !defined( OEM_BUILD ) && !defined( HLDEMO_BUILD )
 
-//=========================================================
-// CONTROLLER
-//=========================================================
 
 #include "core/extdll.h"
 #include "core/util.h"
@@ -79,19 +76,11 @@ const char *CController::pDeathSounds[] =
         "controller/con_die2.wav",
 };
 
-//=========================================================
-// Classify - indicates this monster's place in the
-// relationship table.
-//=========================================================
 int CController ::Classify( void )
 {
 	return CLASS_ALIEN_MILITARY;
 }
 
-//=========================================================
-// SetYawSpeed - allows each sequence to have a different
-// turn rate associated with it.
-//=========================================================
 void CController ::SetYawSpeed( void )
 {
 	int ys;
@@ -103,7 +92,6 @@ void CController ::SetYawSpeed( void )
 
 int CController ::TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType )
 {
-	// Play pain vocalization while alive
 	if ( IsAlive() )
 		PainSound();
 	return CBaseMonster::TakeDamage( pevInflictor, pevAttacker, flDamage, bitsDamageType );
@@ -111,15 +99,12 @@ int CController ::TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, f
 
 void CController::Killed( entvars_t *pevAttacker, int iGib )
 {
-	// shut off balls
-	/*
-	m_iBall[0] = 0;
-	m_iBallTime[0] = gpGlobals->time + 4.0;
-	m_iBall[1] = 0;
-	m_iBallTime[1] = gpGlobals->time + 4.0;
-	*/
 
-	// fade balls
+
+
+
+
+
 	if ( m_pBall[0] )
 	{
 		m_pBall[0]->SUB_StartFadeOut();
@@ -136,7 +121,6 @@ void CController::Killed( entvars_t *pevAttacker, int iGib )
 
 void CController::GibMonster( void )
 {
-	// delete balls
 	if ( m_pBall[0] )
 	{
 		UTIL_Remove( m_pBall[0] );
@@ -189,10 +173,6 @@ void CController ::DeathSound( void )
 	EMIT_SOUND_ARRAY_DYN( CHAN_VOICE, pDeathSounds );
 }
 
-//=========================================================
-// HandleAnimEvent - catches the monster-specific messages
-// that occur when tagged animation frames are played.
-//=========================================================
 void CController ::HandleAnimEvent( MonsterEvent_t *pEvent )
 {
 	switch ( pEvent->event )
@@ -205,16 +185,16 @@ void CController ::HandleAnimEvent( MonsterEvent_t *pEvent )
 
 		MESSAGE_BEGIN( MSG_BROADCAST, SVC_TEMPENTITY );
 		WRITE_BYTE( TE_ELIGHT );
-		WRITE_SHORT( entindex() + 0x1000 ); // entity, attachment
-		WRITE_COORD( vecStart.x );          // origin
+		WRITE_SHORT( entindex() + 0x1000 );
+		WRITE_COORD( vecStart.x );
 		WRITE_COORD( vecStart.y );
 		WRITE_COORD( vecStart.z );
-		WRITE_COORD( 1 );   // radius
-		WRITE_BYTE( 255 );  // R
-		WRITE_BYTE( 192 );  // G
-		WRITE_BYTE( 64 );   // B
-		WRITE_BYTE( 20 );   // life * 10
-		WRITE_COORD( -32 ); // decay
+		WRITE_COORD( 1 );
+		WRITE_BYTE( 255 );
+		WRITE_BYTE( 192 );
+		WRITE_BYTE( 64 );
+		WRITE_BYTE( 20 );
+		WRITE_COORD( -32 );
 		MESSAGE_END();
 
 		m_iBall[0]     = 192;
@@ -232,16 +212,16 @@ void CController ::HandleAnimEvent( MonsterEvent_t *pEvent )
 
 		MESSAGE_BEGIN( MSG_BROADCAST, SVC_TEMPENTITY );
 		WRITE_BYTE( TE_ELIGHT );
-		WRITE_SHORT( entindex() + 0x1000 ); // entity, attachment
-		WRITE_COORD( 0 );                   // origin
+		WRITE_SHORT( entindex() + 0x1000 );
 		WRITE_COORD( 0 );
 		WRITE_COORD( 0 );
-		WRITE_COORD( 32 ); // radius
-		WRITE_BYTE( 255 ); // R
-		WRITE_BYTE( 192 ); // G
-		WRITE_BYTE( 64 );  // B
-		WRITE_BYTE( 10 );  // life * 10
-		WRITE_COORD( 32 ); // decay
+		WRITE_COORD( 0 );
+		WRITE_COORD( 32 );
+		WRITE_BYTE( 255 );
+		WRITE_BYTE( 192 );
+		WRITE_BYTE( 64 );
+		WRITE_BYTE( 10 );
+		WRITE_COORD( 32 );
 		MESSAGE_END();
 
 		int iBurstCount = 1;
@@ -306,9 +286,6 @@ void CController ::HandleAnimEvent( MonsterEvent_t *pEvent )
 	}
 }
 
-//=========================================================
-// Spawn
-//=========================================================
 void CController ::Spawn()
 {
 	Precache();
@@ -321,16 +298,13 @@ void CController ::Spawn()
 	pev->flags |= FL_FLY;
 	m_bloodColor    = BLOOD_COLOR_GREEN;
 	pev->health     = gSkillData.controllerHealth;
-	pev->view_ofs   = Vector( 0, 0, -2 ); // position of the eyes relative to monster's origin.
-	m_flFieldOfView = VIEW_FIELD_FULL;    // indicates the width of this monster's forward view cone ( as a dotproduct result )
+	pev->view_ofs   = Vector( 0, 0, -2 );
+	m_flFieldOfView = VIEW_FIELD_FULL;
 	m_MonsterState  = MONSTERSTATE_NONE;
 
 	MonsterInit();
 }
 
-//=========================================================
-// Precache - precaches all resources this monster needs
-//=========================================================
 void CController ::Precache()
 {
 	PRECACHE_MODEL( "models/controller.mdl" );
@@ -347,11 +321,7 @@ void CController ::Precache()
 	UTIL_PrecacheOther( "controller_head_ball" );
 }
 
-//=========================================================
-// AI Schedules Specific to this monster
-//=========================================================
 
-// Chase enemy schedule
 Task_t tlControllerChaseEnemy[] =
     {
         { TASK_GET_PATH_TO_ENEMY, (float)128 },
@@ -429,9 +399,6 @@ DEFINE_CUSTOM_SCHEDULES( CController ){
 
 IMPLEMENT_CUSTOM_SCHEDULES( CController, CSquadMonster );
 
-//=========================================================
-// StartTask
-//=========================================================
 void CController ::StartTask( Task_t *pTask )
 {
 	switch ( pTask->iTask )
@@ -447,7 +414,6 @@ void CController ::StartTask( Task_t *pTask )
 		}
 		else
 		{
-			// no way to get there =(
 			ALERT( at_aiconsole, "GetPathToEnemyLKP failed!!\n" );
 			TaskFail();
 		}
@@ -469,7 +435,6 @@ void CController ::StartTask( Task_t *pTask )
 		}
 		else
 		{
-			// no way to get there =(
 			ALERT( at_aiconsole, "GetPathToEnemy failed!!\n" );
 			TaskFail();
 		}
@@ -486,7 +451,7 @@ Vector Intersect( Vector vecSrc, Vector vecDst, Vector vecMove, float flSpeed )
 	Vector vecTo = vecDst - vecSrc;
 
 	float a = DotProduct( vecMove, vecMove ) - flSpeed * flSpeed;
-	float b = 0 * DotProduct( vecTo, vecMove ); // why does this work?
+	float b = 0 * DotProduct( vecTo, vecMove );
 	float c = DotProduct( vecTo, vecTo );
 
 	float t;
@@ -507,7 +472,6 @@ Vector Intersect( Vector vecSrc, Vector vecDst, Vector vecMove, float flSpeed )
 			t = t1;
 	}
 
-	// ALERT( at_console, "Intersect %f\n", t );
 
 	if ( t < 0.1 )
 		t = 0.1;
@@ -553,9 +517,6 @@ int CController::LookupFloat()
 	}
 }
 
-//=========================================================
-// RunTask
-//=========================================================
 void CController ::RunTask( Task_t *pTask )
 {
 
@@ -581,7 +542,7 @@ void CController ::RunTask( Task_t *pTask )
 					m_vecEstVelocity = m_vecEstVelocity * 0.8;
 				}
 				vecDir      = Intersect( vecSrc, m_hEnemy->BodyTarget( pev->origin ), m_vecEstVelocity, gSkillData.controllerSpeedBall );
-				float delta = 0.03490; // +-2 degree
+				float delta = 0.03490;
 				vecDir      = vecDir + Vector( RANDOM_FLOAT( -delta, delta ), RANDOM_FLOAT( -delta, delta ), RANDOM_FLOAT( -delta, delta ) ) * gSkillData.controllerSpeedBall;
 
 				vecSrc = vecSrc + vecDir * ( gpGlobals->time - m_flShootTime );
@@ -670,12 +631,6 @@ void CController ::RunTask( Task_t *pTask )
 	}
 }
 
-//=========================================================
-// GetSchedule - Decides which type of schedule best suits
-// the monster's current state and conditions. Then calls
-// monster's member function to get a pointer to a schedule
-// of the proper type.
-//=========================================================
 Schedule_t *CController ::GetSchedule( void )
 {
 	switch ( m_MonsterState )
@@ -690,14 +645,11 @@ Schedule_t *CController ::GetSchedule( void )
 	{
 		Vector vecTmp = Intersect( Vector( 0, 0, 0 ), Vector( 100, 4, 7 ), Vector( 2, 10, -3 ), 20.0 );
 
-		// dead enemy
 		if ( HasConditions( bits_COND_LIGHT_DAMAGE ) )
 		{
-			// m_iFrustration++;
 		}
 		if ( HasConditions( bits_COND_HEAVY_DAMAGE ) )
 		{
-			// m_iFrustration++;
 		}
 	}
 	break;
@@ -706,11 +658,8 @@ Schedule_t *CController ::GetSchedule( void )
 	return CSquadMonster ::GetSchedule();
 }
 
-//=========================================================
-//=========================================================
 Schedule_t *CController ::GetScheduleOfType( int Type )
 {
-	// ALERT( at_console, "%d\n", m_iFrustration );
 	switch ( Type )
 	{
 	case SCHED_CHASE_ENEMY:
@@ -729,10 +678,6 @@ Schedule_t *CController ::GetScheduleOfType( int Type )
 	return CBaseMonster ::GetScheduleOfType( Type );
 }
 
-//=========================================================
-// CheckRangeAttack1  - shoot a bigass energy ball out of their head
-//
-//=========================================================
 BOOL CController ::CheckRangeAttack1( float flDot, float flDist )
 {
 	if ( flDot > 0.5 && flDist > 256 && flDist <= 2048 )
@@ -781,9 +726,6 @@ void CController ::SetActivity( Activity NewActivity )
 	}
 }
 
-//=========================================================
-// RunAI
-//=========================================================
 void CController ::RunAI( void )
 {
 	CBaseMonster ::RunAI();
@@ -817,16 +759,16 @@ void CController ::RunAI( void )
 
 		MESSAGE_BEGIN( MSG_BROADCAST, SVC_TEMPENTITY );
 		WRITE_BYTE( TE_ELIGHT );
-		WRITE_SHORT( entindex() + 0x1000 * ( i + 3 ) ); // entity, attachment
-		WRITE_COORD( vecStart.x );                      // origin
+		WRITE_SHORT( entindex() + 0x1000 * ( i + 3 ) );
+		WRITE_COORD( vecStart.x );
 		WRITE_COORD( vecStart.y );
 		WRITE_COORD( vecStart.z );
-		WRITE_COORD( m_iBallCurrent[i] / 8 ); // radius
-		WRITE_BYTE( 255 );                    // R
-		WRITE_BYTE( 192 );                    // G
-		WRITE_BYTE( 64 );                     // B
-		WRITE_BYTE( 5 );                      // life * 10
-		WRITE_COORD( 0 );                     // decay
+		WRITE_COORD( m_iBallCurrent[i] / 8 );
+		WRITE_BYTE( 255 );
+		WRITE_BYTE( 192 );
+		WRITE_BYTE( 64 );
+		WRITE_BYTE( 5 );
+		WRITE_COORD( 0 );
 		MESSAGE_END();
 	}
 }
@@ -843,13 +785,12 @@ void CController ::Move( float flInterval )
 {
 	float flWaypointDist;
 	float flCheckDist;
-	float flDist; // how far the lookahead check got before hitting an object.
+	float flDist;
 	float flMoveDist;
 	Vector vecDir;
 	Vector vecApex;
 	CBaseEntity *pTargetEnt;
 
-	// Don't move if no valid route
 	if ( FRouteClear() )
 	{
 		ALERT( at_aiconsole, "Tried to move with no route!\n" );
@@ -860,8 +801,6 @@ void CController ::Move( float flInterval )
 	if ( m_flMoveWaitFinished > gpGlobals->time )
 		return;
 
-	// if the monster is moving directly towards an entity (enemy for instance), we'll set this pointer
-	// to that entity for the CheckLocalMove and Triangulate functions.
 	pTargetEnt = NULL;
 
 	const float flSpeedScale = g_pGameRules ? g_pGameRules->FlMonsterMoveSpeed( this, m_Activity, 1.0f ) : 1.0f;
@@ -869,22 +808,16 @@ void CController ::Move( float flInterval )
 	if ( m_flGroundSpeed == 0 )
 	{
 		m_flGroundSpeed = 100 * flSpeedScale;
-		// TaskFail( );
-		// return;
 	}
 
 	flMoveDist = m_flGroundSpeed * flInterval;
 
 	do
 	{
-		// local move to waypoint.
 		vecDir         = ( m_Route[m_iRouteIndex].vecLocation - pev->origin ).Normalize();
 		flWaypointDist = ( m_Route[m_iRouteIndex].vecLocation - pev->origin ).Length();
 
-		// MakeIdealYaw ( m_Route[ m_iRouteIndex ].vecLocation );
-		// ChangeYaw ( pev->yaw_speed );
 
-		// if the waypoint is closer than CheckDist, CheckDist is the dist to waypoint
 		if ( flWaypointDist < DIST_TO_CHECK )
 		{
 			flCheckDist = flWaypointDist;
@@ -896,7 +829,6 @@ void CController ::Move( float flInterval )
 
 		if ( ( m_Route[m_iRouteIndex].iType & ( ~bits_MF_NOT_TO_MASK ) ) == bits_MF_TO_ENEMY )
 		{
-			// only on a PURE move to enemy ( i.e., ONLY MF_TO_ENEMY set, not MF_TO_ENEMY and DETOUR )
 			pTargetEnt = m_hEnemy;
 		}
 		else if ( ( m_Route[m_iRouteIndex].iType & ~bits_MF_NOT_TO_MASK ) == bits_MF_TO_TARGETENT )
@@ -904,17 +836,12 @@ void CController ::Move( float flInterval )
 			pTargetEnt = m_hTargetEnt;
 		}
 
-		// !!!BUGBUG - CheckDist should be derived from ground speed.
-		// If this fails, it should be because of some dynamic entity blocking this guy.
-		// We've already checked this path, so we should wait and time out if the entity doesn't move
 		flDist = 0;
 		if ( CheckLocalMove( pev->origin, pev->origin + vecDir * flCheckDist, pTargetEnt, &flDist ) != LOCALMOVE_VALID )
 		{
 			CBaseEntity *pBlocker;
 
-			// Can't move, stop
 			Stop();
-			// Blocking entity is in global trace_ent
 			pBlocker = CBaseEntity::Instance( gpGlobals->trace_ent );
 			if ( pBlocker )
 			{
@@ -922,18 +849,14 @@ void CController ::Move( float flInterval )
 			}
 			if ( pBlocker && m_moveWaitTime > 0 && pBlocker->IsMoving() && !pBlocker->IsPlayer() && ( gpGlobals->time - m_flMoveWaitFinished ) > 3.0 )
 			{
-				// Can we still move toward our target?
 				if ( flDist < m_flGroundSpeed )
 				{
-					// Wait for a second
 					m_flMoveWaitFinished = gpGlobals->time + m_moveWaitTime;
-					//				ALERT( at_aiconsole, "Move %s!!!\n", STRING( pBlocker->pev->classname ) );
 					return;
 				}
 			}
 			else
 			{
-				// try to triangulate around whatever is in the way.
 				if ( FTriangulate( pev->origin, m_Route[m_iRouteIndex].vecLocation, flDist, pTargetEnt, &vecApex ) )
 				{
 					InsertWaypoint( vecApex, bits_MF_TO_DETOUR );
@@ -952,19 +875,16 @@ void CController ::Move( float flInterval )
 					{
 						TaskFail();
 						ALERT( at_aiconsole, "Failed to move!\n" );
-						// ALERT( at_aiconsole, "%f, %f, %f\n", pev->origin.z, (pev->origin + (vecDir * flCheckDist)).z, m_Route[m_iRouteIndex].vecLocation.z );
 					}
 					return;
 				}
 			}
 		}
 
-		// Limit navigation movement distance to current lookahead range.
 		if ( flCheckDist < flMoveDist )
 		{
 			MoveExecute( pTargetEnt, vecDir, flCheckDist / m_flGroundSpeed );
 
-			// ALERT( at_console, "%.02f\n", flInterval );
 			AdvanceRoute( flWaypointDist );
 			flMoveDist -= flCheckDist;
 		}
@@ -986,7 +906,6 @@ void CController ::Move( float flInterval )
 		}
 	} while ( flMoveDist > 0 && flCheckDist > 0 );
 
-	// cut corner?
 	if ( flWaypointDist < 128 )
 	{
 		if ( m_movementGoal == MOVEGOAL_ENEMY )
@@ -1021,15 +940,12 @@ int CController ::CheckLocalMove( const Vector &vecStart, const Vector &vecEnd, 
 
 	UTIL_TraceHull( vecStart + Vector( 0, 0, 32 ), vecEnd + Vector( 0, 0, 32 ), dont_ignore_monsters, large_hull, edict(), &tr );
 
-	// ALERT( at_console, "%.0f %.0f %.0f : ", vecStart.x, vecStart.y, vecStart.z );
-	// ALERT( at_console, "%.0f %.0f %.0f\n", vecEnd.x, vecEnd.y, vecEnd.z );
 
 	if ( pflDist )
 	{
-		*pflDist = ( ( tr.vecEndPos - Vector( 0, 0, 32 ) ) - vecStart ).Length(); // get the distance.
+		*pflDist = ( ( tr.vecEndPos - Vector( 0, 0, 32 ) ) - vecStart ).Length();
 	}
 
-	// ALERT( at_console, "check %d %d %f\n", tr.fStartSolid, tr.fAllSolid, tr.flFraction );
 	if ( tr.fStartSolid || tr.flFraction < 1.0 )
 	{
 		if ( pTarget && pTarget->edict() == gpGlobals->trace_ent )
@@ -1045,10 +961,7 @@ void CController::MoveExecute( CBaseEntity *pTargetEnt, const Vector &vecDir, fl
 	if ( m_IdealActivity != m_movementActivity )
 		m_IdealActivity = m_movementActivity;
 
-	// ALERT( at_console, "move %.4f %.4f %.4f : %f\n", vecDir.x, vecDir.y, vecDir.z, flInterval );
 
-	// float flTotal = m_flGroundSpeed * pev->framerate * flInterval;
-	// UTIL_MoveToOrigin ( ENT(pev), m_Route[ m_iRouteIndex ].vecLocation, flTotal, MOVE_STRAFE );
 
 	float flGroundSpeed = m_flGroundSpeed;
 	if ( flGroundSpeed == 0 )
@@ -1069,15 +982,11 @@ void CController::MoveExecute( CBaseEntity *pTargetEnt, const Vector &vecDir, fl
 	UTIL_MoveToOrigin( ENT( pev ), pev->origin + m_velocity, m_velocity.Length() * flInterval, MOVE_STRAFE );
 }
 
-//=========================================================
-// CControllerHeadBall implementation
-//=========================================================
 LINK_ENTITY_TO_CLASS( controller_head_ball, CControllerHeadBall );
 
 void CControllerHeadBall ::Spawn( void )
 {
 	Precache();
-	// motor
 	pev->movetype = MOVETYPE_FLY;
 	pev->solid    = SOLID_BBOX;
 
@@ -1118,19 +1027,18 @@ void CControllerHeadBall ::HuntThink( void )
 
 	MESSAGE_BEGIN( MSG_BROADCAST, SVC_TEMPENTITY );
 	WRITE_BYTE( TE_ELIGHT );
-	WRITE_SHORT( entindex() );    // entity, attachment
-	WRITE_COORD( pev->origin.x ); // origin
+	WRITE_SHORT( entindex() );
+	WRITE_COORD( pev->origin.x );
 	WRITE_COORD( pev->origin.y );
 	WRITE_COORD( pev->origin.z );
-	WRITE_COORD( pev->renderamt / 16 ); // radius
-	WRITE_BYTE( 255 );                  // R
-	WRITE_BYTE( 255 );                  // G
-	WRITE_BYTE( 255 );                  // B
-	WRITE_BYTE( 2 );                    // life * 10
-	WRITE_COORD( 0 );                   // decay
+	WRITE_COORD( pev->renderamt / 16 );
+	WRITE_BYTE( 255 );
+	WRITE_BYTE( 255 );
+	WRITE_BYTE( 255 );
+	WRITE_BYTE( 2 );
+	WRITE_COORD( 0 );
 	MESSAGE_END();
 
-	// check world boundaries
 	if ( gpGlobals->time - pev->dmgtime > 5 || pev->renderamt < 64 || m_hEnemy == NULL || m_hOwner == NULL || pev->origin.x < -4096 || pev->origin.x > 4096 || pev->origin.y < -4096 || pev->origin.y > 4096 || pev->origin.z < -4096 || pev->origin.z > 4096 )
 	{
 		SetTouch( NULL );
@@ -1161,16 +1069,16 @@ void CControllerHeadBall ::HuntThink( void )
 		WRITE_COORD( tr.vecEndPos.y );
 		WRITE_COORD( tr.vecEndPos.z );
 		WRITE_SHORT( g_sModelIndexLaser );
-		WRITE_BYTE( 0 );   // frame start
-		WRITE_BYTE( 10 );  // framerate
-		WRITE_BYTE( 3 );   // life
-		WRITE_BYTE( 20 );  // width
-		WRITE_BYTE( 0 );   // noise
-		WRITE_BYTE( 255 ); // r, g, b
-		WRITE_BYTE( 255 ); // r, g, b
-		WRITE_BYTE( 255 ); // r, g, b
-		WRITE_BYTE( 255 ); // brightness
-		WRITE_BYTE( 10 );  // speed
+		WRITE_BYTE( 0 );
+		WRITE_BYTE( 10 );
+		WRITE_BYTE( 3 );
+		WRITE_BYTE( 20 );
+		WRITE_BYTE( 0 );
+		WRITE_BYTE( 255 );
+		WRITE_BYTE( 255 );
+		WRITE_BYTE( 255 );
+		WRITE_BYTE( 255 );
+		WRITE_BYTE( 10 );
 		MESSAGE_END();
 
 		UTIL_EmitAmbientSound( ENT( pev ), tr.vecEndPos, "weapons/electro4.wav", 0.5, ATTN_NORM, 0, RANDOM_LONG( 140, 160 ) );
@@ -1189,7 +1097,6 @@ void CControllerHeadBall ::DieThink( void )
 
 void CControllerHeadBall ::MovetoTarget( Vector vecTarget )
 {
-	// accelerate
 	float flSpeed = m_vecIdeal.Length();
 	if ( flSpeed == 0 )
 	{
@@ -1217,16 +1124,16 @@ void CControllerHeadBall ::Crawl( void )
 	WRITE_COORD( vecPnt.y );
 	WRITE_COORD( vecPnt.z );
 	WRITE_SHORT( g_sModelIndexLaser );
-	WRITE_BYTE( 0 );   // frame start
-	WRITE_BYTE( 10 );  // framerate
-	WRITE_BYTE( 3 );   // life
-	WRITE_BYTE( 20 );  // width
-	WRITE_BYTE( 0 );   // noise
-	WRITE_BYTE( 255 ); // r, g, b
-	WRITE_BYTE( 255 ); // r, g, b
-	WRITE_BYTE( 255 ); // r, g, b
-	WRITE_BYTE( 255 ); // brightness
-	WRITE_BYTE( 10 );  // speed
+	WRITE_BYTE( 0 );
+	WRITE_BYTE( 10 );
+	WRITE_BYTE( 3 );
+	WRITE_BYTE( 20 );
+	WRITE_BYTE( 0 );
+	WRITE_BYTE( 255 );
+	WRITE_BYTE( 255 );
+	WRITE_BYTE( 255 );
+	WRITE_BYTE( 255 );
+	WRITE_BYTE( 10 );
 	MESSAGE_END();
 }
 
@@ -1243,15 +1150,11 @@ void CControllerHeadBall::BounceTouch( CBaseEntity *pOther )
 	m_vecIdeal = vecDir * m_vecIdeal.Length();
 }
 
-//=========================================================
-// CControllerZapBall implementation
-//=========================================================
 LINK_ENTITY_TO_CLASS( controller_energy_ball, CControllerZapBall );
 
 void CControllerZapBall ::Spawn( void )
 {
 	Precache();
-	// motor
 	pev->movetype = MOVETYPE_FLY;
 	pev->solid    = SOLID_BBOX;
 
@@ -1270,7 +1173,7 @@ void CControllerZapBall ::Spawn( void )
 	SetTouch( &CControllerZapBall::ExplodeTouch );
 
 	m_hOwner       = Instance( pev->owner );
-	pev->dmgtime   = gpGlobals->time; // keep track of when ball spawned
+	pev->dmgtime   = gpGlobals->time;
 	pev->nextthink = gpGlobals->time + 0.1;
 }
 
@@ -1318,4 +1221,4 @@ void CControllerZapBall::ExplodeTouch( CBaseEntity *pOther )
 	UTIL_Remove( this );
 }
 
-#endif // !OEM && !HLDEMO
+#endif

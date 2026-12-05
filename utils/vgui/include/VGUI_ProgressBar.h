@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_PROGRESSBAR_H
 #define VGUI_PROGRESSBAR_H
@@ -31,6 +26,6 @@ class VGUIAPI ProgressBar : public Panel
 	virtual int getSegmentCount();
 };
 
-} // namespace vgui
+}
 
 #endif

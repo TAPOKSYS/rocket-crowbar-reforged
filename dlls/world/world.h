@@ -17,11 +17,6 @@
 
 #include "core/cbase.h"
 
-//=======================
-// CWorld
-//
-// This spawns first when each level begins.
-//=======================
 class CWorld : public CBaseEntity
 {
   public:
@@ -30,4 +25,4 @@ class CWorld : public CBaseEntity
 	void KeyValue( KeyValueData *pkvd );
 };
 
-#endif // WORLD_H
+#endif

@@ -1,5 +1,3 @@
-// This is an open source non-commercial project. Dear PVS-Studio, please check it.
-// PVS-Studio Static Code Analyzer for C, C++, C#, and Java: http://www.viva64.com
 /*
  *    This file is part of RCBot.
  *
@@ -45,21 +43,6 @@
  *
  ****/
 
- //////////////////////////////////////////////////
- // RCBOT : Paul Murphy @ {cheeseh@rcbot.net}
- //
- // (http://www.rcbot.net)
- //
- // Based on botman's High Ping Bastard bot
- //
- // (http://planethalflife.com/botman/)
- //
- // util.cpp
- //
- //////////////////////////////////////////////////
- //
- // Bot & engine utility functions
- //
 
 #include <algorithm>
 
@@ -83,7 +66,6 @@ extern CBotGlobals gBotGlobals;
 extern enginefuncs_t g_engfuncs;
 extern CWaypointLocations WaypointLocations;
 
-//#define PI 3.141592654 //use M_PI instead [APG]RoboCop[CL]
 
 bool UTIL_TankUsed(const edict_t* pTank)
 {
@@ -95,7 +77,6 @@ bool UTIL_EntityHasClassname(const edict_t* pEntity, const char* classname)
 	return std::strcmp(STRING(pEntity->v.classname), classname) == 0;
 }
 
-// Science & Industry: returns true for carry_scientist / carry_resource
 bool IsCarryEnt(const edict_t* pEntity)
 {
 	return std::strncmp(STRING(pEntity->v.classname), "carry_", 6) == 0;
@@ -107,19 +88,18 @@ bool UTIL_IsGrenadeRocket(const edict_t* pEntity)
 
 	return std::strstr(szClassname, "grenade") != nullptr || std::strstr(szClassname, "rpg_rocket") != nullptr;
 }
-// from old RCBot
 void UTIL_BotScreenShake(const Vector& center, const float amplitude, const float frequency, const float duration, const float radius)
 {
 	ScreenShake	shake;
 
-	shake.duration = FixedUnsigned16(duration, 1 << 12);		// 4.12 fixed
-	shake.frequency = FixedUnsigned16(frequency, 1 << 8);	// 8.8 fixed
+	shake.duration = FixedUnsigned16(duration, 1 << 12);
+	shake.frequency = FixedUnsigned16(frequency, 1 << 8);
 
 	for (int i = 1; i <= gpGlobals->maxClients; i++)
 	{
 		edict_t* pPlayer = INDEXENT(i);
 
-		if (!pPlayer)	// still shake if not onground
+		if (!pPlayer)
 			continue;
 
 		float localAmplitude = 0.0f;
@@ -131,55 +111,53 @@ void UTIL_BotScreenShake(const Vector& center, const float amplitude, const floa
 			Vector delta = center - pPlayer->v.origin;
 			const float distance = delta.Length();
 
-			// Had to get rid of this falloff - it didn't work well
 			if (distance < radius)
-				localAmplitude = amplitude;//radius - distance;
+				localAmplitude = amplitude;
 		}
 
 		if (localAmplitude)
 		{
 			if (const int iMsg = GetMessageID("ScreenShake"))
 			{
-				shake.amplitude = FixedUnsigned16(localAmplitude, 1 << 12);		// 4.12 fixed
+				shake.amplitude = FixedUnsigned16(localAmplitude, 1 << 12);
 
-				MESSAGE_BEGIN(MSG_ONE_UNRELIABLE, iMsg, nullptr, pPlayer);		// use the magic #1 for "one client"
+				MESSAGE_BEGIN(MSG_ONE_UNRELIABLE, iMsg, nullptr, pPlayer);
 
-				WRITE_SHORT(shake.amplitude);				// shake amount
-				WRITE_SHORT(shake.duration);				// shake lasts this long
-				WRITE_SHORT(shake.frequency);				// shake noise frequency
+				WRITE_SHORT(shake.amplitude);
+				WRITE_SHORT(shake.duration);
+				WRITE_SHORT(shake.frequency);
 
 				MESSAGE_END();
 			}
 		}
 	}
 }
-/*
-bool UTIL_FriendlyHatesPlayer ( edict_t *pEntity, edict_t *pPlayer )
-{
-	if ( !gBotGlobals.IsMod(MOD_SVENCOOP) )
-		return false;
 
-	CBaseMonster *pEnt = (CBaseMonster*)((CBaseEntity*)GET_PRIVATE(pEntity));
-	CBaseEntity *pPlayerEnt = (CBaseEntity*)GET_PRIVATE(pPlayer);
 
-	if ( pEnt )
-	{
-		if ( pPlayerEnt )
-		{
-			// test to see what rel is
-			int rel = pEnt->IRelationship(pPlayerEnt);
 
-			// rel was some large number, 20000 odd, should only be like -2 to 3 or something?
-			return (rel == R_HT);
 
-			// afMemory was always 0.. :/
-//		return (( pEnt->m_afMemory & bits_MEMORY_PROVOKED ) == bits_MEMORY_PROVOKED); //This monster hates the player
-		}
-	}
 
-	return false;
-}
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 Vector UTIL_GetGroundVector(edict_t* pEdict)
 {
@@ -195,111 +173,109 @@ bool UTIL_EntityIsHive(const edict_t* pEdict)
 {
 	return pEdict->v.iuser3 == AVH_USER3_HIVE;
 }
-/*
-typedef struct
-{
-	char				label[32];	// sequence label
 
-	float				fps;		// frames per second
-	int					flags;		// looping/non-looping flags
 
-	int					activity;
-	int					actweight;
 
-	int					numevents;
-	int					eventindex;
 
-	int					numframes;	// number of frames per sequence
 
-	int					numpivots;	// number of foot pivots
-	int					pivotindex;
 
-	int					motiontype;
-	int					motionbone;
-	vec3_t				linearmovement;
-	int					automoveposindex;
-	int					automoveangleindex;
 
-	vec3_t				bbmin;		// per sequence bounding box
-	vec3_t				bbmax;
 
-	int					numblends;
-	int					animindex;		// mstudioanim_t pointer relative to start of sequence group data
-										// [blend][bone][X, Y, Z, XR, YR, ZR]
 
-	int					blendtype[2];	// X, Y, Z, XR, YR, ZR
-	float				blendstart[2];	// starting value
-	float				blendend[2];	// ending value
-	int					blendparent;
 
-	int					seqgroup;		// sequence group for demand loading
 
-	int					entrynode;		// transition node at entry
-	int					exitnode;		// transition node at exit
-	int					nodeflags;		// transition rules
 
-	int					nextseq;		// auto advancing sequences
-} mstudioseqdesc_t;
 
-typedef struct
-{
-	int					id;
-	int					version;
 
-	char				name[64];
-	int					length;
 
-	vec3_t				eyeposition;	// ideal eye position
-	vec3_t				min;			// ideal movement hull size
-	vec3_t				max;
 
-	vec3_t				bbmin;			// clipping bounding box
-	vec3_t				bbmax;
 
-	int					flags;
 
-	int					numbones;			// bones
-	int					boneindex;
 
-	int					numbonecontrollers;		// bone controllers
-	int					bonecontrollerindex;
 
-	int					numhitboxes;			// complex bounding boxes
-	int					hitboxindex;
 
-	int					numseq;				// animation sequences
-	int					seqindex;
 
-	int					numseqgroups;		// demand loaded sequences
-	int					seqgroupindex;
 
-	int					numtextures;		// raw textures
-	int					textureindex;
-	int					texturedataindex;
 
-	int					numskinref;			// replaceable textures
-	int					numskinfamilies;
-	int					skinindex;
 
-	int					numbodyparts;
-	int					bodypartindex;
 
-	int					numattachments;		// queryable attachable points
-	int					attachmentindex;
 
-	int					soundtable;
-	int					soundindex;
-	int					soundgroups;
-	int					soundgroupindex;
 
-	int					numtransitions;		// animation node to animation node transition graph
-	int					transitionindex;
-} studiohdr_t;
-*/
-//mahnsawce : To get the player's energy
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 float UTIL_GetPlayerEnergy(const entvars_t* pev)
 {
-	return pev->fuser3 / 10;   // This returns the percentage (0%-100%)
+	return pev->fuser3 / 10;
 }
 
 int NS_GetPlayerLevel(int exp)
@@ -328,29 +304,28 @@ int NS_GetPlayerLevel(int exp)
 	return 1;
 }
 
-/*int RoundToNearestInteger(float fVal)
-{
-	const int loVal = static_cast<int>(fVal);
 
-	fVal -= static_cast<float>(loVal);
 
-	if (fVal >= 0.5f)
-		return loVal + 1;
 
-	return loVal;
-}
 
-int Ceiling(float fVal)
-{
-	const int loVal = static_cast<int>(fVal);
 
-	fVal -= static_cast<float>(loVal);
 
-	if (fVal == 0.0f)
-		return loVal;
 
-	return loVal + 1;
-}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 int RoundToNearestInteger(const float fVal)
 {
@@ -371,7 +346,6 @@ Vector UTIL_VecToAngles(const Vector& vec)
 	return { rgflVecOut };
 }
 
-// Overloaded to add IGNORE_GLASS
 void UTIL_TraceLine(const Vector& vecStart, const Vector& vecEnd, IGNORE_MONSTERS igmon, IGNORE_GLASS ignoreGlass, edict_t* pentIgnore, TraceResult* ptr)
 {
 	TRACE_LINE(vecStart, vecEnd, (igmon == ignore_monsters ? 1 : 0) | (ignoreGlass ? 0x100 : 0), pentIgnore, ptr);
@@ -387,27 +361,26 @@ void UTIL_MakeVectors(const Vector& vecAngles)
 	MAKE_VECTORS(vecAngles);
 }
 
-/*void strlow(char* str)
-// lower a string to make it lower case.
-{
-	const size_t len = std::strlen(str);
 
-	for (unsigned i = 0; i < len; i++)
-	{
-		str[i] = static_cast<char>(std::tolower(static_cast<unsigned char>(str[i])));
-	}
-}
 
-void strhigh(char* str)
-// higher a string to make it upper case.
-{
-	const size_t len = std::strlen(str);
 
-	for (unsigned i = 0; i < len; i++)
-	{
-		str[i] = static_cast<char>(std::toupper(static_cast<unsigned char>(str[i])));
-	}
-}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void strlow(char* str)
 {
@@ -420,10 +393,7 @@ void strhigh(char* str)
 }
 
 edict_t* UTIL_FindPlayerByTruncName(const char* name)
-// find a player by a truncated name "name".
-// e.g. name = "Jo" might find a player called "John"
 {
-	// Calculate the length of the name once, before the loop
 	const size_t length = std::strlen(name);
 
 	for (int i = 1; i <= gpGlobals->maxClients; i++)
@@ -460,40 +430,39 @@ edict_t* UTIL_FindEntityInSphere(edict_t* pentStart, const Vector& vecCenter, co
 	return FNullEnt(pentEntity) ? nullptr : pentEntity;
 }
 
-/*
-int LookupActivity( void *pmodel, entvars_t *pev, int activity )
-{
-	if( !pmodel )
-		return 0;
 
-	studiohdr_t *pstudiohdr;
 
-	pstudiohdr = (studiohdr_t *)pmodel;
-	if (! pstudiohdr)
-		return 0;
 
-	mstudioseqdesc_t *pseqdesc;
 
-	pseqdesc = (mstudioseqdesc_t *)((byte *)pstudiohdr + pstudiohdr->seqindex);
 
-	if( !pseqdesc )
-		return 0;
 
-	int weighttotal = 0;
-	int seq = -1;
-	for (int i = 0; i < pstudiohdr->numseq; i++)
-	{
-		if (pseqdesc[i].activity == activity)
-		{
-			weighttotal += pseqdesc[i].actweight;
-			if (!weighttotal || RANDOM_LONG(0,weighttotal-1) < pseqdesc[i].actweight)
-				seq = i;
-		}
-	}
 
-	return seq;
-}
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 edict_t* UTIL_FindEntityByString(edict_t* pentStart, const char* szKeyword, const char* szValue)
 {
@@ -502,7 +471,7 @@ edict_t* UTIL_FindEntityByString(edict_t* pentStart, const char* szKeyword, cons
 	if (!FNullEnt(pentEntity))
 	{
 		if (pentEntity == pentStart)
-			return nullptr; // loop check
+			return nullptr;
 
 		return pentEntity;
 	}
@@ -544,10 +513,8 @@ void ClientPrint(edict_t* pEntity, const int msg_dest, const char* msg_name)
 {
 	const char* szMsg = { "TextMsg" };
 
-	// net message already started, can't start another one
 	if (gBotGlobals.m_bNetMessageStarted)
 	{
-		//ALERT(at_console,msg_name);
 		return;
 	}
 
@@ -600,16 +567,12 @@ float UTIL_AnglesBetweenEdictOrigin(const edict_t* pEdict, const Vector& origin)
 {
 	const Vector v_enemy = origin - pEdict->v.origin + pEdict->v.view_ofs;
 	const Vector& angles = v_enemy;
-	//angles = UTIL_VecToAngles(angles);
 	Vector v_viewpoint = pEdict->v.v_angle;
 
 	UTIL_MakeVectors(v_viewpoint);
 	v_viewpoint = gpGlobals->v_forward * 8192.0f;
 
-	//v_viewpoint = GetGunPosition(pEdict);
 
-	//v_viewpoint = UTIL_VecToAngles(v_viewpoint);
-	//v_viewpoint = UTIL_FixAngles(v_viewpoint);
 
 	return UTIL_AngleBetweenVectors(v_viewpoint, angles);
 }
@@ -619,7 +582,6 @@ edict_t* UTIL_getEntityInFront(edict_t* pEntity)
 	if (pEntity == nullptr)
 		return nullptr;
 
-	//angles = UTIL_VecToAngles(angles);
 	Vector v_viewpoint = pEntity->v.v_angle;
 
 	UTIL_MakeVectors(v_viewpoint);
@@ -635,8 +597,6 @@ edict_t* UTIL_getEntityInFront(edict_t* pEntity)
 
 float UTIL_AngleBetweenVectors(const Vector& vec1, const Vector& vec2)
 {
-	//vec1 = UTIL_FixAngles(vec1);
-	//vec2 = UTIL_FixAngles(vec2);
 
 	const double vec1Dotvec2 = vec1.x * vec2.x + vec1.y * vec2.y + vec1.z * vec2.z;
 	const double veclengths = vec1.Length() * vec2.Length();
@@ -690,36 +650,32 @@ bool UTIL_IsFacingEntity(const entvars_t* pev, const entvars_t* pevEntity)
 
 	return vDst <= pevEntity->absmax && vDst >= pevEntity->absmin;
 }
-/*
 
-float UTIL_PitchAngleBetweenOrigin(entvars_t *pev,Vector vOrigin)
-{
-// UTIL_IsFacingEntity(entvars_t *pev, entvars_t *pevEntity)
-	//{
-	Vector vMaxAngles;
-	Vector vMinAngles;
-	Vector vPevOrigin;
 
-	vPevOrigin = pev->origin + pev->view_ofs;
-	vMaxAngles = UTIL_VecToAngles(pev)
 
-	float fAngle;
-	Vector vBotAngles = pev->v_angle;
-	Vector vAngles;
 
-	UTIL_MakeVectors(vBotAngles);
 
-	vAngles = vOrigin - pev->origin;
-	vAngles = UTIL_VecToAngles(vAngles);
 
-	fAngle = -vBotAngles.x - (vAngles.x*3);
 
-	UTIL_FixFloatAngle(&fAngle);
-*/
-//	return 1;
-//}
 
-// from old bot code
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 float UTIL_GetAvoidAngle(const edict_t* pEdict, const Vector& origin)
 {
 	Vector v_enemy = origin - pEdict->v.origin;
@@ -768,36 +724,30 @@ void UTIL_HostSay(edict_t* pEntity, const int teamonly, char* message)
 	char  text[128];
 	char* pc;
 
-	// make sure the text has content
 	for (pc = message; pc != nullptr && *pc != 0; pc++)
 	{
 		if (isprint(*pc) && !isspace(*pc))
 		{
-			pc = nullptr;   // we've found an alphanumeric character,  so text is valid
+			pc = nullptr;
 			break;
 		}
 	}
 
 	if (pc != nullptr)
-		return;  // no character found, so say nothing
+		return;
 
-	// turn on color set 2  (color on,  no sound)
 	if (teamonly)
 		snprintf(text, sizeof(text), "%c(TEAM) %s: ", 2, STRING(pEntity->v.netname));
 	else
 		snprintf(text, sizeof(text), "%c%s: ", 2, STRING(pEntity->v.netname));
 
-	if (const size_t j = sizeof text - 2 - std::strlen(text);  // -2 for /n and null terminator
+	if (const size_t j = sizeof text - 2 - std::strlen(text);
 		std::strlen(message) > j)
 		message[j] = 0;
 
 	std::strcat(text, message);
 	std::strcat(text, "\n");
 
-	// loop through all players
-	// Start with the first player.
-	// This may return the world in single player if the client types something between levels or during spawn
-	// so check it, or it will infinite loop
 
 	const char* szMsg = { "SayText" };
 
@@ -812,7 +762,7 @@ void UTIL_HostSay(edict_t* pEntity, const int teamonly, char* message)
 	while ((client = UTIL_FindEntityByClassname(client, "player")) != nullptr &&
 		!FNullEnt(client))
 	{
-		if (client == pEntity)  // skip sender of message
+		if (client == pEntity)
 			continue;
 
 		const int player_team = UTIL_GetTeam(client);
@@ -826,19 +776,16 @@ void UTIL_HostSay(edict_t* pEntity, const int teamonly, char* message)
 		g_engfuncs.pfnMessageEnd();
 	}
 
-	// print to the sending client
 	g_engfuncs.pfnMessageBegin(MSG_ONE, msg_id, nullptr, pEntity);
 	g_engfuncs.pfnWriteByte(ENTINDEX(pEntity));
 	g_engfuncs.pfnWriteString(text);
 	g_engfuncs.pfnMessageEnd();
 
-	// echo to server console
 	g_engfuncs.pfnServerPrint(text);
 }
 
 int UTIL_GetNumClients(const bool bReport)
 {
-	//int iUserId;
 
 	int iNum = 0;
 
@@ -854,8 +801,6 @@ int UTIL_GetNumClients(const bool bReport)
 			continue;
 		if (!*STRING(pPlayer->v.netname))
 			continue;
-		//	if ( bReport )
-		//		BotMessage(NULL,0,"Report, player: %d, user id: %d",i,iUserId);
 		iNum++;
 	}
 
@@ -877,24 +822,21 @@ edict_t* DBG_EntOfVars(const entvars_t* pev)
 	((entvars_t*)pev)->pContainingEntity = pent;
 	return pent;
 }
-#endif //DEBUG
+#endif
 
-/*edict_t* UTIL_TFC_PlayerHasFlag(edict_t* pPlayer)
-{
-	edict_t* pent = nullptr;
 
-	while ((pent = UTIL_FindEntityByClassname(pent, "item_tfgoal")) != nullptr)
-	{
-		if (pent->v.owner == pPlayer)
-			return pent;
-	}
 
-	return nullptr;
-}*/
 
-// return team number 0 through 3 based what MOD uses for team numbers
 
-// Helper function to determine team from model info
+
+
+
+
+
+
+
+
+
 static int GetTeamFromModelInfo(edict_t* pEntity)
 {
 	if (!gBotGlobals.m_bTeamPlay)
@@ -914,7 +856,7 @@ static int GetTeamFromModelInfo(edict_t* pEntity)
 
 	const char* pos = std::strstr(teamlist, model);
 	if (!pos)
-		return -1; // Model not found in team list
+		return -1;
 
 	int team = 0;
 	for (const char* current = teamlist; current < pos; ++current)
@@ -936,7 +878,6 @@ int UTIL_GetTeam(edict_t* pEntity)
 		return pEntity->v.team;
 	case MOD_TS:
 	{
-		// Check if the map name starts with "tm_"
 		if (std::strncmp("tm_", STRING(gpGlobals->mapname), 3) == 0)
 		{
 			char* infobuffer = (*g_engfuncs.pfnGetInfoKeyBuffer)(pEntity);
@@ -954,7 +895,6 @@ int UTIL_GetTeam(edict_t* pEntity)
 		return pEntity->v.team;
 	case MOD_GEARBOX:
 	{
-		// OpFor CTF map... code from Sandbot by tschumann
 		if (std::strncmp("op4ctf_", STRING(gpGlobals->mapname), 7) == 0 ||
 			std::strncmp("op4cp_", STRING(gpGlobals->mapname), 6) == 0)
 		{
@@ -972,37 +912,30 @@ int UTIL_GetTeam(edict_t* pEntity)
 			{
 				return TEAM_OPPOSING_FORCE;
 			}
-			// unknown team
 			return 0;
 		}
-		//TODO: May only attack models that don't match with themselves? [APG]RoboCop[CL]
 		return GetTeamFromModelInfo(pEntity);
 	}
-	/*case MOD_TFC:
-		return pEntity->v.team - 1;
-	case MOD_SVENCOOP:
-		return -1;*/
-		//TODO: May only attack models that don't match with themselves? [APG]RoboCop[CL]
-		// And to add CTF support for DMC
+
+
+
 	case MOD_DMC:
 	case MOD_HL_DM:
 		return GetTeamFromModelInfo(pEntity);
 	case MOD_SI:
 		return pEntity->v.team;
-	case MOD_WW: //TODO: Wizard Wars support [APG]RoboCop[CL]
+	case MOD_WW:
 		return pEntity->v.team - 1;
-	case MOD_FLF: //TODO: Front Line Force support [APG]RoboCop[CL]
+	case MOD_FLF:
 		return pEntity->v.team - 1;
 	default:
 		break;
 	}
-	// UPDATE
 	return -1;
 }
 
 void BotFunc_KickBotFromTeam(const int iTeam)
 {
-	// list of possible bots to kick
 	dataUnconstArray<CBot*> theBots;
 	CBot* pBot;
 
@@ -1026,7 +959,6 @@ void BotFunc_KickBotFromTeam(const int iTeam)
 		theBots.Clear();
 	}
 
-	//return;
 }
 
 void UTIL_GetArgFromString(char** szString, char* szArg)
@@ -1039,7 +971,7 @@ void UTIL_GetArgFromString(char** szString, char* szArg)
 	while (**szString && **szString != ' ')
 	{
 		*szArg = **szString;
-		szString = szString + 1; // add size of char (i know it's 1 for a fact :p)
+		szString = szString + 1;
 		szArg = szArg + 1;
 	}
 }
@@ -1052,7 +984,6 @@ void UTIL_GetArgsFromString(char* szString, char* szArg1, char* szArg2, char* sz
 	UTIL_GetArgFromString(&szString, szArg4);
 }
 
-// return class number 0 through N
 int UTIL_GetClass(edict_t* pEntity)
 {
 	char model_name[32];
@@ -1065,7 +996,6 @@ int UTIL_GetClass(edict_t* pEntity)
 
 int UTIL_GetBotIndex(const edict_t* pEdict)
 {
-	//assert(pEdict != NULL);
 
 	for (int index = 0; index < MAX_PLAYERS; index++)
 	{
@@ -1079,12 +1009,11 @@ int UTIL_GetBotIndex(const edict_t* pEdict)
 			return index;
 		}
 	}
-	return -1;  // return -1 if edict is not a bot
+	return -1;
 }
 
-int UTIL_MasterTriggered(const string_t sMaster, const CBaseEntity* pActivator) //TODO: Required? [APG]RoboCop[CL]
+int UTIL_MasterTriggered(const string_t sMaster, const CBaseEntity* pActivator)
 {
-	// Ensure pActivator is valid
 	if (!pActivator)
 		return 0;
 
@@ -1103,13 +1032,11 @@ int UTIL_MasterTriggered(const string_t sMaster, const CBaseEntity* pActivator) 
 
 CBot* UTIL_GetBotPointer(const edict_t* pEdict)
 {
-	//assert(pEdict != NULL);
 
 	for (CBot& m_Bot : gBotGlobals.m_Bots)
 	{
 		CBot* pBot = &m_Bot;
 
-		/// holy crap, this check needed to be in
 		if (!pBot->IsUsed())
 			continue;
 
@@ -1119,10 +1046,10 @@ CBot* UTIL_GetBotPointer(const edict_t* pEdict)
 		}
 	}
 
-	return nullptr;  // return NULL if edict is not a bot
+	return nullptr;
 }
 
-float UTIL_EntityAnglesToVector2D(const entvars_t* pev, const Vector* pOrigin) // For 2d Movement
+float UTIL_EntityAnglesToVector2D(const entvars_t* pev, const Vector* pOrigin)
 {
 	UTIL_MakeVectors(pev->v_angle);
 
@@ -1134,7 +1061,7 @@ float UTIL_EntityAnglesToVector2D(const entvars_t* pev, const Vector* pOrigin) /
 	return std::acos(flDot) / static_cast<float>(M_PI) * 180.0f;
 }
 
-float UTIL_EntityAnglesToVector3D(const entvars_t* pev, const Vector* pOrigin) // For 3d Movement (e.g. swimming)
+float UTIL_EntityAnglesToVector3D(const entvars_t* pev, const Vector* pOrigin)
 {
 	UTIL_MakeVectors(pev->v_angle);
 
@@ -1212,7 +1139,7 @@ int UTIL_GetNumHives()
 
 	while ((pHive = UTIL_FindEntityByClassname(pHive, "team_hive")) != nullptr)
 	{
-		if (pHive->v.fuser1 > 0 && !(pHive->v.iuser4 & MASK_BUILDABLE))//EntityIsAlive(pHive) )
+		if (pHive->v.fuser1 > 0 && !(pHive->v.iuser4 & MASK_BUILDABLE))
 			iNum++;
 	}
 
@@ -1261,12 +1188,10 @@ void UTIL_CountBuildingsInRange(const Vector& vOrigin, const float fRange, int* 
 	}
 }
 
-// finding if a resource fountain is occupied
 bool UTIL_FuncResourceIsOccupied(const edict_t* pFuncResource)
 {
 	edict_t* pResourceTower = nullptr;
 
-	//Vector vOrigin;
 
 	while ((pResourceTower = UTIL_FindEntityByClassname(pResourceTower, "alienresourcetower")) != nullptr)
 	{
@@ -1288,7 +1213,6 @@ bool UTIL_FuncResourceIsOccupied(const edict_t* pFuncResource)
 
 	pResourceTower = nullptr;
 
-	// check marine resource towers
 	while ((pResourceTower = UTIL_FindEntityByClassname(pResourceTower, "resourcetower")) != nullptr)
 	{
 		if (gBotGlobals.IsConfigSettingOn(BOT_CONFIG_NOT_NS3_FINAL))
@@ -1310,7 +1234,6 @@ bool UTIL_FuncResourceIsOccupied(const edict_t* pFuncResource)
 	return false;
 }
 
-// from old RCBOT
 Vector UTIL_LengthFromVector(const Vector& relation, const float length)
 {
 	return relation / relation.Length() * length;
@@ -1342,7 +1265,6 @@ edict_t* UTIL_FindRandomUnusedFuncResource(const CBot* pBot)
 	edict_t* pFuncResource = nullptr;
 
 	dataUnconstArray<edict_t*> theResources;
-	//	int iMem;
 
 	Vector vOrigin = pBot->pev->origin;
 
@@ -1501,8 +1423,6 @@ int UTIL_SpeciesOnTeam(const int iSpecies, const bool bIgnoreEmbryos)
 		if (FNullEnt(pPlayer))
 			continue;
 
-		// Add gestating players to it, since we dont know what they're
-		// transforming into
 		if (pPlayer->v.iuser3 == iSpecies || (!bIgnoreEmbryos && pPlayer->v.iuser3 == AVH_USER3_ALIEN_EMBRYO))
 		{
 			iPlayers++;
@@ -1511,34 +1431,33 @@ int UTIL_SpeciesOnTeam(const int iSpecies, const bool bIgnoreEmbryos)
 	return iPlayers;
 }
 
-/*int UTIL_TFC_getMaxArmor(edict_t* pEdict)
-{
-	switch (pEdict->v.playerclass)
-	{
-	case TFC_CLASS_SCOUT:
-		return 50;
-	case TFC_CLASS_SNIPER:
-		return 50;
-	case TFC_CLASS_SOLDIER:
-		return 200;
-	case TFC_CLASS_DEMOMAN:
-		return 120;
-	case TFC_CLASS_MEDIC:
-		return 100;
-	case TFC_CLASS_HWGUY:
-		return 300;
-	case TFC_CLASS_PYRO:
-		return 150;
-	case TFC_CLASS_SPY:
-		return 100;
-	case TFC_CLASS_ENGINEER:
-		return 50;
-	case TFC_CLASS_CIVILIAN:
-		return 0;
-	}
 
-	return 0;
-}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 bool BotFunc_FInViewCone(const Vector* pOrigin, const edict_t* pEdict)
 {
@@ -1549,20 +1468,18 @@ bool BotFunc_FInViewCone(const Vector* pOrigin, const edict_t* pEdict)
 
 	const float flDot = DotProduct(vec2LOS, gpGlobals->v_forward.Make2D());
 
-	return flDot > 0.50f;  // 60 degree field of view
+	return flDot > 0.50f;
 }
 
 bool BotFunc_FVisible(const Vector& vecOrigin, edict_t* pEdict)
 {
 	TraceResult tr;
 
-	// look through caller's eyes
 	const Vector vecLookerOrigin = pEdict->v.origin + pEdict->v.view_ofs;
 
 	const int bInWater = UTIL_PointContents(vecOrigin) == CONTENTS_WATER;
 	const int bLookerInWater = UTIL_PointContents(vecLookerOrigin) == CONTENTS_WATER;
 
-	// don't look through water
 	if (bInWater != bLookerInWater)
 		return false;
 
@@ -1570,11 +1487,11 @@ bool BotFunc_FVisible(const Vector& vecOrigin, edict_t* pEdict)
 
 	if (tr.flFraction != 1.0f)
 	{
-		return false;  // Line of sight is not established
+		return false;
 	}
 	else
 	{
-		return true;  // line of sight is valid.
+		return true;
 	}
 }
 
@@ -1585,58 +1502,53 @@ Vector GetGunPosition(const edict_t* pEdict)
 
 void UTIL_SelectItem(edict_t* pEdict, char* item_name)
 {
-	//   FakeClientCommand(pEdict, item_name, NULL, NULL);
 }
 
-//#ifndef RCBOT_META_BUILD
 
 void ExplosionCreate(const Vector& center, const Vector& angles, edict_t* pOwner, const float magnitude, const bool doDamage)
 {
-	/*if ( gBotGlobals.IsMod(MOD_SVENCOOP) )
-	{
-		KeyValueData	kvd;
-		char			buf[128];
 
-		edict_t *pExplosion = CREATE_NAMED_ENTITY(MAKE_STRING("env_explosion"));
-		std::sprintf( buf, "%3d", magnitude );
-		kvd.szKeyName = "iMagnitude";
-		kvd.szValue = buf;
 
-		DispatchKeyValue(pExplosion,&kvd);
-		if ( !doDamage )
-			pExplosion->v.spawnflags |= (1<<0);//SF_ENVEXPLOSION_NODAMAGE;
 
-		pExplosion->v.origin = center;
-		pExplosion->v.angles = pExplosion->v.v_angle = angles;
-		pExplosion->v.owner = pOwner;
 
-		DispatchSpawn(pExplosion);//->Spawn();
-		DispatchUse(pExplosion,pOwner);//->Use( (CBaseEntity*)GET_PRIVATE(pOwner), (CBaseEntity*)GET_PRIVATE(pOwner), USE_TOGGLE, 0 );
-	}
-	else if ( !gBotGlobals.IsMod(MOD_SVENCOOP) )
-	{
-		KeyValueData	kvd;
-		char			buf[128];
 
-		CBaseEntity *pExplosion = CreateEnt( "env_explosion", center, angles, pOwner );
-		std::sprintf( buf, "%3d", magnitude );
-		kvd.szKeyName = "iMagnitude";
-		kvd.szValue = buf;
-		pExplosion->KeyValue( &kvd );
-		if ( !doDamage )
-			pExplosion->pev->spawnflags |= (1<<0);//SF_ENVEXPLOSION_NODAMAGE;
 
-		pExplosion->Spawn();
-		pExplosion->Use( (CBaseEntity*)GET_PRIVATE(pOwner), (CBaseEntity*)GET_PRIVATE(pOwner), USE_TOGGLE, 0 );
-	}*/
-	/*
-	#define	TE_EXPLOSION		3		// additive sprite, 2 dynamic lights, flickering particles, explosion sound, move vertically 8 pps
-	// coord coord coord (position)
-	// short (sprite index)
-	// byte (scale in 0.1's)
-	// byte (framerate)
-	// byte (flags)	*/
-	//	else
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	{
 		int byteMag = static_cast<int>(magnitude);
 
@@ -1648,8 +1560,8 @@ void ExplosionCreate(const Vector& center, const Vector& angles, edict_t* pOwner
 		WRITE_COORD(center.y);
 		WRITE_COORD(center.z);
 		WRITE_SHORT(gBotGlobals.m_sModelIndexFireball);
-		WRITE_BYTE(static_cast<BYTE>(byteMag)); // scale * 10
-		WRITE_BYTE(15); // framerate
+		WRITE_BYTE(static_cast<BYTE>(byteMag));
+		WRITE_BYTE(15);
 		WRITE_BYTE(TE_EXPLFLAG_NONE);
 		MESSAGE_END();
 
@@ -1657,8 +1569,6 @@ void ExplosionCreate(const Vector& center, const Vector& angles, edict_t* pOwner
 
 		if (doDamage)
 		{
-			//g_engfuncs.
-			//extern void RadiusDamage( Vector vecSrc, entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, float flRadius, int iClassIgnore, int bitsDamageType );
 			RadiusDamage(center, &pOwner->v, &pOwner->v, magnitude, magnitude / 2, 0, 1 << 6);
 		}
 	}
@@ -1679,12 +1589,11 @@ void RadiusDamage(Vector vecSrc, entvars_t* pevInflictor, entvars_t* pevAttacker
 
 	const int bInWater = UTIL_PointContents(vecSrc) == CONTENTS_WATER;
 
-	vecSrc.z += 1;// in case grenade is lying on the ground
+	vecSrc.z += 1;
 
 	if (!pevAttacker)
 		pevAttacker = pevInflictor;
 
-	// iterate on all entities in the vicinity.
 	while ((pEdict = UTIL_FindEntityInSphere(pEdict, vecSrc, flRadius)) != nullptr)
 	{
 		CBaseEntity* pEntity = static_cast<CBaseEntity*>(GET_PRIVATE(pEdict));
@@ -1693,13 +1602,11 @@ void RadiusDamage(Vector vecSrc, entvars_t* pevInflictor, entvars_t* pevAttacker
 		{
 			if (pEntity->pev->takedamage != DAMAGE_NO)
 			{
-				// UNDONE: this should check a damage mask, not an ignore
 				if (iClassIgnore != CLASS_NONE && pEntity->Classify() == iClassIgnore)
-				{// houndeyes don't hurt other houndeyes with their attack
+				{
 					continue;
 				}
 
-				// blast's don't tavel into or out of water
 				if (bInWater && pEntity->pev->waterlevel == 0)
 					continue;
 				if (!bInWater && pEntity->pev->waterlevel == 3)
@@ -1710,33 +1617,29 @@ void RadiusDamage(Vector vecSrc, entvars_t* pevInflictor, entvars_t* pevAttacker
 				UTIL_TraceLine(vecSrc, vecSpot, dont_ignore_monsters, ENT(pevInflictor), &tr);
 
 				if (tr.flFraction == 1.0f || tr.pHit == pEntity->edict())
-				{// the explosion can 'see' this entity, so hurt them!
+				{
 					if (tr.fStartSolid)
 					{
-						// if we're stuck inside them, fixup the position and distance
 						tr.vecEndPos = vecSrc;
 						tr.flFraction = 0.0f;
 					}
 
-					// decrease damage for an ent that's farther from the bomb.
 					float flAdjustedDamage = (vecSrc - tr.vecEndPos).Length() * falloff;
 					flAdjustedDamage = flDamage - flAdjustedDamage;
 
 					flAdjustedDamage = std::max<float>(flAdjustedDamage, 0);
-					/*
-						// ALERT( at_console, "hit %s\n", STRING( pEntity->pev->classname ) );
-						if (tr.flFraction != 1.0f)
-						{
-							//ClearMultiDamage( );
-							pEntity->TraceAttack( pevInflictor, flAdjustedDamage, (tr.vecEndPos - vecSrc).Normalize( ), &tr, bitsDamageType );
-							//ApplyMultiDamage( pevInflictor, pevAttacker );
-						}
-						else
-						{*/
+
+
+
+
+
+
+
+
+
 					pEntity->TakeDamage(pevInflictor, pevAttacker, flAdjustedDamage, bitsDamageType);
 
 					pEntity->pev->velocity = (pEntity->pev->origin - vecSrc).Normalize() * flAdjustedDamage;
-					//}
 				}
 			}
 		}
@@ -1769,21 +1672,18 @@ CBaseEntity* CreateEnt(char* szName, const Vector& vecOrigin, const Vector& vecA
 #endif
 	return pEntity;
 }
-//#endif
 
 Vector EntityOrigin(const edict_t* pEdict)
 {
-	//if ( pEdict->v.flags & FL_WORLDBRUSH )
 
 	if (pEdict == nullptr)
 		return Vector(0, 0, 0);
 
-	if (/*gBotGlobals.m_iCurrentMod == MOD_SVENCOOP &&*/ pEdict->v.flags & FL_MONSTER)
+	if ( pEdict->v.flags & FL_MONSTER)
 		return pEdict->v.origin + pEdict->v.view_ofs / 2;
 
 	return pEdict->v.absmin + pEdict->v.size / 2;
 
-	//return pEdict->v.origin;
 }
 
 Vector AbsOrigin(const edict_t* pEdict)
@@ -1897,11 +1797,9 @@ bool UTIL_makeTSweapon(edict_t* pOwner, const TSWeapon weaponid)
 	MDLL_Spawn(pWeapon);
 #endif
 
-	//pWeapon->v.owner = pOwner;
 	UTIL_SetOrigin(&pWeapon->v, pOwner->v.origin);
 
 #ifndef RCBOT_META_BUILD
-	//DispatchTouch(pWeapon,pOwner);
 	DispatchUse(pWeapon, pOwner);
 #else
 	MDLL_Use(pWeapon, pOwner);
@@ -1914,7 +1812,6 @@ bool UTIL_makeTSweapon(edict_t* pOwner, const TSWeapon weaponid)
 
 void UTIL_BuildFileName(char* filename, const char* arg1, const char* arg2)
 {
-	// Build file name will set up the directory for the filename
 	std::strcpy(filename, gBotGlobals.botFolder());
 #ifndef __linux__
 	std::strcat(filename, "\\");
@@ -1961,10 +1858,6 @@ edict_t* UTIL_FacingEnt(edict_t* pPlayer, const bool any)
 	return nullptr;
 }
 
-//=========================================================
-// UTIL_LogPrintf - Prints a logged message to console.
-// Preceded by LOG: ( timestamp ) < message >
-//=========================================================
 void UTIL_LogPrintf(const char* fmt, ...)
 {
 	va_list        argptr;
@@ -1974,7 +1867,6 @@ void UTIL_LogPrintf(const char* fmt, ...)
 	vsnprintf(string, sizeof(string), fmt, argptr);
 	va_end(argptr);
 
-	// Print to server console
 	ALERT(at_logged, "%s", string);
 }
 
@@ -1987,7 +1879,6 @@ void UTIL_FixAngles(Vector* vAngles)
 
 void UTIL_FixFloatAngle(float* fAngle)
 {
-	// safety
 
 	short iLoops = 0;
 
@@ -2009,7 +1900,7 @@ void UTIL_FixFloatAngle(float* fAngle)
 	}
 
 	if (iLoops >= 4)
-		*fAngle = 0; // reset
+		*fAngle = 0;
 }
 
 void UTIL_PlaySoundToAll(const char* szSound)
@@ -2203,35 +2094,30 @@ short FixedSigned16(const float value, const float scale)
 	return static_cast<short>(output);
 }
 
-/*
-	BOT_TOOL_TIP_SERVER_WELCOME = 0,
-	BOT_TOOL_TIP_CLIENT_WELCOME,
-	BOT_TOOL_TIP_SQUAD_HELP,
-	BOT_TOOL_TIP_ADMIN_HELP,
-	BOT_TOOL_TIP_CPU_HELP,
-	BOT_TOOL_TIP_NO_WAYPOINTS,
-	BOT_TOOL_TIP_CREATE_SQUAD,
-	BOT_TOOL_TIP_COMMANDER_WELCOME,
-	BOT_TOOL_TIP_COMMANDER_MARINE_ORDER,
-	BOT_TOOL_TIP_COMMANDER_SQUAD,
-	BOT_TOOL_TIP_COMMANDER_SQUAD2,
-	BOT_TOOL_TIP_COMMANDER_HEALTH,
-	BOT_TOOL_TIP_BOTCAM_HELP,
-	BOT_TOOL_TIP_BOTCAM_ON,
-	BOT_TOOL_TIP_MAX
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void UTIL_BotToolTip(edict_t* pEntity, const eLanguage iLang, const eToolTip iTooltip)
-//
-// Show a Tooltip (message) to the pEntity
-//
 {
 	if (gBotGlobals.m_bWelcomeMsg)
 	{
 		static HudText hudmessage = HudText(true);
 		static const char* tooltips[BOT_LANG_MAX][BOT_TOOL_TIP_MAX] =
 		{
-			//---------------------------------------------------------------------------------------------------------------------<MAX
 			{"Welcome %n\nUse the command \"rcbot addbot\" to add a bot\nor use the bot menu (\"rcbot bot_menu\")",
 			 "Welcome %n\nServer running RCBot\n(http://rcbot.bots-united.com)",
 			 "You can use the squad menu\n(\"rcbot squad_menu\" command) to edit bot squads\ne.g. formation and mode",
@@ -2249,25 +2135,20 @@ void UTIL_BotToolTip(edict_t* pEntity, const eLanguage iLang, const eToolTip iTo
 			}
 		};
 
-		// check if tooltips are on
-	// check if array positions are in bounds
 		if (gBotGlobals.IsConfigSettingOn(BOT_CONFIG_TOOLTIPS) &&
 			iLang < BOT_LANG_MAX && iTooltip < BOT_TOOL_TIP_MAX)
 		{
 			char final_message[1024];
 
-			// Ensure null-termination - [APG]RoboCop[CL]
 			final_message[sizeof(final_message) - 1] = '\0';
 
-			// Using snprintf instead of sprintf to prevent buffer overflows - [APG]RoboCop[CL]
 			snprintf(final_message, sizeof(final_message), "%s %s", BOT_DBG_MSG_TAG, tooltips[iLang][iTooltip]);
 
-			// name in message
 			if (std::strstr(final_message, "%n") != nullptr)
 			{
 				const char* szName = STRING(pEntity->v.netname);
 				const size_t iLen = std::strlen(szName);
-				char* szNewName = static_cast<char*>(std::malloc(iLen + 1)); // No need to multiply by sizeof(char)
+				char* szNewName = static_cast<char*>(std::malloc(iLen + 1));
 
 				RemoveNameTags(szName, szNewName);
 
@@ -2283,9 +2164,6 @@ void UTIL_BotToolTip(edict_t* pEntity, const eLanguage iLang, const eToolTip iTo
 }
 
 edict_t* UTIL_UpdateSounds(const entvars_t* pev)
-//
-// Return the entity that could be making a sound
-// nearest to "pev"
 {
 	float fNearest = 750.0f;
 	edict_t* pNearest = nullptr;
@@ -2294,10 +2172,6 @@ edict_t* UTIL_UpdateSounds(const entvars_t* pev)
 
 	const int iMyTeam = UTIL_GetTeam(pEdict);
 
-	// listen to footsteps if:
-	// i. footsteps are on AND..
-	// ii. mod isnt svencoop (dont listen to teammates... (except when shooting)
-	// iii. OR mod is bumpercars (hear engine always)
 	const bool bListenToFootSteps = CVAR_GET_FLOAT("mp_footsteps") > 0 && gBotGlobals.m_iCurrentMod == MOD_BUMPERCARS;
 
 	for (int i = 1; i <= gpGlobals->maxClients; i++)
@@ -2331,10 +2205,9 @@ edict_t* UTIL_UpdateSounds(const entvars_t* pev)
 
 			if (gBotGlobals.IsNS())
 			{
-				// silence upgrade? can't hear
 				if (EntityIsAlien(pPlayer) && pPlayerpev->iuser4 & MASK_UPGRADE_6)
 					bAdd = false;
-				if (pPlayerpev->iuser4 & MASK_VIS_DETECTED) // detected though...?
+				if (pPlayerpev->iuser4 & MASK_VIS_DETECTED)
 					bAdd = true;
 			}
 		}
@@ -2421,27 +2294,22 @@ int UTIL_NS_GetMaxArmour(const edict_t* pEntity)
 	int armor = 25;
 
 	if (pEntity->v.iuser4 & MASK_UPGRADE_4)
-		armor += 20;	// Marine armor 1
+		armor += 20;
 	if (pEntity->v.iuser4 & MASK_UPGRADE_5)
-		armor += 15;	// Marine armor 2
+		armor += 15;
 	if (pEntity->v.iuser4 & MASK_UPGRADE_6)
-		armor += 10;	// Marine armor 3
+		armor += 10;
 
 	return armor;
 }
 
 Vector UTIL_FurthestVectorAroundYaw(CBot* pBot)
-// Called when bot can't find a nearby waypoint
-// instead fire tracelines in FOV and move to the furthest
-// point it can find
 
-// Thanks PM's racc bot source for some info pointers. (racc.bots-united.com)
 {
 	constexpr float fFov = 180.0f;
 
 	const entvars_t* pev = pBot->pev;
 
-	//float fStartAngle = pev->angles.y - fFov;
 	float fStartAngle = pev->v_angle.y - fFov;
 
 	constexpr int iMinStep = -180;
@@ -2494,7 +2362,6 @@ Vector UTIL_FurthestVectorAroundYaw(CBot* pBot)
 
 	if (vPositions.IsEmpty())
 	{
-		// turn around
 
 		pBot->m_CurrentLookTask = BOT_LOOK_TASK_NEXT_WAYPOINT;
 

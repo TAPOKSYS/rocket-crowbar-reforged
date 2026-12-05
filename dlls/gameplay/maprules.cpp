@@ -6,9 +6,6 @@
 #include "core/cbase.h"
 #include "core/player.h"
 
-//=========================================================
-// CRuleEntity
-//=========================================================
 TYPEDESCRIPTION CRuleEntity::m_SaveData[] =
     {
         DEFINE_FIELD( CRuleEntity, m_iszMaster, FIELD_STRING ),
@@ -47,9 +44,6 @@ BOOL CRuleEntity::CanFireForActivator( CBaseEntity *pActivator )
 	return TRUE;
 }
 
-//=========================================================
-// CRulePointEntity & CRuleBrushEntity
-//=========================================================
 void CRulePointEntity::Spawn( void )
 {
 	CRuleEntity::Spawn();
@@ -63,9 +57,6 @@ void CRuleBrushEntity::Spawn( void )
 	CRuleEntity::Spawn();
 }
 
-//=========================================================
-// CGameScore
-//=========================================================
 LINK_ENTITY_TO_CLASS( game_score, CGameScore );
 
 void CGameScore::Spawn( void )
@@ -102,9 +93,6 @@ void CGameScore::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE us
 	}
 }
 
-//=========================================================
-// CGameEnd
-//=========================================================
 LINK_ENTITY_TO_CLASS( game_end, CGameEnd );
 
 void CGameEnd::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
@@ -115,9 +103,6 @@ void CGameEnd::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useT
 	g_pGameRules->EndMultiplayerGame();
 }
 
-//=========================================================
-// CGameText
-//=========================================================
 LINK_ENTITY_TO_CLASS( game_text, CGameText );
 
 TYPEDESCRIPTION CGameText::m_SaveData[] =
@@ -211,9 +196,6 @@ void CGameText::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE use
 	}
 }
 
-//=========================================================
-// CGameTeamMaster
-//=========================================================
 LINK_ENTITY_TO_CLASS( game_team_master, CGameTeamMaster );
 
 void CGameTeamMaster::KeyValue( KeyValueData *pkvd )
@@ -294,9 +276,6 @@ BOOL CGameTeamMaster::TeamMatch( CBaseEntity *pActivator )
 	return UTIL_TeamsMatch( pActivator->TeamID(), TeamID() );
 }
 
-//=========================================================
-// CGameTeamSet
-//=========================================================
 LINK_ENTITY_TO_CLASS( game_team_set, CGameTeamSet );
 
 void CGameTeamSet::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
@@ -319,9 +298,6 @@ void CGameTeamSet::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE 
 	}
 }
 
-//=========================================================
-// CGamePlayerHurt
-//=========================================================
 LINK_ENTITY_TO_CLASS( game_player_hurt, CGamePlayerHurt );
 
 void CGamePlayerHurt::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
@@ -345,9 +321,6 @@ void CGamePlayerHurt::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TY
 	}
 }
 
-//=========================================================
-// CGameCounter
-//=========================================================
 LINK_ENTITY_TO_CLASS( game_counter, CGameCounter );
 
 void CGameCounter::Spawn( void )
@@ -392,9 +365,6 @@ void CGameCounter::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE 
 	}
 }
 
-//=========================================================
-// CGameCounterSet
-//=========================================================
 LINK_ENTITY_TO_CLASS( game_counter_set, CGameCounterSet );
 
 void CGameCounterSet::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
@@ -410,9 +380,6 @@ void CGameCounterSet::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TY
 	}
 }
 
-//=========================================================
-// CGamePlayerEquip
-//=========================================================
 LINK_ENTITY_TO_CLASS( game_player_equip, CGamePlayerEquip );
 
 void CGamePlayerEquip::KeyValue( KeyValueData *pkvd )
@@ -478,9 +445,6 @@ void CGamePlayerEquip::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_T
 	EquipPlayer( pActivator );
 }
 
-//=========================================================
-// CGamePlayerTeam
-//=========================================================
 LINK_ENTITY_TO_CLASS( game_player_team, CGamePlayerTeam );
 
 const char *CGamePlayerTeam::TargetTeamName( const char *pszTargetName )
@@ -517,9 +481,6 @@ void CGamePlayerTeam::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TY
 	}
 }
 
-//=========================================================
-// CGamePlayerZone
-//=========================================================
 LINK_ENTITY_TO_CLASS( game_zone_player, CGamePlayerZone );
 
 TYPEDESCRIPTION CGamePlayerZone::m_SaveData[] =

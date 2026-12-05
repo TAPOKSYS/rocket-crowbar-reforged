@@ -48,7 +48,6 @@ IMPLEMENT_SAVERESTORE( CAirtank, CGrenade );
 void CAirtank ::Spawn( void )
 {
 	Precache();
-	// motor
 	pev->movetype = MOVETYPE_FLY;
 	pev->solid    = SOLID_BBOX;
 
@@ -76,14 +75,12 @@ void CAirtank ::Killed( entvars_t *pevAttacker, int iGib )
 {
 	pev->owner = ENT( pevAttacker );
 
-	// Compressed tank rupture produces shockwave damage and bubble particulates
 
 	Explode( pev->origin, Vector( 0, 0, -1 ) );
 }
 
 void CAirtank::TankThink( void )
 {
-	// Fire trigger
 	m_state = 1;
 	SUB_UseTargets( this, USE_TOGGLE, 0 );
 }
@@ -95,18 +92,14 @@ void CAirtank::TankTouch( CBaseEntity *pOther )
 
 	if ( !m_state )
 	{
-		// "no oxygen" sound
 		EMIT_SOUND( ENT( pev ), CHAN_BODY, "player/pl_swim2.wav", 1.0, ATTN_NORM );
 		return;
 	}
 
-	// give player 12 more seconds of air
 	pOther->pev->air_finished = gpGlobals->time + 12;
 
-	// suit recharge sound
 	EMIT_SOUND( ENT( pev ), CHAN_VOICE, "doors/aliendoor3.wav", 1.0, ATTN_NORM );
 
-	// recharge airtank in 30 seconds
 	pev->nextthink = gpGlobals->time + 30;
 	m_state        = 0;
 	SUB_UseTargets( this, USE_TOGGLE, 1 );

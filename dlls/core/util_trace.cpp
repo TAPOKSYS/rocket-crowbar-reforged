@@ -78,7 +78,6 @@ void UTIL_BloodDrips( const Vector &origin, const Vector &direction, int color, 
 
 	if ( g_pGameRules->IsMultiplayer() )
 	{
-		// scale up blood effect in multiplayer for better visibility
 		amount *= 2;
 	}
 
@@ -87,13 +86,13 @@ void UTIL_BloodDrips( const Vector &origin, const Vector &direction, int color, 
 
 	MESSAGE_BEGIN( MSG_PVS, SVC_TEMPENTITY, origin );
 	WRITE_BYTE( TE_BLOODSPRITE );
-	WRITE_COORD( origin.x ); // pos
+	WRITE_COORD( origin.x );
 	WRITE_COORD( origin.y );
 	WRITE_COORD( origin.z );
-	WRITE_SHORT( g_sModelIndexBloodSpray );         // initial sprite model
-	WRITE_SHORT( g_sModelIndexBloodDrop );          // droplet sprite models
-	WRITE_BYTE( color );                            // color index into host_basepal
-	WRITE_BYTE( min( max( 3, amount / 10 ), 16 ) ); // size
+	WRITE_SHORT( g_sModelIndexBloodSpray );
+	WRITE_SHORT( g_sModelIndexBloodDrop );
+	WRITE_BYTE( color );
+	WRITE_BYTE( min( max( 3, amount / 10 ), 16 ) );
 	MESSAGE_END();
 }
 
@@ -136,7 +135,6 @@ void UTIL_DecalTrace( TraceResult *pTrace, int decalNumber )
 	if ( pTrace->flFraction == 1.0 )
 		return;
 
-	// Only decal BSP models
 	if ( pTrace->pHit )
 	{
 		CBaseEntity *pEntity = CBaseEntity::Instance( pTrace->pHit );
@@ -177,15 +175,14 @@ void UTIL_DecalTrace( TraceResult *pTrace, int decalNumber )
 	MESSAGE_END();
 }
 
-/*
-==============
-UTIL_PlayerDecalTrace
 
-A player is trying to apply his custom decal for the spray can.
-Tell connected clients to display it, or use the default spray can decal
-if the custom can't be loaded.
-==============
-*/
+
+
+
+
+
+
+
 void UTIL_PlayerDecalTrace( TraceResult *pTrace, int playernum, int decalNumber, BOOL bIsCustom )
 {
 	int index;

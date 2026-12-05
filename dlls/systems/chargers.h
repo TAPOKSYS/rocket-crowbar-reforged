@@ -26,9 +26,9 @@ class CBaseWallCharger : public CBaseToggle
 	void EXPORT Recharge( void );
 
 	float m_flNextCharge;
-	int m_iReactivate; // DeathMatch delay until reactivated
+	int m_iReactivate;
 	int m_iJuice;
-	int m_iOn; // 0 = off, 1 = startup, 2 = going
+	int m_iOn;
 	float m_flSoundTime;
 
 	virtual BOOL CanGiveResource( CBaseEntity *pActivator ) const = 0;
@@ -102,4 +102,4 @@ class CWallRecharge : public CBaseWallCharger
 
 typedef CWallRecharge CRecharge;
 
-#endif // CHARGERS_H
+#endif

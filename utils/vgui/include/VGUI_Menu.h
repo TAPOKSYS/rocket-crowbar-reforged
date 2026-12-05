@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_MENU_H
 #define VGUI_MENU_H
@@ -26,6 +21,6 @@ class VGUIAPI Menu : public Panel
 	virtual void addMenuItem( Panel *panel );
 };
 
-} // namespace vgui
+}
 
 #endif

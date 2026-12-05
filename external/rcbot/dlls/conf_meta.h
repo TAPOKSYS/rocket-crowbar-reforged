@@ -1,9 +1,5 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// conf_meta.h - configfile reading
 
-// Modeled after mutt/init.[ch].
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -41,15 +37,13 @@
 
 #include <cstdint>
 
-#include "types_meta.h"		// mBOOL
+#include "types_meta.h"
 
-// Max length of line in config file.
 enum : std::uint16_t
 {
 	MAX_CONF_LEN = 1024
 };
 
-// Supported config value-types.
 typedef enum : std::uint8_t
 {
 	CF_NONE=0,
@@ -66,37 +60,30 @@ typedef enum : std::uint8_t
 typedef mBOOL (*SETOPT_FN) (char *key, char *value);
 
 typedef struct option_s {
-	char *name;		// option name
-	cf_type_t type;	// option type
-	void *dest;		// addr of destination variable, or handler function
-	char *init;		// initial value, as a string, just as config file would
+	char *name;
+	cf_type_t type;
+	void *dest;
+	char *init;
 } option_t;
 
 class MConfig {
 	private:
-		// data
 		option_t *list;
 		char *filename;
-		// functions
 		option_t *find(char *lookup);
 		mBOOL set(option_t *setp, char *value);
-		// Private; to satisfy -Weffc++ "has pointer data members but does
-		// not override" copy/assignment constructor.
 		void operator=(const MConfig &src);
 		MConfig(const MConfig &src);
 	public:
-		// contructor
 		MConfig();
-		// data
-		int debuglevel;		// to use for meta_debug
-		char *gamedll;		// string if specified in config.ini
-		char *plugins_file;	// ie metamod.ini, plugins.ini
-		char *exec_cfg;		// ie metaexec.cfg, exec.cfg
-		// functions
+		int debuglevel;
+		char *gamedll;
+		char *plugins_file;
+		char *exec_cfg;
 		void init(option_t *global_options);
 		mBOOL load(char *filename);
 		mBOOL set(char *key, char *value);
 		void show();
 };
 
-#endif /* CONF_META_H */
+#endif

@@ -12,27 +12,18 @@
  *   without written permission from Valve LLC.
  *
  ****/
-//  Vector.h
-// A subset of the extdll.h in the project HL Entity DLL
-//
 
 #ifndef UTIL_VECTOR_H
 #define UTIL_VECTOR_H
 
-// Misc C-runtime library headers
 #include "stdio.h"
 #include "stdlib.h"
 #include "math.h"
 
-// Header file containing definition of globalvars_t and entvars_t
-typedef unsigned int func_t;   //
-typedef unsigned int string_t; // from engine's pr_comp.h;
-typedef float vec_t;           // needed before including progdefs.h
+typedef unsigned int func_t;
+typedef unsigned int string_t;
+typedef float vec_t;
 
-//=========================================================
-// 2DVector - used for many pathfinding and many other
-// operations that are treated as planar rather than 3d.
-//=========================================================
 class Vector2D
 {
   public:
@@ -78,13 +69,9 @@ inline Vector2D operator*( float fl, const Vector2D &v )
 	return v * fl;
 }
 
-//=========================================================
-// 3D Vector
-//=========================================================
-class Vector // same data-layout as engine's vec3_t,
-{            //		which is a vec_t[3]
+class Vector
+{
   public:
-	// Construction/destruction
 	inline Vector( void ) {}
 	inline Vector( float X, float Y, float Z )
 	{
@@ -117,7 +104,6 @@ class Vector // same data-layout as engine's vec3_t,
 		z = rgfl[2];
 	}
 
-	// Operators
 	inline Vector operator-( void ) const { return Vector( -x, -y, -z ); }
 	inline int operator==( const Vector &v ) const { return x == v.x && y == v.y && z == v.z; }
 	inline int operator!=( const Vector &v ) const { return !( *this == v ); }
@@ -126,16 +112,15 @@ class Vector // same data-layout as engine's vec3_t,
 	inline Vector operator*( float fl ) const { return Vector( x * fl, y * fl, z * fl ); }
 	inline Vector operator/( float fl ) const { return Vector( x / fl, y / fl, z / fl ); }
 
-	// Methods
 	inline void CopyToArray( float *rgfl ) const { rgfl[0] = x, rgfl[1] = y, rgfl[2] = z; }
 	inline float Length( void ) const { return (float)sqrt( x * x + y * y + z * z ); }
-	operator float *() { return &x; }             // Vectors will now automatically convert to float * when needed
-	operator const float *() const { return &x; } // Vectors will now automatically convert to float * when needed
+	operator float *() { return &x; }
+	operator const float *() const { return &x; }
 	inline Vector Normalize( void ) const
 	{
 		float flLen = Length();
 		if ( flLen == 0 )
-			return Vector( 0, 0, 1 ); // ????
+			return Vector( 0, 0, 1 );
 		flLen = 1 / flLen;
 		return Vector( x * flLen, y * flLen, z * flLen );
 	}
@@ -151,7 +136,6 @@ class Vector // same data-layout as engine's vec3_t,
 	}
 	inline float Length2D( void ) const { return (float)sqrt( x * x + y * y ); }
 
-	// Members
 	vec_t x, y, z;
 };
 inline Vector operator*( float fl, const Vector &v )
@@ -172,4 +156,4 @@ inline Vector CrossProduct( const Vector &a, const Vector &b )
 #define vec3_t Vector
 #endif
 
-#endif // UTIL_VECTOR_H
+#endif

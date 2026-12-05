@@ -6,7 +6,7 @@ class CTextures
 public:
 
 private:
-	FILE *fp;//stored
+	FILE *fp;
 	const char *m_szTextureName;
 	int m_iTextureId;
 }

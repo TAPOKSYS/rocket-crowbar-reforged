@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_CHANGESIGNAL_H
 #define VGUI_CHANGESIGNAL_H
@@ -21,6 +16,6 @@ class VGUIAPI ChangeSignal
 	virtual void valueChanged( Panel *panel ) = 0;
 };
 
-} // namespace vgui
+}
 
 #endif

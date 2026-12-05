@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_FRAME_H
 #define VGUI_FRAME_H
@@ -43,7 +38,7 @@ class VGUIAPI Frame : public Panel
 	virtual void setMaximizeButtonVisible( bool state );
 	virtual void setCloseButtonVisible( bool state );
 
-  public: // bullshit public
+  public:
 	virtual void fireClosingSignal();
 	virtual void fireMinimizingSignal();
 
@@ -71,6 +66,6 @@ class VGUIAPI Frame : public Panel
 	Frame *_resizeable;
 };
 
-} // namespace vgui
+}
 
 #endif

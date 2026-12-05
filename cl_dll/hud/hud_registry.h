@@ -22,7 +22,6 @@
 class CHud;
 #else
 #include <cstdlib>
-// Minimal definition of CHud for test harnesses without client engine dependencies
 class CHud
 {
   public:
@@ -59,28 +58,20 @@ struct HudElementDescriptor
 class HudRegistry
 {
   public:
-	// Registers a HUD element with a given draw order and optional name/init callback
 	static void RegisterElement( CHudBase *pElement, int iDrawOrder = 0, const char *pszName = nullptr, pfnHudCustomInit pfnInit = nullptr );
 
-	// Unregisters a HUD element by pointer
 	static bool UnregisterElement( CHudBase *pElement );
 
-	// Attaches and initializes all registered elements onto the specified CHud instance
 	static void AttachAll( CHud *pHud );
 
-	// Triggers VidInit() on all elements currently attached to the HUD
 	static void VidInitAll( CHud *pHud );
 
-	// Registers the base/vanilla HUD elements for a CHud instance (called by CHud::Init)
 	static void RegisterBaseElements( CHud *pHud );
 
-	// Returns the read-only list of registered element descriptors
 	static const std::vector<HudElementDescriptor> &GetElements( void );
 
-	// Finds a registered element by name
 	static CHudBase *FindElement( const char *pszName );
 
-	// Finds a registered element by type
 	template <typename T>
 	static T *FindElement()
 	{
@@ -93,7 +84,6 @@ class HudRegistry
 		return nullptr;
 	}
 
-	// Clears all registered elements (used for testing and clean reinit)
 	static void Clear( void );
 };
 

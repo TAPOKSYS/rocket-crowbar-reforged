@@ -17,9 +17,6 @@
 
 #include "ai/monsters.h"
 
-//=========================================================
-// Dead HEV suit prop
-//=========================================================
 class CDeadHEV : public CBaseMonster
 {
   public:
@@ -28,8 +25,8 @@ class CDeadHEV : public CBaseMonster
 
 	void KeyValue( KeyValueData *pkvd );
 
-	int m_iPose; // which sequence to display -- temporary, don't need to save
+	int m_iPose;
 	static char *m_szPoses[4];
 };
 
-#endif // MONSTERS_DEADHEV_H
+#endif

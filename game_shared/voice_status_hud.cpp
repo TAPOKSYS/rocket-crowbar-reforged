@@ -1,11 +1,5 @@
 //========= Copyright 1996-2001, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
-// There are hud.h's coming out of the woodwork so this ensures that we get the right one.
 #if defined( THREEWAVE ) || defined( DMC_BUILD )
 #include "../dmc/cl_dll/hud.h"
 #elif defined( CZERO )
@@ -44,12 +38,8 @@ using namespace vgui;
 extern int cam_thirdperson;
 
 #define VOICE_MODEL_INTERVAL 0.3
-// #define SCOREBOARD_BLINK_FREQUENCY	0.3	// How often to blink the scoreboard icons.
 #define SQUELCHOSCILLATE_PER_SECOND 2.0f
 
-// ---------------------------------------------------------------------- //
-// The voice manager for the client.
-// ---------------------------------------------------------------------- //
 CVoiceStatusHud g_VoiceStatusHud;
 
 IVoiceHud *GetClientVoiceHud()
@@ -57,9 +47,6 @@ IVoiceHud *GetClientVoiceHud()
 	return &g_VoiceStatusHud;
 }
 
-// ---------------------------------------------------------------------- //
-// CVoiceLabel.
-// ---------------------------------------------------------------------- //
 void CVoiceLabel::SetLocation( const char *location )
 {
 	if ( !location || !*location )
@@ -76,7 +63,6 @@ void CVoiceLabel::SetLocation( const char *location )
 	const wchar_t *newLocation = vgui::localize()->Find( location );
 	if ( newLocation )
 	{
-		// localized version
 		if ( m_locationString && wcscmp( newLocation, m_locationString ) )
 		{
 			delete[] m_locationString;
@@ -91,7 +77,6 @@ void CVoiceLabel::SetLocation( const char *location )
 	}
 	else
 	{
-		// just convert the ANSI version to Unicode
 		wchar_t *tmpBuf = new wchar_t[strlen( location ) + 1];
 		localize()->ConvertANSIToUnicode( location, tmpBuf, sizeof( tmpBuf ) );
 
@@ -147,12 +132,8 @@ void CVoiceLabel::RebuildLabelText()
 		_snwprintf( buf, BufLen, formatStr, wsPlayer, m_locationString );
 	}
 	m_pLabel->SetText( buf );
-	// gEngfuncs.Con_DPrintf( "CVoiceLabel::RebuildLabelText() - [%ls]\n", buf );
 }
 
-// ---------------------------------------------------------------------- //
-// CVoiceStatus.
-// ---------------------------------------------------------------------- //
 
 CVoiceStatusHud::CVoiceStatusHud()
 {
@@ -182,7 +163,6 @@ int CVoiceStatusHud::Init( IVoiceStatusHelper *pHelper, IVoiceStatus *pStatus )
 
 int CVoiceStatusHud::VidInit()
 {
-	// Figure out the voice head model height.
 	m_VoiceHeadModelHeight = 45;
 	char *pFile            = (char *)gEngfuncs.COM_LoadFile( "scripts/voicemodel.txt", 5, NULL );
 	if ( pFile )
@@ -218,15 +198,12 @@ void CVoiceStatusHud::CreateEntities()
 
 		cl_entity_s *pClient = gEngfuncs.GetEntityByIndex( i + 1 );
 
-		// Don't show an icon if the player is not in our PVS.
 		if ( !pClient || pClient->curstate.messagenum < localPlayer->curstate.messagenum )
 			continue;
 
-		// Don't show an icon for dead or spectating players (ie: invisible entities).
 		if ( pClient->curstate.effects & EF_NODRAW )
 			continue;
 
-		// Don't show an icon for the local player unless we're in thirdperson mode.
 		if ( pClient == localPlayer && !cam_thirdperson )
 			continue;
 
@@ -250,7 +227,6 @@ void CVoiceStatusHud::CreateEntities()
 
 		VectorAdd( pEnt->origin, pClient->origin, pEnt->origin );
 
-		// Tell the engine.
 		gEngfuncs.CL_CreateVisibleEntity( ET_NORMAL, pEnt );
 	}
 }
@@ -294,17 +270,15 @@ CVoiceLabel *CVoiceStatusHud::GetFreeVoiceLabel()
 
 void CVoiceStatusHud::RepositionLabels()
 {
-	// find starting position to draw from, along right-hand side of screen
 	int y = ScreenHeight / 2;
 
-	// Reposition active labels.
 	for ( int i = 0; i < m_Labels.Count(); i++ )
 	{
 		CVoiceLabel *pLabel = m_Labels[i];
 
 		int textWide, textTall;
 		pLabel->GetContentSize( textWide, textTall );
-		pLabel->SetBounds( ScreenWidth - textWide - 8, y ); // if you adjust the x pos also play with VoiceVGUILabel in voice_status_hud.h
+		pLabel->SetBounds( ScreenWidth - textWide - 8, y );
 
 		y += textTall + 2;
 	}
@@ -312,7 +286,7 @@ void CVoiceStatusHud::RepositionLabels()
 
 void CVoiceStatusHud::UpdateSpeakerStatus( int entindex, bool bTalking )
 {
-	if ( entindex == -2 ) // this is the local player
+	if ( entindex == -2 )
 	{
 		if ( bTalking )
 		{
@@ -333,7 +307,7 @@ void CVoiceStatusHud::UpdateSpeakerStatus( int entindex, bool bTalking )
 			m_pLocalPlayerTalkIcon->SetVisible( false );
 		}
 	}
-	else // a remote player, draw a label for them
+	else
 	{
 		if ( entindex >= 0 && entindex <= MAX_PLAYERS )
 		{
@@ -344,12 +318,10 @@ void CVoiceStatusHud::UpdateSpeakerStatus( int entindex, bool bTalking )
 			CVoiceLabel *pLabel = FindVoiceLabel( iClient );
 			if ( bTalking )
 			{
-				// If we don't have a label for this guy yet, then create one.
 				if ( !pLabel )
 				{
 					if ( pLabel = GetFreeVoiceLabel() )
 					{
-						// Get the name from the engine.
 						hud_player_info_t info;
 						memset( &info, 0, sizeof( info ) );
 						gEngfuncs.pfnGetPlayerInfo( entindex, &info );
@@ -378,7 +350,6 @@ void CVoiceStatusHud::UpdateSpeakerStatus( int entindex, bool bTalking )
 			}
 			else
 			{
-				// If we have a label for this guy, kill it.
 				if ( pLabel )
 				{
 					pLabel->SetVisible( false );

@@ -8,9 +8,6 @@
  *
  ****/
 
-//
-// write.c: writes a studio .mdl file
-//
 
 #pragma warning( disable : 4244 )
 #pragma warning( disable : 4237 )
@@ -32,11 +29,10 @@ int totalframes    = 0;
 float totalseconds = 0;
 extern int numcommandnodes;
 
-/*
-============
-WriteModel
-============
-*/
+
+
+
+
 byte *pData;
 byte *pStart;
 studiohdr_t *phdr;
@@ -51,7 +47,6 @@ void WriteBoneInfo()
 	mstudioattachment_t *pattachment;
 	mstudiobbox_t *pbbox;
 
-	// save bone info
 	pbone           = (mstudiobone_t *)pData;
 	phdr->numbones  = numbones;
 	phdr->boneindex = ( pData - pStart );
@@ -77,7 +72,6 @@ void WriteBoneInfo()
 	pData += numbones * sizeof( mstudiobone_t );
 	ALIGN( pData );
 
-	// map bonecontroller to bones
 	for ( i = 0; i < numbones; i++ )
 	{
 		for ( j = 0; j < 6; j++ )
@@ -115,7 +109,6 @@ void WriteBoneInfo()
 		}
 	}
 
-	// save bonecontroller info
 	pbonecontroller           = (mstudiobonecontroller_t *)pData;
 	phdr->numbonecontrollers  = numbonecontrollers;
 	phdr->bonecontrollerindex = ( pData - pStart );
@@ -131,7 +124,6 @@ void WriteBoneInfo()
 	pData += numbonecontrollers * sizeof( mstudiobonecontroller_t );
 	ALIGN( pData );
 
-	// save attachment info
 	pattachment           = (mstudioattachment_t *)pData;
 	phdr->numattachments  = numattachments;
 	phdr->attachmentindex = ( pData - pStart );
@@ -144,7 +136,6 @@ void WriteBoneInfo()
 	pData += numattachments * sizeof( mstudioattachment_t );
 	ALIGN( pData );
 
-	// save bbox info
 	pbbox             = (mstudiobbox_t *)pData;
 	phdr->numhitboxes = numhitboxes;
 	phdr->hitboxindex = ( pData - pStart );
@@ -171,7 +162,6 @@ void WriteSequenceInfo()
 	mstudiopivot_t *ppivot;
 	byte *ptransition;
 
-	// save sequence info
 	pseqdesc       = (mstudioseqdesc_t *)pData;
 	pbaseseqdesc   = pseqdesc;
 	phdr->numseq   = numseq;
@@ -195,7 +185,7 @@ void WriteSequenceInfo()
 		pseqdesc->blendend[1]   = sequence[i].blendend[1];
 
 		pseqdesc->motiontype = sequence[i].motiontype;
-		pseqdesc->motionbone = 0; // sequence[i].motionbone;
+		pseqdesc->motionbone = 0;
 		VectorCopy( sequence[i].linearmovement, pseqdesc->linearmovement );
 
 		pseqdesc->seqgroup = sequence[i].seqgroup;
@@ -215,7 +205,6 @@ void WriteSequenceInfo()
 		totalframes += sequence[i].numframes;
 		totalseconds += sequence[i].numframes / sequence[i].fps;
 
-		// save events
 		pevent               = (mstudioevent_t *)pData;
 		pseqdesc->numevents  = sequence[i].numevents;
 		pseqdesc->eventindex = ( pData - pStart );
@@ -228,7 +217,6 @@ void WriteSequenceInfo()
 		}
 		ALIGN( pData );
 
-		// save pivots
 		ppivot               = (mstudiopivot_t *)pData;
 		pseqdesc->numpivots  = sequence[i].numpivots;
 		pseqdesc->pivotindex = ( pData - pStart );
@@ -242,7 +230,6 @@ void WriteSequenceInfo()
 		ALIGN( pData );
 	}
 
-	// save sequence group info
 	pseqgroup           = (mstudioseqgroup_t *)pData;
 	phdr->numseqgroups  = numseqgroups;
 	phdr->seqgroupindex = ( pData - pStart );
@@ -255,7 +242,6 @@ void WriteSequenceInfo()
 		strcpy( pseqgroup[i].name, sequencegroup[i].name );
 	}
 
-	// save transition graph
 	ptransition           = (byte *)pData;
 	phdr->numtransitions  = numxnodes;
 	phdr->transitionindex = ( pData - pStart );
@@ -278,14 +264,11 @@ byte *WriteAnimations( byte *pData, byte *pStart, int group )
 	mstudioanim_t *panim;
 	mstudioanimvalue_t *panimvalue;
 
-	// hack for seqgroup 0
-	// pseqgroup->data = (pData - pStart);
 
 	for ( i = 0; i < numseq; i++ )
 	{
 		if ( sequence[i].seqgroup == group )
 		{
-			// save animations
 			panim                 = (mstudioanim_t *)pData;
 			sequence[i].animindex = ( pData - pStart );
 			pData += sequence[i].numblends * numbones * sizeof( mstudioanim_t );
@@ -294,7 +277,6 @@ byte *WriteAnimations( byte *pData, byte *pStart, int group )
 			panimvalue = (mstudioanimvalue_t *)pData;
 			for ( q = 0; q < sequence[i].numblends; q++ )
 			{
-				// save animation value info
 				for ( j = 0; j < numbones; j++ )
 				{
 					for ( k = 0; k < 6; k++ )
@@ -319,7 +301,6 @@ byte *WriteAnimations( byte *pData, byte *pStart, int group )
 				}
 			}
 
-			// printf("raw bone data %d : %s\n", (byte *)panimvalue - pData, sequence[i].name);
 			pData = (byte *)panimvalue;
 			ALIGN( pData );
 		}
@@ -333,7 +314,6 @@ void WriteTextures()
 	mstudiotexture_t *ptexture;
 	short *pref;
 
-	// save bone info
 	ptexture           = (mstudiotexture_t *)pData;
 	phdr->numtextures  = numtextures;
 	phdr->textureindex = ( pData - pStart );
@@ -356,7 +336,7 @@ void WriteTextures()
 	pData = (byte *)pref;
 	ALIGN( pData );
 
-	phdr->texturedataindex = ( pData - pStart ); // must be the end of the file!
+	phdr->texturedataindex = ( pData - pStart );
 
 	for ( i = 0; i < numtextures; i++ )
 	{
@@ -377,7 +357,6 @@ void WriteModel()
 
 	mstudiobodyparts_t *pbodypart;
 	mstudiomodel_t *pmodel;
-	// vec3_t			*bbox;
 	byte *pbone;
 	vec3_t *pvert;
 	vec3_t *pnorm;
@@ -414,9 +393,7 @@ void WriteModel()
 
 		strcpy( pmodel[i].name, model[i]->name );
 
-		// save bbox info
 
-		// remap normals to be sorted by skin reference
 		for ( j = 0; j < model[i]->nummesh; j++ )
 		{
 			for ( k = 0; k < model[i]->numnorms; k++ )
@@ -431,7 +408,6 @@ void WriteModel()
 			}
 		}
 
-		// save vertice bones
 		pbone                   = pData;
 		pmodel[i].numverts      = model[i]->numverts;
 		pmodel[i].vertinfoindex = ( pData - pStart );
@@ -441,7 +417,6 @@ void WriteModel()
 		}
 		ALIGN( pbone );
 
-		// save normal bones
 		pmodel[i].numnorms      = model[i]->numnorms;
 		pmodel[i].norminfoindex = ( (byte *)pbone - pStart );
 		for ( j = 0; j < pmodel[i].numnorms; j++ )
@@ -452,7 +427,6 @@ void WriteModel()
 
 		pData = pbone;
 
-		// save group info
 		pvert = (vec3_t *)pData;
 		pData += model[i]->numverts * sizeof( vec3_t );
 		pmodel[i].vertindex = ( (byte *)pvert - pStart );
@@ -475,7 +449,6 @@ void WriteModel()
 		printf( "vertices  %6d bytes (%d vertices, %d normals)\n", pData - cur, model[i]->numverts, model[i]->numnorms );
 		cur = (int)pData;
 
-		// save mesh info
 		pmesh               = (mstudiomesh_t *)pData;
 		pmodel[i].nummesh   = model[i]->nummesh;
 		pmodel[i].meshindex = ( pData - pStart );
@@ -528,7 +501,6 @@ void WriteFile( void )
 
 	for ( i = 1; i < numseqgroups; i++ )
 	{
-		// write the non-default sequence group data to separate files
 		char groupname[128], localname[128];
 
 		sprintf( groupname, "%s%02d.mdl", outname, i );
@@ -559,7 +531,6 @@ void WriteFile( void )
 
 	if ( split_textures )
 	{
-		// write textures out to a separate file
 		char texname[128];
 
 		sprintf( texname, "%sT.mdl", outname );
@@ -585,9 +556,6 @@ void WriteFile( void )
 		pData = pStart;
 	}
 
-	//
-	// write the model output file
-	//
 	strcat( outname, ".mdl" );
 
 	printf( "---------------------\n" );

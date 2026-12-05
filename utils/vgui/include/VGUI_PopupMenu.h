@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_POPUPMENU_H
 #define VGUI_POPUPMENU_H
@@ -26,6 +21,6 @@ class VGUIAPI PopupMenu : public Menu
 	virtual void showModal( Panel *panel );
 };
 
-} // namespace vgui
+}
 
 #endif

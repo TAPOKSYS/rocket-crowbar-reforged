@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// vdate.cpp - compile-time version date
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -34,18 +31,12 @@
  *
  */
 
-#include "info_name.h"		// for VNAME, VVERSION, etc
+#include "info_name.h"
 
 
-// Grab date/time of compile.  The Makefile is set up to recompile this
-// module before each link, so that this will always indicate the time the
-// library was compiled and linked.
 
-// This is in a separate file from vers_*, so it can be generically used by
-// multiple projects.
 
 char const *COMPILE_TIME=__DATE__ ", " __TIME__;
 
-// Include a string for /usr/bin/ident.
 
 char const *vstring="$Pg: " VNAME " -- " VVERSION " | " __DATE__ " - " __TIME__ " $";

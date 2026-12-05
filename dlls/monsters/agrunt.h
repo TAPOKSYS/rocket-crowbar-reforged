@@ -17,33 +17,23 @@
 
 #include "ai/squadmonster.h"
 
-//=========================================================
-// monster-specific schedule types
-//=========================================================
 enum
 {
 	SCHED_AGRUNT_SUPPRESS = LAST_COMMON_SCHEDULE + 1,
 	SCHED_AGRUNT_THREAT_DISPLAY,
 };
 
-//=========================================================
-// monster-specific tasks
-//=========================================================
 enum
 {
 	TASK_AGRUNT_SETUP_HIDE_ATTACK = LAST_COMMON_TASK + 1,
 	TASK_AGRUNT_GET_PATH_TO_ENEMY_CORPSE,
 };
 
-//=========================================================
-// Monster's Anim Events Go Here
-//=========================================================
 #define AGRUNT_AE_HORNET1 ( 1 )
 #define AGRUNT_AE_HORNET2 ( 2 )
 #define AGRUNT_AE_HORNET3 ( 3 )
 #define AGRUNT_AE_HORNET4 ( 4 )
 #define AGRUNT_AE_HORNET5 ( 5 )
-// some events are set up in the QC file that aren't recognized by the code yet.
 #define AGRUNT_AE_PUNCH ( 6 )
 #define AGRUNT_AE_BITE ( 7 )
 
@@ -104,10 +94,9 @@ class CAGrunt : public CSquadMonster
 
 	float m_flNextPainTime;
 
-	// three hacky fields for speech stuff. These don't really need to be saved.
 	float m_flNextSpeakTime;
 	float m_flNextWordTime;
 	int m_iLastWord;
 };
 
-#endif // MONSTERS_AGRUNT_H
+#endif

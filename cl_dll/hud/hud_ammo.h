@@ -42,7 +42,7 @@ struct WEAPON
 	int iId;
 	int iClip;
 
-	int iCount; // # of items in plist
+	int iCount;
 
 	HSPRITE hActive;
 	wrect_t rcActive;
@@ -66,7 +66,6 @@ typedef int AMMO;
 
 typedef void ( *CrosshairFallbackFn )( WEAPON *pWeapon, int iResolution );
 
-// this is the max number of items in each bucket
 #define MAX_WEAPON_POSITIONS MAX_WEAPON_SLOTS
 
 class WeaponsResource
@@ -191,4 +190,4 @@ extern WEAPON *gpActiveSel;
 extern WEAPON *gpLastSel;
 extern int g_weaponselect;
 
-#endif // HUD_AMMO_H
+#endif

@@ -17,7 +17,6 @@
 
 #include "core/cbase.h"
 
-// Screen shake
 class CShake : public CPointEntity
 {
   public:
@@ -36,7 +35,6 @@ class CShake : public CPointEntity
 	inline void SetRadius( float radius ) { pev->dmg = radius; }
 };
 
-// Screen fade
 class CFade : public CPointEntity
 {
   public:
@@ -51,7 +49,6 @@ class CFade : public CPointEntity
 	inline void SetHoldTime( float hold ) { pev->dmg_save = hold; }
 };
 
-// HUD / Audio message
 #define SF_MESSAGE_ONCE 0x0001
 #define SF_MESSAGE_ALL 0x0002
 
@@ -64,4 +61,4 @@ class CMessage : public CPointEntity
 	void KeyValue( KeyValueData *pkvd );
 };
 
-#endif // EFFECTS_SCREEN_H
+#endif

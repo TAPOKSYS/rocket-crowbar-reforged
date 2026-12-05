@@ -1,5 +1,3 @@
-// This is an open source non-commercial project. Dear PVS-Studio, please check it.
-// PVS-Studio Static Code Analyzer for C, C++, C#, and Java: http://www.viva64.com
 /*
  *    This file is part of RCBot.
  *
@@ -30,21 +28,6 @@
  *    version.
  *
  */
-//////////////////////////////////////////////////
-// RCBOT : Paul Murphy @ {cheeseh@rcbot.net}
-//
-// (http://www.rcbot.net)
-//
-// Based on botman's High Ping Bastard bot
-//
-// (http://planethalflife.com/botman/)
-//
-// bot_commands.cpp
-//
-//////////////////////////////////////////////////
-//
-// Bot commands & cvars
-//
 
 #include "extdll.h"
 
@@ -73,7 +56,6 @@ extern WAYPOINTS waypoints;
 
 #ifndef RCBOT_META_BUILD
 
-// this is the LINK_ENTITY_TO_CLASS function that creates a player (bot)
 void player(entvars_t* pev)
 {
 #if defined(_WIN32) && !defined(__CYGWIN__)
@@ -84,7 +66,7 @@ void player(entvars_t* pev)
 	static LINK_ENTITY_FUNC otherClassName = nullptr;
 	if (otherClassName == nullptr)
 #ifdef RCBOT_EMBED
-		otherClassName = (LINK_ENTITY_FUNC)g_pRcbotHost->player; // rcbot.so cannot look it up by name
+		otherClassName = (LINK_ENTITY_FUNC)g_pRcbotHost->player;
 #else
 		otherClassName = (LINK_ENTITY_FUNC)GetProcAddress(h_Library, "player");
 #endif
@@ -94,7 +76,7 @@ void player(entvars_t* pev)
 	}
 }
 
-#endif // END RCBOT_META_BUILD
+#endif
 
 #ifdef _WIN32
 #define strdup _strdup
@@ -104,12 +86,12 @@ eBotCvarState CMenuSelectCommand::action(CClient* pClient, const char* arg1, con
 {
 	if (pClient == nullptr)
 	{
-		return BOT_CVAR_CONTINUE; // engine command, so continue anyway.
+		return BOT_CVAR_CONTINUE;
 	}
 
 	if (pClient->m_pMenu == nullptr)
 	{
-		return BOT_CVAR_CONTINUE; // no menu, continue
+		return BOT_CVAR_CONTINUE;
 	}
 
 	if (arg1 == nullptr)
@@ -149,7 +131,6 @@ eBotCvarState CSetPassCommand::action(CClient* pClient, const char* arg1, const 
 
 eBotCvarState CWaypointMenuCommand::action(CClient* pClient, const char* arg1, const char* arg2, const char* arg3, const char* arg4)
 {
-	//edict_t *pEntity;
 
 	if (pClient == nullptr)
 	{
@@ -157,7 +138,6 @@ eBotCvarState CWaypointMenuCommand::action(CClient* pClient, const char* arg1, c
 		return BOT_CVAR_ERROR;
 	}
 
-	//pEntity = pClient->GetPlayer();
 
 	pClient->m_iCurrentWaypoint = WaypointLocations.NearestWaypoint(EntityOrigin(pClient->GetPlayer()), 50.0f, -1, false, true);
 
@@ -173,7 +153,6 @@ eBotCvarState CWaypointMenuCommand::action(CClient* pClient, const char* arg1, c
 
 eBotCvarState CBotMenuCommand::action(CClient* pClient, const char* arg1, const char* arg2, const char* arg3, const char* arg4)
 {
-	//edict_t *pEntity;
 
 	if (pClient == nullptr)
 	{
@@ -181,7 +160,6 @@ eBotCvarState CBotMenuCommand::action(CClient* pClient, const char* arg1, const 
 		return BOT_CVAR_ERROR;
 	}
 
-	//pEntity = pClient->GetPlayer();
 
 	gBotGlobals.m_Menus[BOT_MENU_BOT_MAIN].Render(pClient);
 
@@ -203,14 +181,13 @@ eBotCvarState CUtilCommand::action(CClient* pClient, const char* arg1, const cha
 		return BOT_CVAR_ERROR;
 	}
 
-	/*if ( FStrEq("tsweapon",arg1) )
-	{
-		if ( pEntity && (arg2 && *arg2) )
-		{
-			GiveTSWeapon(pEntity,std::atoi(arg2));
-		}
-	}
-	else */
+
+
+
+
+
+
+
 	if (FStrEq("showboredom", arg1))
 	{
 		if (arg2 && *arg2)
@@ -266,15 +243,13 @@ eBotCvarState CUtilCommand::action(CClient* pClient, const char* arg1, const cha
 		int loopcount = UTIL_GetNumClients(true);
 
 		BotMessage(pEntity, 0, "Loop count = %d", loopcount);
-		//      BotMessage(pEntity,0,"unreliable count (joining) = %d",gBotGlobals.m_iJoiningClients);
-		//      BotMessage(pEntity,0,"unreliable count (joined) = %d",gBotGlobals.m_iNumClients);
 	}
 	else if (FStrEq("hudtext", arg1))
 	{
 		if (arg2 && *arg2)
 		{
 			Vector colour = Vector(255, 255, 255);
-			char msg[256]; //char needs to be const? [APG]RoboCop[CL]
+			char msg[256];
 			std::strncpy(msg, arg2, 255);
 			msg[255] = 0;
 
@@ -307,7 +282,7 @@ eBotCvarState CUtilCommand::action(CClient* pClient, const char* arg1, const cha
 			hudmessage.SetPosition(-1, -1);
 			hudmessage.SetColour1(colour, 200);
 			hudmessage.SetColour2(colour, 200);
-			hudmessage.SayMessage(msg, nullptr); // all
+			hudmessage.SayMessage(msg, nullptr);
 		}
 	}
 	else if (FStrEq("explo", arg1))
@@ -398,18 +373,17 @@ eBotCvarState CUtilCommand::action(CClient* pClient, const char* arg1, const cha
 	{
 		if (pEntity)
 			pClient->SetTeleportVector(pEntity->v.origin);
-		/*else
-		{
-		if ( arg2 && *arg2 )
-		{
-		edict_t *pPlayer = UTIL_FindPlayerByTruncName(arg2);
 
-		  if ( pPlayer )
-		  pClient->SetTeleportVector(pPlayer->v.origin);
-		  }
-		  //    else
-		  //    BotMessage(NULL,0,"Server usage, set_teleport <player name>, sets the origin of the teleport to the players origin");
-}*/
+
+
+
+
+
+
+
+
+
+
 	}
 	else if (FStrEq("projectile_rep", arg1))
 	{
@@ -586,16 +560,13 @@ eBotCvarState CUtilCommand::action(CClient* pClient, const char* arg1, const cha
 		if (arg2 && *arg2)
 			range = static_cast<float>(std::atof(arg2));
 
-		//FILE *fp;
 
-		//fp = std::fopen("botlog.txt","a");
 
 		while ((pEnt = UTIL_FindEntityInSphere(pEnt, pEntity->v.origin, range)) != nullptr)
 		{
 			BotMessage(pEntity, 0, "Found: id: %d, classname:%s distance:%0.2f iuser3:%d pclass:%d\niuser1 %d, iuser2 %d, iuser4 %d, euser1 0x%x, euser2 0x%x", ENTINDEX(pEnt), STRING(pEnt->v.classname), (EntityOrigin(pEnt) - pEntity->v.origin).Length(), pEnt->v.iuser3, pEnt->v.playerclass, pEnt->v.iuser1, pEnt->v.iuser2, pEnt->v.iuser4, pEnt->v.euser1, pEnt->v.euser2);
 		}
 
-		//std::fclose(fp);
 	}
 
 	return BOT_CVAR_ACCESSED;
@@ -910,7 +881,7 @@ eBotCvarState CConfigCommand::action(CClient* pClient, const char* arg1, const c
 		return BOT_CVAR_ERROR;
 	}
 
-	const bool bSetting = arg2 && *arg2; // is player setting the value or wanting details?
+	const bool bSetting = arg2 && *arg2;
 	float fSetVal = 0.0f;
 
 	const int iState = std::atoi(arg2);
@@ -994,13 +965,12 @@ eBotCvarState CConfigCommand::action(CClient* pClient, const char* arg1, const c
 			fSetVal = static_cast<float>(gBotGlobals.m_iForceTeam);
 		}
 	}
-	/*else if (FStrEq("tfc_map_type", arg1))
-	{
-		if (bSetting)
-			gBotGlobals.setMapType(static_cast<eMapType>(std::atoi(arg2)));
-		else
-			fSetVal = static_cast<float>(gBotGlobals.getMapType());
-	}*/
+
+
+
+
+
+
 	else if (FStrEq("bot_stuck_speed", arg1))
 	{
 		if (bSetting)
@@ -1029,13 +999,12 @@ eBotCvarState CConfigCommand::action(CClient* pClient, const char* arg1, const c
 		else
 			fSetVal = gBotGlobals.m_iMaxBots;
 	}
-	/*
-		m_fHiveImportance = 1.0f;
-		m_fResTowerImportance = 0.7f;
-		m_fHealingImportance = 0.75f;
-		m_fStructureBuildingImportance = 0.4f;
-		m_fRefillStructureImportance = 0.5f;
-		*/
+
+
+
+
+
+
 	else if (FStrEq("u_hive", arg1))
 	{
 		if (bSetting)
@@ -1099,20 +1068,19 @@ eBotCvarState CConfigCommand::action(CClient* pClient, const char* arg1, const c
 		else
 			fSetVal = gBotGlobals.m_fGorgeAmount;
 	}
-	/*else if ( FStrEq("lerk_hold_time",arg1) )
-	{
-		if ( bSetting )
-			gBotGlobals.m_fLerkHoldTime = std::atof(arg2);
-		else
-			fSetVal = gBotGlobals.m_fLerkHoldTime;
-	}
-	else if ( FStrEq("lerk_flap_time",arg1) )
-	{
-		if ( bSetting )
-			gBotGlobals.m_fLerkFlapTime = std::atof(arg2);
-		else
-			fSetVal = gBotGlobals.m_fLerkFlapTime;
-	}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
 	else if (FStrEq("max_path_revs", arg1))
 	{
 		if (bSetting)
@@ -1125,7 +1093,6 @@ eBotCvarState CConfigCommand::action(CClient* pClient, const char* arg1, const c
 			{
 				gBotGlobals.m_iMaxPathRevs = iRevs;
 
-				// update each bot currently being used
 				for (CBot& m_Bot : gBotGlobals.m_Bots)
 				{
 					CBot* pBot = &m_Bot;
@@ -1152,7 +1119,6 @@ eBotCvarState CConfigCommand::action(CClient* pClient, const char* arg1, const c
 			{
 				gBotGlobals.m_iMaxVisUpdateRevs = iRevs;
 
-				// update each bot currently being used
 				for (CBot& m_Bot : gBotGlobals.m_Bots)
 				{
 					CBot* pBot = &m_Bot;
@@ -1179,7 +1145,6 @@ eBotCvarState CConfigCommand::action(CClient* pClient, const char* arg1, const c
 			{
 				gBotGlobals.m_fUpdateVisTime = fTime;
 
-				// update each bot currently being used
 				for (CBot& m_Bot : gBotGlobals.m_Bots)
 				{
 					CBot* pBot = &m_Bot;
@@ -1196,7 +1161,6 @@ eBotCvarState CConfigCommand::action(CClient* pClient, const char* arg1, const c
 	}
 	else
 	{
-		// show help
 
 		BotMessage(pEntity, 0, "Error: Command does not exist/command not issued!");
 		BotMessage(pEntity, 0, "-------------------------------------------------");
@@ -1353,8 +1317,6 @@ eBotCvarState CPathWaypointCommand::action(CClient* pClient, const char* arg1, c
 	}
 	else
 	{
-		// show help
-		/////////////////////
 		BotMessage(pEntity, 0, "Error: You must issue a command!");
 		BotMessage(pEntity, 0, "--------------------------------");
 		showHelp(pEntity);
@@ -1391,7 +1353,7 @@ eBotCvarState CAutoWaypointCommand::action(CClient* pClient, const char* arg1, c
 			int state = 0;
 			if (arg2 && *arg2)
 			{
-				state = std::atoi(arg2); //Don't change it as std::stoi [APG]RoboCop[CL]
+				state = std::atoi(arg2);
 				pWantedClient->AutoWaypoint(state);
 			}
 			else
@@ -1446,7 +1408,7 @@ eBotCvarState CBotCamCommand::action(CClient* pClient, const char* arg1, const c
 			{
 				BotMessage(pEntity, 0, "Using botcam");
 
-				if (pClient) // Check if pClient is not nullptr before using it [APG]RoboCop[CL]
+				if (pClient)
 					pClient->AddNewToolTip(BOT_TOOL_TIP_BOTCAM_ON);
 			}
 			else
@@ -1554,9 +1516,6 @@ eBotCvarState CWaypointCommand::action(CClient* pClient, const char* arg1, const
 	}
 	else if (FStrEq(arg1, "flag"))
 	{
-		// Toggle waypoint flags by name via console - [APG]RoboCop[CL]
-		// Usage: rcbot waypoint flag <flagname>
-		// Must be standing near a waypoint
 
 		const int iWpt = WaypointLocations.NearestWaypoint(EntityOrigin(pEntity), 50.0f, -1, false, true);
 
@@ -1587,7 +1546,7 @@ eBotCvarState CWaypointCommand::action(CClient* pClient, const char* arg1, const
 			iFlag = W_FL_CROUCHJUMP;
 		else if (FStrEq(arg2, "health"))
 			iFlag = W_FL_HEALTH;
-		else if (FStrEq(arg2, "armor") || /*UK English:*/ FStrEq(arg2, "armour"))
+		else if (FStrEq(arg2, "armor") ||  FStrEq(arg2, "armour"))
 			iFlag = W_FL_ARMOR;
 		else if (FStrEq(arg2, "lift"))
 			iFlag = W_FL_LIFT;
@@ -1642,8 +1601,6 @@ eBotCvarState CWaypointCommand::action(CClient* pClient, const char* arg1, const
 	}
 	else if (FStrEq(arg1, "setteam"))
 	{
-		// Set or clear team-specific flag on nearest waypoint
-		// Usage: rcbot waypoint setteam <1-4|clear>
 
 		const int iWpt = WaypointLocations.NearestWaypoint(EntityOrigin(pEntity), 50.0f, -1, false, true);
 
@@ -1677,9 +1634,8 @@ eBotCvarState CWaypointCommand::action(CClient* pClient, const char* arg1, const
 				return BOT_CVAR_ERROR;
 			}
 
-			// Clear old team bits, set new ones
 			waypoints[iWpt].flags &= ~W_FL_TEAM;
-			waypoints[iWpt].flags |= (iTeam - 1); // store as 0-3 in bits 0-1
+			waypoints[iWpt].flags |= (iTeam - 1);
 			waypoints[iWpt].flags |= W_FL_TEAM_SPECIFIC;
 			BotMessage(pEntity, 0, "Set waypoint %d to team %d", iWpt, iTeam);
 		}
@@ -1697,7 +1653,6 @@ eBotCvarState CWaypointCommand::action(CClient* pClient, const char* arg1, const
 
 eBotCvarState BotFunc_AddBot(CClient* pClient, const char* arg1, const char* arg2, const char* arg3, const char* arg4)
 {
-	// If numbots > maxbots dont create more
 
 	edict_t* pEntity = nullptr;
 
@@ -1742,15 +1697,13 @@ eBotCvarState BotFunc_AddBot(CClient* pClient, const char* arg1, const char* arg
 	}
 
 	std::FILE* pProfileToOpen = nullptr;
-	char szBotProfile[10]; // Store integer value of bot profile in string as filename
-	int iBotProfile = -1; // Store integer value of bot profile
+	char szBotProfile[10];
+	int iBotProfile = -1;
 
 	const bool arg1valid = arg1 && *arg1;
 	const bool arg2valid = arg2 && *arg2;
 	const bool arg3valid = arg3 && *arg3;
 
-	///////////////////////////////////
-	// get bots previous team / class
 	if (!arg1valid)
 	{
 		iTeam = gBotGlobals.m_Bots[iBotIndex].m_Profile.m_iFavTeam;
@@ -1761,10 +1714,8 @@ eBotCvarState BotFunc_AddBot(CClient* pClient, const char* arg1, const char* arg
 
 	if (!arg3valid)
 	{
-		//...
 	}
 
-	//gBotGlobals.m_Bots[iBotIndex].FreeGlobalMemory();
 	gBotGlobals.m_Bots[iBotIndex].Init();
 
 	if (arg1valid)
@@ -1780,7 +1731,7 @@ eBotCvarState BotFunc_AddBot(CClient* pClient, const char* arg1, const char* arg
 	{
 		iClass = std::atoi(arg2);
 
-		if (iClass < 0 /*|| iClass > TFC_MAX_CLASSES*/)
+		if (iClass < 0 )
 			iClass = RANDOM_LONG(0, 9);
 
 		gBotGlobals.m_Bots[iBotIndex].m_Profile.m_iClass = iClass;
@@ -1788,31 +1739,29 @@ eBotCvarState BotFunc_AddBot(CClient* pClient, const char* arg1, const char* arg
 
 	if (pBot->m_Profile.m_iProfileId == 0)
 	{
-		/*
-		if ( arg2valid )
-		{
-		szName = gBotGlobals.m_Strings.GetString(arg2);
-		}
-		else
-		szName = gBotGlobals.m_Strings.GetString("RCBot");
 
-		  gBotGlobals.m_Bots[iBotIndex].m_Profile.m_szBotName = szName;
 
-			if ( arg3valid )
-			{
-			iSkill = std::atoi(arg3);
 
-			  if ( iSkill < MIN_BOT_SKILL )
-			  iSkill = MIN_BOT_SKILL;
-			  if ( iSkill > MAX_BOT_SKILL )
-			  iSkill = MAX_BOT_SKILL;
 
-				gBotGlobals.m_Bots[iBotIndex].m_Profile.m_iSkill = iSkill;
-		}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 		BotMessage(pEntity, 0, "Adding Bot...");
 
-		// Gather a list of id's in use...
 
 		dataStack<int> l_IdsInUse;
 
@@ -1824,89 +1773,75 @@ eBotCvarState BotFunc_AddBot(CClient* pClient, const char* arg1, const char* arg
 				l_IdsInUse.Push(tempBot->m_Profile.m_iProfileId);
 		}
 
-		//bot_profile_t *bpBotProfile = &gBotGlobals.m_Bots[iBotIndex].m_Profile;
 
-		//if ( !arg1valid && !arg2valid && !arg3valid )
-		//{
 		char filename[512];
 		UTIL_BuildFileName(filename, BOT_PROFILES_FILE);
-		/*
-		if ( fp1 )
-		{
-		while ( !std::feof(fp1) && !pProfileToOpen )
-		{
-		// pickup a string first (safer)
-		std::fscanf(fp1,"%s\n",szBotProfile);
 
-		  // use atoi to get the integer value
-		  // it will be 0 if it is invalid
-		  // thus ,if iBotProfile = 0 then
-		  // the profile will be ignored
-		  iBotProfile = std::atoi(szBotProfile);
 
-			if ( !iBotProfile )
-			{
-			// Assume invalid bot profile
-			continue;
-			}
 
-			  if ( l_IdsInUse.IsMember(&iBotProfile) )
-			  {
-			  // Id in use
-			  continue;
-			  }
 
-				// Got the profile number
-				// now setup a string to hold the filename to the .ini
-				// file for this profile
-				std::strcat(szBotProfile,".ini");
 
-				  UTIL_BuildFileName(szBotProfilePath,"botprofiles",szBotProfile);
 
-					fp2 = std::fopen(szBotProfilePath,"r");
 
-					  if ( fp2 )
-					  {
-					  //CanUseIds.Add(iBotProfile);
-					  pProfileToOpen = fp2;
-					  }
-					  else
-					  BotMessage(pEntity,0,"Error: Bot Profile : %d.ini Expected, Profile Not Found",iBotProfile);
-					  }
 
-						std::fclose(fp1);
-						}
-		*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 		if (std::FILE* fp1 = std::fopen(filename, "r"))
 		{
 			char szBotProfilePath[128];
 			dataUnconstArray<int> CanUseIds;
 			while (!std::feof(fp1))
 			{
-				// pickup a string first (safer)
 				std::fscanf(fp1, "%9s\n", szBotProfile);
 
-				// use atoi to get the integer value
-				// it will be 0 if it is invalid
-				// thus ,if iBotProfile = 0 then
-				// the profile will be ignored
 				iBotProfile = std::atoi(szBotProfile);
 
 				if (!iBotProfile)
 				{
-					// Assume invalid bot profile
 					continue;
 				}
 
 				if (l_IdsInUse.IsMember(iBotProfile))
 				{
-					// Id in use
 					continue;
 				}
 
-				// Got the profile number
-				// now setup a string to hold the filename to the .ini
-				// file for this profile
 				std::strcat(szBotProfile, ".ini");
 
 				UTIL_BuildFileName(szBotProfilePath, "botprofiles", szBotProfile);
@@ -1944,13 +1879,6 @@ eBotCvarState BotFunc_AddBot(CClient* pClient, const char* arg1, const char* arg
 			BotMessage(pEntity, 0, "Error: No Bot Profiles have been found that are free...");
 			return BOT_CVAR_ERROR;
 		}
-		//}
-		//else
-		//{
-		//  BotMessage(pEntity,0,"Error: No Bot Profiles have been found that are free...");
-		//  return BOT_CVAR_ERROR;
-		//Create profile??
-		//}
 	}
 	else
 	{
@@ -1993,17 +1921,15 @@ eBotCvarState BotFunc_AddBot(CClient* pClient, const char* arg1, const char* arg
 		return BOT_CVAR_ERROR;
 	}
 
-	char ptr[128];  // allocate space for message from ClientConnect
-	char* sInfoBuffer; // Bots infobuffer
-	int index; // bots edict index
+	char ptr[128];
+	char* sInfoBuffer;
+	int index;
 
-	pEdict->v.frags = 0; // reset his frag count
+	pEdict->v.frags = 0;
 
 #ifdef RCBOT_META_BUILD
-	CALL_GAME_ENTITY(PLID, "player", VARS(pEdict)); // Olo
+	CALL_GAME_ENTITY(PLID, "player", VARS(pEdict));
 #else
-	// create the player entity by calling MOD's player function
-	// (from LINK_ENTITY_TO_CLASS for player object)
 
 	player(VARS(pEdict));
 #endif
@@ -2016,7 +1942,6 @@ eBotCvarState BotFunc_AddBot(CClient* pClient, const char* arg1, const char* arg
 	sInfoBuffer = (*g_engfuncs.pfnGetInfoKeyBuffer)(pEdict);
 #endif
 
-	// pointer to new bot
 	pBot = &gBotGlobals.m_Bots[iBotIndex];
 
 	char* c_skin = nullptr;
@@ -2036,7 +1961,7 @@ eBotCvarState BotFunc_AddBot(CClient* pClient, const char* arg1, const char* arg
 
 		const size_t len = std::strlen(teamlist);
 
-		while (i < static_cast<int>(len)) // Cast len to int for comparison - [APG]RoboCop[CL]
+		while (i < static_cast<int>(len))
 		{
 			if (i == static_cast<int>(len) - 1 || teamlist[i] == ';')
 			{
@@ -2086,22 +2011,19 @@ eBotCvarState BotFunc_AddBot(CClient* pClient, const char* arg1, const char* arg
 
 	(*g_engfuncs.pfnSetClientKeyValue)(index, sInfoBuffer, "rate", "5000");
 	(*g_engfuncs.pfnSetClientKeyValue)(index, sInfoBuffer, "cl_updaterate", "30");
-	//(*g_engfuncs.pfnSetClientKeyValue)(index, sInfoBuffer, "cl_lw", "1"); // jeefo
-	//(*g_engfuncs.pfnSetClientKeyValue)(index, sInfoBuffer, "cl_lc", "1");
 	(*g_engfuncs.pfnSetClientKeyValue)(index, sInfoBuffer, "cl_dlmax", "128");
 
-	if (!gBotGlobals.IsMod(MOD_TS)) //No longer required for TS 3.0? [APG]RoboCop[CL]
+	if (!gBotGlobals.IsMod(MOD_TS))
 		(*g_engfuncs.pfnSetClientKeyValue)(index, sInfoBuffer, "_vgui_menus", "0");
 	else
 		(*g_engfuncs.pfnSetClientKeyValue)(index, sInfoBuffer, "_vgui_menus", "1");
 
-	if (gBotGlobals.IsMod(MOD_NS)) //To allow bots to drop lame LMG [APG]RoboCop[CL]
+	if (gBotGlobals.IsMod(MOD_NS))
 		(*g_engfuncs.pfnSetClientKeyValue)(index, sInfoBuffer, "cl_weaponswap", "2");
 
 	(*g_engfuncs.pfnSetClientKeyValue)(index, sInfoBuffer, "_ah", "0");
 	(*g_engfuncs.pfnSetClientKeyValue)(index, sInfoBuffer, "dm", "0");
 	(*g_engfuncs.pfnSetClientKeyValue)(index, sInfoBuffer, "tracker", "0");
-	//(*g_engfuncs.pfnSetClientKeyValue)(index, sInfoBuffer, "name", gBotGlobals.m_Bots[iBotIndex].m_Profile.m_szBotName);
 
 	if (c_skin)
 	{
@@ -2120,8 +2042,6 @@ eBotCvarState BotFunc_AddBot(CClient* pClient, const char* arg1, const char* arg
 	(*g_engfuncs.pfnSetClientKeyValue)(index, sInfoBuffer, "bottomcolor", szColour);
 
 #ifdef RCBOT_META_BUILD
-	// update joining clients because metamod wont call engine client connect?
-	//gBotGlobals.m_iJoiningClients++;
 	MDLL_ClientConnect(pEdict, szName, "127.0.0.1", ptr);
 	ClientConnect(pEdict, szName, "127.0.0.1", ptr);
 
@@ -2131,20 +2051,15 @@ eBotCvarState BotFunc_AddBot(CClient* pClient, const char* arg1, const char* arg
 	gBotGlobals.m_Clients.ClientConnected(pEdict);
 #else
 	ClientConnect(pEdict, szName, "127.0.0.1", ptr);
-	// Pieter van Dijk - use instead of DispatchSpawn() - Hip Hip Hurray!
 	ClientPutInServer(pEdict);
 #endif
 
-	// dont forget to increment number of bots!!!
 	gBotGlobals.m_iNumBots++;
 
-	// give some time for next client command
 	gBotGlobals.m_fNextJoinTeam = gpGlobals->time + 0.2f;
 
 	iSkill = pBot->m_Profile.m_iSkill;
 
-	// Workout reaction time.
-	//pBot->m_fReactionTime = BOT_DEFAULT_REACTION_TIME;
 
 	pBot->m_bIsUsed = true;
 	pBot->m_fJoinServerTime = gpGlobals->time;
@@ -2153,10 +2068,8 @@ eBotCvarState BotFunc_AddBot(CClient* pClient, const char* arg1, const char* arg
 
 	pBot->SpawnInit(false);
 
-	// Get the bots name, could be duplicated in-game and changed by the engine
 	pBot->m_szBotName = gBotGlobals.m_Strings.GetString(STRING(pEdict->v.netname));
 
-	// Try and greet someone or everyone
 
 	CClient* greetClient;
 
@@ -2209,7 +2122,6 @@ eBotCvarState CHelpCommand::action(CClient* pClient, const char* arg1, const cha
 	if (pClient)
 		pEntity = pClient->GetPlayer();
 
-	//find command in list
 	if (!arg1 || !*arg1)
 	{
 		BotMessage(pEntity, 0, "No command specified for help");
@@ -2236,14 +2148,11 @@ eBotCvarState CHelpCommand::action(CClient* pClient, const char* arg1, const cha
 	}
 }
 
-//////////////////////////////////////////////////////////////////////////////
-// CVAR HANDLING
 
 void CBotCvar::setupCommand(const char* szCvarName, const int iAccessLevel, const bool bCanUseOnDedicatedServer)
 {
 	m_szCvarName = gBotGlobals.m_Strings.GetString(szCvarName);
 
-	//m_fpCvarFunction = fpCvarFunction;
 
 	m_bCanUseOnDedicatedServer = bCanUseOnDedicatedServer;
 	m_iAccessLevel = iAccessLevel;
@@ -2256,8 +2165,6 @@ void CBotCvarList::AddCvar(CBotCvar* theCommand)
 
 void SetupCommands()
 {
-	/////////////////////
-	// CVARS & COMMANDS
 
 	gBotGlobals.m_BotCvars.AddCvar(new CAddBotCommand());
 	gBotGlobals.m_BotCvars.AddCvar(new CWaypointCommand());
@@ -2265,10 +2172,8 @@ void SetupCommands()
 	gBotGlobals.m_BotCvars.AddCvar(new CDebugCommand());
 	gBotGlobals.m_BotCvars.AddCvar(new CWaypointMenuCommand());
 	gBotGlobals.m_BotCvars.AddCvar(new CBotMenuCommand());
-	// engine command also, so requires 0 access level
 	gBotGlobals.m_BotCvars.AddCvar(new CMenuSelectCommand());
 	gBotGlobals.m_BotCvars.AddCvar(new CConfigCommand());
-	// obviously requires 0 access to get higher access!
 	gBotGlobals.m_BotCvars.AddCvar(new CSetPassCommand());
 	gBotGlobals.m_BotCvars.AddCvar(new CUtilCommand());
 	gBotGlobals.m_BotCvars.AddCvar(new CBotSquadCommand());
@@ -2296,7 +2201,6 @@ void RCBot_ServerCommand()
 
 	if (gBotGlobals.m_CurrentHandledCvar)
 	{
-		// use access level max
 		if (IS_DEDICATED_SERVER())
 		{
 			if (gBotGlobals.m_CurrentHandledCvar->error())
@@ -2341,20 +2245,14 @@ void RCBot_ServerCommand()
 	}
 }
 
-// GiveTSWeapon() lived here. It never read the weapon id it was handed - it
-// always spawned a bare "weapon_tsgun" - and its only caller was already
-// commented out above. UTIL_makeTSweapon() does the job properly.
-// [APG]RoboCop[CL]
-/*void GiveTSWeapon(edict_t* pEdict, int id)
-{
-	edict_t* weapon = g_engfuncs.pfnCreateNamedEntity(MAKE_STRING("weapon_tsgun"));
 
-	weapon->v.spawnflags = 1073741824;
-	weapon->v.movetype = 12;
-	weapon->v.effects = 128;
 
-	weapon->v.aiment = pEdict;
-	weapon->v.owner = pEdict;
 
-	DispatchTouch(pEdict, weapon);
-}*/
+
+
+
+
+
+
+
+

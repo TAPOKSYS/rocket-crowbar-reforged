@@ -11,10 +11,6 @@
 
 extern "C++"
 {
-// Josh: I would define my own, but older C++ versions we are targeting
-// had very very strange copy constructor rules which make it so, eg.
-// (double&, double) doesn't fit (const T& a, const T& b).
-// Just use the std min/max which solves it.
 #include <algorithm>
 
 #if defined( _MSC_VER ) && _MSC_VER < 1300

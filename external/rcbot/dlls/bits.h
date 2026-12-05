@@ -28,21 +28,6 @@
  *    version.
  *
  */
- //////////////////////////////////////////////////
- // RCBOT : Paul Murphy @ {cheeseh@rcbot.net}
- //
- // (http://www.rcbot.net)
- //
- // Based on botman's High Ping Bastard bot
- //
- // (http://planethalflife.com/botman/)
- //
- // bits.h
- //
- //////////////////////////////////////////////////
- //
- // Bot definitions header
- //
 #ifndef __RCBOT_BITS_H__
 #define __RCBOT_BITS_H__
 
@@ -87,7 +72,6 @@ public:
 private:
 	unsigned m_iNumBits;
 	unsigned char* m_cBits;
-	//int m_iSize; // bits' mem size
 };
 
 #endif

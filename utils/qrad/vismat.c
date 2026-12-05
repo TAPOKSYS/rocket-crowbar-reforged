@@ -17,15 +17,14 @@ extern char vismatfile[_MAX_PATH];
 extern char incrementfile[_MAX_PATH];
 extern qboolean incremental;
 
-/*
-===================================================================
 
-VISIBILITY MATRIX
 
-Determine which patches can see each other
-Use the PVS to accelerate if available
-===================================================================
-*/
+
+
+
+
+
+
 byte *vismatrix;
 
 dleaf_t *PointInLeaf( vec3_t point )
@@ -67,46 +66,37 @@ void PvsForOrigin( vec3_t org, byte *pvs )
 	DecompressVis( &dvisdata[leaf->visofs], pvs );
 }
 
-/*
-==============
-PatchPlaneDist
 
-Fixes up patch planes for brush models with an origin brush
-==============
-*/
+
+
+
+
+
 vec_t PatchPlaneDist( patch_t *patch )
 {
 	return patch->plane->dist + DotProduct( face_offset[patch->faceNumber], patch->normal );
 }
 
-/*
-==============
-TestPatchToFace
 
-Sets vis bits for all patches in the face
-==============
-*/
+
+
+
+
+
 void TestPatchToFace( unsigned patchnum, int facenum, int head, unsigned bitpos )
 {
 	patch_t *patch  = &patches[patchnum];
 	patch_t *patch2 = face_patches[facenum];
 
-	// if emitter is behind that face plane, skip all patches
 
 	if ( patch2 && DotProduct( patch->origin, patch2->normal ) > PatchPlaneDist( patch2 ) + 1.01 )
 	{
-		// we need to do a real test
 		for ( ; patch2; patch2 = patch2->next )
 		{
 			unsigned m = patch2 - patches;
 
-			// check vis between patch and patch2
-			// if bit has not already been set
-			//  && v2 is not behind light plane
-			//  && v2 is visible from v1
 			if ( m > patchnum && DotProduct( patch2->origin, patch->normal ) > PatchPlaneDist( patch ) + 1.01 && TestLine_r( head, patch->origin, patch2->origin ) == CONTENTS_EMPTY )
 			{
-				// patchnum can see patch m
 				int bitset = bitpos + m;
 				vismatrix[bitset >> 3] |= 1 << ( bitset & 7 );
 			}
@@ -114,13 +104,12 @@ void TestPatchToFace( unsigned patchnum, int facenum, int head, unsigned bitpos 
 	}
 }
 
-/*
-==============
-BuildVisRow
 
-Calc vis bits from a single patch
-==============
-*/
+
+
+
+
+
 void BuildVisRow( int patchnum, byte *pvs, int head, unsigned bitpos )
 {
 	int j, k, l;
@@ -132,17 +121,14 @@ void BuildVisRow( int patchnum, byte *pvs, int head, unsigned bitpos )
 
 	memset( face_tested, 0, numfaces );
 
-	// leaf 0 is the solid leaf (skipped)
 	for ( j = 1, leaf = dleafs + 1; j < numleafs; j++, leaf++ )
 	{
 		if ( !( pvs[( j - 1 ) >> 3] & ( 1 << ( ( j - 1 ) & 7 ) ) ) )
-			continue; // not in pvs
+			continue;
 		for ( k = 0; k < leaf->nummarksurfaces; k++ )
 		{
 			l = dmarksurfaces[leaf->firstmarksurface + k];
 
-			// faces can be marksurfed by multiple leaves, but
-			// don't bother testing again
 			if ( face_tested[l] )
 				continue;
 			face_tested[l] = 1;
@@ -152,13 +138,12 @@ void BuildVisRow( int patchnum, byte *pvs, int head, unsigned bitpos )
 	}
 }
 
-/*
-===========
-BuildVisLeafs
 
-  This is run by multiple threads
-===========
-*/
+
+
+
+
+
 void BuildVisLeafs( int threadnum )
 {
 	int i;
@@ -172,18 +157,13 @@ void BuildVisLeafs( int threadnum )
 
 	while ( 1 )
 	{
-		//
-		// build a minimal BSP tree that only
-		// covers areas relevent to the PVS
-		//
 		i = GetThreadWork();
 		if ( i == -1 )
 			break;
-		i++; // skip leaf 0
+		i++;
 		srcleaf = &dleafs[i];
 		DecompressVis( &dvisdata[srcleaf->visofs], pvs );
 #if 0
-	// is this valid multithreaded???
 		memset (nodehit, 0, numnodes);
 		for (j=1, leaf=dleafs+1 ; j<numleafs ; j++, leaf++)
 		{
@@ -202,11 +182,6 @@ void BuildVisLeafs( int threadnum )
 		head = 0;
 #endif
 
-		//
-		// go through all the faces inside the
-		// leaf, and process the patches that
-		// actually have origins inside
-		//
 		for ( lface = 0; lface < srcleaf->nummarksurfaces; lface++ )
 		{
 			facenum = dmarksurfaces[srcleaf->firstmarksurface + lface];
@@ -223,10 +198,8 @@ void BuildVisLeafs( int threadnum )
 #else
 				bitpos = patchnum * num_patches;
 #endif
-				// build to all other world leafs
 				BuildVisRow( patchnum, pvs, head, bitpos );
 
-				// build to bmodel faces
 				if ( nummodels < 2 )
 					continue;
 				for ( facenum2 = dmodels[1].firstface; facenum2 < numfaces; facenum2++ )
@@ -236,11 +209,10 @@ void BuildVisLeafs( int threadnum )
 	}
 }
 
-/*
-==============
-getfiletime
-==============
-*/
+
+
+
+
 
 time_t
     getfiletime( char *filename )
@@ -254,11 +226,10 @@ time_t
 	return filetime;
 }
 
-/*
-==============
-getfilesize
-==============
-*/
+
+
+
+
 
 long getfilesize( char *filename )
 {
@@ -271,11 +242,10 @@ long getfilesize( char *filename )
 	return size;
 }
 
-/*
-==============
-getfiledata
-==============
-*/
+
+
+
+
 
 long getfiledata( char *filename, char *buffer, int buffersize )
 {
@@ -307,11 +277,10 @@ long getfiledata( char *filename, char *buffer, int buffersize )
 	return size;
 }
 
-/*
-==============
-getfreespace
-==============
-*/
+
+
+
+
 
 _int64
     getfreespace( char *filename )
@@ -335,11 +304,10 @@ _int64
 	return freespace;
 }
 
-/*
-==============
-putfiledata
-==============
-*/
+
+
+
+
 
 long putfiledata( char *filename, char *buffer, int buffersize )
 {
@@ -371,11 +339,10 @@ long putfiledata( char *filename, char *buffer, int buffersize )
 	return size;
 }
 
-/*
-==============
-IsIncremental
-==============
-*/
+
+
+
+
 
 qboolean
     IsIncremental( char *filename )
@@ -394,11 +361,10 @@ qboolean
 	return status;
 }
 
-/*
-==============
-SaveIncremental
-==============
-*/
+
+
+
+
 
 int SaveIncremental( char *filename )
 {
@@ -431,11 +397,10 @@ int SaveIncremental( char *filename )
 	return size;
 }
 
-/*
-==============
-BuildVisMatrix
-==============
-*/
+
+
+
+
 void BuildVisMatrix( void )
 {
 	int c;
@@ -460,10 +425,8 @@ void BuildVisMatrix( void )
 
 	if ( !incremental || !IsIncremental( incrementfile ) || getfilesize( vismatfile ) != c || getfiledata( vismatfile, vismatrix, c ) != c )
 	{
-		// memset (vismatrix, 0, c);
 		RunThreadsOn( numleafs - 1, true, BuildVisLeafs );
 	}
-	// Get rid of any old _bogus_ r1 files; we never read them!
 	unlink( vismatfile );
 }
 
@@ -478,11 +441,10 @@ void FreeVisMatrix( void )
 	}
 }
 
-/*
-==============
-touchfile
-=============
-*/
+
+
+
+
 
 void TouchFile( char *filename )
 {
@@ -498,11 +460,10 @@ void TouchFile( char *filename )
 	}
 }
 
-/*
-==============
-CheckVisBit
-==============
-*/
+
+
+
+
 qboolean CheckVisBit( int p1, int p2 )
 {
 	int t;

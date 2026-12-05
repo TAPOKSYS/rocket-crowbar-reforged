@@ -31,57 +31,54 @@
 #ifndef _MEGAHAL_H_
 #define _MEGAHAL_H_
 
-// HAL-related structure definitions
 typedef struct
 {
-	unsigned char length; // length of word (for quick access)
-	char* word; // the string itself
+	unsigned char length;
+	char* word;
 } HAL_STRING;
 
 typedef struct
 {
-	unsigned long size; // size of dictionary (for quick access)
-	HAL_STRING* entry; // string entry at this position of the dictionary
-	unsigned short* index; // pointer to index
+	unsigned long size;
+	HAL_STRING* entry;
+	unsigned short* index;
 } HAL_DICTIONARY;
 
 typedef struct
 {
-	unsigned short size; // size of the word swap structure
-	HAL_STRING* from; // word to be changed into the next
-	HAL_STRING* to; // word for replacing the previous
+	unsigned short size;
+	HAL_STRING* from;
+	HAL_STRING* to;
 } HAL_SWAP;
 
 typedef struct HAL_NODE
 {
-	unsigned short symbol; // symbol ID
-	unsigned long usage; // usage information
-	unsigned short count; // usage count (?)
-	unsigned short branch; // branch of the tree
-	HAL_NODE** tree; // pointer to tree node pointer
+	unsigned short symbol;
+	unsigned long usage;
+	unsigned short count;
+	unsigned short branch;
+	HAL_NODE** tree;
 } HAL_TREE;
 
 typedef struct
 {
-	unsigned char order; // model order (complexity)
-	HAL_TREE* forward; // pointer to the model's forward tree
-	HAL_TREE* backward; // pointer to the model's backwards tree
-	HAL_TREE** context; // pointer to context tree pointer
-	HAL_DICTIONARY* dictionary; // pointer to the model's dictionary
+	unsigned char order;
+	HAL_TREE* forward;
+	HAL_TREE* backward;
+	HAL_TREE** context;
+	HAL_DICTIONARY* dictionary;
 } HAL_MODEL;
 
 typedef struct
 {
-	HAL_DICTIONARY* banned_keywords; // dictionary of words that must never be used as keywords
-	HAL_DICTIONARY* auxiliary_keywords; // dictionary of auxiliary keywords
-	HAL_SWAP* swappable_keywords; // array of swappable keywords with their equivalences
-	HAL_MODEL* bot_model; // Markov model of the bot
-	HAL_DICTIONARY* input_words; // global chat's dictionary of words
-	//   HAL_DICTIONARY *bot_words; // bot's own dictionary of words
+	HAL_DICTIONARY* banned_keywords;
+	HAL_DICTIONARY* auxiliary_keywords;
+	HAL_SWAP* swappable_keywords;
+	HAL_MODEL* bot_model;
+	HAL_DICTIONARY* input_words;
 	bool keyword_is_used;
 } HAL_bot_t;
 
-// bot HAL Markov model order
 enum : std::uint8_t
 {
 	BOT_HAL_MODEL_ORDER = 5

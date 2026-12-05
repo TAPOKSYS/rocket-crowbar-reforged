@@ -17,11 +17,8 @@
 
 #include "ai/monsters.h"
 
-#define SQUID_SPRINT_DIST 256 // how close the squid has to get before starting to sprint and refusing to swerve
+#define SQUID_SPRINT_DIST 256
 
-//=========================================================
-// monster-specific schedule types
-//=========================================================
 enum
 {
 	SCHED_SQUID_HURTHOP = LAST_COMMON_SCHEDULE + 1,
@@ -32,17 +29,11 @@ enum
 	SCHED_SQUID_WALLOW,
 };
 
-//=========================================================
-// monster-specific tasks
-//=========================================================
 enum
 {
 	TASK_SQUID_HOPTURN = LAST_COMMON_TASK + 1,
 };
 
-//=========================================================
-// Monster's Anim Events Go Here
-//=========================================================
 #define BSQUID_AE_SPIT ( 1 )
 #define BSQUID_AE_BITE ( 2 )
 #define BSQUID_AE_BLINK ( 3 )
@@ -84,10 +75,10 @@ class CBullsquid : public CBaseMonster
 	CUSTOM_SCHEDULES;
 	static TYPEDESCRIPTION m_SaveData[];
 
-	BOOL m_fCanThreatDisplay; // this is so the squid only does the "I see a headcrab!" dance one time.
+	BOOL m_fCanThreatDisplay;
 
-	float m_flLastHurtTime; // we keep track of this, because if something hurts a squid, it will forget about its love of headcrabs for a while.
-	float m_flNextSpitTime; // last time the bullsquid used the spit attack.
+	float m_flLastHurtTime;
+	float m_flNextSpitTime;
 };
 
 class CSquidSpit : public CBaseEntity
@@ -106,4 +97,4 @@ class CSquidSpit : public CBaseEntity
 	int m_maxFrame;
 };
 
-#endif // MONSTERS_BULLSQUID_H
+#endif

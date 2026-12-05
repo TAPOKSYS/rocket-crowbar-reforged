@@ -158,7 +158,6 @@ void GameRulesFactory::Register( const GameRulesRegistration &entry )
 {
 	auto &storage = GetRegistrationsStorage();
 
-	// Remove duplicate registration with the same name if present
 	if ( entry.pszName )
 	{
 		storage.erase(
@@ -171,7 +170,6 @@ void GameRulesFactory::Register( const GameRulesRegistration &entry )
 
 	storage.push_back( entry );
 
-	// Sort descending by priority (higher priority evaluated first)
 	std::stable_sort( storage.begin(), storage.end(),
 	                  []( const GameRulesRegistration &a, const GameRulesRegistration &b ) {
 		                  return a.iPriority > b.iPriority;
@@ -180,7 +178,6 @@ void GameRulesFactory::Register( const GameRulesRegistration &entry )
 
 void GameRulesFactory::RegisterVanillaRules( void )
 {
-	// 1. Teamplay (priority 50): deathmatch && teamplay > 0
 	GameRulesRegistration teamplayReg;
 	teamplayReg.pszName      = "teamplay";
 	teamplayReg.pfnCreator   = CreateTeamplayRules;
@@ -188,7 +185,6 @@ void GameRulesFactory::RegisterVanillaRules( void )
 	teamplayReg.iPriority    = 50;
 	Register( teamplayReg );
 
-	// 2. Busters (priority 40): deathmatch && sv_busters == 1
 	GameRulesRegistration bustersReg;
 	bustersReg.pszName      = "busters";
 	bustersReg.pfnCreator   = CreateBustersRules;
@@ -196,7 +192,6 @@ void GameRulesFactory::RegisterVanillaRules( void )
 	bustersReg.iPriority    = 40;
 	Register( bustersReg );
 
-	// 3. Singleplayer (priority 30): !deathmatch
 	GameRulesRegistration spReg;
 	spReg.pszName      = "singleplay";
 	spReg.pfnCreator   = CreateSinglePlayerRules;
@@ -204,7 +199,6 @@ void GameRulesFactory::RegisterVanillaRules( void )
 	spReg.iPriority    = 30;
 	Register( spReg );
 
-	// 4. Vanilla Deathmatch fallback (priority 10): deathmatch != 0
 	GameRulesRegistration mpReg;
 	mpReg.pszName      = "multiplay";
 	mpReg.pfnCreator   = CreateMultiplayRules;
@@ -237,7 +231,6 @@ CGameRules *GameRulesFactory::CreateGameRules( void )
 		}
 	}
 
-	// Fallback in case no condition matched
 	if ( gpGlobals && gpGlobals->deathmatch )
 	{
 		g_teamplay = 0;

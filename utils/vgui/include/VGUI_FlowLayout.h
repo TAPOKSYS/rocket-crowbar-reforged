@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_FLOWLAYOUT_H
 #define VGUI_FLOWLAYOUT_H
@@ -26,6 +21,6 @@ class VGUIAPI FlowLayout : public Layout
 	virtual void performLayout( Panel *panel );
 };
 
-} // namespace vgui
+}
 
 #endif

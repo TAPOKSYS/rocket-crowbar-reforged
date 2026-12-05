@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #include <VGUI_HeaderPanel.h>
 #include <VGUI_TablePanel.h>
@@ -31,7 +26,6 @@ namespace
 
 #define HEADER_SIZE_Y YRES( 18 )
 
-// Column sizes
 #define CSIZE_ADDRESS XRES( 200 )
 #define CSIZE_SERVER XRES( 400 )
 #define CSIZE_MAP XRES( 500 )
@@ -78,7 +72,7 @@ class ServerBrowserTablePanel : public TablePanel
 	ServerBrowserTablePanel( int x, int y, int wide, int tall, int columnCount )
 	    : TablePanel( x, y, wide, tall, columnCount )
 	{
-		m_pLabel = new Label( "", 0, 0 /*,wide, tall*/ );
+		m_pLabel = new Label( "", 0, 0  );
 
 		m_nMouseOverRow = 0;
 	}
@@ -91,26 +85,22 @@ class ServerBrowserTablePanel : public TablePanel
 
 	void DoSort( char *sortkey )
 	{
-		// Request server list and refresh servers...
 		SortServers( sortkey );
 	}
 
 	void DoRefresh( void )
 	{
-		// Request server list and refresh servers...
 		ServersList();
 		BroadcastServersList( 0 );
 	}
 
 	void DoBroadcastRefresh( void )
 	{
-		// Request server list and refresh servers...
 		BroadcastServersList( 1 );
 	}
 
 	void DoStop( void )
 	{
-		// Stop requesting
 		ServersCancel();
 	}
 
@@ -130,7 +120,6 @@ class ServerBrowserTablePanel : public TablePanel
 			return;
 
 		address = gEngfuncs.pNetAPI->ValueForKey( info, "address" );
-		// gEngfuncs.Con_Printf( "Connecting to %s\n", address );
 
 		snprintf( sz, sizeof( sz ), "connect %s\n", address );
 
@@ -153,7 +142,6 @@ class ServerBrowserTablePanel : public TablePanel
 
 		getSize( width, height );
 
-		// Space for buttons
 		height -= YRES( 20 );
 		height = max( 0, height );
 
@@ -189,7 +177,6 @@ class ServerBrowserTablePanel : public TablePanel
 
 		if ( info )
 		{
-			// Fill out with the correct data
 			switch ( column )
 			{
 			case 0:
@@ -198,7 +185,6 @@ class ServerBrowserTablePanel : public TablePanel
 				{
 					strncpy( sz, val, 31 );
 					sz[31] = '\0';
-					// Server Name;
 					m_pLabel->setText( sz );
 				}
 				break;
@@ -208,7 +194,6 @@ class ServerBrowserTablePanel : public TablePanel
 				{
 					strncpy( sz, val, 31 );
 					sz[31] = '\0';
-					// Server Map;
 					m_pLabel->setText( sz );
 				}
 				break;
@@ -218,7 +203,6 @@ class ServerBrowserTablePanel : public TablePanel
 				{
 					strncpy( sz, val, 31 );
 					sz[31] = '\0';
-					// Server Name;
 					m_pLabel->setText( sz );
 				}
 				break;
@@ -229,7 +213,6 @@ class ServerBrowserTablePanel : public TablePanel
 				{
 					snprintf( sz, sizeof( sz ), "%s/%s", val, val2 );
 					sz[31] = '\0';
-					// Server Map;
 					m_pLabel->setText( sz );
 				}
 				break;
@@ -239,7 +222,6 @@ class ServerBrowserTablePanel : public TablePanel
 				{
 					strncpy( sz, val, 31 );
 					sz[31] = '\0';
-					// Server Name;
 					m_pLabel->setText( sz );
 				}
 				break;
@@ -394,7 +376,7 @@ class SortHandler : public ActionSignal
 	}
 };
 
-} // namespace
+}
 
 class LabelSortInputHandler : public InputSignal
 {
@@ -495,7 +477,6 @@ ServerBrowser::ServerBrowser( int x, int y, int wide, int tall )
 		_headerPanel->addSectionPanel( pLabel[i] );
 	}
 
-	// _headerPanel->setFont( Scheme::sf_primary1 );
 
 	_headerPanel->setSliderPos( 0, CSIZE_ADDRESS );
 	_headerPanel->setSliderPos( 1, CSIZE_SERVER );
@@ -531,13 +512,12 @@ ServerBrowser::ServerBrowser( int x, int y, int wide, int tall )
 	_refreshButton->setParent( this );
 	_refreshButton->addActionSignal( new RefreshHandler( (ServerBrowserTablePanel *)_tablePanel ) );
 
-	/*
-	btnx += bw;
 
-	_broadcastRefreshButton = new CommandButton( "LAN", btnx, by, bw, bh );
-	_broadcastRefreshButton->setParent( this );
-	_broadcastRefreshButton->addActionSignal( new BroadcastRefreshHandler(  (ServerBrowserTablePanel * )_tablePanel ) );
-	*/
+
+
+
+
+
 
 	btnx += bw;
 
@@ -545,19 +525,18 @@ ServerBrowser::ServerBrowser( int x, int y, int wide, int tall )
 	_stopButton->setParent( this );
 	_stopButton->addActionSignal( new StopHandler( (ServerBrowserTablePanel *)_tablePanel ) );
 
-	/*
-	btnx += bw;
 
-	_pingButton = new CommandButton( "Test", btnx, by, bw, bh );
-	_pingButton->setParent( this );
-	_pingButton->addActionSignal( new PingHandler(  (ServerBrowserTablePanel * )_tablePanel ) );
 
-	btnx += bw;
 
-	_sortButton = new CommandButton( "Sort", btnx, by, bw, bh );
-	_sortButton->setParent( this );
-	_sortButton->addActionSignal( new SortHandler(  (ServerBrowserTablePanel * )_tablePanel ) );
-	*/
+
+
+
+
+
+
+
+
+
 
 	btnx += bw;
 
@@ -579,13 +558,11 @@ void ServerBrowser::setSize( int wide, int tall )
 
 	_connectButton->setBounds( 5, tall - HEADER_SIZE_Y, 75, 15 );
 	_refreshButton->setBounds( 85, tall - HEADER_SIZE_Y, 75, 15 );
-	/*
-	_broadcastRefreshButton->setBounds( 165, tall - HEADER_SIZE_Y, 75, 15 );
-	*/
+
+
 	_stopButton->setBounds( 165, tall - HEADER_SIZE_Y, 75, 15 );
-	/*
-	_pingButton->setBounds( 325, tall - HEADER_SIZE_Y, 75, 15 );
-	*/
+
+
 	_cancelButton->setBounds( 245, tall - HEADER_SIZE_Y, 75, 15 );
 }
 
@@ -602,7 +579,6 @@ void CBrowser_InputSignal::mousePressed( MouseCode code, Panel *panel )
 
 	therow = y / CELL_HEIGHT;
 
-	// Figure out which row it's on
 	m_pBrowser->setMouseOverRow( therow );
 }
 
@@ -619,7 +595,6 @@ void CBrowser_InputSignal::mouseDoublePressed( MouseCode code, Panel *panel )
 
 	therow = y / CELL_HEIGHT;
 
-	// Figure out which row it's on
 	m_pBrowser->setMouseOverRow( therow );
 	m_pBrowser->DoConnect();
 }

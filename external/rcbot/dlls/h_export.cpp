@@ -1,5 +1,3 @@
-// This is an open source non-commercial project. Dear PVS-Studio, please check it.
-// PVS-Studio Static Code Analyzer for C, C++, C#, and Java: http://www.viva64.com
 /*
  *    This file is part of RCBot.
  *
@@ -30,21 +28,6 @@
  *    version.
  *
  */
- //////////////////////////////////////////////////
- // RCBOT : Paul Murphy @ {cheeseh@rcbot.net}
- //
- // (http://www.rcbot.net)
- //
- // Based on botman's High Ping Bastard bot
- //
- // (http://planethalflife.com/botman/)
- //
- // h_export.cpp
- //
- //////////////////////////////////////////////////
- //
- // export functions for DLL/so file
- //
 
 #ifndef RCBOT_META_BUILD
 
@@ -64,7 +47,6 @@ HGLOBAL h_global_argv = nullptr;
 #else
 
 void* h_Library = NULL;
-//char h_global_argv[1024];
 
 #endif
 
@@ -94,12 +76,10 @@ const char* CModInfo::GetDllFileName(const char* szFolder)
 #else
 	snprintf(szFilename, sizeof(szFilename), "%s\\dlls\\%s.dll", szFolder, m_szDllFile);
 #endif
-	//store it globally instead of locally
 	return gBotGlobals.m_Strings.GetString(szFilename);
 }
 
 #if defined(_WIN32) && !defined(__CYGWIN__)
-// Required DLL entry point
 bool WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
 {
 	if (fdwReason == DLL_PROCESS_ATTACH)
@@ -127,7 +107,7 @@ void _fini()
 	gBotGlobals.FreeGlobalMemory();
 }
 
-#endif // NOT LINUX
+#endif
 
 #ifndef __linux__
 #if defined(RCBOT_EMBED) && defined(_MSC_VER)
@@ -136,14 +116,13 @@ extern "C" __declspec(dllexport) void __cdecl GiveFnptrsToDll(enginefuncs_t * pe
 extern "C" DLLEXPORT void EXPORT GiveFnptrsToDll(enginefuncs_t * pengfuncsFromEngine, globalvars_t * pGlobals)
 #else
 void DLLEXPORT GiveFnptrsToDll(enginefuncs_t * pengfuncsFromEngine, globalvars_t * pGlobals)
-#endif // __BORLANDC__
-#else // ELSE __linux__
+#endif
+#else
 extern "C" DLLEXPORT void GiveFnptrsToDll(enginefuncs_t * pengfuncsFromEngine, globalvars_t * pGlobals)
-#endif // __linux__
+#endif
 {
 	const char* game_dll_filename;
 
-	// get the engine functions from the engine...
 	std::memset(&g_engfuncs, 0, sizeof(enginefuncs_t));
 	std::memcpy(&g_engfuncs, pengfuncsFromEngine, sizeof(enginefuncs_t));
 	gpGlobals = pGlobals;
@@ -153,7 +132,6 @@ extern "C" DLLEXPORT void GiveFnptrsToDll(enginefuncs_t * pengfuncsFromEngine, g
 	game_dll_filename = gBotGlobals.GetModInfo();
 
 #ifdef RCBOT_EMBED
-	// bot is part of the game library: nothing to load
 	SetupMenus();
 #else
 	if (game_dll_filename == nullptr)
@@ -162,7 +140,6 @@ extern "C" DLLEXPORT void GiveFnptrsToDll(enginefuncs_t * pengfuncsFromEngine, g
 	}
 	else
 	{
-		// set-up menu's, some menus might depend on the MOD
 		SetupMenus();
 
 		BotMessage(nullptr, 0, "DLL Attaching To : %s", game_dll_filename);
@@ -176,7 +153,6 @@ extern "C" DLLEXPORT void GiveFnptrsToDll(enginefuncs_t * pengfuncsFromEngine, g
 
 	if (h_Library == nullptr)
 	{
-		// Directory error or Unsupported MOD!
 
 		BotMessage(nullptr, 1, "Error: MOD DLL not found (or unsupported MOD)!");
 	}
@@ -186,8 +162,7 @@ extern "C" DLLEXPORT void GiveFnptrsToDll(enginefuncs_t * pengfuncsFromEngine, g
 	h_global_argv = GlobalAlloc(GMEM_SHARE, 1024);
 	g_argv = (char*)GlobalLock(h_global_argv);
 #else
-	//g_argv = (char *)h_global_argv;
-	g_argv = (char*)std::malloc(1024); // allocate space for the bots' client commands argv field
+	g_argv = (char*)std::malloc(1024);
 #endif
 
 #ifdef RCBOT_EMBED
@@ -198,27 +173,23 @@ extern "C" DLLEXPORT void GiveFnptrsToDll(enginefuncs_t * pengfuncsFromEngine, g
 
 	if (other_GetEntityAPI == nullptr)
 	{
-		// Can't find GetEntityAPI!
 
 		BotMessage(nullptr, 1, "RCBot - Can't get MOD's GetEntityAPI! Mod DLL May be missing!");
 	}
 
-	//NS_constructUse = (CONSTRUCT_USE)GetProcAddress(h_Library, "?ConstructUse@AvHBaseBuildable@@QAEXPAVCBaseEntity@@0W4USE_TYPE@@M@Z");
 
 	other_GetNewDLLFunctions = (GETNEWDLLFUNCTIONS)GetProcAddress(h_Library, "GetNewDLLFunctions");
 
-	/*if (other_GetNewDLLFunctions == NULL)
-	{
-	   // Can't find GetNewDLLFunctions!
 
-		 ALERT( at_error, "RCBot - Can't get MOD's GetNewDLLFunctions!" );
-	}*/
+
+
+
+
 
 	other_GiveFnptrsToDll = (GIVEFNPTRSTODLL)GetProcAddress(h_Library, "GiveFnptrsToDll");
 
 	if (other_GiveFnptrsToDll == nullptr)
 	{
-		// Can't find GiveFnptrsToDll!
 
 		ALERT(at_error, "RCBot - Can't get MOD's GiveFnptrsToDll!");
 	}
@@ -343,10 +314,9 @@ extern "C" DLLEXPORT void GiveFnptrsToDll(enginefuncs_t * pengfuncsFromEngine, g
 	pengfuncsFromEngine->pfnCVarGetPointer = pfnCVarGetPointer;
 	pengfuncsFromEngine->pfnGetPlayerWONId = pfnGetPlayerWONId;
 
-	// give the engine functions to the other DLL...
 #ifndef RCBOT_EMBED
 	(*other_GiveFnptrsToDll)(pengfuncsFromEngine, pGlobals);
 #endif
 }
 
-#endif // RCBOT_META_BUILD
+#endif

@@ -1,20 +1,6 @@
 //=========== (C) Copyright 1999 Valve, L.L.C. All rights reserved. ===========
-//
 // The copyright to the contents herein is the property of Valve, L.L.C.
 // The contents may be used and/or copied only with the written permission of
-// Valve, L.L.C., or in accordance with the terms and conditions stipulated in
-// the agreement/contract under which the contents have been supplied.
-//
-// Purpose: Client DLL VGUI Viewport
-//
-// $Workfile:     $
-// $Date:         $
-//
-//-----------------------------------------------------------------------------
-// $Log: $
-//
-// $NoKeywords: $
-//=============================================================================
 #include <VGUI_Cursor.h>
 #include <VGUI_Frame.h>
 #include <VGUI_Label.h>
@@ -70,11 +56,9 @@ int g_iUser1 = 0;
 int g_iUser2 = 0;
 int g_iUser3 = 0;
 
-// Scoreboard positions
 #define SBOARD_INDENT_X XRES( 104 )
 #define SBOARD_INDENT_Y YRES( 40 )
 
-// low-res scoreboard indents
 #define SBOARD_INDENT_X_512 30
 #define SBOARD_INDENT_Y_512 30
 
@@ -89,18 +73,16 @@ extern float *GetClientColor( int clientIndex );
 
 using namespace vgui;
 
-// Team Colors
 int iNumberOfTeamColors = 5;
 int iTeamColors[5][3] =
     {
         { 255, 191, 0 },
-        { 125, 165, 210 }, // Blue
-        { 200, 90, 70 },   // Red
-        { 225, 205, 45 },  // Yellow
-        { 145, 215, 140 }, // Green
+        { 125, 165, 210 },
+        { 200, 90, 70 },
+        { 225, 205, 45 },
+        { 145, 215, 140 },
 };
 
-// Used for Class specific buttons
 char *sTFClasses[] =
     {
         "",
@@ -155,9 +137,6 @@ int iBuildingCosts[] =
         BUILD_COST_SENTRYGUN,
         BUILD_COST_TELEPORTER };
 
-// This maps class numbers to the Invalid Class bit.
-// This is needed for backwards compatability in maps that were finished before
-// all the classes were in TF. Hence the wacky sequence.
 int sTFValidClassInts[] =
     {
         0,
@@ -174,7 +153,6 @@ int sTFValidClassInts[] =
 };
 #endif
 
-// Get the name of TGA file, based on GameDir
 char *GetVGUITGAName( const char *pszName )
 {
 	int i;
@@ -194,53 +172,21 @@ char *GetVGUITGAName( const char *pszName )
 	return gd;
 }
 
-//================================================================
-// COMMAND MENU
-//================================================================
 
-//-----------------------------------------------------------------------------
-// Purpose: Tries to find a button that has a key bound to the input, and
-//			presses the button if found
-// Input  : keyNum - the character number of the input key
-// Output : Returns true if the command menu should close, false otherwise
-//-----------------------------------------------------------------------------
 
-//-----------------------------------------------------------------------------
-// Purpose: clears the current menus buttons of any armed (highlighted)
-//			state, and all their sub buttons
-//-----------------------------------------------------------------------------
 
-//-----------------------------------------------------------------------------
-// Purpose:
-// Input  : *pSubMenu -
-// Output : CommandButton
-//-----------------------------------------------------------------------------
 
-// Recalculate the visible buttons
 
-// Make sure all submenus can fit on the screen
 
-// Make this menu and all menus above it in the chain visible
 
-//================================================================
-// CreateSubMenu
 
-//-----------------------------------------------------------------------------
-// Purpose: Makes sure the memory allocated for TeamFortressViewport is nulled out
-// Input  : stAllocateBlock -
-// Output : void *
-//-----------------------------------------------------------------------------
 void *TeamFortressViewport::operator new( size_t stAllocateBlock )
 {
-	//	void *mem = Panel::operator new( stAllocateBlock );
 	void *mem = ::operator new( stAllocateBlock );
 	memset( mem, 0, stAllocateBlock );
 	return mem;
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: InputSignal handler for the main viewport
-//-----------------------------------------------------------------------------
 class CViewPortInputHandler : public InputSignal
 {
   public:
@@ -257,8 +203,6 @@ class CViewPortInputHandler : public InputSignal
 	{
 		if ( code != MOUSE_LEFT )
 		{
-			// send a message to close the command menu
-			// this needs to be a message, since a direct call screws the timing
 			gEngfuncs.pfnClientCmd( "ForceCloseCommandMenu\n" );
 		}
 	}
@@ -274,7 +218,6 @@ class CViewPortInputHandler : public InputSignal
 	virtual void keyFocusTicked( Panel *panel ) {}
 };
 
-//================================================================
 TeamFortressViewport::TeamFortressViewport( int x, int y, int wide, int tall )
     : Panel( x, y, wide, tall ), m_SchemeManager( wide, tall )
 {
@@ -294,44 +237,31 @@ TeamFortressViewport::TeamFortressViewport( int x, int y, int wide, int tall )
 
 	Scheme *pScheme = App::getInstance()->getScheme();
 
-	// primary text color
-	// Get the colors
-	//!! two different types of scheme here, need to integrate
 	SchemeHandle_t hPrimaryScheme = m_SchemeManager.getSchemeHandle( "Primary Button Text" );
 	{
-		// font
 		pScheme->setFont( Scheme::sf_primary1, m_SchemeManager.getFont( hPrimaryScheme ) );
 
-		// text color
 		m_SchemeManager.getFgColor( hPrimaryScheme, r, g, b, a );
-		pScheme->setColor( Scheme::sc_primary1, r, g, b, a ); // sc_primary1 is non-transparent orange
+		pScheme->setColor( Scheme::sc_primary1, r, g, b, a );
 
-		// background color (transparent black)
 		m_SchemeManager.getBgColor( hPrimaryScheme, r, g, b, a );
 		pScheme->setColor( Scheme::sc_primary3, r, g, b, a );
 
-		// armed foreground color
 		m_SchemeManager.getFgArmedColor( hPrimaryScheme, r, g, b, a );
 		pScheme->setColor( Scheme::sc_secondary2, r, g, b, a );
 
-		// armed background color
 		m_SchemeManager.getBgArmedColor( hPrimaryScheme, r, g, b, a );
 		pScheme->setColor( Scheme::sc_primary2, r, g, b, a );
 
-		//!! need to get this color from scheme file
-		// used for orange borders around buttons
 		m_SchemeManager.getBorderColor( hPrimaryScheme, r, g, b, a );
-		// pScheme->setColor(Scheme::sc_secondary1, r, g, b, a );
 		pScheme->setColor( Scheme::sc_secondary1, 255 * 0.7, 170 * 0.7, 0, 0 );
 	}
 
-	// Change the second primary font (used in the scoreboard)
 	SchemeHandle_t hScoreboardScheme = m_SchemeManager.getSchemeHandle( "Scoreboard Text" );
 	{
 		pScheme->setFont( Scheme::sf_primary2, m_SchemeManager.getFont( hScoreboardScheme ) );
 	}
 
-	// Change the third primary font (used in command menu)
 	SchemeHandle_t hCommandMenuScheme = m_SchemeManager.getSchemeHandle( "CommandMenu Text" );
 	{
 		pScheme->setFont( Scheme::sf_primary3, m_SchemeManager.getFont( hCommandMenuScheme ) );
@@ -339,18 +269,16 @@ TeamFortressViewport::TeamFortressViewport( int x, int y, int wide, int tall )
 
 	App::getInstance()->setScheme( pScheme );
 
-	// VGUI MENUS
 	CreateTeamMenu();
 	CreateClassMenu();
 	CreateSpectatorMenu();
 	CreateScoreBoard();
-	// Init command menus
 	m_iNumMenus          = 0;
 	m_iCurrentTeamNumber = m_iUser1 = m_iUser2 = m_iUser3 = 0;
 
 	m_StandardMenu         = CreateCommandMenu( "commandmenu.txt", 0, CMENU_TOP, false, CMENU_SIZE_X, BUTTON_SIZE_Y, 0 );
-	m_SpectatorOptionsMenu = CreateCommandMenu( "spectatormenu.txt", 1, PANEL_HEIGHT, true, CMENU_SIZE_X, BUTTON_SIZE_Y / 2, 0 );                                // above bottom bar, flat design
-	m_SpectatorCameraMenu  = CreateCommandMenu( "spectcammenu.txt", 1, PANEL_HEIGHT, true, XRES( 200 ), BUTTON_SIZE_Y / 2, ScreenWidth - ( XRES( 200 ) + 15 ) ); // above bottom bar, flat design
+	m_SpectatorOptionsMenu = CreateCommandMenu( "spectatormenu.txt", 1, PANEL_HEIGHT, true, CMENU_SIZE_X, BUTTON_SIZE_Y / 2, 0 );
+	m_SpectatorCameraMenu  = CreateCommandMenu( "spectcammenu.txt", 1, PANEL_HEIGHT, true, XRES( 200 ), BUTTON_SIZE_Y / 2, ScreenWidth - ( XRES( 200 ) + 15 ) );
 
 	m_PlayerMenu = m_iNumMenus;
 	m_iNumMenus++;
@@ -368,12 +296,8 @@ TeamFortressViewport::TeamFortressViewport( int x, int y, int wide, int tall )
 	CreateServerBrowser();
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Called everytime a new level is started. Viewport clears out it's data.
-//-----------------------------------------------------------------------------
 void TeamFortressViewport::Initialize( void )
 {
-	// Force each menu to Initialize
 	if ( m_pTeamMenu )
 	{
 		m_pTeamMenu->Initialize();
@@ -389,21 +313,17 @@ void TeamFortressViewport::Initialize( void )
 	}
 	if ( m_pSpectatorPanel )
 	{
-		// Spectator menu doesn't need initializing
 		m_pSpectatorPanel->setVisible( false );
 	}
 
-	// Make sure all menus are hidden
 	HideVGUIMenu();
 	HideCommandMenu();
 
-	// Clear out some data
 	m_iGotAllMOTD                 = true;
 	m_iRandomPC                   = false;
 	m_flScoreBoardLastUpdated     = 0;
 	m_flSpectatorPanelLastUpdated = 0;
 
-	// reset player info
 	g_iPlayerClass = 0;
 	g_iTeamNumber  = 0;
 
@@ -419,29 +339,13 @@ void TeamFortressViewport::Initialize( void )
 }
 
 class CException;
-//-----------------------------------------------------------------------------
-// Purpose: Read the Command Menu structure from the txt file and create the menu.
-//			Returns Index of menu in m_pCommandMenus
-//-----------------------------------------------------------------------------
 
-//-----------------------------------------------------------------------------
-// Purpose: Creates all the class choices under a spy's disguise menus, and
-//			maps a command to them
-// Output : CCommandMenu
-//-----------------------------------------------------------------------------
 
-//-----------------------------------------------------------------------------
-// Purpose:
-// Input  : *pButtonText -
-//			*pButtonName -
-// Output : CommandButton
-//-----------------------------------------------------------------------------
 
 void TeamFortressViewport::ShowScoreBoard( void )
 {
 	if ( m_pScoreBoard )
 	{
-		// No Scoreboard in single-player
 		if ( gEngfuncs.GetMaxClients() > 1 )
 		{
 			m_pScoreBoard->Open();
@@ -450,9 +354,6 @@ void TeamFortressViewport::ShowScoreBoard( void )
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Returns true if the scoreboard is up
-//-----------------------------------------------------------------------------
 bool TeamFortressViewport::IsScoreBoardVisible( void )
 {
 	if ( m_pScoreBoard )
@@ -461,12 +362,8 @@ bool TeamFortressViewport::IsScoreBoardVisible( void )
 	return false;
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Hide the scoreboard
-//-----------------------------------------------------------------------------
 void TeamFortressViewport::HideScoreBoard( void )
 {
-	// Prevent removal of scoreboard during intermission
 	if ( gHUD.m_iIntermission )
 		return;
 
@@ -480,10 +377,6 @@ void TeamFortressViewport::HideScoreBoard( void )
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Activate's the player special ability
-//			called when the player hits their "special" key
-//-----------------------------------------------------------------------------
 void TeamFortressViewport::InputPlayerSpecial( void )
 {
 	if ( !m_iInitialized )
@@ -502,12 +395,10 @@ void TeamFortressViewport::InputPlayerSpecial( void )
 	else
 #endif
 	{
-		// if it's any other class, just send the command down to the server
 		EngineClientCmd( "_special" );
 	}
 }
 
-// Set the submenu of the Command Menu
 
 void TeamFortressViewport::UpdateSpectatorPanel()
 {
@@ -518,7 +409,7 @@ void TeamFortressViewport::UpdateSpectatorPanel()
 	if ( !m_pSpectatorPanel )
 		return;
 
-	if ( g_iUser1 && gHUD.m_pCvarDraw->value && !gHUD.m_iIntermission ) // don't draw in dev_overview mode
+	if ( g_iUser1 && gHUD.m_pCvarDraw->value && !gHUD.m_iIntermission )
 	{
 		char bottomText[128];
 		char helpString2[128];
@@ -527,13 +418,12 @@ void TeamFortressViewport::UpdateSpectatorPanel()
 		char *pBottomText = NULL;
 		int player        = 0;
 
-		// check if spectator combinations are still valid
 		gHUD.m_Spectator.CheckSettings();
 
 		if ( !m_pSpectatorPanel->isVisible() )
 		{
-			m_pSpectatorPanel->setVisible( true ); // show spectator panel, but
-			m_pSpectatorPanel->ShowMenu( false );  // dsiable all menus/buttons
+			m_pSpectatorPanel->setVisible( true );
+			m_pSpectatorPanel->ShowMenu( false );
 
 			_snprintf( tempString, sizeof( tempString ) - 1, "%c%s", HUD_PRINTCENTER, CHudTextMessage::BufferedLocaliseTextString( "#Spec_Duck" ) );
 			tempString[sizeof( tempString ) - 1] = '\0';
@@ -547,19 +437,16 @@ void TeamFortressViewport::UpdateSpectatorPanel()
 		if ( gEngfuncs.IsSpectateOnly() )
 			strncat( helpString2, " - HLTV", sizeof( helpString2 ) - strlen( helpString2 ) - 1 );
 
-		// check if we're locked onto a target, show the player's name
 		if ( ( g_iUser2 > 0 ) && ( g_iUser2 <= gEngfuncs.GetMaxClients() ) && ( g_iUser1 != OBS_ROAMING ) )
 		{
 			player = g_iUser2;
 		}
 
-		// special case in free map and inset off, don't show names
 		if ( ( g_iUser1 == OBS_MAP_FREE ) && !gHUD.m_Spectator.m_pip->value )
 			name = NULL;
 		else
 			name = g_PlayerInfoList[player].name;
 
-		// create player & health string
 		if ( player && name )
 		{
 			strncpy( bottomText, name, sizeof( bottomText ) );
@@ -571,7 +458,6 @@ void TeamFortressViewport::UpdateSpectatorPanel()
 			pBottomText = CHudTextMessage::BufferedLocaliseTextString( bottomText );
 		}
 
-		// in first person mode colorize player names
 		if ( ( g_iUser1 == OBS_IN_EYE ) && player )
 		{
 			float *color = GetClientColor( player );
@@ -579,17 +465,15 @@ void TeamFortressViewport::UpdateSpectatorPanel()
 			int g        = color[1] * 255;
 			int b        = color[2] * 255;
 
-			// set team color, a bit transparent
 			m_pSpectatorPanel->m_BottomMainLabel->setFgColor( r, g, b, 0 );
 			m_pSpectatorPanel->m_BottomMainButton->setFgColor( r, g, b, 0 );
 		}
 		else
-		{ // restore GUI color
+		{
 			m_pSpectatorPanel->m_BottomMainLabel->setFgColor( 143, 143, 54, 0 );
 			m_pSpectatorPanel->m_BottomMainButton->setFgColor( 143, 143, 54, 0 );
 		}
 
-		// add sting auto if we are in auto directed mode
 		if ( gHUD.m_Spectator.m_autoDirector->value )
 		{
 			char tempString[128];
@@ -601,17 +485,14 @@ void TeamFortressViewport::UpdateSpectatorPanel()
 		m_pSpectatorPanel->m_BottomMainLabel->setText( "%s", pBottomText );
 		m_pSpectatorPanel->m_BottomMainButton->setText( pBottomText );
 
-		// update extra info field
 		char szText[64];
 
 		if ( gEngfuncs.IsSpectateOnly() )
 		{
-			// in HLTV mode show number of spectators
 			_snprintf( szText, 63, "%s: %d", CHudTextMessage::BufferedLocaliseTextString( "#Spectators" ), gHUD.m_Spectator.m_iSpectatorNumber );
 		}
 		else
 		{
-			// otherwise show map name
 			char szMapName[64];
 			COM_FileBase( gEngfuncs.pfnGetLevelName(), szMapName );
 
@@ -622,19 +503,17 @@ void TeamFortressViewport::UpdateSpectatorPanel()
 
 		m_pSpectatorPanel->m_ExtraInfo->setText( szText );
 
-		/*
-		int timer = (int)( gHUD.m_roundTimer.m_flTimeEnd - gHUD.m_flTime );
 
-		if ( timer < 0 )
-		     timer	= 0;
 
-		_snprintf ( szText, 63, "%d:%02d\n", (timer / 60), (timer % 60) );
 
-		szText[63] = 0;
 
-		m_pSpectatorPanel->m_CurrentTime->setText( szText ); */
 
-		// update spectator panel
+
+
+
+
+
+
 		gViewPort->m_pSpectatorPanel->Update();
 	}
 	else
@@ -642,14 +521,13 @@ void TeamFortressViewport::UpdateSpectatorPanel()
 		if ( m_pSpectatorPanel->isVisible() )
 		{
 			m_pSpectatorPanel->setVisible( false );
-			m_pSpectatorPanel->ShowMenu( false ); // dsiable all menus/buttons
+			m_pSpectatorPanel->ShowMenu( false );
 		}
 	}
 
-	m_flSpectatorPanelLastUpdated = gHUD.m_flTime + 1.0; // update every second
+	m_flSpectatorPanelLastUpdated = gHUD.m_flTime + 1.0;
 }
 
-//======================================================================
 void TeamFortressViewport::CreateScoreBoard( void )
 {
 	int xdent = SBOARD_INDENT_X, ydent = SBOARD_INDENT_Y;
@@ -681,7 +559,6 @@ void TeamFortressViewport::UpdateOnPlayerInfo()
 
 void TeamFortressViewport::UpdateCursorState()
 {
-	// Need cursor if any VGUI window is up
 	if ( m_pSpectatorPanel->m_menuVisible || m_pCurrentMenu || m_pTeamMenu->isVisible() || m_pServerBrowser->isVisible() || GetClientVoiceMgr()->IsInSquelchMode() )
 	{
 		g_iVisibleMouse = true;
@@ -690,7 +567,6 @@ void TeamFortressViewport::UpdateCursorState()
 	}
 	else if ( m_pCurrentCommandMenu )
 	{
-		// commandmenu doesn't have cursor if hud_capturemouse is turned off
 		if ( gHUD.m_pCvarStealMouse->value != 0.0f )
 		{
 			g_iVisibleMouse = true;
@@ -699,7 +575,6 @@ void TeamFortressViewport::UpdateCursorState()
 		}
 	}
 
-	// Don't reset mouse in demo playback
 	if ( !gEngfuncs.pDemoAPI->IsPlayingback() )
 	{
 		IN_ResetMouse();
@@ -707,7 +582,6 @@ void TeamFortressViewport::UpdateCursorState()
 
 	if ( g_iVisibleMouse )
 	{
-		// Clear any residual input so our camera doesn't jerk when dismissing the UI
 		IN_ResetRelativeMouseState();
 	}
 
@@ -728,7 +602,7 @@ void TeamFortressViewport::GetAllPlayersInfo( void )
 		gEngfuncs.pfnGetPlayerInfo( i, &g_PlayerInfoList[i] );
 
 		if ( g_PlayerInfoList[i].thisplayer )
-			m_pScoreBoard->m_iPlayerNum = i; // Initialize active local player slot index
+			m_pScoreBoard->m_iPlayerNum = i;
 	}
 }
 
@@ -744,7 +618,6 @@ void TeamFortressViewport::paintBackground()
 		m_pScoreBoard->cursorMoved( x, y, m_pScoreBoard );
 	}
 
-	// See if the command menu is visible and needs recalculating due to some external change
 	if ( g_iTeamNumber != m_iCurrentTeamNumber )
 	{
 		UpdateCommandMenu( m_StandardMenu );
@@ -764,14 +637,12 @@ void TeamFortressViewport::paintBackground()
 		m_iCurrentPlayerClass = g_iPlayerClass;
 	}
 
-	// See if the Spectator Menu needs to be update
 	if ( ( g_iUser1 != m_iUser1 || g_iUser2 != m_iUser2 ) ||
 	     ( m_flSpectatorPanelLastUpdated < gHUD.m_flTime ) )
 	{
 		UpdateSpectatorPanel();
 	}
 
-	// Update the Scoreboard, if it's visible
 	if ( m_pScoreBoard->isVisible() && ( m_flScoreBoardLastUpdated < gHUD.m_flTime ) )
 	{
 		m_pScoreBoard->Update();
@@ -783,8 +654,6 @@ void TeamFortressViewport::paintBackground()
 	VGui_ViewportPaintBackground( extents );
 }
 
-//================================================================
-// Input Handler for Drag N Drop panels
 void CDragNDropHandler::cursorMoved( int x, int y, Panel *panel )
 {
 	if ( m_bDragging )
@@ -820,36 +689,28 @@ void CDragNDropHandler::mouseReleased( MouseCode code, Panel *panel )
 	App::getInstance()->setMouseCapture( null );
 }
 
-//================================================================
-// Number Key Input
 bool TeamFortressViewport::SlotInput( int iSlot )
 {
-	// If there's a menu up, give it the input
 	if ( m_pCurrentMenu )
 		return m_pCurrentMenu->SlotInput( iSlot );
 
 	return FALSE;
 }
 
-// Direct Key Input
 int TeamFortressViewport::KeyInput( int down, int keynum, const char *pszCurrentBinding )
 {
-	// Enter gets out of Spectator Mode by bringing up the Team Menu
 	if ( m_iUser1 && gEngfuncs.Con_IsVisible() == false )
 	{
 		if ( down && ( keynum == K_ENTER || keynum == K_KP_ENTER ) )
 			ShowVGUIMenu( MENU_TEAM );
 	}
 
-	// Open Text Window?
 	if ( m_pCurrentMenu && gEngfuncs.Con_IsVisible() == false )
 	{
 		int iMenuID = m_pCurrentMenu->GetMenuID();
 
-		// Get number keys as Input for Team/Class menus
 		if ( iMenuID == MENU_TEAM || iMenuID == MENU_CLASS )
 		{
-			// Escape gets you out of Team/Class menus if the Cancel button is visible
 			if ( keynum == K_ESCAPE )
 			{
 				if ( ( iMenuID == MENU_TEAM && g_iTeamNumber ) || ( iMenuID == MENU_CLASS && g_iPlayerClass ) )
@@ -869,7 +730,6 @@ int TeamFortressViewport::KeyInput( int down, int keynum, const char *pszCurrent
 			}
 		}
 
-		// Grab enter keys to close TextWindows
 		if ( down && ( keynum == K_ENTER || keynum == K_KP_ENTER || keynum == K_SPACE || keynum == K_ESCAPE ) )
 		{
 			if ( iMenuID == MENU_MAPBRIEFING || iMenuID == MENU_INTRO || iMenuID == MENU_CLASSHELP )
@@ -879,7 +739,6 @@ int TeamFortressViewport::KeyInput( int down, int keynum, const char *pszCurrent
 			}
 		}
 
-		// Grab jump key on Team Menu as autoassign
 		if ( pszCurrentBinding && down && !strcmp( pszCurrentBinding, "+jump" ) )
 		{
 			if ( iMenuID == MENU_TEAM )
@@ -890,22 +749,18 @@ int TeamFortressViewport::KeyInput( int down, int keynum, const char *pszCurrent
 		}
 	}
 
-	// if we're in a command menu, try hit one of it's buttons
 	if ( down && m_pCurrentCommandMenu )
 	{
-		// Escape hides the command menu
 		if ( keynum == K_ESCAPE )
 		{
 			HideCommandMenu();
 			return 0;
 		}
 
-		// only trap the number keys
 		if ( keynum >= '0' && keynum <= '9' )
 		{
 			if ( m_pCurrentCommandMenu->KeyInput( keynum ) )
 			{
-				// a final command has been issued, so close the command menu
 				HideCommandMenu();
 			}
 
@@ -916,5 +771,3 @@ int TeamFortressViewport::KeyInput( int down, int keynum, const char *pszCurrent
 	return 1;
 }
 
-//================================================================
-// Message Handlers

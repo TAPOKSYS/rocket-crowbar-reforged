@@ -24,7 +24,6 @@
 #define FANPITCHMIN 30
 #define FANPITCHMAX 100
 
-// Spawn flags for func_rotating
 #define SF_BRUSH_ROTATE_START_ON 1
 #define SF_BRUSH_ROTATE_BACKWARDS 2
 #define SF_BRUSH_ROTATE_Z_AXIS 4
@@ -66,7 +65,6 @@ class CFuncRotating : public CBaseEntity
 	int m_sounds;
 };
 
-// Spawn flags for func_pendulum
 #define SF_PENDULUM_START_ON 1
 #define SF_PENDULUM_SWING 2
 #define SF_PENDULUM_PASSABLE 32
@@ -82,7 +80,7 @@ class CPendulum : public CBaseEntity
 	void EXPORT PendulumUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
 	void EXPORT Stop( void );
 	void Touch( CBaseEntity *pOther );
-	void EXPORT RopeTouch( CBaseEntity *pOther ); // this touch func makes the pendulum a rope
+	void EXPORT RopeTouch( CBaseEntity *pOther );
 	virtual int ObjectCaps( void ) { return CBaseEntity::ObjectCaps() & ~FCAP_ACROSS_TRANSITION; }
 	virtual int Save( CSave &save );
 	virtual int Restore( CRestore &restore );
@@ -90,8 +88,8 @@ class CPendulum : public CBaseEntity
 
 	static TYPEDESCRIPTION m_SaveData[];
 
-	float m_accel;    // Acceleration
-	float m_distance; //
+	float m_accel;
+	float m_distance;
 	float m_time;
 	float m_damp;
 	float m_maxSpeed;
@@ -100,4 +98,4 @@ class CPendulum : public CBaseEntity
 	vec3_t m_start;
 };
 
-#endif // ROTATING_H
+#endif

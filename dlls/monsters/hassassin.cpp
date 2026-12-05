@@ -14,9 +14,6 @@
  ****/
 #if !defined( OEM_BUILD ) && !defined( HLDEMO_BUILD )
 
-//=========================================================
-// hassassin - Human assassin, fast and stealthy
-//=========================================================
 
 #include "core/extdll.h"
 #include "core/util.h"
@@ -52,24 +49,14 @@ TYPEDESCRIPTION CHAssassin::m_SaveData[] =
 
 IMPLEMENT_SAVERESTORE( CHAssassin, CBaseMonster );
 
-//=========================================================
-// DieSound
-//=========================================================
 void CHAssassin ::DeathSound( void )
 {
 }
 
-//=========================================================
-// IdleSound
-//=========================================================
 void CHAssassin ::IdleSound( void )
 {
 }
 
-//=========================================================
-// ISoundMask - returns a bit mask indicating which types
-// of sounds this monster regards.
-//=========================================================
 int CHAssassin ::ISoundMask( void )
 {
 	return bits_SOUND_WORLD |
@@ -78,19 +65,11 @@ int CHAssassin ::ISoundMask( void )
 	       bits_SOUND_PLAYER;
 }
 
-//=========================================================
-// Classify - indicates this monster's place in the
-// relationship table.
-//=========================================================
 int CHAssassin ::Classify( void )
 {
 	return CLASS_HUMAN_MILITARY;
 }
 
-//=========================================================
-// SetYawSpeed - allows each sequence to have a different
-// turn rate associated with it.
-//=========================================================
 void CHAssassin ::SetYawSpeed( void )
 {
 	int ys;
@@ -109,9 +88,6 @@ void CHAssassin ::SetYawSpeed( void )
 	pev->yaw_speed = ys;
 }
 
-//=========================================================
-// Shoot
-//=========================================================
 void CHAssassin ::Shoot( void )
 {
 	if ( m_hEnemy == NULL )
@@ -138,7 +114,7 @@ void CHAssassin ::Shoot( void )
 
 	Vector vecShellVelocity = gpGlobals->v_right * RANDOM_FLOAT( 40, 90 ) + gpGlobals->v_up * RANDOM_FLOAT( 75, 200 ) + gpGlobals->v_forward * RANDOM_FLOAT( -40, 40 );
 	EjectBrass( pev->origin + gpGlobals->v_up * 32 + gpGlobals->v_forward * 12, vecShellVelocity, pev->angles.y, m_iShell, TE_BOUNCE_SHELL );
-	FireBullets( 1, vecShootOrigin, vecShootDir, Vector( m_flDiviation, m_flDiviation, m_flDiviation ), 2048, BULLET_MONSTER_9MM ); // shoot +-8 degrees
+	FireBullets( 1, vecShootOrigin, vecShootDir, Vector( m_flDiviation, m_flDiviation, m_flDiviation ), 2048, BULLET_MONSTER_9MM );
 
 	switch ( RANDOM_LONG( 0, 1 ) )
 	{
@@ -158,12 +134,6 @@ void CHAssassin ::Shoot( void )
 	m_cAmmoLoaded--;
 }
 
-//=========================================================
-// HandleAnimEvent - catches the monster-specific messages
-// that occur when tagged animation frames are played.
-//
-// Returns number of events handled, 0 if none.
-//=========================================================
 void CHAssassin ::HandleAnimEvent( MonsterEvent_t *pEvent )
 {
 	switch ( pEvent->event )
@@ -176,14 +146,12 @@ void CHAssassin ::HandleAnimEvent( MonsterEvent_t *pEvent )
 		UTIL_MakeVectors( pev->angles );
 		CGrenade::ShootTimed( pev, pev->origin + gpGlobals->v_forward * 34 + Vector( 0, 0, 32 ), m_vecTossVelocity, 2.0 );
 
-		m_flNextGrenadeCheck = gpGlobals->time + 6; // wait six seconds before even looking again to see if a grenade can be thrown.
+		m_flNextGrenadeCheck = gpGlobals->time + 6;
 		m_fThrowGrenade      = FALSE;
-		// !!!LATER - when in a group, only try to throw grenade if ordered.
 	}
 	break;
 	case ASSASSIN_AE_JUMP:
 	{
-		// ALERT( at_console, "jumping");
 		UTIL_MakeAimVectors( pev->angles );
 		pev->movetype = MOVETYPE_TOSS;
 		pev->flags &= ~FL_ONGROUND;
@@ -197,9 +165,6 @@ void CHAssassin ::HandleAnimEvent( MonsterEvent_t *pEvent )
 	}
 }
 
-//=========================================================
-// Spawn
-//=========================================================
 void CHAssassin ::Spawn()
 {
 	Precache();
@@ -212,7 +177,7 @@ void CHAssassin ::Spawn()
 	m_bloodColor    = BLOOD_COLOR_RED;
 	pev->effects    = 0;
 	pev->health     = gSkillData.hassassinHealth;
-	m_flFieldOfView = VIEW_FIELD_WIDE; // indicates the width of this monster's forward view cone ( as a dotproduct result )
+	m_flFieldOfView = VIEW_FIELD_WIDE;
 	m_MonsterState  = MONSTERSTATE_NONE;
 	m_afCapability  = bits_CAP_MELEE_ATTACK1 | bits_CAP_DOORS_GROUP;
 	pev->friction   = 1;
@@ -226,9 +191,6 @@ void CHAssassin ::Spawn()
 	MonsterInit();
 }
 
-//=========================================================
-// Precache - precaches all resources this monster needs
-//=========================================================
 void CHAssassin ::Precache()
 {
 	PRECACHE_MODEL( "models/hassassin.mdl" );
@@ -238,22 +200,15 @@ void CHAssassin ::Precache()
 
 	PRECACHE_SOUND( "debris/beamstart1.wav" );
 
-	m_iShell = PRECACHE_MODEL( "models/shell.mdl" ); // brass shell
+	m_iShell = PRECACHE_MODEL( "models/shell.mdl" );
 }
 
-//=========================================================
-// AI Schedules Specific to this monster
-//=========================================================
 
-//=========================================================
-// Fail Schedule
-//=========================================================
 Task_t tlAssassinFail[] =
     {
         { TASK_STOP_MOVING, 0 },
         { TASK_SET_ACTIVITY, (float)ACT_IDLE },
         { TASK_WAIT_FACE_ENEMY, (float)2 },
-        // { TASK_WAIT_PVS,			(float)0		},
         { TASK_SET_SCHEDULE, (float)SCHED_CHASE_ENEMY },
 };
 
@@ -274,9 +229,6 @@ Schedule_t slAssassinFail[] =
           "AssassinFail" },
 };
 
-//=========================================================
-// Enemy exposed Agrunt's cover
-//=========================================================
 Task_t tlAssassinExposed[] =
     {
         { TASK_STOP_MOVING, (float)0 },
@@ -296,10 +248,6 @@ Schedule_t slAssassinExposed[] =
         },
 };
 
-//=========================================================
-// Take cover from enemy! Tries lateral cover before node
-// cover!
-//=========================================================
 Task_t tlAssassinTakeCoverFromEnemy[] =
     {
         { TASK_STOP_MOVING, (float)0 },
@@ -324,10 +272,6 @@ Schedule_t slAssassinTakeCoverFromEnemy[] =
           "AssassinTakeCoverFromEnemy" },
 };
 
-//=========================================================
-// Take cover from enemy! Tries lateral cover before node
-// cover!
-//=========================================================
 Task_t tlAssassinTakeCoverFromEnemy2[] =
     {
         { TASK_STOP_MOVING, (float)0 },
@@ -354,9 +298,6 @@ Schedule_t slAssassinTakeCoverFromEnemy2[] =
           "AssassinTakeCoverFromEnemy2" },
 };
 
-//=========================================================
-// hide from the loudest sound source
-//=========================================================
 Task_t tlAssassinTakeCoverFromBestSound[] =
     {
         { TASK_SET_FAIL_SCHEDULE, (float)SCHED_MELEE_ATTACK1 },
@@ -377,9 +318,6 @@ Schedule_t slAssassinTakeCoverFromBestSound[] =
           "AssassinTakeCoverFromBestSound" },
 };
 
-//=========================================================
-// AlertIdle Schedules
-//=========================================================
 Task_t tlAssassinHide[] =
     {
         { TASK_STOP_MOVING, 0 },
@@ -404,9 +342,6 @@ Schedule_t slAssassinHide[] =
           "AssassinHide" },
 };
 
-//=========================================================
-// HUNT Schedules
-//=========================================================
 Task_t tlAssassinHunt[] =
     {
         { TASK_GET_PATH_TO_ENEMY, (float)0 },
@@ -419,7 +354,6 @@ Schedule_t slAssassinHunt[] =
         { tlAssassinHunt,
           ARRAYSIZE( tlAssassinHunt ),
           bits_COND_NEW_ENEMY |
-              // bits_COND_SEE_ENEMY			|
               bits_COND_CAN_RANGE_ATTACK1 |
               bits_COND_HEAR_SOUND,
 
@@ -427,9 +361,6 @@ Schedule_t slAssassinHunt[] =
           "AssassinHunt" },
 };
 
-//=========================================================
-// Jumping Schedules
-//=========================================================
 Task_t tlAssassinJump[] =
     {
         { TASK_STOP_MOVING, (float)0 },
@@ -446,13 +377,9 @@ Schedule_t slAssassinJump[] =
           "AssassinJump" },
 };
 
-//=========================================================
-// repel
-//=========================================================
 Task_t tlAssassinJumpAttack[] =
     {
         { TASK_SET_FAIL_SCHEDULE, (float)SCHED_ASSASSIN_JUMP_LAND },
-        // { TASK_SET_ACTIVITY,		(float)ACT_FLY	},
         { TASK_ASSASSIN_FALL_TO_GROUND, (float)0 },
 };
 
@@ -465,13 +392,9 @@ Schedule_t slAssassinJumpAttack[] =
           "AssassinJumpAttack" },
 };
 
-//=========================================================
-// repel
-//=========================================================
 Task_t tlAssassinJumpLand[] =
     {
         { TASK_SET_FAIL_SCHEDULE, (float)SCHED_ASSASSIN_EXPOSED },
-        // { TASK_SET_FAIL_SCHEDULE,		(float)SCHED_MELEE_ATTACK1	},
         { TASK_SET_ACTIVITY, (float)ACT_IDLE },
         { TASK_REMEMBER, (float)bits_MEMORY_BADJUMP },
         { TASK_FIND_NODE_COVER_FROM_ENEMY, (float)0 },
@@ -507,9 +430,6 @@ DEFINE_CUSTOM_SCHEDULES( CHAssassin ){
 
 IMPLEMENT_CUSTOM_SCHEDULES( CHAssassin, CBaseMonster );
 
-//=========================================================
-// CheckMeleeAttack1 - jump like crazy if the enemy gets too close.
-//=========================================================
 BOOL CHAssassin ::CheckMeleeAttack1( float flDot, float flDist )
 {
 	if ( m_flNextJump < gpGlobals->time && ( flDist <= 128 || HasMemory( bits_MEMORY_BADJUMP ) ) && m_hEnemy != NULL )
@@ -536,19 +456,14 @@ BOOL CHAssassin ::CheckMeleeAttack1( float flDot, float flDist )
 	return FALSE;
 }
 
-//=========================================================
-// CheckRangeAttack1  - drop a cap in their ass
-//
-//=========================================================
 BOOL CHAssassin ::CheckRangeAttack1( float flDot, float flDist )
 {
-	if ( !HasConditions( bits_COND_ENEMY_OCCLUDED ) && flDist > 64 && flDist <= 2048 /* && flDot >= 0.5 */ /* && NoFriendlyFire() */ )
+	if ( !HasConditions( bits_COND_ENEMY_OCCLUDED ) && flDist > 64 && flDist <= 2048   )
 	{
 		TraceResult tr;
 
 		Vector vecSrc = GetGunPosition();
 
-		// verify that a bullet fired from the gun will hit the enemy before the world.
 		UTIL_TraceLine( vecSrc, m_hEnemy->BodyTarget( vecSrc ), dont_ignore_monsters, ENT( pev ), &tr );
 
 		if ( tr.flFraction == 1 || tr.pHit == m_hEnemy->edict() )
@@ -559,31 +474,25 @@ BOOL CHAssassin ::CheckRangeAttack1( float flDot, float flDist )
 	return FALSE;
 }
 
-//=========================================================
-// CheckRangeAttack2 - toss grenade is enemy gets in the way and is too close.
-//=========================================================
 BOOL CHAssassin ::CheckRangeAttack2( float flDot, float flDist )
 {
 	m_fThrowGrenade = FALSE;
 	if ( !FBitSet( m_hEnemy->pev->flags, FL_ONGROUND ) )
 	{
-		// don't throw grenades at anything that isn't on the ground!
 		return FALSE;
 	}
 
-	// don't get grenade happy unless the player starts to piss you off
 	if ( m_iFrustration <= 2 )
 		return FALSE;
 
-	if ( m_flNextGrenadeCheck < gpGlobals->time && !HasConditions( bits_COND_ENEMY_OCCLUDED ) && flDist <= 512 /* && flDot >= 0.5 */ /* && NoFriendlyFire() */ )
+	if ( m_flNextGrenadeCheck < gpGlobals->time && !HasConditions( bits_COND_ENEMY_OCCLUDED ) && flDist <= 512   )
 	{
-		Vector vecToss = VecCheckThrow( pev, GetGunPosition(), m_hEnemy->Center(), flDist, 0.5 ); // use dist as speed to get there in 1 second
+		Vector vecToss = VecCheckThrow( pev, GetGunPosition(), m_hEnemy->Center(), flDist, 0.5 );
 
 		if ( vecToss != g_vecZero )
 		{
 			m_vecTossVelocity = vecToss;
 
-			// throw a hand grenade
 			m_fThrowGrenade = TRUE;
 
 			return TRUE;
@@ -593,15 +502,10 @@ BOOL CHAssassin ::CheckRangeAttack2( float flDot, float flDist )
 	return FALSE;
 }
 
-//=========================================================
-// RunAI
-//=========================================================
 void CHAssassin ::RunAI( void )
 {
 	CBaseMonster ::RunAI();
 
-	// always visible if moving
-	// always visible is not on hard
 	if ( g_iSkillLevel != SKILL_HARD || m_hEnemy == NULL || pev->deadflag != DEAD_NO || m_Activity == ACT_RUN || m_Activity == ACT_WALK || !( pev->flags & FL_ONGROUND ) )
 		m_iTargetRanderamt = 255;
 	else
@@ -649,9 +553,6 @@ void CHAssassin ::RunAI( void )
 	}
 }
 
-//=========================================================
-// StartTask
-//=========================================================
 void CHAssassin ::StartTask( Task_t *pTask )
 {
 	switch ( pTask->iTask )
@@ -674,9 +575,6 @@ void CHAssassin ::StartTask( Task_t *pTask )
 	}
 }
 
-//=========================================================
-// RunTask
-//=========================================================
 void CHAssassin ::RunTask( Task_t *pTask )
 {
 	switch ( pTask->iTask )
@@ -707,7 +605,6 @@ void CHAssassin ::RunTask( Task_t *pTask )
 		}
 		if ( pev->flags & FL_ONGROUND )
 		{
-			// ALERT( at_console, "on ground\n");
 			TaskComplete();
 		}
 		break;
@@ -717,12 +614,6 @@ void CHAssassin ::RunTask( Task_t *pTask )
 	}
 }
 
-//=========================================================
-// GetSchedule - Decides which type of schedule best suits
-// the monster's current state and conditions. Then calls
-// monster's member function to get a pointer to a schedule
-// of the proper type.
-//=========================================================
 Schedule_t *CHAssassin ::GetSchedule( void )
 {
 	switch ( m_MonsterState )
@@ -750,27 +641,20 @@ Schedule_t *CHAssassin ::GetSchedule( void )
 
 	case MONSTERSTATE_COMBAT:
 	{
-		// dead enemy
 		if ( HasConditions( bits_COND_ENEMY_DEAD ) )
 		{
-			// call base class, all code to handle dead enemies is centralized there.
 			return CBaseMonster ::GetSchedule();
 		}
 
-		// flying?
 		if ( pev->movetype == MOVETYPE_TOSS )
 		{
 			if ( pev->flags & FL_ONGROUND )
 			{
-				// ALERT( at_console, "landed\n");
-				// just landed
 				pev->movetype = MOVETYPE_STEP;
 				return GetScheduleOfType( SCHED_ASSASSIN_JUMP_LAND );
 			}
 			else
 			{
-				// ALERT( at_console, "jump\n");
-				// jump or jump/shoot
 				if ( m_MonsterState == MONSTERSTATE_COMBAT )
 					return GetScheduleOfType( SCHED_ASSASSIN_JUMP );
 				else
@@ -799,50 +683,38 @@ Schedule_t *CHAssassin ::GetSchedule( void )
 			m_iFrustration++;
 		}
 
-		// jump player!
 		if ( HasConditions( bits_COND_CAN_MELEE_ATTACK1 ) )
 		{
-			// ALERT( at_console, "melee attack 1\n");
 			return GetScheduleOfType( SCHED_MELEE_ATTACK1 );
 		}
 
-		// throw grenade
 		if ( HasConditions( bits_COND_CAN_RANGE_ATTACK2 ) )
 		{
-			// ALERT( at_console, "range attack 2\n");
 			return GetScheduleOfType( SCHED_RANGE_ATTACK2 );
 		}
 
-		// spotted
 		if ( HasConditions( bits_COND_SEE_ENEMY ) && HasConditions( bits_COND_ENEMY_FACING_ME ) )
 		{
-			// ALERT( at_console, "exposed\n");
 			m_iFrustration++;
 			return GetScheduleOfType( SCHED_ASSASSIN_EXPOSED );
 		}
 
-		// can attack
 		if ( HasConditions( bits_COND_CAN_RANGE_ATTACK1 ) )
 		{
-			// ALERT( at_console, "range attack 1\n");
 			m_iFrustration = 0;
 			return GetScheduleOfType( SCHED_RANGE_ATTACK1 );
 		}
 
 		if ( HasConditions( bits_COND_SEE_ENEMY ) )
 		{
-			// ALERT( at_console, "face\n");
 			return GetScheduleOfType( SCHED_COMBAT_FACE );
 		}
 
-		// new enemy
 		if ( HasConditions( bits_COND_NEW_ENEMY ) )
 		{
-			// ALERT( at_console, "take cover\n");
 			return GetScheduleOfType( SCHED_TAKE_COVER_FROM_ENEMY );
 		}
 
-		// ALERT( at_console, "stand\n");
 		return GetScheduleOfType( SCHED_ALERT_STAND );
 	}
 	break;
@@ -851,11 +723,8 @@ Schedule_t *CHAssassin ::GetSchedule( void )
 	return CBaseMonster ::GetSchedule();
 }
 
-//=========================================================
-//=========================================================
 Schedule_t *CHAssassin ::GetScheduleOfType( int Type )
 {
-	// ALERT( at_console, "%d\n", m_iFrustration );
 	switch ( Type )
 	{
 	case SCHED_TAKE_COVER_FROM_ENEMY:
@@ -882,7 +751,6 @@ Schedule_t *CHAssassin ::GetScheduleOfType( int Type )
 		{
 			if ( m_flNextJump > gpGlobals->time )
 			{
-				// can't jump yet, go ahead and fail
 				return slAssassinFail;
 			}
 			else

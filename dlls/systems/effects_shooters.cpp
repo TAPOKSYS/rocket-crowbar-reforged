@@ -114,7 +114,7 @@ CGib *CGibShooter::CreateGib( void )
 		ALERT( at_aiconsole, "GibShooter Body is <= 1!\n" );
 	}
 
-	pGib->pev->body = RANDOM_LONG( 1, pev->body - 1 ); // avoid throwing random amounts of the 0th gib. (skull).
+	pGib->pev->body = RANDOM_LONG( 1, pev->body - 1 );
 
 	return pGib;
 }
@@ -144,7 +144,7 @@ void CGibShooter::ShootThink( void )
 
 		float thinkTime = pGib->pev->nextthink - gpGlobals->time;
 
-		pGib->m_lifeTime = ( m_flGibLife * RANDOM_FLOAT( 0.95, 1.05 ) ); // +/- 5%
+		pGib->m_lifeTime = ( m_flGibLife * RANDOM_FLOAT( 0.95, 1.05 ) );
 		if ( pGib->m_lifeTime < thinkTime )
 		{
 			pGib->pev->nextthink = gpGlobals->time + pGib->m_lifeTime;

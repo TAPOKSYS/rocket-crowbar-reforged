@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_LOWEREDBORDER_H
 #define VGUI_LOWEREDBORDER_H
@@ -25,6 +20,6 @@ class VGUIAPI LoweredBorder : public Border
 	virtual void paint( Panel *panel );
 };
 
-} // namespace vgui
+}
 
 #endif

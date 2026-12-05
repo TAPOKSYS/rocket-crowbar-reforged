@@ -1,5 +1,3 @@
-// This is an open source non-commercial project. Dear PVS-Studio, please check it.
-// PVS-Studio Static Code Analyzer for C, C++, C#, and Java: http://www.viva64.com
 /*
  *    This file is part of RCBot.
  *
@@ -51,24 +49,17 @@
 extern CBotGlobals gBotGlobals;
 extern WAYPOINTS waypoints;
 
-/*
-  Setup Menus
 
-  Makes the menus
 
-  If you want to make a new menu, make a new menu type in the bot_menu.h file
 
-*/
-// this should be a CBotGlobals method 8)
+
+
+
+
 void SetupMenus()
 {
-	// menu type = BOT_MENU_WAYPOINT_MAIN
-	// give this menu the title "waypoint menu"
 	gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_MAIN] = CBotMenu("Waypoint Menu");
 
-	// Add a menu item to ANOTHER menu so that it opens a new menu
-	// noticed the ampersand '&' and another menu giving the address of the menu
-	// that it wants to spawn when activated
 	gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_MAIN].AddMenuItem(1, "Team Specific Flags", &gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_TEAM_SPEC]);
 	gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_MAIN].AddMenuItem(2, "Give Other Flags", &gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_GIVE_FLAGS]);
 	gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_MAIN].AddMenuItem(3, "Edit Paths", &gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_EDIT_PATHS]);
@@ -85,8 +76,6 @@ void SetupMenus()
 	if (gBotGlobals.IsNS())
 	{
 		gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_TEAM_SPEC] = CBotMenu("Team Specific");
-		// Add a menu item to which calls a FUNCTION so that it calls the function when activated
-		// notice the name of the function you want to call is written here
 		gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_TEAM_SPEC].AddMenuItem(1, "Marines", BotMenu_Func_Team_Waypoint);
 		gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_TEAM_SPEC].AddMenuItem(2, "Aliens", BotMenu_Func_Team_Waypoint);
 	}
@@ -113,8 +102,6 @@ void SetupMenus()
 
 	if (gBotGlobals.IsMod(MOD_TS))
 		gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_GIVE_FLAGS2].AddMenuItem(2, "Stunt", BotMenu_Func_Wall_Stick_Waypoint);
-	//else if (gBotGlobals.IsMod(MOD_SVENCOOP) || gBotGlobals.IsMod(MOD_TFC))
-	//	gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_GIVE_FLAGS2].AddMenuItem(2, "Pain/Death", BotMenu_Func_Wall_Stick_Waypoint);
 	else
 		gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_GIVE_FLAGS2].AddMenuItem(2, "Wall-Stick", BotMenu_Func_Wall_Stick_Waypoint);
 	gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_GIVE_FLAGS2].AddMenuItem(3, "Fly/Grapple", BotMenu_Func_Fly_Waypoint);
@@ -135,8 +122,6 @@ void SetupMenus()
 		gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_GIVE_FLAGS4].AddMenuItem(1, "Capture Point", BotMenu_Func_EndLevel_Waypoint);
 	else if (gBotGlobals.IsMod(MOD_HL_RALLY))
 		gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_GIVE_FLAGS4].AddMenuItem(1, "End of Race/New Lap", BotMenu_Func_EndLevel_Waypoint);
-	//else if (gBotGlobals.IsMod(MOD_TFC))
-	//	gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_GIVE_FLAGS4].AddMenuItem(1, "Detpack (Also add \"Opens Later\" point at other side)", BotMenu_Func_EndLevel_Waypoint);
 	else
 		gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_GIVE_FLAGS4].AddMenuItem(1, "End Of Level/Objective", BotMenu_Func_EndLevel_Waypoint);
 
@@ -154,12 +139,11 @@ void SetupMenus()
 
 	gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_GIVE_FLAGS6] = CBotMenu("More Waypoint Flags...");
 
-	/*if (gBotGlobals.IsMod(MOD_TFC))
-	{
-		gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_GIVE_FLAGS6].AddMenuItem(1, "Sniper Point", Bot_Menu_GrenThrow_Waypoint);
-		gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_GIVE_FLAGS6].AddMenuItem(2, "Sentry Point", BotMenu_Func_Pushable_Waypoint);
-		gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_GIVE_FLAGS6].AddMenuItem(3, "Flag Point", BotMenu_Func_Sci_Waypoint);
-	}*/
+
+
+
+
+
 	if (gBotGlobals.IsMod(MOD_SI))
 	{
 		gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_GIVE_FLAGS6].AddMenuItem(1, "Scientist Spawn", BotMenu_Func_Sci_Waypoint);
@@ -180,8 +164,6 @@ void SetupMenus()
 	{
 		if (gBotGlobals.IsMod(MOD_HL_RALLY))
 			gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_GIVE_FLAGS6].AddMenuItem(1, "Start of Race", Bot_Menu_Important_Waypoint);
-		//else if (gBotGlobals.IsMod(MOD_SVENCOOP))
-		//	gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_GIVE_FLAGS6].AddMenuItem(1, "Throw Grenade", Bot_Menu_GrenThrow_Waypoint);
 		else
 			gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_GIVE_FLAGS6].AddMenuItem(1, "Important Waypoint", Bot_Menu_Important_Waypoint);
 
@@ -194,9 +176,6 @@ void SetupMenus()
 
 	gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_GIVE_FLAGS7] = CBotMenu("More Waypoint Flags...");
 
-	//if (gBotGlobals.IsMod(MOD_TFC))
-	//	gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_GIVE_FLAGS7].AddMenuItem(1, "Capture Point", BotMenu_Func_Barney_Waypoint);
-	//else
 	if (gBotGlobals.IsMod(MOD_SI))
 		gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_GIVE_FLAGS7].AddMenuItem(1, "GMan (Human Resources)", BotMenu_Func_Barney_Waypoint);
 	else
@@ -204,11 +183,6 @@ void SetupMenus()
 
 	gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_GIVE_FLAGS7].AddMenuItem(2, "Check for lift", BotMenu_CheckForLift_Waypoint);
 
-	//if ( gBotGlobals.IsMod(MOD_TFC) )
-	//	gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_GIVE_FLAGS7].AddMenuItem(3,"Defend Zone",BotMenu_Func_Defend_Waypoint);
-	/*else*/
-	//if (gBotGlobals.IsMod(MOD_COUNTERSTRIKE))
-	//	gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_GIVE_FLAGS7].AddMenuItem(3, "VIP Rescue Zone", BotMenu_Func_Defend_Waypoint);
 	if (gBotGlobals.IsMod(MOD_NS))
 		gBotGlobals.m_Menus[BOT_MENU_WAYPOINT_GIVE_FLAGS7].AddMenuItem(3, "Marine Building", BotMenu_Func_Defend_Waypoint);
 	else
@@ -286,16 +260,14 @@ void SetupMenus()
 	gBotGlobals.m_Menus[BOT_MENU_SQUAD_SPREAD].AddExitMenuItem(5);
 }
 
-/*
 
-  MENU CODE
 
-*/
 
-/*CBotMenu :: ~CBotMenu()
-{
-	//DestroyMenu ();
-}*/
+
+
+
+
+
 
 CBotMenu::~CBotMenu() = default;
 
@@ -325,13 +297,10 @@ void CBotMenu::InitMenu()
 {
 	std::memset(m_Menus, 0, sizeof(CBotMenuItem*) * 10);
 	m_szCaption = nullptr;
-	//m_iExitItem = -1;
 }
 
 CBotMenuItem :: ~CBotMenuItem()
 {
-	//if ( m_pNextMenu )
-	//	delete m_pNextMenu;
 
 	Init();
 }
@@ -392,7 +361,6 @@ void CBotMenuItem::Activate(CClient* pClient) const
 	}
 	else if (m_pMenuFunction)
 	{
-		// bug fix : Nullify current menu
 		pClient->m_pMenu = nullptr;
 		(*m_pMenuFunction)(pClient);
 	}
@@ -440,13 +408,12 @@ void CBotMenu::Render(CClient* pClient)
 	UTIL_ShowMenu(pClient->GetPlayer(), iSlots, -1, false, szMenuText);
 }
 
-/*
 
-  MENU FUNCTIONS
 
-  functions that are mainly called through menus
 
-*/
+
+
+
 
 void BotMenu_Func_Jump_Waypoint(CClient* pClient)
 {
@@ -600,17 +567,14 @@ void BotMenu_Func_Squad_Form(CClient* pClient)
 	switch (pClient->m_iLastMenuItemSelected)
 	{
 	case 1:
-		// wedge
 		pSquad->ChangeFormation(SQUAD_FORM_WEDGE);
 		ClientPrint(pEntity, HUD_PRINTTALK, "Squad formation is now WEDGE\n");
 		break;
 	case 2:
-		//line
 		pSquad->ChangeFormation(SQUAD_FORM_LINE);
 		ClientPrint(pEntity, HUD_PRINTTALK, "Squad formation is now LINE\n");
 		break;
 	case 3:
-		//column
 		pSquad->ChangeFormation(SQUAD_FORM_COLUMN);
 		ClientPrint(pEntity, HUD_PRINTTALK, "Squad formation is now COLUMN\n");
 		break;
@@ -632,17 +596,14 @@ void BotMenu_Func_Squad_Form2(CClient* pClient)
 	switch (pClient->m_iLastMenuItemSelected)
 	{
 	case 1:
-		//echelon
 		pSquad->ChangeFormation(SQUAD_FORM_ECH_LEFT);
 		ClientPrint(pEntity, HUD_PRINTTALK, "Squad formation is now ECHELON LEFT\n");
 		break;
 	case 2:
-		//line
 		pSquad->ChangeFormation(SQUAD_FORM_ECH_RIGHT);
 		ClientPrint(pEntity, HUD_PRINTTALK, "Squad formation is now ECHELON RIGHT\n");
 		break;
 	case 3:
-		//column
 		pSquad->ChangeFormation(SQUAD_FORM_VEE);
 		ClientPrint(pEntity, HUD_PRINTTALK, "Squad formation is now VEE\n");
 		break;
@@ -663,17 +624,16 @@ void BotMenu_Func_Team_Waypoint(CClient* pClient)
 	if (waypoints[iWpt].flags & W_FL_TEAM_SPECIFIC)
 	{
 		waypoints[iWpt].flags &= ~W_FL_TEAM;
-		waypoints[iWpt].flags &= ~W_FL_TEAM_SPECIFIC; // off
+		waypoints[iWpt].flags &= ~W_FL_TEAM_SPECIFIC;
 	}
 	else
 	{
 		int team = pClient->m_iLastMenuItemSelected;
 
-		team--;  // make 0 to 3
+		team--;
 
-		// this is kind of a kludge (team bits MUST be LSB!!!)
 		waypoints[iWpt].flags |= team;
-		waypoints[iWpt].flags |= W_FL_TEAM_SPECIFIC; // on
+		waypoints[iWpt].flags |= W_FL_TEAM_SPECIFIC;
 	}
 }
 
@@ -927,16 +887,16 @@ void BotMenu_Func_SquadMode1(CClient* pClient)
 
 	switch (pClient->m_iLastMenuItemSelected)
 	{
-	case 1:// open / hold fire
+	case 1:
 		pSquad->ToggleFireMode();
 		break;
-	case 2: // keep low / stand up
+	case 2:
 		if (pSquad->IsCrouchMode())
 			pSquad->SetCombatType(COMBAT_COMBAT);
 		else
 			pSquad->SetCombatType(COMBAT_CROUCH);
 		break;
-	case 3: // stealth / normal
+	case 3:
 		if (pSquad->IsStealthMode())
 			pSquad->SetCombatType(COMBAT_COMBAT);
 		else
@@ -990,12 +950,12 @@ void BotMenu_Func_Squad_RemoveAllBotSquads(CClient* pClient)
 	int iCount = 0;
 
 	if (pClient == nullptr)
-		return; // cant get player
+		return;
 
 	edict_t* pEntity = pClient->GetPlayer();
 
 	if (!pEntity)
-		return; // cant get player
+		return;
 
 	for (CBot& m_Bot : gBotGlobals.m_Bots)
 	{
@@ -1003,8 +963,6 @@ void BotMenu_Func_Squad_RemoveAllBotSquads(CClient* pClient)
 
 		if (!pBot->IsUsed())
 			continue;
-		// only remove bot squads on same team to avoid
-		// players removing squads from other teams
 		if (UTIL_GetTeam(pEntity) == pBot->GetTeam())
 		{
 			if (pBot->RemoveMySquad())
@@ -1023,7 +981,6 @@ void BotMenu_Func_DeleteWaypoints(CClient* pClient)
 
 void BotMenu_Func_KickBotFromTeam(CClient* pClient)
 {
-	// list of possible bots to kick
 	dataUnconstArray<CBot*> theBots;
 	CBot* pBot;
 
@@ -1042,18 +999,15 @@ void BotMenu_Func_KickBotFromTeam(CClient* pClient)
 				switch (pClient->m_iLastMenuItemSelected)
 				{
 				case 1:
-					// marines
 					if (iBotTeam == TEAM_MARINE)
 						theBots.Add(pBot);
 					break;
 				case 2:
 					if (iBotTeam == TEAM_ALIEN)
 						theBots.Add(pBot);
-					// aliens
 					break;
 				case 3:
 					theBots.Add(pBot);
-					// any team
 					break;
 				}
 			}
@@ -1074,7 +1028,6 @@ void BotMenu_Func_KickBotFromTeam(CClient* pClient)
 		theBots.Clear();
 	}
 
-	//return;
 }
 
 void BotMenu_Func_Pushable_Waypoint(CClient* pClient)
@@ -1119,20 +1072,19 @@ void BotMenu_CheckForLift_Waypoint(CClient* pClient)
 	else
 		waypoints[iWpt].flags |= W_FL_CHECK_LIFT;
 }
-/*
-void BotMenu_CheckForLift_Waypoint ( CClient *pClient )
-{
-	int iWpt = pClient->m_iCurrentWaypoint;
 
-	if ( iWpt == -1 )
-		return;
 
-	if ( waypoints[iWpt].flags & iFlags )
-		waypoints[iWpt].flags &= ~iFlags;
-	else
-		waypoints[iWpt].flags |= iFlags;
-}
-*/
+
+
+
+
+
+
+
+
+
+
+
 void BotMenu_Func_Barney_Waypoint(CClient* pClient)
 {
 	const int iWpt = pClient->m_iCurrentWaypoint;
@@ -1148,35 +1100,33 @@ void BotMenu_Func_Barney_Waypoint(CClient* pClient)
 		waypoints[iWpt].flags |= W_FL_BARNEY_POINT;
 }
 
-/*
-  TODO, make OO'd
 
-  to make OO'd, something like...
 
-class CMenuItem
-{
-	virtual void Action ( CClient *pClient );
-};
 
-class CRemoveSquad : public CMenuItem
-{
-	void Action ( CClient *pClient );
-	{
-		// remove squad
-	}
-};
 
-class CMenu : public CMenuItem
-{
-	void Action ( CClient *pClient )
-	{
-		pClient->m_pMenu = this;
-		Render(pClient);
-	}
 
-	void Render ( CClient *pClient )
-	{
-		...
-	}
-};
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

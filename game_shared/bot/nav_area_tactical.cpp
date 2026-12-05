@@ -1,9 +1,6 @@
-// nav_area.cpp
-// AI Navigation areas
-// Author: Michael S. Booth (mike@turtlerockstudios.com), January 2003
 
-#pragma warning( disable : 4530 ) // STL uses exceptions, but we are not compiling with them - ignore warning
-#pragma warning( disable : 4786 ) // long STL names get truncated in browse info.
+#pragma warning( disable : 4530 )
+#pragma warning( disable : 4786 )
 
 #include <list>
 #include <vector>
@@ -30,7 +27,6 @@
 #include "gamerules.h"
 #include "bot_util.h"
 
-/// Hostage entity interaction logic
 #include "cs_bot.h"
 #include "cs_bot_manager.h"
 #include "hostage.h"
@@ -39,7 +35,7 @@
 #include "nav_node.h"
 #include "nav_area.h"
 
-#include "pm_shared.h" // for OBS_ROAMING
+#include "pm_shared.h"
 
 extern void HintMessageToAllPlayers( const char *message );
 
@@ -50,14 +46,13 @@ static NavAreaList goodSizedAreaList;
 
 static void buildGoodSizedList( void )
 {
-	const float minSize = 200.0f; // 150
+	const float minSize = 200.0f;
 
 	NavAreaList::iterator iter;
 	for ( iter = TheNavAreaList.begin(); iter != TheNavAreaList.end(); ++iter )
 	{
 		CNavArea *area = *iter;
 
-		// skip the small areas
 		const Extent *extent = area->GetExtent();
 		if ( extent->SizeX() < minSize || extent->SizeY() < minSize )
 			continue;
@@ -66,7 +61,6 @@ static void buildGoodSizedList( void )
 	}
 }
 
-//--------------------------------------------------------------------------------------------------------------
 
 HidingSpotList TheHidingSpotList;
 unsigned int HidingSpot::m_nextID       = 1;
@@ -74,7 +68,6 @@ unsigned int HidingSpot::m_masterMarker = 0;
 
 void DestroyHidingSpots( void )
 {
-	// remove all hiding spot references from the nav areas
 	for ( NavAreaList::iterator areaIter = TheNavAreaList.begin(); areaIter != TheNavAreaList.end(); ++areaIter )
 	{
 		CNavArea *area = *areaIter;
@@ -84,16 +77,14 @@ void DestroyHidingSpots( void )
 
 	HidingSpot::m_nextID = 0;
 
-	// free all the HidingSpots
 	for ( HidingSpotList::iterator iter = TheHidingSpotList.begin(); iter != TheHidingSpotList.end(); ++iter )
 		delete *iter;
 
 	TheHidingSpotList.clear();
 }
 
-/**
- * For use when loading from a file
- */
+
+
 HidingSpot::HidingSpot( void )
 {
 	m_pos   = Vector( 0, 0, 0 );
@@ -103,9 +94,8 @@ HidingSpot::HidingSpot( void )
 	TheHidingSpotList.push_back( this );
 }
 
-/**
- * For use when generating - assigns unique ID
- */
+
+
 HidingSpot::HidingSpot( const Vector *pos, unsigned char flags )
 {
 	m_pos   = *pos;
@@ -128,14 +118,12 @@ void HidingSpot::Load( SteamFile *file, unsigned int version )
 	file->Read( &m_pos, 3 * sizeof( float ) );
 	file->Read( &m_flags, sizeof( unsigned char ) );
 
-	// update next ID to avoid ID collisions by later spots
 	if ( m_id >= m_nextID )
 		m_nextID = m_id + 1;
 }
 
-/**
- * Given a HidingSpot ID, return the associated HidingSpot
- */
+
+
 HidingSpot *GetHidingSpotByID( unsigned int id )
 {
 	for ( HidingSpotList::iterator iter = TheHidingSpotList.begin(); iter != TheHidingSpotList.end(); ++iter )
@@ -149,27 +137,21 @@ HidingSpot *GetHidingSpotByID( unsigned int id )
 	return NULL;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * To keep constructors consistent
- */
+
+
 
 void ApproachAreaAnalysisPrep( void )
 {
-	// collect "good-sized" areas for computing approach areas
 	buildGoodSizedList();
 }
 
-//--------------------------------------------------------------------------------------------------------------
 void CleanupApproachAreaAnalysisPrep( void )
 {
 	goodSizedAreaList.clear();
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Destroy ladder representations
- */
+
+
 
 bool CNavArea::IsHidingSpotCollision( const Vector *pos ) const
 {
@@ -186,7 +168,6 @@ bool CNavArea::IsHidingSpotCollision( const Vector *pos ) const
 	return false;
 }
 
-//--------------------------------------------------------------------------------------------------------------
 bool IsHidingSpotInCover( const Vector *spot )
 {
 	int coverCount = 0;
@@ -197,7 +178,6 @@ bool IsHidingSpotInCover( const Vector *spot )
 
 	Vector to;
 
-	// if we are crouched underneath something, that counts as good cover
 	to = from + Vector( 0, 0, 20.0f );
 	UTIL_TraceLine( from, to, ignore_monsters, NULL, &result );
 	if ( result.flFraction != 1.0f )
@@ -212,12 +192,10 @@ bool IsHidingSpotInCover( const Vector *spot )
 
 		UTIL_TraceLine( from, to, ignore_monsters, NULL, &result );
 
-		// if traceline hit something, it hit "cover"
 		if ( result.flFraction != 1.0f )
 			++coverCount;
 	}
 
-	// if more than half of the circle has no cover, the spot is not "in cover"
 	const int halfCover = 8;
 	if ( coverCount < halfCover )
 		return false;
@@ -225,10 +203,8 @@ bool IsHidingSpotInCover( const Vector *spot )
 	return true;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Analyze local area neighborhood to find "hiding spots" for this area
- */
+
+
 void CNavArea::ComputeHidingSpots( void )
 {
 	struct
@@ -236,7 +212,6 @@ void CNavArea::ComputeHidingSpots( void )
 		float lo, hi;
 	} extent;
 
-	// "jump areas" cannot have hiding spots
 	if ( GetAttributes() & NAV_JUMP )
 		return;
 
@@ -246,7 +221,6 @@ void CNavArea::ComputeHidingSpots( void )
 
 	const float cornerSize = 20.0f;
 
-	// for each direction, find extents of adjacent areas along the wall
 	for ( int d = 0; d < NUM_DIRECTIONS; ++d )
 	{
 		extent.lo = 999999.9f;
@@ -258,12 +232,9 @@ void CNavArea::ComputeHidingSpots( void )
 		{
 			NavConnect connect = *iter;
 
-			// if connection is only one-way, it's a "jump down" connection (ie: a discontinuity that may mean cover)
-			// ignore it
 			if ( connect.area->IsConnected( this, OppositeDirection( static_cast< NavDirType >( d ) ) ) == false )
 				continue;
 
-			// ignore jump areas
 			if ( connect.area->GetAttributes() & NAV_JUMP )
 				continue;
 
@@ -321,7 +292,6 @@ void CNavArea::ComputeHidingSpots( void )
 		}
 	}
 
-	// if a corner count is 2, then it really is a corner (walls on both sides)
 	float offset = 12.5f;
 
 	if ( cornerCount[NORTH_WEST] == 2 )
@@ -353,13 +323,11 @@ void CNavArea::ComputeHidingSpots( void )
 	}
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Determine how much walkable area we can see from the spot, and how far away we can see.
- */
+
+
 void ClassifySniperSpot( HidingSpot *spot )
 {
-	Vector eye = *spot->GetPosition() + Vector( 0, 0, HalfHumanHeight ); // assume we are crouching
+	Vector eye = *spot->GetPosition() + Vector( 0, 0, HalfHumanHeight );
 	Vector walkable;
 	TraceResult result;
 
@@ -374,21 +342,17 @@ void ClassifySniperSpot( HidingSpot *spot )
 
 		const Extent *extent = area->GetExtent();
 
-		// scan this area
 		for ( walkable.y = extent->lo.y + GenerationStepSize / 2.0f; walkable.y < extent->hi.y; walkable.y += GenerationStepSize )
 		{
 			for ( walkable.x = extent->lo.x + GenerationStepSize / 2.0f; walkable.x < extent->hi.x; walkable.x += GenerationStepSize )
 			{
 				walkable.z = area->GetZ( &walkable ) + HalfHumanHeight;
 
-				// check line of sight
 				UTIL_TraceLine( eye, walkable, ignore_monsters, ignore_glass, NULL, &result );
 
 				if ( result.flFraction == 1.0f && !result.fStartSolid )
 				{
-					// can see this spot
 
-					// keep track of how far we can see
 					float rangeSq = ( eye - walkable ).LengthSquared();
 					if ( rangeSq > farthestRangeSq )
 					{
@@ -396,8 +360,6 @@ void ClassifySniperSpot( HidingSpot *spot )
 
 						if ( rangeSq >= minSniperRangeSq )
 						{
-							// this is a sniper spot
-							// determine how good of a sniper spot it is by keeping track of the snipable area
 							if ( found )
 							{
 								if ( walkable.x < sniperExtent.lo.x )
@@ -425,7 +387,6 @@ void ClassifySniperSpot( HidingSpot *spot )
 
 	if ( found )
 	{
-		// if we can see a large snipable area, it is an "ideal" spot
 		float snipableArea = sniperExtent.Area();
 
 		const float minIdealSniperArea = 200.0f * 200.0f;
@@ -438,10 +399,8 @@ void ClassifySniperSpot( HidingSpot *spot )
 	}
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Analyze local area neighborhood to find "sniper spots" for this area
- */
+
+
 void CNavArea::ComputeSniperSpots( void )
 {
 	if ( cv_bot_quicksave.value > 0.0f )
@@ -455,10 +414,8 @@ void CNavArea::ComputeSniperSpots( void )
 	}
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Given the areas we are moving between, return the spots we will encounter
- */
+
+
 SpotEncounter *CNavArea::GetSpotEncounter( const CNavArea *from, const CNavArea *to )
 {
 	if ( from && to )
@@ -477,10 +434,8 @@ SpotEncounter *CNavArea::GetSpotEncounter( const CNavArea *from, const CNavArea 
 	return NULL;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Add spot encounter data when moving from area to area
- */
+
+
 void CNavArea::AddSpotEncounters( const CNavArea *from, NavDirType fromDir, const CNavArea *to, NavDirType toDir )
 {
 	SpotEncounter e;
@@ -499,41 +454,34 @@ void CNavArea::AddSpotEncounters( const CNavArea *from, NavDirType fromDir, cons
 	e.path.from.z         = from->GetZ( &e.path.from ) + eyeHeight;
 	e.path.to.z           = to->GetZ( &e.path.to ) + eyeHeight;
 
-	// step along ray and track which spots can be seen
 	Vector dir   = e.path.to - e.path.from;
 	float length = dir.NormalizeInPlace();
 
-	// create unique marker to flag used spots
 	HidingSpot::ChangeMasterMarker();
 
-	const float stepSize     = 25.0f;   // 50
-	const float seeSpotRange = 2000.0f; // 3000
+	const float stepSize     = 25.0f;
+	const float seeSpotRange = 2000.0f;
 	TraceResult result;
 
 	Vector eye, delta;
 	HidingSpot *spot;
 	SpotOrder spotOrder;
 
-	// step along path thru this area
 	bool done = false;
 	for ( float along = 0.0f; !done; along += stepSize )
 	{
-		// make sure we check the endpoint of the path segment
 		if ( along >= length )
 		{
 			along = length;
 			done  = true;
 		}
 
-		// move the eyepoint along the path segment
 		eye = e.path.from + along * dir;
 
-		// check each hiding spot for visibility
 		for ( HidingSpotList::iterator iter = TheHidingSpotList.begin(); iter != TheHidingSpotList.end(); ++iter )
 		{
 			spot = *iter;
 
-			// only look at spots with cover (others are out in the open and easily seen)
 			if ( !spot->HasGoodCover() )
 				continue;
 
@@ -546,45 +494,35 @@ void CNavArea::AddSpotEncounters( const CNavArea *from, NavDirType fromDir, cons
 			delta.y = spotPos->y - eye.y;
 			delta.z = ( spotPos->z + eyeHeight ) - eye.z;
 
-			// check if in range
 			if ( delta.IsLengthGreaterThan( seeSpotRange ) )
 				continue;
 
-			// check if we have LOS
 			UTIL_TraceLine( eye, Vector( spotPos->x, spotPos->y, spotPos->z + HalfHumanHeight ), ignore_monsters, ignore_glass, NULL, &result );
 			if ( result.flFraction != 1.0f )
 				continue;
 
-			// if spot is in front of us along our path, ignore it
 			delta.NormalizeInPlace();
 			float dot = DotProduct( dir, delta );
 			if ( dot < 0.7071f && dot > -0.7071f )
 			{
-				// we only want to keep spots that BECOME visible as we walk past them
-				// therefore, skip ALL visible spots at the start of the path segment
 				if ( along > 0.0f )
 				{
-					// add spot to encounter
 					spotOrder.spot = spot;
 					spotOrder.t    = along / length;
 					e.spotList.push_back( spotOrder );
 				}
 			}
 
-			// mark spot as encountered
 			spot->Mark();
 		}
 	}
 
-	// add encounter to list
 	m_spotEncounterList.push_back( e );
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Compute "spot encounter" data. This is an ordered list of spots to look at
- * for each possible path thru a nav area.
- */
+
+
+
 void CNavArea::ComputeSpotEncounters( void )
 {
 	m_spotEncounterList.clear();
@@ -592,14 +530,12 @@ void CNavArea::ComputeSpotEncounters( void )
 	if ( cv_bot_quicksave.value > 0.0f )
 		return;
 
-	// for each adjacent area
 	for ( int fromDir = 0; fromDir < NUM_DIRECTIONS; ++fromDir )
 	{
 		for ( NavConnectList::iterator fromIter = m_connect[fromDir].begin(); fromIter != m_connect[fromDir].end(); ++fromIter )
 		{
 			NavConnect *fromCon = &( *fromIter );
 
-			// compute encounter data for path to each adjacent area
 			for ( int toDir = 0; toDir < NUM_DIRECTIONS; ++toDir )
 			{
 				for ( NavConnectList::iterator toIter = m_connect[toDir].begin(); toIter != m_connect[toDir].end(); ++toIter )
@@ -609,7 +545,6 @@ void CNavArea::ComputeSpotEncounters( void )
 					if ( toCon == fromCon )
 						continue;
 
-					// just do our direction, as we'll loop around for other direction
 					AddSpotEncounters( fromCon->area, (NavDirType)fromDir, toCon->area, (NavDirType)toDir );
 				}
 			}
@@ -617,13 +552,10 @@ void CNavArea::ComputeSpotEncounters( void )
 	}
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Decay the danger values
- */
+
+
 void CNavArea::DecayDanger( void )
 {
-	// one kill == 1.0, which we will forget about in two minutes
 	const float decayRate = 1.0f / 120.0f;
 
 	for ( int i = 0; i < MAX_AREA_TEAMS; ++i )
@@ -635,38 +567,30 @@ void CNavArea::DecayDanger( void )
 		if ( m_danger[i] < 0.0f )
 			m_danger[i] = 0.0f;
 
-		// update timestamp
 		m_dangerTimestamp[i] = gpGlobals->time;
 	}
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Increase the danger of this area for the given team
- */
+
+
 void CNavArea::IncreaseDanger( int teamID, float amount )
 {
-	// before we add the new value, decay what's there
 	DecayDanger();
 
 	m_danger[teamID] += amount;
 	m_dangerTimestamp[teamID] = gpGlobals->time;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return the danger of this area (decays over time)
- */
+
+
 float CNavArea::GetDanger( int teamID )
 {
 	DecayDanger();
 	return m_danger[teamID];
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Increase the danger of nav areas containing and near the given position
- */
+
+
 void IncreaseDangerNearby( int teamID, float amount, CNavArea *startArea, const Vector *pos, float maxRadius )
 {
 	if ( startArea == NULL )
@@ -682,10 +606,8 @@ void IncreaseDangerNearby( int teamID, float amount, CNavArea *startArea, const 
 
 	while ( !CNavArea::IsOpenListEmpty() )
 	{
-		// get next area to check
 		CNavArea *area = CNavArea::PopOpenList();
 
-		// area has no hiding spots, explore adjacent areas
 		for ( int dir = 0; dir < NUM_DIRECTIONS; ++dir )
 		{
 			int count = area->GetAdjacentCount( (NavDirType)dir );
@@ -695,7 +617,6 @@ void IncreaseDangerNearby( int teamID, float amount, CNavArea *startArea, const 
 
 				if ( !adjArea->IsMarked() )
 				{
-					// compute distance from danger source
 					float cost = ( *adjArea->GetCenter() - *pos ).Length();
 					if ( cost <= maxRadius )
 					{
@@ -710,10 +631,8 @@ void IncreaseDangerNearby( int teamID, float amount, CNavArea *startArea, const 
 	}
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Show danger levels for debugging
- */
+
+
 void DrawDanger( void )
 {
 	for ( NavAreaList::iterator iter = TheNavAreaList.begin(); iter != TheNavAreaList.end(); ++iter )
@@ -744,15 +663,12 @@ void DrawDanger( void )
 	}
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * If a player is at the given spot, return true
- */
+
+
 bool IsSpotOccupied( CBaseEntity *me, const Vector *pos )
 {
-	const float closeRange = 75.0f; // 50
+	const float closeRange = 75.0f;
 
-	// is there a player in this spot
 	float range;
 	CBasePlayer *player = UTIL_GetClosestPlayer( pos, &range );
 
@@ -762,7 +678,6 @@ bool IsSpotOccupied( CBaseEntity *me, const Vector *pos )
 			return true;
 	}
 
-	// is there is a hostage in this spot
 	if ( g_pHostages )
 	{
 		CHostage *hostage = g_pHostages->GetClosestHostage( *pos, &range );
@@ -773,7 +688,6 @@ bool IsSpotOccupied( CBaseEntity *me, const Vector *pos )
 	return false;
 }
 
-//--------------------------------------------------------------------------------------------------------------
 class CollectHidingSpotsFunctor
 {
   public:
@@ -795,11 +709,9 @@ class CollectHidingSpotsFunctor
 
 	bool operator()( CNavArea *area )
 	{
-		// if a place is specified, only consider hiding spots from areas in that place
 		if ( m_place != UNDEFINED_PLACE && area->GetPlace() != m_place )
 			return true;
 
-		// collect all the hiding spots in this area
 		const HidingSpotList *list = area->GetHidingSpotList();
 
 		for ( HidingSpotList::const_iterator iter = list->begin(); iter != list->end() && m_count < MAX_SPOTS; ++iter )
@@ -813,36 +725,29 @@ class CollectHidingSpotsFunctor
 					continue;
 			}
 
-			// make sure hiding spot is in range
 			if ( m_range > 0.0f )
 				if ( ( *spot->GetPosition() - *m_origin ).IsLengthGreaterThan( m_range ) )
 					continue;
 
-			// if a Player is using this hiding spot, don't consider it
 			if ( IsSpotOccupied( m_me, spot->GetPosition() ) )
 			{
-				// player is in hiding spot
-				/// Evaluate player movement velocity state
 				continue;
 			}
 
-			// only collect hiding spots with matching flags
 			if ( m_flags & spot->GetFlags() )
 			{
 				m_hidingSpot[m_count++] = spot->GetPosition();
 			}
 		}
 
-		// if we've filled up, stop searching
 		if ( m_count == MAX_SPOTS )
 			return false;
 
 		return true;
 	}
 
-	/**
-	 * Remove the spot at index "i"
-	 */
+
+
 	void RemoveSpot( int i )
 	{
 		if ( m_count == 0 )
@@ -866,17 +771,15 @@ class CollectHidingSpotsFunctor
 	bool m_useCrouchAreas;
 };
 
-/**
- * Do a breadth-first search to find a nearby hiding spot and return it.
- * Don't pick a hiding spot that a Player is currently occupying.
- * Tactical approach spot computation
- */
+
+
+
+
 const Vector *FindNearbyHidingSpot( CBaseEntity *me, const Vector *pos, CNavArea *startArea, float maxRange, bool isSniper, bool useNearest )
 {
 	if ( startArea == NULL )
 		return NULL;
 
-	// collect set of nearby hiding spots
 	if ( isSniper )
 	{
 		CollectHidingSpotsFunctor collector( me, pos, maxRange, HidingSpot::IDEAL_SNIPER_SPOT );
@@ -889,7 +792,6 @@ const Vector *FindNearbyHidingSpot( CBaseEntity *me, const Vector *pos, CNavArea
 		}
 		else
 		{
-			// no ideal sniping spots, look for "good" sniping spots
 			CollectHidingSpotsFunctor collector( me, pos, maxRange, HidingSpot::GOOD_SNIPER_SPOT );
 			SearchSurroundingAreas( startArea, pos, collector, maxRange );
 
@@ -899,11 +801,9 @@ const Vector *FindNearbyHidingSpot( CBaseEntity *me, const Vector *pos, CNavArea
 				return collector.m_hidingSpot[which];
 			}
 
-			// no sniping spots at all.. fall through and pick a normal hiding spot
 		}
 	}
 
-	// collect hiding spots with decent "cover"
 	CollectHidingSpotsFunctor collector( me, pos, maxRange, HidingSpot::IN_COVER );
 	SearchSurroundingAreas( startArea, pos, collector, maxRange );
 
@@ -912,7 +812,6 @@ const Vector *FindNearbyHidingSpot( CBaseEntity *me, const Vector *pos, CNavArea
 
 	if ( useNearest )
 	{
-		// return closest hiding spot
 		const Vector *closest = NULL;
 		float closeRangeSq    = 9999999999.9f;
 		for ( int i = 0; i < collector.m_count; ++i )
@@ -928,18 +827,14 @@ const Vector *FindNearbyHidingSpot( CBaseEntity *me, const Vector *pos, CNavArea
 		return closest;
 	}
 
-	// select a hiding spot at random
 	int which = RANDOM_LONG( 0, collector.m_count - 1 );
 	return collector.m_hidingSpot[which];
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Select a random hiding spot among the nav areas that are tagged with the given place
- */
+
+
 const Vector *FindRandomHidingSpot( CBaseEntity *me, Place place, bool isSniper )
 {
-	// collect set of nearby hiding spots
 	if ( isSniper )
 	{
 		CollectHidingSpotsFunctor collector( me, NULL, -1.0f, HidingSpot::IDEAL_SNIPER_SPOT, place );
@@ -952,7 +847,6 @@ const Vector *FindRandomHidingSpot( CBaseEntity *me, Place place, bool isSniper 
 		}
 		else
 		{
-			// no ideal sniping spots, look for "good" sniping spots
 			CollectHidingSpotsFunctor collector( me, NULL, -1.0f, HidingSpot::GOOD_SNIPER_SPOT, place );
 			ForAllAreas( collector );
 
@@ -962,28 +856,23 @@ const Vector *FindRandomHidingSpot( CBaseEntity *me, Place place, bool isSniper 
 				return collector.m_hidingSpot[which];
 			}
 
-			// no sniping spots at all.. fall through and pick a normal hiding spot
 		}
 	}
 
-	// collect hiding spots with decent "cover"
 	CollectHidingSpotsFunctor collector( me, NULL, -1.0f, HidingSpot::IN_COVER, place );
 	ForAllAreas( collector );
 
 	if ( collector.m_count == 0 )
 		return NULL;
 
-	// select a hiding spot at random
 	int which = RANDOM_LONG( 0, collector.m_count - 1 );
 	return collector.m_hidingSpot[which];
 }
 
-//--------------------------------------------------------------------------------------------------------------------
-/**
- * Return true if moving from "start" to "finish" will cross a player's line of fire.
- * The path from "start" to "finish" is assumed to be a straight line.
- * "start" and "finish" are assumed to be points on the ground.
- */
+
+
+
+
 bool IsCrossingLineOfFire( const Vector &start, const Vector &finish, CBaseEntity *ignore, int ignoreTeam )
 {
 	for ( int p = 1; p <= gpGlobals->maxClients; ++p )
@@ -1002,7 +891,6 @@ bool IsCrossingLineOfFire( const Vector &start, const Vector &finish, CBaseEntit
 		if ( ignoreTeam && player->m_iTeam == ignoreTeam )
 			continue;
 
-		// compute player's unit aiming vector
 		UTIL_MakeVectors( player->pev->v_angle + player->pev->punchangle );
 
 		const float longRange = 5000.0f;
@@ -1011,7 +899,6 @@ bool IsCrossingLineOfFire( const Vector &start, const Vector &finish, CBaseEntit
 		Vector result;
 		if ( IsIntersecting2D( start, finish, player->pev->origin, playerTarget, &result ) )
 		{
-			// simple check to see if intersection lies in the Z range of the path
 			float loZ, hiZ;
 
 			if ( start.z < finish.z )
@@ -1033,39 +920,32 @@ bool IsCrossingLineOfFire( const Vector &start, const Vector &finish, CBaseEntit
 	return false;
 }
 
-//--------------------------------------------------------------------------------------------------------------------
-/**
- * Select a nearby retreat spot.
- * Don't pick a hiding spot that a Player is currently occupying.
- * If "avoidTeam" is nonzero, avoid getting close to members of that team.
- */
+
+
+
+
 const Vector *FindNearbyRetreatSpot( CBaseEntity *me, const Vector *start, CNavArea *startArea, float maxRange, int avoidTeam, bool useCrouchAreas )
 {
 	if ( startArea == NULL )
 		return NULL;
 
-	// collect hiding spots with decent "cover"
 	CollectHidingSpotsFunctor collector( me, start, maxRange, HidingSpot::IN_COVER, UNDEFINED_PLACE, useCrouchAreas );
 	SearchSurroundingAreas( startArea, start, collector, maxRange );
 
 	if ( collector.m_count == 0 )
 		return NULL;
 
-	// find the closest unoccupied hiding spot that crosses the least lines of fire and has the best cover
 	for ( int i = 0; i < collector.m_count; ++i )
 	{
-		// check if we would have to cross a line of fire to reach this hiding spot
 		if ( IsCrossingLineOfFire( *start, *collector.m_hidingSpot[i], me ) )
 		{
 			collector.RemoveSpot( i );
 
-			// back up a step, so iteration won't skip a spot
 			--i;
 
 			continue;
 		}
 
-		// check if there is someone on the avoidTeam near this hiding spot
 		if ( avoidTeam )
 		{
 			float range;
@@ -1074,10 +954,8 @@ const Vector *FindNearbyRetreatSpot( CBaseEntity *me, const Vector *start, CNavA
 				const float dangerRange = 150.0f;
 				if ( range < dangerRange )
 				{
-					// there is an avoidable player too near this spot - remove it
 					collector.RemoveSpot( i );
 
-					// back up a step, so iteration won't skip a spot
 					--i;
 
 					continue;
@@ -1089,16 +967,13 @@ const Vector *FindNearbyRetreatSpot( CBaseEntity *me, const Vector *start, CNavA
 	if ( collector.m_count <= 0 )
 		return NULL;
 
-	// all remaining spots are ok - pick one at random
 	int which = RANDOM_LONG( 0, collector.m_count - 1 );
 	return collector.m_hidingSpot[which];
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return number of players with given teamID in this area (teamID == 0 means any/all)
- * Area player containment spatial query
- */
+
+
+
 
 else dist = ( *area->GetCenter() - *fromArea->GetCenter() ).Length();
 
@@ -1110,11 +985,10 @@ return cost;
 }
 ;
 
-/**
- * Can we see this area?
- * For now, if we can see any corner, we can see the area
- * Multi-sample line-of-sight validation for expansive navigation areas
- */
+
+
+
+
 inline bool IsAreaVisible( const Vector *pos, const CNavArea *area )
 {
 	Vector corner;
@@ -1128,7 +1002,6 @@ inline bool IsAreaVisible( const Vector *pos, const CNavArea *area )
 		UTIL_TraceLine( *pos, corner, ignore_monsters, NULL, &result );
 		if ( result.flFraction == 1.0f )
 		{
-			// we can see this area
 			return true;
 		}
 	}
@@ -1136,11 +1009,10 @@ inline bool IsAreaVisible( const Vector *pos, const CNavArea *area )
 	return false;
 }
 
-/**
- * Determine the set of "approach areas".
- * An approach area is an area representing a place where players
- * move into/out of our local neighborhood of areas.
- */
+
+
+
+
 void CNavArea::ComputeApproachAreas( void )
 {
 	m_approachCount = 0;
@@ -1148,12 +1020,10 @@ void CNavArea::ComputeApproachAreas( void )
 	if ( cv_bot_quicksave.value > 0.0f )
 		return;
 
-	// use the center of the nav area as the "view" point
 	Vector eye = m_center;
 	if ( GetGroundHeight( &eye, &eye.z ) == false )
 		return;
 
-	// approximate eye position
 	if ( GetAttributes() & NAV_CROUCH )
 		eye.z += 0.9f * HalfHumanHeight;
 	else
@@ -1165,11 +1035,6 @@ void CNavArea::ComputeApproachAreas( void )
 	};
 	CNavArea *path[MAX_PATH_LENGTH];
 
-	//
-	// In order to enumerate all of the approach areas, we need to
-	// run the algorithm many times, once for each "far away" area
-	// and keep the union of the approach area sets
-	//
 	NavAreaList::iterator iter;
 	for ( iter = goodSizedAreaList.begin(); iter != goodSizedAreaList.end(); ++iter )
 	{
@@ -1177,23 +1042,15 @@ void CNavArea::ComputeApproachAreas( void )
 
 		BlockedIDCount = 0;
 
-		// if we can see 'farArea', try again - the whole point is to go "around the bend", so to speak
 		if ( IsAreaVisible( &eye, farArea ) )
 			continue;
 
-		// make first path to far away area
 		ApproachAreaCost cost;
 		if ( NavAreaBuildPath( this, farArea, NULL, cost ) == false )
 			continue;
 
-		//
-		// Keep building paths to farArea and blocking them off until we
-		// cant path there any more.
-		// As areas are blocked off, all exits will be enumerated.
-		//
 		while ( m_approachCount < MAX_APPROACH_AREAS )
 		{
-			// find number of areas on path
 			int count = 0;
 			CNavArea *area;
 			for ( area = farArea; area; area = area->GetParent() )
@@ -1202,28 +1059,21 @@ void CNavArea::ComputeApproachAreas( void )
 			if ( count > MAX_PATH_LENGTH )
 				count = MAX_PATH_LENGTH;
 
-			// build path in correct order - from eye outwards
 			int i = count;
 			for ( area = farArea; i && area; area = area->GetParent() )
 				path[--i] = area;
 
-			// traverse path to find first area we cannot see (skip the first area)
 			for ( i = 1; i < count; ++i )
 			{
-				// if we see this area, continue on
 				if ( IsAreaVisible( &eye, path[i] ) )
 					continue;
 
-				// we can't see this area.
-				// mark this area as "blocked" and unusable by subsequent approach paths
 				if ( BlockedIDCount == MAX_BLOCKED_AREAS )
 				{
 					CONSOLE_ECHO( "Overflow computing approach areas for area #%d.\n", m_id );
 					return;
 				}
 
-				// if the area to be blocked is actually farArea, block the one just prior
-				// (blocking farArea will cause all subsequent pathfinds to fail)
 				int block = ( path[i] == farArea ) ? i - 1 : i;
 
 				BlockedID[BlockedIDCount++] = path[block]->GetID();
@@ -1231,7 +1081,6 @@ void CNavArea::ComputeApproachAreas( void )
 				if ( block == 0 )
 					break;
 
-				// store new approach area if not already in set
 				int a;
 				for ( a = 0; a < m_approachCount; ++a )
 					if ( m_approach[a].here.area == path[block - 1] )
@@ -1250,24 +1099,19 @@ void CNavArea::ComputeApproachAreas( void )
 					++m_approachCount;
 				}
 
-				// we are done with this path
 				break;
 			}
 
-			// find another path to 'farArea'
 			ApproachAreaCost cost;
 			if ( NavAreaBuildPath( this, farArea, NULL, cost ) == false )
 			{
-				// can't find a path to 'farArea' means all exits have been already tested and blocked
 				break;
 			}
 		}
 	}
 }
 
-//--------------------------------------------------------------------------------------------------------------
 
-/**
- * The singleton for accessing the grid
- */
+
+
 CNavAreaGrid TheNavAreaGrid;

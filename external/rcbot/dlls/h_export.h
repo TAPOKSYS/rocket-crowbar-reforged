@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// h_export.h - prototypes for h_export.cpp
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -37,13 +34,12 @@
 #ifndef H_EXPORT_H
 #define H_EXPORT_H
 
-#include "osdep.h"			// DLLEXPORT, WINAPI, etc
+#include "osdep.h"
 
-// Our GiveFnptrsToDll, called by engine.
 typedef void (WINAPI *GIVE_ENGINE_FUNCTIONS_FN) (enginefuncs_t 
 		*pengfuncsFromEngine, globalvars_t *pGlobals);
 
 C_DLLEXPORT void WINAPI GiveFnptrsToDll(enginefuncs_t *pengfuncsFromEngine, 
 		globalvars_t *pGlobals);
 
-#endif /* H_EXPORT_H */
+#endif

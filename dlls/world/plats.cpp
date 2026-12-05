@@ -12,13 +12,12 @@
  *   without written permission from Valve LLC.
  *
  ****/
-/*
 
-===== plats.cpp ========================================================
 
-  spawn, think, and touch functions for trains, etc
 
-*/
+
+
+
 
 #include "core/extdll.h"
 #include "core/util.h"
@@ -84,7 +83,6 @@ void CBasePlatTrain ::KeyValue( KeyValueData *pkvd )
 
 void CBasePlatTrain::Precache( void )
 {
-	// set the plat's "in-motion" sound
 	switch ( m_bMoveSnd )
 	{
 	case 0:
@@ -147,7 +145,6 @@ void CBasePlatTrain::Precache( void )
 		break;
 	}
 
-	// set the plat's 'reached destination' stop sound
 	switch ( m_bStopSnd )
 	{
 	case 0:
@@ -192,35 +189,29 @@ void CBasePlatTrain::Precache( void )
 	}
 }
 
-//
-//====================== PLAT code ====================================================
-//
 
 #define noiseMovement noise
 #define noiseStopMoving noise1
 
 LINK_ENTITY_TO_CLASS( func_plat, CFuncPlat );
 
-/*QUAKED func_plat (0 .5 .8) ? PLAT_LOW_TRIGGER
-speed	default 150
 
-Plats are always drawn in the extended position, so they will light correctly.
 
-If the plat is the target of another trigger or button, it will start out disabled in
-the extended position until it is trigger, when it will lower and become a normal plat.
 
-If the "height" key is set, that will determine the amount the plat moves, instead of
-being implicitly determined by the model's height.
 
-Set "sounds" to one of the following:
-1) base fast
-2) chain slow
-*/
+
+
+
+
+
+
+
+
+
+
 
 void CFuncPlat ::Setup( void )
 {
-	// pev->noiseMovement = MAKE_STRING("plats/platmove1.wav");
-	// pev->noiseStopMoving = MAKE_STRING("plats/platstop1.wav");
 
 	if ( m_flTLength == 0 )
 		m_flTLength = 80;
@@ -232,11 +223,10 @@ void CFuncPlat ::Setup( void )
 	pev->solid    = SOLID_BSP;
 	pev->movetype = MOVETYPE_PUSH;
 
-	UTIL_SetOrigin( pev, pev->origin ); // set size and link into world
+	UTIL_SetOrigin( pev, pev->origin );
 	UTIL_SetSize( pev, pev->mins, pev->maxs );
 	SET_MODEL( ENT( pev ), STRING( pev->model ) );
 
-	// vecPosition1 is the top position, vecPosition2 is the bottom
 	m_vecPosition1 = pev->origin;
 	m_vecPosition2 = pev->origin;
 	if ( m_flHeight != 0 )
@@ -253,10 +243,8 @@ void CFuncPlat ::Setup( void )
 void CFuncPlat ::Precache()
 {
 	CBasePlatTrain::Precache();
-	// PRECACHE_SOUND("plats/platmove1.wav");
-	// PRECACHE_SOUND("plats/platstop1.wav");
 	if ( !IsTogglePlat() )
-		PlatSpawnInsideTrigger( pev ); // the "start moving" trigger
+		PlatSpawnInsideTrigger( pev );
 }
 
 void CFuncPlat ::Spawn()
@@ -265,8 +253,6 @@ void CFuncPlat ::Spawn()
 
 	Precache();
 
-	// If this platform is the target of some button, it starts at the TOP position,
-	// and is brought down by that button.  Otherwise, it starts at BOTTOM.
 	if ( !FStringNull( pev->targetname ) )
 	{
 		UTIL_SetOrigin( pev, m_vecPosition1 );
@@ -285,18 +271,13 @@ static void PlatSpawnInsideTrigger( entvars_t *pevPlatform )
 	GetClassPtr( (CPlatTrigger *)NULL )->SpawnInsideTrigger( GetClassPtr( (CFuncPlat *)pevPlatform ) );
 }
 
-//
-// Create a trigger entity for a platform.
-//
 void CPlatTrigger ::SpawnInsideTrigger( CFuncPlat *pPlatform )
 {
 	m_pPlatform = pPlatform;
-	// Create trigger entity, "point" it at the owning platform, give it a touch method
 	pev->solid    = SOLID_TRIGGER;
 	pev->movetype = MOVETYPE_NONE;
 	pev->origin   = pPlatform->pev->origin;
 
-	// Establish the trigger field's size
 	Vector vecTMin = m_pPlatform->pev->mins + Vector( 25, 25, 0 );
 	Vector vecTMax = m_pPlatform->pev->maxs + Vector( 25, 25, 8 );
 	vecTMin.z      = vecTMax.z - ( m_pPlatform->m_vecPosition1.z - m_pPlatform->m_vecPosition2.z + 8 );
@@ -313,36 +294,25 @@ void CPlatTrigger ::SpawnInsideTrigger( CFuncPlat *pPlatform )
 	UTIL_SetSize( pev, vecTMin, vecTMax );
 }
 
-//
-// When the platform's trigger field is touched, the platform ???
-//
 void CPlatTrigger ::Touch( CBaseEntity *pOther )
 {
-	// Ignore touches by non-players
 	entvars_t *pevToucher = pOther->pev;
 	if ( !FClassnameIs( pevToucher, "player" ) )
 		return;
 
-	// Ignore touches by corpses
 	if ( !pOther->IsAlive() || !m_pPlatform || !m_pPlatform->pev )
 		return;
 
-	// Make linked platform go up/down.
 	if ( m_pPlatform->m_toggle_state == TS_AT_BOTTOM )
 		m_pPlatform->GoUp();
 	else if ( m_pPlatform->m_toggle_state == TS_AT_TOP )
-		m_pPlatform->pev->nextthink = m_pPlatform->pev->ltime + 1; // delay going down
+		m_pPlatform->pev->nextthink = m_pPlatform->pev->ltime + 1;
 }
 
-//
-// Used by SUB_UseTargets, when a platform is the target of a button.
-// Start bringing platform down.
-//
 void CFuncPlat ::PlatUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
 {
 	if ( IsTogglePlat() )
 	{
-		// Top is off, bottom is on
 		BOOL on = ( m_toggle_state == TS_AT_BOTTOM ) ? TRUE : FALSE;
 
 		if ( !ShouldToggle( useType, on ) )
@@ -362,9 +332,6 @@ void CFuncPlat ::PlatUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYP
 	}
 }
 
-//
-// Platform is at top, now starts moving down.
-//
 void CFuncPlat ::GoDown( void )
 {
 	if ( pev->noiseMovement )
@@ -376,9 +343,6 @@ void CFuncPlat ::GoDown( void )
 	LinearMove( m_vecPosition2, pev->speed );
 }
 
-//
-// Platform has hit bottom.  Stops and waits forever.
-//
 void CFuncPlat ::HitBottom( void )
 {
 	if ( pev->noiseMovement )
@@ -391,9 +355,6 @@ void CFuncPlat ::HitBottom( void )
 	m_toggle_state = TS_AT_BOTTOM;
 }
 
-//
-// Platform is at bottom, now starts moving up
-//
 void CFuncPlat ::GoUp( void )
 {
 	if ( pev->noiseMovement )
@@ -405,9 +366,6 @@ void CFuncPlat ::GoUp( void )
 	LinearMove( m_vecPosition1, pev->speed );
 }
 
-//
-// Platform has hit top.  Pauses, then starts back down again.
-//
 void CFuncPlat ::HitTop( void )
 {
 	if ( pev->noiseMovement )
@@ -421,7 +379,6 @@ void CFuncPlat ::HitTop( void )
 
 	if ( !IsTogglePlat() )
 	{
-		// After a delay, the platform will automatically start going down again.
 		SetThink( &CFuncPlat::CallGoDown );
 		pev->nextthink = pev->ltime + 3;
 	}
@@ -430,13 +387,11 @@ void CFuncPlat ::HitTop( void )
 void CFuncPlat ::Blocked( CBaseEntity *pOther )
 {
 	ALERT( at_aiconsole, "%s Blocked by %s\n", STRING( pev->classname ), STRING( pOther->pev->classname ) );
-	// Hurt the blocker a little
 	pOther->TakeDamage( pev, pev, 1, DMG_CRUSH );
 
 	if ( pev->noiseMovement )
 		STOP_SOUND( ENT( pev ), CHAN_STATIC, (char *)STRING( pev->noiseMovement ) );
 
-	// Send the platform back where it came from
 	ASSERT( m_toggle_state == TS_GOING_UP || m_toggle_state == TS_GOING_DOWN );
 	if ( m_toggle_state == TS_GOING_UP )
 		GoDown();
@@ -455,7 +410,7 @@ IMPLEMENT_SAVERESTORE( CFuncPlatRot, CFuncPlat );
 
 void CFuncPlatRot ::SetupRotation( void )
 {
-	if ( m_vecFinalAngle.x != 0 ) // This plat rotates too!
+	if ( m_vecFinalAngle.x != 0 )
 	{
 		CBaseToggle ::AxisDir( pev );
 		m_start = pev->angles;
@@ -466,7 +421,7 @@ void CFuncPlatRot ::SetupRotation( void )
 		m_start = g_vecZero;
 		m_end   = g_vecZero;
 	}
-	if ( !FStringNull( pev->targetname ) ) // Start at top
+	if ( !FStringNull( pev->targetname ) )
 	{
 		pev->angles = m_end;
 	}
@@ -484,9 +439,6 @@ void CFuncPlatRot ::GoDown( void )
 	RotMove( m_start, pev->nextthink - pev->ltime );
 }
 
-//
-// Platform has hit bottom.  Stops and waits forever.
-//
 void CFuncPlatRot ::HitBottom( void )
 {
 	CFuncPlat ::HitBottom();
@@ -494,18 +446,12 @@ void CFuncPlatRot ::HitBottom( void )
 	pev->angles    = m_start;
 }
 
-//
-// Platform is at bottom, now starts moving up
-//
 void CFuncPlatRot ::GoUp( void )
 {
 	CFuncPlat ::GoUp();
 	RotMove( m_end, pev->nextthink - pev->ltime );
 }
 
-//
-// Platform has hit top.  Pauses, then starts back down again.
-//
 void CFuncPlatRot ::HitTop( void )
 {
 	CFuncPlat ::HitTop();
@@ -515,10 +461,8 @@ void CFuncPlatRot ::HitTop( void )
 
 void CFuncPlatRot ::RotMove( Vector &destAngle, float time )
 {
-	// set destdelta to the vector needed to move
 	Vector vecDestDelta = destAngle - pev->angles;
 
-	// Travel time is so short, we're practically there already;  so make it so.
 	if ( time >= 0.1 )
 		pev->avelocity = vecDestDelta / time;
 	else

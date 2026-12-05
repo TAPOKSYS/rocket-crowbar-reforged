@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_LISTPANEL_H
 #define VGUI_LISTPANEL_H
@@ -16,7 +11,6 @@ namespace vgui
 
 class ScrollBar;
 
-// TODO: make a ScrollPanel and use a constrained one for _vpanel in ListPanel
 class VGUIAPI ListPanel : public Panel
 {
   public:
@@ -38,6 +32,6 @@ class VGUIAPI ListPanel : public Panel
 	ScrollBar *_scroll;
 };
 
-} // namespace vgui
+}
 
 #endif

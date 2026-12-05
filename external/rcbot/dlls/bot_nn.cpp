@@ -1,5 +1,3 @@
-// This is an open source non-commercial project. Dear PVS-Studio, please check it.
-// PVS-Studio Static Code Analyzer for C, C++, C#, and Java: http://www.viva64.com
 /*
  *    This file is part of RCBot.
  *
@@ -66,7 +64,6 @@ NN::NN(const int iNumHiddenLayers, const int iNumInputs, const int iNumNeuronsPe
 
 	for (int i = 0; i < iNumHiddenLayers; i++)
 		m_Layers.emplace_back(std::make_unique<NNLayer>(iNumNeuronsPerHiddenLayer, iNumNeuronsPerHiddenLayer));
-	//output layer
 	m_Layers.emplace_back(std::make_unique<NNLayer>(iNumOutputs, iNumNeuronsPerHiddenLayer));
 }
 
@@ -192,7 +189,7 @@ void NNLayer::load(std::FILE* bfp)
 	unsigned iTemp;
 
 	if (std::fread(&iTemp, sizeof(unsigned), 1, bfp) != 1)
-		return; // Handle read failure
+		return;
 
 	const CGenericHeader header1 = CGenericHeader(LEARNTYPE_NN_LAYER, iTemp);
 

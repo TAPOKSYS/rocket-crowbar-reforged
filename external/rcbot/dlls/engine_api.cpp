@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// engine_api.cpp - implementation of Half-Life engine functions
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -34,27 +31,25 @@
  *
  */
 
-#include <stdio.h>			// vsnprintf, etc
-#include <stdarg.h>			// va_start, etc
+#include <stdio.h>
+#include <stdarg.h>
 
-#include <extdll.h>			// always
+#include <extdll.h>
 
-#include "engine_api.h"		// me
-#include "metamod.h"		// SETUP_API_CALLS, etc
-#include "thread_logparse.h"	// LogQueue, etc
-#include "api_info.h"		// dllapi_info, etc
-#include "log_meta.h"		// META_ERROR, etc
-#include "osdep.h"			// win32 vsnprintf, etc
+#include "engine_api.h"
+#include "metamod.h"
+#include "thread_logparse.h"
+#include "api_info.h"
+#include "log_meta.h"
+#include "osdep.h"
 
 
-// Engine routines, functions returning "void".
 #define META_ENGINE_HANDLE_void(FN_TYPE, pfnName, pfn_args) \
 	SETUP_API_CALLS_void(FN_TYPE, pfnName, engine_info); \
 	CALL_PLUGIN_API_void(P_PRE, pfnName, pfn_args, engine_table); \
 	CALL_ENGINE_API_void(pfnName, pfn_args); \
 	CALL_PLUGIN_API_void(P_POST, pfnName, pfn_args, engine_post_table);
 
-// Engine routines, functions returning an actual value.
 #define META_ENGINE_HANDLE(ret_t, ret_init, FN_TYPE, pfnName, pfn_args) \
 	SETUP_API_CALLS(ret_t, ret_init, FN_TYPE, pfnName, engine_info); \
 	CALL_PLUGIN_API(P_PRE, ret_init, pfnName, pfn_args, MRES_SUPERCEDE, engine_table); \
@@ -62,7 +57,6 @@
 	CALL_PLUGIN_API(P_POST, ret_init, pfnName, pfn_args, MRES_OVERRIDE, engine_post_table);
 
 
-// Engine routines, printf-style functions returning "void".
 #define META_ENGINE_HANDLE_void_varargs(FN_TYPE, pfnName, pfn_arg, fmt_arg) \
 	SETUP_API_CALLS_void(FN_TYPE, pfnName, engine_info); \
 	char buf[MAX_STRBUF_LEN]; \
@@ -75,7 +69,6 @@
 	CALL_ENGINE_API_void(pfnName, (pfn_arg, "%s", buf)); \
 	CALL_PLUGIN_API_void(P_POST, pfnName, (pfn_arg, "%s", buf), engine_post_table);
 
-// Engine routines, printf-style functions returning an actual value.
 #define META_ENGINE_HANDLE_varargs(ret_t, ret_init, FN_TYPE, pfnName, pfn_arg, fmt_arg) \
 	SETUP_API_CALLS(ret_t, ret_init, FN_TYPE, pfnName, engine_info); \
 	char buf[MAX_STRBUF_LEN]; \
@@ -213,7 +206,7 @@ void mm_SetOrigin(edict_t *e, const float *rgflOrigin) {
 	RETURN_API_void()
 }
 
-void mm_EmitSound(edict_t *entity, int channel, const char *sample, /*int*/float volume, float attenuation, int fFlags, int pitch) {
+void mm_EmitSound(edict_t *entity, int channel, const char *sample, float volume, float attenuation, int fFlags, int pitch) {
 	META_ENGINE_HANDLE_void(FN_EMITSOUND, pfnEmitSound, (entity, channel, sample, volume, attenuation, fFlags, pitch));
 	RETURN_API_void()
 }
@@ -351,10 +344,8 @@ void mm_CVarSetString(const char *szVarName, const char *szValue) {
 void mm_AlertMessage(ALERT_TYPE atype, char *szFmt, ...) {
 #ifndef UNFINISHED
 	META_ENGINE_HANDLE_void_varargs(FN_ALERTMESSAGE, pfnAlertMessage, atype, szFmt);
-#else /* UNFINISHED */
-	// Expand macro, since we need to do extra work here.
+#else
 
-	// usual setup
 	SETUP_API_CALLS_void(FN_ALERTMESSAGE, pfnAlertMessage, engine_info);
 	char buf[MAX_STRBUF_LEN];
 	va_list ap;
@@ -364,8 +355,6 @@ void mm_AlertMessage(ALERT_TYPE atype, char *szFmt, ...) {
 	va_start(ap, szFmt);
 	len=vsnprintf(buf, sizeof(buf), szFmt, ap) + 1;
 	va_end(ap);
-	// pass logmsg string to log parsing thread
-	/// qmsg=strdup(buf);
 	qmsg=(char *) malloc(len * sizeof(char));
 	if(!qmsg)
 		META_ERROR("malloc failed for logmsg to thread queue");
@@ -373,13 +362,11 @@ void mm_AlertMessage(ALERT_TYPE atype, char *szFmt, ...) {
 		STRNCPY(qmsg, buf, len);
 		LogQueue->push(qmsg);
 	}
-	// usual passing to plugins/engine
 	CALL_PLUGIN_API_void(P_PRE, pfnAlertMessage, (atype, "%s", buf), engine_table);
 	CALL_ENGINE_API_void(pfnAlertMessage, (atype, "%s", buf));
 	CALL_PLUGIN_API_void(P_POST, pfnAlertMessage, (atype, "%s", buf), engine_post_table);
-#endif /* UNFINISHED */
+#endif
 
-	// usual return.
 	RETURN_API_void()
 }
 void mm_EngineFprintf(FILE *pfile, char *szFmt, ...) {
@@ -442,23 +429,17 @@ int mm_RegUserMsg(const char *pszName, int iSize) {
 	int imsgid;
 	MRegMsg *nmsg=NULL;
 	META_ENGINE_HANDLE(int, 0, FN_REGUSERMSG, pfnRegUserMsg, (pszName, iSize));
-	// Expand the macro, since we need to do extra work.
-	/// RETURN_API()
 	if(status==MRES_OVERRIDE) {
 		META_DEBUG(loglevel, ("Returning (override) %s()", pfn_string));
 		imsgid=override_ret;
 	}
 	else
 		imsgid=orig_ret;
-	// Add the msgid, name, and size to our saved list, if we haven't
-	// already.
 	nmsg=RegMsgs->find(imsgid);
 	if(nmsg) {
 		if(FStrEq(pszName, nmsg->name))
-			// This name/msgid pair was already registered.
 			META_DEBUG(3, ("user message registered again: name=%s, msgid=%d", pszName, imsgid));
 		else
-			// This msgid was previously used by a different message name.
 			META_ERROR("user message id reused: msgid=%d, oldname=%s, newname=%s", imsgid, nmsg->name, pszName);
 	}
 	else
@@ -484,7 +465,6 @@ const char *mm_NameForFunction( unsigned long function ) {
 	RETURN_API()
 }
 
-//! JOHN: engine callbacks so game DLL can print messages to individual clients
 void mm_ClientPrintf( edict_t *pEdict, PRINT_TYPE ptype, const char *szMsg ) {
 	META_ENGINE_HANDLE_void(FN_CLIENTPRINTF, pfnClientPrintf, (pEdict, ptype, szMsg));
 	RETURN_API_void()
@@ -494,7 +474,6 @@ void mm_ServerPrint( const char *szMsg ) {
 	RETURN_API_void()
 }
 
-//! these 3 added so game DLL can easily access client 'cmd' strings
 const char *mm_Cmd_Args( void ) {
 	META_ENGINE_HANDLE(const char *, NULL, FN_CMD_ARGS, pfnCmd_Args, ());
 	RETURN_API()
@@ -561,7 +540,6 @@ void mm_FreeFile(void *buffer) {
 	RETURN_API_void()
 }
 
-//! trigger_endsection
 void mm_EndSection(const char *pszSectionName) {
 	META_ENGINE_HANDLE_void(FN_ENDSECTION, pfnEndSection, (pszSectionName));
 	RETURN_API_void()
@@ -586,7 +564,6 @@ void mm_SetClientMaxspeed(const edict_t *pEdict, float fNewMaxspeed) {
 	META_ENGINE_HANDLE_void(FN_SETCLIENTMAXSPEED, pfnSetClientMaxspeed, (pEdict, fNewMaxspeed));
 	RETURN_API_void()
 }
-//! returns NULL if fake client can't be created
 edict_t * mm_CreateFakeClient(const char *netname) {
 	META_ENGINE_HANDLE(edict_t *, NULL, FN_CREATEFAKECLIENT, pfnCreateFakeClient, (netname));
 	RETURN_API()
@@ -600,7 +577,6 @@ int mm_NumberOfEntities(void) {
 	RETURN_API()
 }
 
-//! passing in NULL gets the serverinfo
 char *mm_GetInfoKeyBuffer(edict_t *e) {
 	META_ENGINE_HANDLE(char *, NULL, FN_GETINFOKEYBUFFER, pfnGetInfoKeyBuffer, (e));
 	RETURN_API()
@@ -630,17 +606,15 @@ int mm_PrecacheGeneric(char *s) {
 	META_ENGINE_HANDLE(int, 0, FN_PRECACHEGENERIC, pfnPrecacheGeneric, (s));
 	RETURN_API()
 }
-//! returns the server assigned userid for this player. useful for logging frags, etc. returns -1 if the edict couldn't be found in the list of clients
 int mm_GetPlayerUserId(edict_t *e ) {
 	META_ENGINE_HANDLE(int, 0, FN_GETPLAYERUSERID, pfnGetPlayerUserId, (e));
 	RETURN_API()
 }
-void mm_BuildSoundMsg(edict_t *entity, int channel, const char *sample, /*int*/float volume, float attenuation, int fFlags, int pitch, int msg_dest, int msg_type, const float *pOrigin, edict_t *ed) 
+void mm_BuildSoundMsg(edict_t *entity, int channel, const char *sample, float volume, float attenuation, int fFlags, int pitch, int msg_dest, int msg_type, const float *pOrigin, edict_t *ed)
 {
 	META_ENGINE_HANDLE_void(FN_BUILDSOUNDMSG, pfnBuildSoundMsg, (entity, channel, sample, volume, attenuation, fFlags, pitch, msg_dest, msg_type, pOrigin, ed));
 	RETURN_API_void()
 }
-//! is this a dedicated server?
 int mm_IsDedicatedServer(void) {
 	META_ENGINE_HANDLE(int, 0, FN_ISDEDICATEDSERVER, pfnIsDedicatedServer, ());
 	RETURN_API()
@@ -649,13 +623,11 @@ cvar_t *mm_CVarGetPointer(const char *szVarName) {
 	META_ENGINE_HANDLE(cvar_t *, NULL, FN_CVARGETPOINTER, pfnCVarGetPointer, (szVarName));
 	RETURN_API()
 }
-//! returns the server assigned WONid for this player. useful for logging frags, etc. returns -1 if the edict couldn't be found in the list of clients
 unsigned int mm_GetPlayerWONId(edict_t *e) {
 	META_ENGINE_HANDLE(unsigned int, 0, FN_GETPLAYERWONID, pfnGetPlayerWONId, (e));
 	RETURN_API()
 }
 
-//! YWB 8/1/99 TFF Physics additions
 void mm_Info_RemoveKey( char *s, const char *key ) {
 	META_ENGINE_HANDLE_void(FN_INFO_REMOVEKEY, pfnInfo_RemoveKey, (s, key));
 	RETURN_API_void()
@@ -743,9 +715,6 @@ void mm_Cvar_DirectSet( struct cvar_s *var, char *value ) {
 	RETURN_API_void()
 }
 
-//! Forces the client and server to be running with the same version of the specified file
-//!( e.g., a player model ).
-//! Calling this has no effect in single player
 void mm_ForceUnmodified( FORCE_TYPE type, float *mins, float *maxs, const char *filename ) {
 	META_ENGINE_HANDLE_void(FN_FORCEUNMODIFIED, pfnForceUnmodified, (type, mins, maxs, filename));
 	RETURN_API_void()
@@ -761,10 +730,7 @@ void mm_AddServerCommand( char *cmd_name, void (*function) (void) ) {
 	RETURN_API_void()
 }
 
-// Added in SDK 2.2:
 
-//! For voice communications, set which clients hear eachother.
-//! NOTE: these functions take player entity indices (starting at 1).
 qboolean mm_Voice_GetClientListening(int iReceiver, int iSender) {
 	META_ENGINE_HANDLE(qboolean, false, FN_VOICE_GETCLIENTLISTENING, pfnVoice_GetClientListening, (iReceiver, iSender));
 	RETURN_API()
@@ -774,14 +740,12 @@ qboolean mm_Voice_SetClientListening(int iReceiver, int iSender, qboolean bListe
 	RETURN_API()
 }
 
-// Added for HL 1109 (no SDK update):
 
 const char *mm_GetPlayerAuthId(edict_t *e) {
 	META_ENGINE_HANDLE(const char *, NULL, FN_GETPLAYERAUTHID, pfnGetPlayerAuthId, (e));
 	RETURN_API()
 }
 
-// Added 2003/11/10 (no SDK update):
 
 void *mm_SequenceGet(const char *fileName, const char *entryName) {
 	META_ENGINE_HANDLE(void *, NULL, FN_SEQUENCEGET, pfnSequenceGet, (fileName, entryName));
@@ -840,206 +804,202 @@ void mm_ResetTutorMessageDecayData(void) {
 
 
 enginefuncs_t meta_engfuncs = {
-	mm_PrecacheModel,			// pfnPrecacheModel()
-	mm_PrecacheSound,			// pfnPrecacheSound()
-	mm_SetModel,				// pfnSetModel()
-	mm_ModelIndex,				// pfnModelIndex()
-	mm_ModelFrames,			// pfnModelFrames()
+	mm_PrecacheModel,
+	mm_PrecacheSound,
+	mm_SetModel,
+	mm_ModelIndex,
+	mm_ModelFrames,
 
-	mm_SetSize,				// pfnSetSize()
-	mm_ChangeLevel,			// pfnChangeLevel()
-	mm_GetSpawnParms,			// pfnGetSpawnParms()
-	mm_SaveSpawnParms,			// pfnSaveSpawnParms()
+	mm_SetSize,
+	mm_ChangeLevel,
+	mm_GetSpawnParms,
+	mm_SaveSpawnParms,
 
-	mm_VecToYaw,				// pfnVecToYaw()
-	mm_VecToAngles,			// pfnVecToAngles()
-	mm_MoveToOrigin,			// pfnMoveToOrigin()
-	mm_ChangeYaw,				// pfnChangeYaw()
-	mm_ChangePitch,			// pfnChangePitch()
+	mm_VecToYaw,
+	mm_VecToAngles,
+	mm_MoveToOrigin,
+	mm_ChangeYaw,
+	mm_ChangePitch,
 
-	mm_FindEntityByString,		// pfnFindEntityByString()
-	mm_GetEntityIllum,			// pfnGetEntityIllum()
-	mm_FindEntityInSphere,		// pfnFindEntityInSphere()
-	mm_FindClientInPVS,		// pfnFindClientInPVS()
-	mm_EntitiesInPVS,			// pfnEntitiesInPVS()
+	mm_FindEntityByString,
+	mm_GetEntityIllum,
+	mm_FindEntityInSphere,
+	mm_FindClientInPVS,
+	mm_EntitiesInPVS,
 
-	mm_MakeVectors,			// pfnMakeVectors()
-	mm_AngleVectors,			// pfnAngleVectors()
+	mm_MakeVectors,
+	mm_AngleVectors,
 
-	mm_CreateEntity,			// pfnCreateEntity()
-	mm_RemoveEntity,			// pfnRemoveEntity()
-	mm_CreateNamedEntity,		// pfnCreateNamedEntity()
+	mm_CreateEntity,
+	mm_RemoveEntity,
+	mm_CreateNamedEntity,
 
-	mm_MakeStatic,				// pfnMakeStatic()
-	mm_EntIsOnFloor,			// pfnEntIsOnFloor()
-	mm_DropToFloor,			// pfnDropToFloor()
+	mm_MakeStatic,
+	mm_EntIsOnFloor,
+	mm_DropToFloor,
 
-	mm_WalkMove,				// pfnWalkMove()
-	mm_SetOrigin,				// pfnSetOrigin()
+	mm_WalkMove,
+	mm_SetOrigin,
 
-	mm_EmitSound,				// pfnEmitSound()
-	mm_EmitAmbientSound,		// pfnEmitAmbientSound()
+	mm_EmitSound,
+	mm_EmitAmbientSound,
 
-	mm_TraceLine,				// pfnTraceLine()
-	mm_TraceToss,				// pfnTraceToss()
-	mm_TraceMonsterHull,		// pfnTraceMonsterHull()
-	mm_TraceHull,				// pfnTraceHull()
-	mm_TraceModel,				// pfnTraceModel()
-	mm_TraceTexture,			// pfnTraceTexture()
-	mm_TraceSphere,			// pfnTraceSphere()
-	mm_GetAimVector,			// pfnGetAimVector()
+	mm_TraceLine,
+	mm_TraceToss,
+	mm_TraceMonsterHull,
+	mm_TraceHull,
+	mm_TraceModel,
+	mm_TraceTexture,
+	mm_TraceSphere,
+	mm_GetAimVector,
 
-	mm_ServerCommand,			// pfnServerCommand()
-	mm_ServerExecute,			// pfnServerExecute()
-	mm_engClientCommand,		// pfnClientCommand()	// D'oh, ClientCommand in dllapi too.
+	mm_ServerCommand,
+	mm_ServerExecute,
+	mm_engClientCommand,
 
-	mm_ParticleEffect,			// pfnParticleEffect()
-	mm_LightStyle,				// pfnLightStyle()
-	mm_DecalIndex,				// pfnDecalIndex()
-	mm_PointContents,			// pfnPointContents()
+	mm_ParticleEffect,
+	mm_LightStyle,
+	mm_DecalIndex,
+	mm_PointContents,
 
-	mm_MessageBegin,			// pfnMessageBegin()
-	mm_MessageEnd,				// pfnMessageEnd()
+	mm_MessageBegin,
+	mm_MessageEnd,
 
-	mm_WriteByte,				// pfnWriteByte()
-	mm_WriteChar,				// pfnWriteChar()
-	mm_WriteShort,				// pfnWriteShort()
-	mm_WriteLong,				// pfnWriteLong()
-	mm_WriteAngle,				// pfnWriteAngle()
-	mm_WriteCoord,				// pfnWriteCoord()
-	mm_WriteString,			// pfnWriteString()
-	mm_WriteEntity,			// pfnWriteEntity()
+	mm_WriteByte,
+	mm_WriteChar,
+	mm_WriteShort,
+	mm_WriteLong,
+	mm_WriteAngle,
+	mm_WriteCoord,
+	mm_WriteString,
+	mm_WriteEntity,
 
-	mm_CVarRegister,			// pfnCVarRegister()
-	mm_CVarGetFloat,			// pfnCVarGetFloat()
-	mm_CVarGetString,			// pfnCVarGetString()
-	mm_CVarSetFloat,			// pfnCVarSetFloat()
-	mm_CVarSetString,			// pfnCVarSetString()
+	mm_CVarRegister,
+	mm_CVarGetFloat,
+	mm_CVarGetString,
+	mm_CVarSetFloat,
+	mm_CVarSetString,
 
-	mm_AlertMessage,			// pfnAlertMessage()
-	mm_EngineFprintf,			// pfnEngineFprintf()
+	mm_AlertMessage,
+	mm_EngineFprintf,
 
-	mm_PvAllocEntPrivateData,	// pfnPvAllocEntPrivateData()
-	mm_PvEntPrivateData,		// pfnPvEntPrivateData()
-	mm_FreeEntPrivateData,		// pfnFreeEntPrivateData()
+	mm_PvAllocEntPrivateData,
+	mm_PvEntPrivateData,
+	mm_FreeEntPrivateData,
 
-	mm_SzFromIndex,			// pfnSzFromIndex()
-	mm_AllocString,			// pfnAllocString()
+	mm_SzFromIndex,
+	mm_AllocString,
 
-	mm_GetVarsOfEnt, 			// pfnGetVarsOfEnt()
-	mm_PEntityOfEntOffset,		// pfnPEntityOfEntOffset()
-	mm_EntOffsetOfPEntity,		// pfnEntOffsetOfPEntity()
-	mm_IndexOfEdict,			// pfnIndexOfEdict()
-	mm_PEntityOfEntIndex,		// pfnPEntityOfEntIndex()
-	mm_FindEntityByVars,		// pfnFindEntityByVars()
-	mm_GetModelPtr,			// pfnGetModelPtr()
+	mm_GetVarsOfEnt,
+	mm_PEntityOfEntOffset,
+	mm_EntOffsetOfPEntity,
+	mm_IndexOfEdict,
+	mm_PEntityOfEntIndex,
+	mm_FindEntityByVars,
+	mm_GetModelPtr,
 
-	mm_RegUserMsg,				// pfnRegUserMsg()
+	mm_RegUserMsg,
 
-	mm_AnimationAutomove,		// pfnAnimationAutomove()
-	mm_GetBonePosition,		// pfnGetBonePosition()
+	mm_AnimationAutomove,
+	mm_GetBonePosition,
 
-	mm_FunctionFromName,		// pfnFunctionFromName()
-	mm_NameForFunction,		// pfnNameForFunction()
+	mm_FunctionFromName,
+	mm_NameForFunction,
 
-	mm_ClientPrintf,			// pfnClientPrintf()			//! JOHN: engine callbacks so game DLL can print messages to individual clients
-	mm_ServerPrint,			// pfnServerPrint()
+	mm_ClientPrintf,
+	mm_ServerPrint,
 
-	mm_Cmd_Args,				// pfnCmd_Args()				//! these 3 added 
-	mm_Cmd_Argv,				// pfnCmd_Argv()				//! so game DLL can easily 
-	mm_Cmd_Argc,				// pfnCmd_Argc()				//! access client 'cmd' strings
+	mm_Cmd_Args,
+	mm_Cmd_Argv,
+	mm_Cmd_Argc,
 
-	mm_GetAttachment,			// pfnGetAttachment()
+	mm_GetAttachment,
 
-	mm_CRC32_Init,				// pfnCRC32_Init()
-	mm_CRC32_ProcessBuffer,	// pfnCRC32_ProcessBuffer()
-	mm_CRC32_ProcessByte,		// pfnCRC32_ProcessByte()
-	mm_CRC32_Final,			// pfnCRC32_Final()
+	mm_CRC32_Init,
+	mm_CRC32_ProcessBuffer,
+	mm_CRC32_ProcessByte,
+	mm_CRC32_Final,
 
-	mm_RandomLong,				// pfnRandomLong()
-	mm_RandomFloat,			// pfnRandomFloat()
+	mm_RandomLong,
+	mm_RandomFloat,
 
-	mm_SetView,				// pfnSetView()
-	mm_Time,					// pfnTime()
-	mm_CrosshairAngle,			// pfnCrosshairAngle()
+	mm_SetView,
+	mm_Time,
+	mm_CrosshairAngle,
 
-	mm_LoadFileForMe,			// pfnLoadFileForMe()
-	mm_FreeFile,				// pfnFreeFile()
+	mm_LoadFileForMe,
+	mm_FreeFile,
 
-	mm_EndSection,				// pfnEndSection()				//! trigger_endsection
-	mm_CompareFileTime,		// pfnCompareFileTime()
-	mm_GetGameDir,				// pfnGetGameDir()
-	mm_Cvar_RegisterVariable,	// pfnCvar_RegisterVariable()
-	mm_FadeClientVolume,		// pfnFadeClientVolume()
-	mm_SetClientMaxspeed,		// pfnSetClientMaxspeed()
-	mm_CreateFakeClient,		// pfnCreateFakeClient() 		//! returns NULL if fake client can't be created
-	mm_RunPlayerMove,			// pfnRunPlayerMove()
-	mm_NumberOfEntities,		// pfnNumberOfEntities()
+	mm_EndSection,
+	mm_CompareFileTime,
+	mm_GetGameDir,
+	mm_Cvar_RegisterVariable,
+	mm_FadeClientVolume,
+	mm_SetClientMaxspeed,
+	mm_CreateFakeClient,
+	mm_RunPlayerMove,
+	mm_NumberOfEntities,
 
-	mm_GetInfoKeyBuffer,		// pfnGetInfoKeyBuffer()		//! passing in NULL gets the serverinfo
-	mm_InfoKeyValue,			// pfnInfoKeyValue()
-	mm_SetKeyValue,			// pfnSetKeyValue()
-	mm_SetClientKeyValue,		// pfnSetClientKeyValue()
+	mm_GetInfoKeyBuffer,
+	mm_InfoKeyValue,
+	mm_SetKeyValue,
+	mm_SetClientKeyValue,
 
-	mm_IsMapValid,				// pfnIsMapValid()
-	mm_StaticDecal,			// pfnStaticDecal()
-	mm_PrecacheGeneric,		// pfnPrecacheGeneric()
-	mm_GetPlayerUserId, 		// pfnGetPlayerUserId()			//! returns the server assigned userid for this player.
-	mm_BuildSoundMsg,			// pfnBuildSoundMsg()
-	mm_IsDedicatedServer,		// pfnIsDedicatedServer()		//! is this a dedicated server?
-	mm_CVarGetPointer,			// pfnCVarGetPointer()
-	mm_GetPlayerWONId,			// pfnGetPlayerWONId()			//! returns the server assigned WONid for this player.
+	mm_IsMapValid,
+	mm_StaticDecal,
+	mm_PrecacheGeneric,
+	mm_GetPlayerUserId,
+	mm_BuildSoundMsg,
+	mm_IsDedicatedServer,
+	mm_CVarGetPointer,
+	mm_GetPlayerWONId,
 
-	//! YWB 8/1/99 TFF Physics additions
-	mm_Info_RemoveKey,			// pfnInfo_RemoveKey()
-	mm_GetPhysicsKeyValue,		// pfnGetPhysicsKeyValue()
-	mm_SetPhysicsKeyValue,		// pfnSetPhysicsKeyValue()
-	mm_GetPhysicsInfoString,	// pfnGetPhysicsInfoString()
-	mm_PrecacheEvent,			// pfnPrecacheEvent()
-	mm_PlaybackEvent,			// pfnPlaybackEvent()
+	mm_Info_RemoveKey,
+	mm_GetPhysicsKeyValue,
+	mm_SetPhysicsKeyValue,
+	mm_GetPhysicsInfoString,
+	mm_PrecacheEvent,
+	mm_PlaybackEvent,
 
-	mm_SetFatPVS,				// pfnSetFatPVS()
-	mm_SetFatPAS,				// pfnSetFatPAS()
+	mm_SetFatPVS,
+	mm_SetFatPAS,
 
-	mm_CheckVisibility,		// pfnCheckVisibility()
+	mm_CheckVisibility,
 
-	mm_DeltaSetField,			// pfnDeltaSetField()
-	mm_DeltaUnsetField,		// pfnDeltaUnsetField()
-	mm_DeltaAddEncoder,		// pfnDeltaAddEncoder()
-	mm_GetCurrentPlayer,		// pfnGetCurrentPlayer()
-	mm_CanSkipPlayer,			// pfnCanSkipPlayer()
-	mm_DeltaFindField,			// pfnDeltaFindField()
-	mm_DeltaSetFieldByIndex,	// pfnDeltaSetFieldByIndex()
-	mm_DeltaUnsetFieldByIndex,	// pfnDeltaUnsetFieldByIndex()
+	mm_DeltaSetField,
+	mm_DeltaUnsetField,
+	mm_DeltaAddEncoder,
+	mm_GetCurrentPlayer,
+	mm_CanSkipPlayer,
+	mm_DeltaFindField,
+	mm_DeltaSetFieldByIndex,
+	mm_DeltaUnsetFieldByIndex,
 
-	mm_SetGroupMask,			// pfnSetGroupMask()
+	mm_SetGroupMask,
 
-	mm_engCreateInstancedBaseline, // pfnCreateInstancedBaseline()		// D'oh, CreateInstancedBaseline in dllapi too.
-	mm_Cvar_DirectSet,			// pfnCvar_DirectSet()
+	mm_engCreateInstancedBaseline,
+	mm_Cvar_DirectSet,
 
-	mm_ForceUnmodified,		// pfnForceUnmodified()
+	mm_ForceUnmodified,
 
-	mm_GetPlayerStats,			// pfnGetPlayerStats()
+	mm_GetPlayerStats,
 
-	mm_AddServerCommand,		// pfnAddServerCommand()
+	mm_AddServerCommand,
 
-	// Added in SDK 2l2:
-	mm_Voice_GetClientListening,	// pfnVoice_GetClientListening()
-	mm_Voice_SetClientListening,	// pfnVoice_SetClientListening()
+	mm_Voice_GetClientListening,
+	mm_Voice_SetClientListening,
 
-	// Added for HL 1109 (no SDK update):
-	mm_GetPlayerAuthId,			// pfnGetPlayerAuthId()
+	mm_GetPlayerAuthId,
 
-	// Added 2003/11/10 (no SDK update):
-	mm_SequenceGet,					// pfnSequenceGet()
-	mm_SequencePickSentence,			// pfnSequencePickSentence()
-	mm_GetFileSize,					// pfnGetFileSize()
-	mm_GetApproxWavePlayLen,			// pfnGetApproxWavePlayLen()
-	mm_IsCareerMatch,				// pfnIsCareerMatch()
-	mm_GetLocalizedStringLength,		// pfnGetLocalizedStringLength()
-	mm_RegisterTutorMessageShown,	// pfnRegisterTutorMessageShown()
-	mm_GetTimesTutorMessageShown,	// pfnGetTimesTutorMessageShown()
-	mm_ProcessTutorMessageDecayBuffer,	// pfnProcessTutorMessageDecayBuffer()
-	mm_ConstructTutorMessageDecayBuffer,	// pfnConstructTutorMessageDecayBuffer()
-	mm_ResetTutorMessageDecayData,		// pfnResetTutorMessageDecayData()
+	mm_SequenceGet,
+	mm_SequencePickSentence,
+	mm_GetFileSize,
+	mm_GetApproxWavePlayLen,
+	mm_IsCareerMatch,
+	mm_GetLocalizedStringLength,
+	mm_RegisterTutorMessageShown,
+	mm_GetTimesTutorMessageShown,
+	mm_ProcessTutorMessageDecayBuffer,
+	mm_ConstructTutorMessageDecayBuffer,
+	mm_ResetTutorMessageDecayData,
 };

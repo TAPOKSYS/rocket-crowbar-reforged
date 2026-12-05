@@ -37,15 +37,12 @@ extern entvars_t *g_pevLastInflictor;
 #define HUMAN_GIB_COUNT 6
 #define ALIEN_GIB_COUNT 4
 
-// HACKHACK -- The gib velocity equations don't work
 void CGib ::LimitVelocity( void )
 {
 	float length = pev->velocity.Length();
 
-	// ceiling at 1500.  The gib velocity equation is not bounded properly.  Rather than tune it
-	// in 3 separate places again, I'll just limit it here.
 	if ( length > 1500.0 )
-		pev->velocity = pev->velocity.Normalize() * 1500; // This should really be sv_maxvelocity * 0.75 or something
+		pev->velocity = pev->velocity.Normalize() * 1500;
 }
 
 void CGib ::SpawnStickyGibs( entvars_t *pevVictim, Vector vecOrigin, int cGibs )
@@ -54,7 +51,6 @@ void CGib ::SpawnStickyGibs( entvars_t *pevVictim, Vector vecOrigin, int cGibs )
 
 	if ( g_Language == LANGUAGE_GERMAN )
 	{
-		// no sticky gibs in germany right now!
 		return;
 	}
 
@@ -71,16 +67,13 @@ void CGib ::SpawnStickyGibs( entvars_t *pevVictim, Vector vecOrigin, int cGibs )
 			pGib->pev->origin.y = vecOrigin.y + RANDOM_FLOAT( -3, 3 );
 			pGib->pev->origin.z = vecOrigin.z + RANDOM_FLOAT( -3, 3 );
 
-			/*
-			pGib->pev->origin.x = pevVictim->absmin.x + pevVictim->size.x * (RANDOM_FLOAT ( 0 , 1 ) );
-			pGib->pev->origin.y = pevVictim->absmin.y + pevVictim->size.y * (RANDOM_FLOAT ( 0 , 1 ) );
-			pGib->pev->origin.z = pevVictim->absmin.z + pevVictim->size.z * (RANDOM_FLOAT ( 0 , 1 ) );
-			*/
 
-			// make the gib fly away from the attack vector
+
+
+
+
 			pGib->pev->velocity = g_vecAttackDir * -1;
 
-			// mix in some noise
 			pGib->pev->velocity.x += RANDOM_FLOAT( -0.15, 0.15 );
 			pGib->pev->velocity.y += RANDOM_FLOAT( -0.15, 0.15 );
 			pGib->pev->velocity.z += RANDOM_FLOAT( -0.15, 0.15 );
@@ -90,7 +83,6 @@ void CGib ::SpawnStickyGibs( entvars_t *pevVictim, Vector vecOrigin, int cGibs )
 			pGib->pev->avelocity.x = RANDOM_FLOAT( 250, 400 );
 			pGib->pev->avelocity.y = RANDOM_FLOAT( 250, 400 );
 
-			// copy owner's blood color
 			pGib->m_bloodColor = ( CBaseEntity::Instance( pevVictim ) )->BloodColor();
 
 			if ( pevVictim->health > -50 )
@@ -122,12 +114,12 @@ void CGib ::SpawnHeadGib( entvars_t *pevVictim )
 
 	if ( g_Language == LANGUAGE_GERMAN )
 	{
-		pGib->Spawn( "models/germangibs.mdl" ); // throw one head
+		pGib->Spawn( "models/germangibs.mdl" );
 		pGib->pev->body = 0;
 	}
 	else
 	{
-		pGib->Spawn( "models/hgibs.mdl" ); // throw one head
+		pGib->Spawn( "models/hgibs.mdl" );
 		pGib->pev->body = 0;
 	}
 
@@ -139,7 +131,6 @@ void CGib ::SpawnHeadGib( entvars_t *pevVictim )
 
 		if ( RANDOM_LONG( 0, 100 ) <= 5 && pentPlayer )
 		{
-			// 5% chance head will be thrown at player's face.
 			entvars_t *pevPlayer;
 
 			pevPlayer           = VARS( pentPlayer );
@@ -154,7 +145,6 @@ void CGib ::SpawnHeadGib( entvars_t *pevVictim )
 		pGib->pev->avelocity.x = RANDOM_FLOAT( 100, 200 );
 		pGib->pev->avelocity.y = RANDOM_FLOAT( 100, 300 );
 
-		// copy owner's blood color
 		pGib->m_bloodColor = ( CBaseEntity::Instance( pevVictim ) )->BloodColor();
 
 		if ( pevVictim->health > -50 )
@@ -190,13 +180,11 @@ void CGib ::SpawnRandomGibs( entvars_t *pevVictim, int cGibs, int human )
 		{
 			if ( human )
 			{
-				// human pieces
 				pGib->Spawn( "models/hgibs.mdl" );
-				pGib->pev->body = RANDOM_LONG( 1, HUMAN_GIB_COUNT - 1 ); // start at one to avoid throwing random amounts of skulls (0th gib)
+				pGib->pev->body = RANDOM_LONG( 1, HUMAN_GIB_COUNT - 1 );
 			}
 			else
 			{
-				// aliens
 				pGib->Spawn( "models/agibs.mdl" );
 				pGib->pev->body = RANDOM_LONG( 0, ALIEN_GIB_COUNT - 1 );
 			}
@@ -204,15 +192,12 @@ void CGib ::SpawnRandomGibs( entvars_t *pevVictim, int cGibs, int human )
 
 		if ( pevVictim )
 		{
-			// spawn the gib somewhere in the monster's bounding volume
 			pGib->pev->origin.x = pevVictim->absmin.x + pevVictim->size.x * ( RANDOM_FLOAT( 0, 1 ) );
 			pGib->pev->origin.y = pevVictim->absmin.y + pevVictim->size.y * ( RANDOM_FLOAT( 0, 1 ) );
-			pGib->pev->origin.z = pevVictim->absmin.z + pevVictim->size.z * ( RANDOM_FLOAT( 0, 1 ) ) + 1; // absmin.z is in the floor because the engine subtracts 1 to enlarge the box
+			pGib->pev->origin.z = pevVictim->absmin.z + pevVictim->size.z * ( RANDOM_FLOAT( 0, 1 ) ) + 1;
 
-			// make the gib fly away from the attack vector
 			pGib->pev->velocity = g_vecAttackDir * -1;
 
-			// mix in some noise
 			pGib->pev->velocity.x += RANDOM_FLOAT( -0.25, 0.25 );
 			pGib->pev->velocity.y += RANDOM_FLOAT( -0.25, 0.25 );
 			pGib->pev->velocity.z += RANDOM_FLOAT( -0.25, 0.25 );
@@ -222,7 +207,6 @@ void CGib ::SpawnRandomGibs( entvars_t *pevVictim, int cGibs, int human )
 			pGib->pev->avelocity.x = RANDOM_FLOAT( 100, 200 );
 			pGib->pev->avelocity.y = RANDOM_FLOAT( 100, 300 );
 
-			// copy owner's blood color
 			pGib->m_bloodColor = ( CBaseEntity::Instance( pevVictim ) )->BloodColor();
 
 			if ( pevVictim->health > -50 )
@@ -286,10 +270,6 @@ void CBaseMonster::FadeMonster( void )
 	SUB_StartFadeOut();
 }
 
-//=========================================================
-// GibMonster - create some gore and get rid of a monster's
-// model.
-//=========================================================
 void CBaseMonster ::GibMonster( void )
 {
 	TraceResult tr;
@@ -297,21 +277,20 @@ void CBaseMonster ::GibMonster( void )
 
 	EMIT_SOUND( ENT( pev ), CHAN_WEAPON, "common/bodysplat.wav", 1, ATTN_NORM );
 
-	// Only human entities generate skull gib models
 	if ( HasHumanGibs() )
 	{
-		if ( CVAR_GET_FLOAT( "violence_hgibs" ) != 0 ) // Only the player will ever get here
+		if ( CVAR_GET_FLOAT( "violence_hgibs" ) != 0 )
 		{
 			CGib::SpawnHeadGib( pev );
-			CGib::SpawnRandomGibs( pev, 4, 1 ); // throw some human gibs.
+			CGib::SpawnRandomGibs( pev, 4, 1 );
 		}
 		gibbed = TRUE;
 	}
 	else if ( HasAlienGibs() )
 	{
-		if ( CVAR_GET_FLOAT( "violence_agibs" ) != 0 ) // Should never get here, but someone might call it directly
+		if ( CVAR_GET_FLOAT( "violence_agibs" ) != 0 )
 		{
-			CGib::SpawnRandomGibs( pev, 4, 0 ); // Throw alien gibs
+			CGib::SpawnRandomGibs( pev, 4, 0 );
 		}
 		gibbed = TRUE;
 	}
@@ -320,7 +299,6 @@ void CBaseMonster ::GibMonster( void )
 	{
 		if ( gibbed )
 		{
-			// don't remove players!
 			SetThink( &CBaseMonster::SUB_Remove );
 			pev->nextthink = gpGlobals->time;
 		}
@@ -331,8 +309,6 @@ void CBaseMonster ::GibMonster( void )
 	}
 }
 
-//=========================================================
-// GetDeathActivity - determines the best type of death
 
 BOOL CBaseMonster::ShouldGibMonster( int iGib )
 {
@@ -358,7 +334,7 @@ void CBaseMonster::CallGibMonster( void )
 	}
 
 	pev->takedamage = DAMAGE_NO;
-	pev->solid      = SOLID_NOT; // do something with the body. while monster blows up
+	pev->solid      = SOLID_NOT;
 
 	if ( fade )
 	{
@@ -366,14 +342,13 @@ void CBaseMonster::CallGibMonster( void )
 	}
 	else
 	{
-		pev->effects = EF_NODRAW; // make the model invisible.
+		pev->effects = EF_NODRAW;
 		GibMonster();
 	}
 
 	pev->deadflag = DEAD_DEAD;
 	FCheckAITrigger();
 
-	// don't let the status bar glitch for players.with <0 health.
 	if ( pev->health < -99 )
 	{
 		pev->health = 0;
@@ -383,7 +358,6 @@ void CBaseMonster::CallGibMonster( void )
 		UTIL_Remove( this );
 }
 
-// SET A FUTURE THINK AND A RENDERMODE!!
 void CBaseEntity ::SUB_StartFadeOut( void )
 {
 	if ( pev->rendermode == kRenderNormal )
@@ -414,12 +388,6 @@ void CBaseEntity ::SUB_FadeOut( void )
 	}
 }
 
-//=========================================================
-// WaitTillLand - in order to emit their meaty scent from
-// the proper location, gibs should wait until they stop
-// bouncing to emit their scent. That's what this function
-// does.
-//=========================================================
 void CGib ::WaitTillLand( void )
 {
 	if ( !IsInWorld() )
@@ -433,30 +401,22 @@ void CGib ::WaitTillLand( void )
 		SetThink( &CGib::SUB_StartFadeOut );
 		pev->nextthink = gpGlobals->time + m_lifeTime;
 
-		// If you bleed, you stink!
 		if ( m_bloodColor != DONT_BLEED )
 		{
-			// ok, start stinkin!
 			CSoundEnt::InsertSound( bits_SOUND_MEAT, pev->origin, 384, 25 );
 		}
 	}
 	else
 	{
-		// wait and check again in another half second.
 		pev->nextthink = gpGlobals->time + 0.5;
 	}
 }
 
-//
-// Gib bounces on the ground or wall, sponges some blood down, too!
-//
 void CGib ::BounceGibTouch( CBaseEntity *pOther )
 {
 	Vector vecSpot;
 	TraceResult tr;
 
-	// if ( RANDOM_LONG(0,1) )
-	//	return;// don't bleed everytime
 
 	if ( pev->flags & FL_ONGROUND )
 	{
@@ -470,7 +430,7 @@ void CGib ::BounceGibTouch( CBaseEntity *pOther )
 	{
 		if ( g_Language != LANGUAGE_GERMAN && m_cBloodDecals > 0 && m_bloodColor != DONT_BLEED )
 		{
-			vecSpot = pev->origin + Vector( 0, 0, 8 ); // move up a bit, and trace down.
+			vecSpot = pev->origin + Vector( 0, 0, 8 );
 			UTIL_TraceLine( vecSpot, vecSpot + Vector( 0, 0, -24 ), ignore_monsters, ENT( pev ), &tr );
 
 			UTIL_BloodDecalTrace( &tr, m_bloodColor );
@@ -490,9 +450,6 @@ void CGib ::BounceGibTouch( CBaseEntity *pOther )
 	}
 }
 
-//
-// Sticky gib puts blood on the wall and stays put.
-//
 void CGib ::StickyGibTouch( CBaseEntity *pOther )
 {
 	Vector vecSpot;
@@ -518,20 +475,15 @@ void CGib ::StickyGibTouch( CBaseEntity *pOther )
 	pev->movetype  = MOVETYPE_NONE;
 }
 
-//
-// Throw a chunk
-//
 void CGib ::Spawn( const char *szGibModel )
 {
 	pev->movetype = MOVETYPE_BOUNCE;
-	pev->friction = 0.55; // deading the bounce a bit
+	pev->friction = 0.55;
 
-	// sometimes an entity inherits the edict from a former piece of glass,
-	// and will spawn using the same render FX or rendermode! bad!
 	pev->renderamt  = 255;
 	pev->rendermode = kRenderNormal;
 	pev->renderfx   = kRenderFxNone;
-	pev->solid      = SOLID_SLIDEBOX; /// hopefully this will fix the VELOCITY TOO LOW crap
+	pev->solid      = SOLID_SLIDEBOX;
 	pev->classname  = MAKE_STRING( "gib" );
 
 	SET_MODEL( ENT( pev ), szGibModel );
@@ -543,5 +495,5 @@ void CGib ::Spawn( const char *szGibModel )
 	SetTouch( &CGib::BounceGibTouch );
 
 	m_material     = matNone;
-	m_cBloodDecals = 5; // how many blood decals this gib can place (1 per bounce until none remain).
+	m_cBloodDecals = 5;
 }

@@ -1,10 +1,4 @@
-// shotgun: the effects of the shots on the client.
 //========= Copyright ? 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose: Bullet-firing weapon events (Glock, Shotgun, MP5, Python .357).
-//
-// $NoKeywords: $
-//=============================================================================
 
 #include "hud/hud.h"
 #include "cl_util.h"

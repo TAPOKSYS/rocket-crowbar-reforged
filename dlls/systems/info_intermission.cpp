@@ -2,9 +2,6 @@
 #include "core/util.h"
 #include "core/cbase.h"
 
-//=========================================================
-// Multiplayer intermission spots.
-//=========================================================
 class CInfoIntermission : public CPointEntity
 {
 	void Spawn( void );
@@ -18,14 +15,13 @@ void CInfoIntermission::Spawn( void )
 	pev->effects = EF_NODRAW;
 	pev->v_angle = g_vecZero;
 
-	pev->nextthink = gpGlobals->time + 2; // let targets spawn!
+	pev->nextthink = gpGlobals->time + 2;
 }
 
 void CInfoIntermission::Think( void )
 {
 	edict_t *pTarget;
 
-	// find my target
 	pTarget = FIND_ENTITY_BY_TARGETNAME( NULL, STRING( pev->target ) );
 
 	if ( !FNullEnt( pTarget ) )

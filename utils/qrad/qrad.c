@@ -8,18 +8,16 @@
  *
  ****/
 
-// qrad.c
 
 #include "qrad.h"
 
-/*
 
-NOTES
------
 
-every surface must be divided into at least two patches each axis
 
-*/
+
+
+
+
 
 patch_t *face_patches[MAX_MAP_FACES];
 entity_t *face_entity[MAX_MAP_FACES];
@@ -27,10 +25,10 @@ patch_t patches[MAX_PATCHES];
 unsigned num_patches;
 vec3_t emitlight[MAX_PATCHES];
 vec3_t addlight[MAX_PATCHES];
-vec3_t face_offset[MAX_MAP_FACES]; // for rotating bmodels
+vec3_t face_offset[MAX_MAP_FACES];
 dplane_t backplanes[MAX_MAP_PLANES];
 
-unsigned numbounce = 1; // 3; /* Originally this was 8 */
+unsigned numbounce = 1;
 
 float maxchop = 64;
 float minchop = 64;
@@ -41,10 +39,10 @@ int TestLine( vec3_t start, vec3_t stop );
 int junk;
 
 vec3_t ambient = { 0, 0, 0 };
-float maxlight = 256; // 196  /* Originally this was 196 */
+float maxlight = 256;
 
 float lightscale       = 1.0;
-float dlight_threshold = 25.0; // was DIRECT_LIGHT constant
+float dlight_threshold = 25.0;
 
 char source[MAX_PATH] = "";
 
@@ -59,24 +57,21 @@ qboolean incremental          = 0;
 float gamma                   = 0.5;
 float indirect_sun            = 1.0;
 qboolean extra                = false;
-float smoothing_threshold     = 0; // default: cos(45.0*(Q_PI/180));
-// Cosine of smoothing angle(in radians)
-float coring      = 1.0; // Light threshold to force to blackness(minimizes lightmaps)
+float smoothing_threshold     = 0;
+float coring      = 1.0;
 qboolean texscale = true;
 
-/*
-===================================================================
 
-MISC
 
-===================================================================
-*/
 
-/*
-=============
-MakeBackplanes
-=============
-*/
+
+
+
+
+
+
+
+
 void MakeBackplanes( void )
 {
 	int i;
@@ -91,11 +86,10 @@ void MakeBackplanes( void )
 int leafparents[MAX_MAP_LEAFS];
 int nodeparents[MAX_MAP_NODES];
 
-/*
-=============
-MakeParents
-=============
-*/
+
+
+
+
 void MakeParents( int nodenum, int parent )
 {
 	int i, j;
@@ -114,13 +108,12 @@ void MakeParents( int nodenum, int parent )
 	}
 }
 
-/*
-===================================================================
 
-  TEXTURE LIGHT VALUES
 
-===================================================================
-*/
+
+
+
+
 
 typedef struct
 {
@@ -134,11 +127,10 @@ typedef struct
 texlight_t texlights[MAX_TEXLIGHTS];
 int num_texlights;
 
-/*
-============
-ReadLightFile
-============
-*/
+
+
+
+
 void ReadLightFile( char *filename )
 {
 	FILE *f;
@@ -164,12 +156,10 @@ void ReadLightFile( char *filename )
 
 		if ( argCnt == 2 )
 		{
-			// With 1+1 args, the R,G,B values are all equal to the first value
 			g = b = r;
 		}
 		else if ( argCnt == 5 )
 		{
-			// With 1+4 args, the R,G,B values are "scaled" by the fourth numeric value i;
 			r *= i / 255.0;
 			g *= i / 255.0;
 			b *= i / 255.0;
@@ -220,11 +210,10 @@ void ReadLightFile( char *filename )
 	qprintf( "[%i texlights parsed from '%s']\n\n", file_texlights, filename );
 }
 
-/*
-============
-LightForTexture
-============
-*/
+
+
+
+
 void LightForTexture( char *name, vec3_t result )
 {
 	int i;
@@ -241,19 +230,17 @@ void LightForTexture( char *name, vec3_t result )
 	}
 }
 
-/*
-=======================================================================
 
-MAKE FACES
 
-=======================================================================
-*/
 
-/*
-=============
-WindingFromFace
-=============
-*/
+
+
+
+
+
+
+
+
 winding_t *WindingFromFace( dface_t *f )
 {
 	int i;
@@ -282,11 +269,10 @@ winding_t *WindingFromFace( dface_t *f )
 	return w;
 }
 
-/*
-=============
-BaseLightForFace
-=============
-*/
+
+
+
+
 void BaseLightForFace( dface_t *f, vec3_t light, vec3_t reflectivity )
 {
 	texinfo_t *tx;
@@ -297,9 +283,6 @@ void BaseLightForFace( dface_t *f, vec3_t light, vec3_t reflectivity )
 	long samples = 0;
 	int x, y, i;
 
-	//
-	// check for light emited by texture
-	//
 	tx = &texinfo[f->texinfo];
 
 	ofs = ( (dmiptexlump_t *)dtexdata )->dataofs[tx->miptex];
@@ -308,24 +291,22 @@ void BaseLightForFace( dface_t *f, vec3_t light, vec3_t reflectivity )
 	LightForTexture( mt->name, light );
 
 #ifdef TEXTURE_REFLECTIVITY
-	// Average up the texture pixels' color for an average reflectivity
 	for ( x = 0; x < ; x++ )
 		for ( y = 0; y < ; y++ )
 		{
 			samples++;
 			for ( i = 0; i < 3; i++ )
-				sum[i] += mt[][x][y][i] // FIXME later
+				sum[i] += mt[][x][y][i]
 		}
 	for ( i = 0; i < 3; i++ )
 		reflectivity[i] = samples ? (BYTE)( sum[i] / samples ) : 0;
 #endif
 }
 
-/*
-=============
-IsSky
-=============
-*/
+
+
+
+
 qboolean IsSky( dface_t *f )
 {
 	texinfo_t *tx;
@@ -342,17 +323,15 @@ qboolean IsSky( dface_t *f )
 	return false;
 }
 
-/*
-=============
-MakePatchForFace
-=============
-*/
+
+
+
+
 float totalarea;
 void MakePatchForFace( int fn, winding_t *w )
 {
 	dface_t *f = dfaces + fn;
 
-	// No patches at all for the sky!
 	if ( !IsSky( f ) )
 	{
 		float area;
@@ -373,7 +352,6 @@ void MakePatchForFace( int fn, winding_t *w )
 
 		if ( texscale )
 		{
-			// Compute the texture "scale" in s,t
 			for ( i = 0; i < 2; i++ )
 			{
 				patch->scale[i] = 0.0;
@@ -413,18 +391,17 @@ void MakePatchForFace( int fn, winding_t *w )
 			}
 		}
 		VectorScale( centroid, 1.0 / ( f->numedges * 2 ), centroid );
-		VectorCopy( centroid, face_centroids[fn] ); // Save them for generating the patch normals later.
+		VectorCopy( centroid, face_centroids[fn] );
 
 		patch->faceNumber = fn;
 		WindingCenter( w, patch->origin );
 
 #ifdef PHONG_NORMAL_PATCHES
-		// This seems to be a bad idea for some reason.  Leave it turned off for now.
 		VectorAdd( patch->origin, patch->plane->normal, patch->origin );
 		GetPhongNormal( fn, patch->origin, patch->normal );
 		VectorSubtract( patch->origin, patch->plane->normal, patch->origin );
 		if ( !VectorCompare( patch->plane->normal, patch->normal ) )
-			patch->chop = 16; // Chop it fine!
+			patch->chop = 16;
 #else
 		VectorCopy( patch->plane->normal, patch->normal );
 #endif
@@ -438,7 +415,6 @@ void MakePatchForFace( int fn, winding_t *w )
 		VectorCopy( light, patch->totallight );
 		VectorCopy( light, patch->baselight );
 
-		// Chop all texlights very fine.
 		if ( !VectorCompare( light, vec3_origin ) )
 			patch->chop = extra ? minchop / 2 : minchop;
 
@@ -453,7 +429,6 @@ entity_t *EntityForModel( int modnum )
 	char name[16];
 
 	sprintf( name, "*%i", modnum );
-	// search the entities for one using modnum
 	for ( i = 0; i < num_entities; i++ )
 	{
 		s = ValueForKey( &entities[i], "model" );
@@ -464,11 +439,10 @@ entity_t *EntityForModel( int modnum )
 	return &entities[0];
 }
 
-/*
-=============
-MakePatches
-=============
-*/
+
+
+
+
 void MakePatches( void )
 {
 	int i, j, k;
@@ -489,8 +463,6 @@ void MakePatches( void )
 		ent = EntityForModel( i );
 		VectorCopy( vec3_origin, origin );
 
-		// bmodels with origin brushes need to be offset into their
-		// in-use position
 		if ( *( s = ValueForKey( ent, "origin" ) ) )
 		{
 			double v1, v2, v3;
@@ -520,19 +492,17 @@ void MakePatches( void )
 	qprintf( "%i square feet [%.2f square inches]\n", (int)( totalarea / 144 ), totalarea );
 }
 
-/*
-=======================================================================
 
-SUBDIVIDE
 
-=======================================================================
-*/
 
-/*
-=============
-SubdividePatch
-=============
-*/
+
+
+
+
+
+
+
+
 void SubdividePatch( patch_t *patch )
 {
 	winding_t *w, *o1, *o2;
@@ -563,17 +533,11 @@ void SubdividePatch( patch_t *patch )
 
 	if ( subdivide_it )
 	{
-		//
-		// split the winding
-		//
 		VectorCopy( vec3_origin, split );
 		split[widest_axis] = 1;
 		dist               = ( patch->mins[widest_axis] + patch->maxs[widest_axis] ) * 0.5f;
 		ClipWinding( w, split, dist, &o1, &o2 );
 
-		//
-		// create a new patch
-		//
 		if ( num_patches == MAX_PATCHES )
 			Error( "MAX_PATCHES" );
 		newp = &patches[num_patches];
@@ -605,8 +569,6 @@ void SubdividePatch( patch_t *patch )
 		WindingCenter( newp->winding, newp->origin );
 
 #ifdef PHONG_NORMAL_PATCHES
-		// This seems to be a bad idea for some reason.  Leave it turned off for now.
-		// Set (Copy or Calculate) the synthetic normal for these new patches
 		VectorAdd( patch->origin, patch->plane->normal, patch->origin );
 		VectorAdd( newp->origin, newp->plane->normal, newp->origin );
 		GetPhongNormal( patch->faceNumber, patch->origin, patch->normal );
@@ -623,7 +585,6 @@ void SubdividePatch( patch_t *patch )
 		WindingBounds( patch->winding, patch->mins, patch->maxs );
 		WindingBounds( newp->winding, newp->mins, newp->maxs );
 
-		// Subdivide patch even more if on the edge of the face; this is a hack!
 		VectorSubtract( patch->maxs, patch->mins, total );
 		if ( total[0] < patch->chop && total[1] < patch->chop && total[2] < patch->chop )
 			for ( i = 0; i < 3; i++ )
@@ -635,7 +596,6 @@ void SubdividePatch( patch_t *patch )
 
 		SubdividePatch( patch );
 
-		// Subdivide patch even more if on the edge of the face; this is a hack!
 		VectorSubtract( newp->maxs, newp->mins, total );
 		if ( total[0] < newp->chop && total[1] < newp->chop && total[2] < newp->chop )
 			for ( i = 0; i < 3; i++ )
@@ -649,16 +609,15 @@ void SubdividePatch( patch_t *patch )
 	}
 }
 
-/*
-=============
-SubdividePatches
-=============
-*/
+
+
+
+
 void SubdividePatches( void )
 {
 	int i, num;
 
-	num = num_patches; // because the list will grow
+	num = num_patches;
 	for ( i = 0; i < num; i++ )
 	{
 		patch_t *patch = patches + i;
@@ -667,16 +626,14 @@ void SubdividePatches( void )
 	qprintf( "%i patches after subdivision\n", num_patches );
 }
 
-//=====================================================================
 
-/*
-=============
-MakeScales
 
-  This is the primary time sink.
-  It can be run multi threaded.
-=============
-*/
+
+
+
+
+
+
 int total_transfer;
 
 void MakeScales( int threadnum )
@@ -713,8 +670,6 @@ void MakeScales( int threadnum )
 
 		area = patch->area;
 
-		// find out which patch2's will collect light
-		// from patch
 
 		all_transfers = transfers;
 		for ( j = 0, patch2 = patches; j < num_patches; j++, patch2++ )
@@ -722,12 +677,9 @@ void MakeScales( int threadnum )
 			if ( !CheckVisBit( i, j ) )
 				continue;
 
-			// calculate transferemnce
 			VectorSubtract( patch2->origin, origin, delta );
 			dist = VectorNormalize( delta );
 
-			// skys don't care about the interface angle, but everything
-			// else does
 			if ( !patch->sky )
 				scale = DotProduct( delta, patch->normal );
 			else
@@ -747,7 +699,6 @@ void MakeScales( int threadnum )
 			}
 			total += send;
 
-			// scale to 16 bit
 			trans = trans * area * INVERSE_TRANSFER_SCALE;
 			if ( trans >= 0x10000 )
 				trans = 0xffff;
@@ -760,7 +711,6 @@ void MakeScales( int threadnum )
 			count++;
 		}
 
-		// copy the transfers out
 		if ( patch->numtransfers )
 		{
 			transfer_t *t, *t2;
@@ -770,10 +720,6 @@ void MakeScales( int threadnum )
 			if ( !patch->transfers )
 				Error( "Memory allocation failure" );
 
-			//
-			// normalize all transfers so exactly 50% of the light
-			// is transfered to the surroundings
-			//
 			total = 0.5f / total;
 			t     = patch->transfers;
 			t2    = transfers;
@@ -790,11 +736,10 @@ void MakeScales( int threadnum )
 	ThreadUnlock();
 }
 
-/*
-=============
-WriteWorld
-=============
-*/
+
+
+
+
 void WriteWorld( char *name )
 {
 	int i;
@@ -821,16 +766,15 @@ void WriteWorld( char *name )
 	fclose( out );
 }
 
-/*
-=============
-SwapTransfersTask
 
-Change transfers from light sent out to light collected in.
-In an ideal world, they would be exactly symetrical, but
-because the form factors are only aproximated, then normalized,
-they will actually be rather different.
-=============
-*/
+
+
+
+
+
+
+
+
 void SwapTransfersTask( int patchnum )
 {
 	int j, k, l, m, n, h;
@@ -845,7 +789,7 @@ void SwapTransfersTask( int patchnum )
 	{
 		k = t->patch;
 		if ( k > patchnum )
-			break; // done with this list
+			break;
 		patch2 = &patches[k];
 		t2     = patch2->transfers;
 
@@ -854,9 +798,6 @@ void SwapTransfersTask( int patchnum )
 			printf( "WARNING: SwapTransfers: unmatched\n" );
 			continue;
 		}
-		//
-		// binary search for match
-		//
 		l = 0;
 		h = patch2->numtransfers - 1;
 		while ( 1 )
@@ -898,11 +839,10 @@ void SwapTransfersTask( int patchnum )
 	}
 }
 
-/*
-=============
-CollectLight
-=============
-*/
+
+
+
+
 void CollectLight( vec3_t total )
 {
 	unsigned i;
@@ -912,7 +852,6 @@ void CollectLight( vec3_t total )
 
 	for ( i = 0, patch = patches; i < num_patches; i++, patch++ )
 	{
-		// sky's never collect light, it is just dropped
 		if ( patch->sky )
 		{
 			VectorFill( emitlight[i], 0 );
@@ -929,14 +868,13 @@ void CollectLight( vec3_t total )
 	VectorScale( total, INVERSE_TRANSFER_SCALE, total );
 }
 
-/*
-=============
-GatherLight
 
-Get light from other patches
-  Run multi-threaded
-=============
-*/
+
+
+
+
+
+
 void GatherLight( int threadnum )
 {
 	int j, k;
@@ -968,11 +906,10 @@ void GatherLight( int threadnum )
 	}
 }
 
-/*
-=============
-BounceLight
-=============
-*/
+
+
+
+
 void BounceLight( void )
 {
 	unsigned i;
@@ -996,11 +933,10 @@ void BounceLight( void )
 	}
 }
 
-/*
-=============
-writetransfers
-=============
-*/
+
+
+
+
 
 long writetransfers( char *transferfile, long total_patches )
 {
@@ -1055,11 +991,10 @@ long writetransfers( char *transferfile, long total_patches )
 	return writtenpatches;
 }
 
-/*
-=============
-readtransfers
-=============
-*/
+
+
+
+
 
 long readtransfers( char *transferfile, long numpatches )
 {
@@ -1137,7 +1072,6 @@ long readtransfers( char *transferfile, long numpatches )
 	return readpatches;
 }
 
-//==============================================================
 
 void MakeAllScales( void )
 {
@@ -1147,7 +1081,6 @@ void MakeAllScales( void )
 
 	if ( !incremental || !IsIncremental( incrementfile ) || (unsigned)readtransfers( transferfile, num_patches ) != num_patches )
 	{
-		// determine visibility between patches
 		BuildVisMatrix();
 
 		RunThreadsOn( num_patches, true, MakeScales );
@@ -1156,18 +1089,16 @@ void MakeAllScales( void )
 		else
 			unlink( transferfile );
 
-		// release visibility matrix
 		FreeVisMatrix();
 	}
 
 	qprintf( "transfer lists: %5.1f megs\n", (float)total_transfer * sizeof( transfer_t ) / ( 1024 * 1024 ) );
 }
 
-/*
-=============
-RadWorld
-=============
-*/
+
+
+
+
 void RadWorld( void )
 {
 	int i;
@@ -1176,34 +1107,26 @@ void RadWorld( void )
 	MakeParents( 0, -1 );
 	MakeTnodes( &dmodels[0] );
 
-	// turn each face into a single patch
 	MakePatches();
 	PairEdges();
 
-	// subdivide patches to a maximum dimension
 	SubdividePatches();
 
 	do
 	{
-		// create directlights out of patches and lights
 		CreateDirectLights();
 
-		// build initial facelights
 		RunThreadsOnIndividual( numfaces, true, BuildFacelights );
 
-		// free up the direct lights now that we have facelights
 		DeleteDirectLights();
 	} while ( numbounce != 0 && ProgressiveRefinement() );
 
 	if ( numbounce > 0 )
 	{
-		// build transfer lists
 		MakeAllScales();
 
-		// invert the transfers for gather vs scatter
 		RunThreadsOnIndividual( num_patches, true, SwapTransfersTask );
 
-		// spread light around
 		BounceLight();
 
 		for ( i = 0; i < num_patches; i++ )
@@ -1211,19 +1134,17 @@ void RadWorld( void )
 				VectorSubtract( patches[i].totallight, patches[i].directlight, patches[i].totallight );
 	}
 
-	// blend bounced light into direct light and save
 	PrecompLightmapOffsets();
 
 	RunThreadsOnIndividual( numfaces, true, FinalLightFace );
 }
 
-/*
-========
-main
 
-light modelfile
-========
-*/
+
+
+
+
+
 extern char qproject[];
 int main( int argc, char **argv )
 {
@@ -1233,8 +1154,8 @@ int main( int argc, char **argv )
 	printf( "qrad.exe v 1.5 (%s)\n", __DATE__ );
 	printf( "----- Radiosity ----\n" );
 
-	verbose             = true;                         // Originally FALSE
-	smoothing_threshold = cos( 45.0 * ( Q_PI / 180 ) ); // Originally zero.
+	verbose             = true;
+	smoothing_threshold = cos( 45.0 * ( Q_PI / 180 ) );
 
 	for ( i = 1; i < argc; i++ )
 	{
@@ -1477,31 +1398,27 @@ int main( int argc, char **argv )
 	StripExtension( source );
 	SetQdirFromPath( source );
 
-	// Set the required global lights filename
 	strcat( strcpy( global_lights, gamedir ), "lights.rad" );
 	if ( _access( global_lights, 0x04 ) == -1 )
 	{
-		// try looking in qproject
 		strcat( strcpy( global_lights, qproject ), "lights.rad" );
 		if ( _access( global_lights, 0x04 ) == -1 )
 		{
-			// try looking in the directory we were run from
 			GetModuleFileName( NULL, global_lights, sizeof( global_lights ) );
 			ExtractFilePath( global_lights, global_lights );
 			strcat( global_lights, "lights.rad" );
 		}
 	}
 
-	// Set the optional level specific lights filename
 	DefaultExtension( strcpy( level_lights, source ), ".rad" );
 	if ( _access( level_lights, 0x04 ) == -1 )
 		*level_lights = 0;
 
-	ReadLightFile( global_lights ); // Required
+	ReadLightFile( global_lights );
 	if ( *designer_lights )
-		ReadLightFile( designer_lights ); // Command-line
+		ReadLightFile( designer_lights );
 	if ( *level_lights )
-		ReadLightFile( level_lights ); // Optional & implied
+		ReadLightFile( level_lights );
 
 	strcpy( incrementfile, source );
 	DefaultExtension( incrementfile, ".r0" );

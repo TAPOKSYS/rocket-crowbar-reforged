@@ -42,10 +42,6 @@ TYPEDESCRIPTION CApache::m_SaveData[] =
         DEFINE_FIELD( CApache, m_angGun, FIELD_VECTOR ),
         DEFINE_FIELD( CApache, m_flLastSeen, FIELD_TIME ),
         DEFINE_FIELD( CApache, m_flPrevSeen, FIELD_TIME ),
-        //	DEFINE_FIELD( CApache, m_iSoundState, FIELD_INTEGER ),		// Don't save, precached
-        //	DEFINE_FIELD( CApache, m_iSpriteTexture, FIELD_INTEGER ),
-        //	DEFINE_FIELD( CApache, m_iExplode, FIELD_INTEGER ),
-        //	DEFINE_FIELD( CApache, m_iBodyGibs, FIELD_INTEGER ),
         DEFINE_FIELD( CApache, m_pBeam, FIELD_CLASSPTR ),
         DEFINE_FIELD( CApache, m_flGoalSpeed, FIELD_FLOAT ),
         DEFINE_FIELD( CApache, m_iDoSmokePuff, FIELD_INTEGER ),
@@ -55,7 +51,6 @@ IMPLEMENT_SAVERESTORE( CApache, CBaseMonster );
 void CApache ::Spawn( void )
 {
 	Precache();
-	// motor
 	pev->movetype = MOVETYPE_FLY;
 	pev->solid    = SOLID_BBOX;
 
@@ -67,7 +62,7 @@ void CApache ::Spawn( void )
 	pev->takedamage = DAMAGE_AIM;
 	pev->health     = gSkillData.apacheHealth;
 
-	m_flFieldOfView = -0.707; // 270 degrees
+	m_flFieldOfView = -0.707;
 
 	pev->sequence = 0;
 	ResetSequenceInfo();
@@ -157,7 +152,6 @@ void CApache ::DyingThink( void )
 
 	pev->avelocity = pev->avelocity * 1.02;
 
-	// still falling?
 	if ( m_flNextRocket > gpGlobals->time )
 	{
 		Aircraft_FallingEffects( pev->origin, g_sModelIndexFireball, g_sModelIndexSmoke );
@@ -165,7 +159,6 @@ void CApache ::DyingThink( void )
 		Vector vecSpot = pev->origin + ( pev->mins + pev->maxs ) * 0.5;
 		Aircraft_BreakModel( vecSpot, Vector( 400, 400, 132 ), pev->velocity, 50, m_iBodyGibs, 4, 30, BREAK_METAL );
 
-		// don't stop it we touch a entity
 		pev->flags &= ~FL_ONGROUND;
 		pev->nextthink = gpGlobals->time + 0.2;
 		return;
@@ -174,23 +167,19 @@ void CApache ::DyingThink( void )
 	{
 		Vector vecSpot = pev->origin + ( pev->mins + pev->maxs ) * 0.5;
 
-		// fireball
 		Aircraft_CrashExplosionSprite( vecSpot + Vector( 0, 0, 256 ), m_iExplode, 120, 255 );
 
-		// big smoke
 		Aircraft_CrashSmoke( vecSpot + Vector( 0, 0, 512 ), g_sModelIndexSmoke, 250, 5 );
 
-		// blast circle
 		Aircraft_CrashBlastCylinder( pev->origin, m_iSpriteTexture );
 
 		EMIT_SOUND( ENT( pev ), CHAN_STATIC, "weapons/mortarhit.wav", 1.0, 0.3 );
 
 		RadiusDamage( pev->origin, pev, pev, 300, CLASS_NONE, DMG_BLAST );
 
-		if ( /*!(pev->spawnflags & SF_NOWRECKAGE) && */ ( pev->flags & FL_ONGROUND ) )
+		if (  ( pev->flags & FL_ONGROUND ) )
 		{
 			CBaseEntity *pWreckage = Create( "cycler_wreckage", pev->origin, pev->angles );
-			// SET_MODEL( ENT(pWreckage->pev), STRING(pev->model) );
 			UTIL_SetSize( pWreckage->pev, Vector( -200, -200, -128 ), Vector( 200, 200, -32 ) );
 			pWreckage->pev->frame     = pev->frame;
 			pWreckage->pev->sequence  = pev->sequence;
@@ -198,7 +187,6 @@ void CApache ::DyingThink( void )
 			pWreckage->pev->dmgtime   = gpGlobals->time + 5;
 		}
 
-		// gibs
 		vecSpot = pev->origin + ( pev->mins + pev->maxs ) * 0.5;
 		Aircraft_BreakModel( vecSpot + Vector( 0, 0, 64 ), Vector( 400, 400, 128 ), Vector( 0, 0, 200 ), 30, m_iBodyGibs, 200, 200, BREAK_METAL );
 
@@ -209,19 +197,16 @@ void CApache ::DyingThink( void )
 
 void CApache::FlyTouch( CBaseEntity *pOther )
 {
-	// bounce if we hit something solid
 	if ( pOther->pev->solid == SOLID_BSP )
 	{
 		TraceResult tr = UTIL_GetGlobalTrace();
 
-		// Velocity reflection for ground collision bounce
 		pev->velocity = pev->velocity + tr.vecPlaneNormal * ( pev->velocity.Length() + 200 );
 	}
 }
 
 void CApache::CrashTouch( CBaseEntity *pOther )
 {
-	// only crash if we hit something solid
 	if ( pOther->pev->solid == SOLID_BSP )
 	{
 		SetTouch( NULL );
@@ -232,7 +217,6 @@ void CApache::CrashTouch( CBaseEntity *pOther )
 
 void CApache ::GibMonster( void )
 {
-	// EMIT_SOUND_DYN(ENT(pev), CHAN_VOICE, "common/bodysplat.wav", 0.75, ATTN_NORM, 0, 200);
 }
 
 void CApache ::HuntThink( void )
@@ -242,7 +226,7 @@ void CApache ::HuntThink( void )
 
 	ShowDamage();
 
-	if ( m_pGoalEnt == NULL && !FStringNull( pev->target ) ) // this monster has a target
+	if ( m_pGoalEnt == NULL && !FStringNull( pev->target ) )
 	{
 		m_pGoalEnt = UTIL_FindEntityByTargetname( NULL, STRING( pev->target ) );
 		if ( m_pGoalEnt )
@@ -253,19 +237,16 @@ void CApache ::HuntThink( void )
 		}
 	}
 
-	// if (m_hEnemy == NULL)
 	{
 		Look( 4092 );
 		m_hEnemy = BestVisibleEnemy();
 	}
 
-	// generic speed up
 	if ( m_flGoalSpeed < 800 )
 		m_flGoalSpeed += 5;
 
 	if ( m_hEnemy != NULL )
 	{
-		// ALERT( at_console, "%s\n", STRING( m_hEnemy->pev->classname ) );
 		if ( FVisible( m_hEnemy ) )
 		{
 			if ( m_flLastSeen < gpGlobals->time - 5 )
@@ -285,7 +266,6 @@ void CApache ::HuntThink( void )
 
 	if ( m_pGoalEnt )
 	{
-		// ALERT( at_console, "%.0f\n", flLength );
 
 		if ( flLength < 128 )
 		{
@@ -304,10 +284,8 @@ void CApache ::HuntThink( void )
 		m_posDesired = pev->origin;
 	}
 
-	if ( flLength > 250 ) // 500
+	if ( flLength > 250 )
 	{
-		// float flLength2 = (m_posTarget - pev->origin).Length() * (1.5 - DotProduct((m_posTarget - pev->origin).Normalize(), pev->velocity.Normalize() ));
-		// if (flLength2 < flLength)
 		if ( m_flLastSeen + 90 > gpGlobals->time && DotProduct( ( m_posTarget - pev->origin ).Normalize(), ( m_posDesired - pev->origin ).Normalize() ) > 0.25 )
 		{
 			m_vecDesired = ( m_posTarget - pev->origin ).Normalize();
@@ -324,24 +302,20 @@ void CApache ::HuntThink( void )
 
 	Flight();
 
-	// ALERT( at_console, "%.0f %.0f %.0f\n", gpGlobals->time, m_flLastSeen, m_flPrevSeen );
 	if ( ( m_flLastSeen + 1 > gpGlobals->time ) && ( m_flPrevSeen + 2 < gpGlobals->time ) )
 	{
 		if ( FireGun() )
 		{
-			// slow down if we're fireing
 			if ( m_flGoalSpeed > 400 )
 				m_flGoalSpeed = 400;
 		}
 
-		// don't fire rockets and gun on easy mode
 		if ( g_iSkillLevel == SKILL_EASY )
 			m_flNextRocket = gpGlobals->time + 10.0;
 	}
 
 	UTIL_MakeAimVectors( pev->angles );
 	Vector vecEst = ( gpGlobals->v_forward * 800 + pev->velocity ).Normalize();
-	// ALERT( at_console, "%d %d %d %4.2f\n", pev->angles.x < 0, DotProduct( pev->velocity, gpGlobals->v_forward ) > -100, m_flNextRocket < gpGlobals->time, DotProduct( m_vecTarget, vecEst ) );
 
 	if ( ( m_iRockets % 2 ) == 1 )
 	{
@@ -359,7 +333,6 @@ void CApache ::HuntThink( void )
 		{
 			if ( m_hEnemy != NULL )
 			{
-				// make sure it's a good shot
 				if ( DotProduct( m_vecTarget, vecEst ) > .965 )
 				{
 					TraceResult tr;
@@ -374,7 +347,6 @@ void CApache ::HuntThink( void )
 				TraceResult tr;
 
 				UTIL_TraceLine( pev->origin, pev->origin + vecEst * 4096, dont_ignore_monsters, edict(), &tr );
-				// just fire when close
 				if ( ( tr.vecEndPos - m_posTarget ).Length() < 512 )
 					FireRocket();
 			}
@@ -384,13 +356,9 @@ void CApache ::HuntThink( void )
 
 void CApache ::Flight( void )
 {
-	// tilt model 5 degrees
 	Vector vecAdj = Vector( 5.0, 0, 0 );
 
-	// estimate where I'll be facing in one seconds
 	UTIL_MakeAimVectors( pev->angles + pev->avelocity * 2 + vecAdj );
-	// Vector vecEst1 = pev->origin + pev->velocity + gpGlobals->v_up * m_flForce - Vector( 0, 0, 384 );
-	// float flSide = DotProduct( m_posDesired - vecEst1, gpGlobals->v_right );
 
 	float flSide = DotProduct( m_vecDesired, gpGlobals->v_right );
 
@@ -398,29 +366,26 @@ void CApache ::Flight( void )
 	{
 		if ( pev->avelocity.y < 60 )
 		{
-			pev->avelocity.y += 8; // 9 * (3.0/2.0);
+			pev->avelocity.y += 8;
 		}
 	}
 	else
 	{
 		if ( pev->avelocity.y > -60 )
 		{
-			pev->avelocity.y -= 8; // 9 * (3.0/2.0);
+			pev->avelocity.y -= 8;
 		}
 	}
 	pev->avelocity.y *= 0.98;
 
-	// estimate where I'll be in two seconds
 	UTIL_MakeAimVectors( pev->angles + pev->avelocity * 1 + vecAdj );
 	Vector vecEst = pev->origin + pev->velocity * 2.0 + gpGlobals->v_up * m_flForce * 20 - Vector( 0, 0, 384 * 2 );
 
-	// add immediate force
 	UTIL_MakeAimVectors( pev->angles + vecAdj );
 	pev->velocity.x += gpGlobals->v_up.x * m_flForce;
 	pev->velocity.y += gpGlobals->v_up.y * m_flForce;
 	pev->velocity.z += gpGlobals->v_up.z * m_flForce;
-	// add gravity
-	pev->velocity.z -= 38.4; // 32ft/sec
+	pev->velocity.z -= 38.4;
 
 	float flSpeed = pev->velocity.Length();
 	float flDir   = DotProduct( Vector( gpGlobals->v_forward.x, gpGlobals->v_forward.y, 0 ), Vector( pev->velocity.x, pev->velocity.y, 0 ) );
@@ -429,10 +394,8 @@ void CApache ::Flight( void )
 
 	float flDist = DotProduct( m_posDesired - vecEst, gpGlobals->v_forward );
 
-	// float flSlip = DotProduct( pev->velocity, gpGlobals->v_right );
 	float flSlip = -DotProduct( m_posDesired - vecEst, gpGlobals->v_right );
 
-	// fly sideways
 	if ( flSlip > 0 )
 	{
 		if ( pev->angles.z > -30 && pev->avelocity.z > -15 )
@@ -449,15 +412,12 @@ void CApache ::Flight( void )
 			pev->avelocity.z -= 2;
 	}
 
-	// sideways drag
 	pev->velocity.x = pev->velocity.x * ( 1.0 - fabs( gpGlobals->v_right.x ) * 0.05 );
 	pev->velocity.y = pev->velocity.y * ( 1.0 - fabs( gpGlobals->v_right.y ) * 0.05 );
 	pev->velocity.z = pev->velocity.z * ( 1.0 - fabs( gpGlobals->v_right.z ) * 0.05 );
 
-	// general drag
 	pev->velocity = pev->velocity * 0.995;
 
-	// apply power to stay correct height
 	if ( m_flForce < 80 && vecEst.z < m_posDesired.z )
 	{
 		m_flForce += 12;
@@ -468,47 +428,35 @@ void CApache ::Flight( void )
 			m_flForce -= 8;
 	}
 
-	// pitch forward or back to get to target
-	if ( flDist > 0 && flSpeed < m_flGoalSpeed /* && flSpeed < flDist */ && pev->angles.x + pev->avelocity.x > -40 )
+	if ( flDist > 0 && flSpeed < m_flGoalSpeed  && pev->angles.x + pev->avelocity.x > -40 )
 	{
-		// ALERT( at_console, "F " );
-		// lean forward
 		pev->avelocity.x -= 12.0;
 	}
 	else if ( flDist < 0 && flSpeed > -50 && pev->angles.x + pev->avelocity.x < 20 )
 	{
-		// ALERT( at_console, "B " );
-		// lean backward
 		pev->avelocity.x += 12.0;
 	}
 	else if ( pev->angles.x + pev->avelocity.x > 0 )
 	{
-		// ALERT( at_console, "f " );
 		pev->avelocity.x -= 4.0;
 	}
 	else if ( pev->angles.x + pev->avelocity.x < 0 )
 	{
-		// ALERT( at_console, "b " );
 		pev->avelocity.x += 4.0;
 	}
 
-	// ALERT( at_console, "%.0f %.0f : %.0f %.0f : %.0f %.0f : %.0f\n", pev->origin.x, pev->velocity.x, flDist, flSpeed, pev->angles.x, pev->avelocity.x, m_flForce );
-	// ALERT( at_console, "%.0f %.0f : %.0f %0.f : %.0f\n", pev->origin.z, pev->velocity.z, vecEst.z, m_posDesired.z, m_flForce );
 
-	// make rotor, engine sounds
 	if ( m_iSoundState == 0 )
 	{
 		EMIT_SOUND_DYN( ENT( pev ), CHAN_STATIC, "apache/ap_rotor2.wav", 1.0, 0.3, 0, 110 );
-		// EMIT_SOUND_DYN(ENT(pev), CHAN_STATIC, "apache/ap_whine1.wav", 0.5, 0.2, 0, 110 );
 
-		m_iSoundState = SND_CHANGE_PITCH; // Retain sound state across level transitions
+		m_iSoundState = SND_CHANGE_PITCH;
 	}
 	else
 	{
 		CBaseEntity *pPlayer = NULL;
 
 		pPlayer = UTIL_FindEntityByClassname( NULL, "player" );
-		// Multi-client rotor sound spatialization
 		if ( pPlayer )
 		{
 
@@ -529,9 +477,7 @@ void CApache ::Flight( void )
 
 			EMIT_SOUND_DYN( ENT( pev ), CHAN_STATIC, "apache/ap_rotor2.wav", 1.0, 0.3, SND_CHANGE_PITCH | SND_CHANGE_VOL, pitch );
 		}
-		// EMIT_SOUND_DYN(ENT(pev), CHAN_STATIC, "apache/ap_whine1.wav", flVol, 0.2, SND_CHANGE_PITCH | SND_CHANGE_VOL, pitch);
 
-		// ALERT( at_console, "%.0f %.2f\n", pitch, flVol );
 	}
 }
 
@@ -570,8 +516,8 @@ void CApache ::FireRocket( void )
 	WRITE_COORD( vecSrc.y );
 	WRITE_COORD( vecSrc.z );
 	WRITE_SHORT( g_sModelIndexSmoke );
-	WRITE_BYTE( 20 ); // scale * 10
-	WRITE_BYTE( 12 ); // framerate
+	WRITE_BYTE( 20 );
+	WRITE_BYTE( 12 );
 	MESSAGE_END();
 
 	CBaseEntity *pRocket = CBaseEntity::Create( "hvr_rocket", vecSrc, pev->angles, edict() );
@@ -674,8 +620,8 @@ void CApache ::ShowDamage( void )
 		WRITE_COORD( pev->origin.y );
 		WRITE_COORD( pev->origin.z - 32 );
 		WRITE_SHORT( g_sModelIndexSmoke );
-		WRITE_BYTE( RANDOM_LONG( 0, 9 ) + 20 ); // scale * 10
-		WRITE_BYTE( 12 );                       // framerate
+		WRITE_BYTE( RANDOM_LONG( 0, 9 ) + 20 );
+		WRITE_BYTE( 12 );
 		MESSAGE_END();
 	}
 	if ( m_iDoSmokePuff > 0 )
@@ -692,49 +638,37 @@ int CApache ::TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, float
 		flDamage *= 2;
 	}
 
-	/*
-	if ( (bitsDamageType & DMG_BULLET) && flDamage > 50)
-	{
-	    // clip bullet damage at 50
-	    flDamage = 50;
-	}
-	*/
 
-	// ALERT( at_console, "%.0f\n", flDamage );
+
+
+
+
+
+
 	return CBaseEntity::TakeDamage( pevInflictor, pevAttacker, flDamage, bitsDamageType );
 }
 
 void CApache::TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vecDir, TraceResult *ptr, int bitsDamageType )
 {
-	// ALERT( at_console, "%d %.0f\n", ptr->iHitgroup, flDamage );
 
-	// ignore blades
 	if ( ptr->iHitgroup == 6 && ( bitsDamageType & ( DMG_ENERGYBEAM | DMG_BULLET | DMG_CLUB ) ) )
 		return;
 
-	// hit hard, hits cockpit, hits engines
 	if ( flDamage > 50 || ptr->iHitgroup == 1 || ptr->iHitgroup == 2 )
 	{
-		// ALERT( at_console, "%.0f\n", flDamage );
 		AddMultiDamage( pevAttacker, this, flDamage, bitsDamageType );
 		m_iDoSmokePuff = 3 + ( flDamage / 5.0 );
 	}
 	else
 	{
-		// do half damage in the body
-		// AddMultiDamage( pevAttacker, this, flDamage / 2.0, bitsDamageType );
 		UTIL_Ricochet( ptr->vecEndPos, 2.0 );
 	}
 }
 
-//=========================================================
-// CApacheHVR implementation
-//=========================================================
 LINK_ENTITY_TO_CLASS( hvr_rocket, CApacheHVR );
 
 TYPEDESCRIPTION CApacheHVR::m_SaveData[] =
     {
-        //	DEFINE_FIELD( CApacheHVR, m_iTrail, FIELD_INTEGER ),	// Dont' save, precache
         DEFINE_FIELD( CApacheHVR, m_vecForward, FIELD_VECTOR ),
 };
 
@@ -743,7 +677,6 @@ IMPLEMENT_SAVERESTORE( CApacheHVR, CGrenade );
 void CApacheHVR ::Spawn( void )
 {
 	Precache();
-	// motor
 	pev->movetype = MOVETYPE_FLY;
 	pev->solid    = SOLID_BBOX;
 
@@ -772,44 +705,37 @@ void CApacheHVR ::Precache( void )
 
 void CApacheHVR ::IgniteThink( void )
 {
-	// pev->movetype = MOVETYPE_TOSS;
 
-	// pev->movetype = MOVETYPE_FLY;
 	pev->effects |= EF_LIGHT;
 
-	// make rocket sound
 	EMIT_SOUND( ENT( pev ), CHAN_VOICE, "weapons/rocket1.wav", 1, 0.5 );
 
-	// rocket trail
 	MESSAGE_BEGIN( MSG_BROADCAST, SVC_TEMPENTITY );
 
 	WRITE_BYTE( TE_BEAMFOLLOW );
-	WRITE_SHORT( entindex() ); // entity
-	WRITE_SHORT( m_iTrail );   // model
-	WRITE_BYTE( 15 );          // life
-	WRITE_BYTE( 5 );           // width
-	WRITE_BYTE( 224 );         // r, g, b
-	WRITE_BYTE( 224 );         // r, g, b
-	WRITE_BYTE( 255 );         // r, g, b
-	WRITE_BYTE( 255 );         // brightness
+	WRITE_SHORT( entindex() );
+	WRITE_SHORT( m_iTrail );
+	WRITE_BYTE( 15 );
+	WRITE_BYTE( 5 );
+	WRITE_BYTE( 224 );
+	WRITE_BYTE( 224 );
+	WRITE_BYTE( 255 );
+	WRITE_BYTE( 255 );
 
-	MESSAGE_END(); // move PHS/PVS data sending into here (SEND_ALL, SEND_PVS, SEND_PHS)
+	MESSAGE_END();
 
-	// set to accelerate
 	SetThink( &CApacheHVR::AccelerateThink );
 	pev->nextthink = gpGlobals->time + 0.1;
 }
 
 void CApacheHVR ::AccelerateThink( void )
 {
-	// check world boundaries
 	if ( pev->origin.x < -4096 || pev->origin.x > 4096 || pev->origin.y < -4096 || pev->origin.y > 4096 || pev->origin.z < -4096 || pev->origin.z > 4096 )
 	{
 		UTIL_Remove( this );
 		return;
 	}
 
-	// accelerate
 	float flSpeed = pev->velocity.Length();
 
 	if ( flSpeed < 1000 )
@@ -818,11 +744,9 @@ void CApacheHVR ::AccelerateThink( void )
 		pev->velocity = pev->velocity + gpGlobals->v_forward * ( 400 * 0.1 );
 	}
 
-	// fire
 	UTIL_MakeAimVectors( pev->angles );
 	m_vecForward = gpGlobals->v_forward;
 
-	// aim
 	Vector vecTarget = m_vecForward;
 	Vector vecDir    = pev->velocity.Normalize();
 

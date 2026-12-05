@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #include "wrect.h"
 #include "cl_dll.h"
@@ -11,9 +6,6 @@
 #include "vgui_loadtga.h"
 #include "VGUI_InputStream.h"
 
-// ---------------------------------------------------------------------- //
-// Helper class for loading tga files.
-// ---------------------------------------------------------------------- //
 class MemoryInputStream : public vgui::InputStream
 {
   public:
@@ -42,7 +34,7 @@ class MemoryInputStream : public vgui::InputStream
 	{
 		success = false;
 		return 0;
-	} // This is what vgui does for files...
+	}
 
 	virtual uchar readUChar( bool &success )
 	{

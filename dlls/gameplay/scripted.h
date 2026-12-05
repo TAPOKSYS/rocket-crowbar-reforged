@@ -25,7 +25,6 @@
 #define SF_SCRIPT_EXITAGITATED 2
 #define SF_SCRIPT_REPEATABLE 4
 #define SF_SCRIPT_LEAVECORPSE 8
-// Obsolete motion interpolation flag definition
 #define SF_SCRIPT_NOINTERRUPT 32
 #define SF_SCRIPT_OVERRIDESTATE 64
 #define SF_SCRIPT_NOSCRIPTMOVEMENT 128
@@ -39,9 +38,6 @@ enum SS_INTERRUPT
 	SS_INTERRUPT_AI,
 };
 
-// when a monster finishes an AI scripted sequence, we can choose
-// a schedule to place them in. These defines are the aliases to
-// resolve worldcraft input to real schedules (sjb)
 #define SCRIPT_FINISHSCHED_DEFAULT 0
 #define SCRIPT_FINISHSCHED_AMBUSH 1
 
@@ -61,7 +57,6 @@ class CCineMonster : public CBaseMonster
 
 	static TYPEDESCRIPTION m_SaveData[];
 
-	// void EXPORT CineSpawnThink( void );
 	void EXPORT CineThink( void );
 	void Pain( void );
 	void Die( void );
@@ -79,13 +74,13 @@ class CCineMonster : public CBaseMonster
 	void AllowInterrupt( BOOL fAllow );
 	int IgnoreConditions( void );
 
-	int m_iszIdle;   // string index for idle animation
-	int m_iszPlay;   // string index for scripted animation
-	int m_iszEntity; // entity that is wanted for this script
+	int m_iszIdle;
+	int m_iszPlay;
+	int m_iszEntity;
 	int m_fMoveTo;
 	int m_iFinishSchedule;
-	float m_flRadius; // range to search
-	float m_flRepeat; // repeat rate
+	float m_flRadius;
+	float m_flRepeat;
 
 	int m_iDelay;
 	float m_startTime;
@@ -93,7 +88,6 @@ class CCineMonster : public CBaseMonster
 	int m_saved_movetype;
 	int m_saved_solid;
 	int m_saved_effects;
-	//	Vector m_vecOrigOrigin;
 	BOOL m_interruptable;
 };
 
@@ -105,4 +99,4 @@ class CCineAI : public CCineMonster
 	virtual void FixScriptMonsterSchedule( CBaseMonster *pMonster );
 };
 
-#endif // SCRIPTED_H
+#endif

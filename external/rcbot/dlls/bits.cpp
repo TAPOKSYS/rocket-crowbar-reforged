@@ -1,5 +1,3 @@
-// This is an open source non-commercial project. Dear PVS-Studio, please check it.
-// PVS-Studio Static Code Analyzer for C, C++, C#, and Java: http://www.viva64.com
 /*
  *    This file is part of RCBot.
  *
@@ -30,21 +28,6 @@
  *    version.
  *
  */
- //////////////////////////////////////////////////
- // RCBOT : Paul Murphy @ {cheeseh@rcbot.net}
- //
- // (http://www.rcbot.net)
- //
- // Based on botman's High Ping Bastard bot
- //
- // (http://planethalflife.com/botman/)
- //
- // bits.cpp
- //
- //////////////////////////////////////////////////
- //
- // Bot definitions header
- //
 #include "extdll.h"
 
 #ifndef RCBOT_META_BUILD
@@ -151,7 +134,7 @@ void CBits::load(std::FILE* bfp)
 	if (!CGenericHeader::read(bfp, header))
 	{
 		BotMessage(nullptr, 0, "Learn data version mismatch - wiping");
-		clear(); // Clear existing data instead of continuing
+		clear();
 		return;
 	}
 
@@ -164,7 +147,7 @@ void CBits::load(std::FILE* bfp)
 
 	if (std::fread(m_cBits, size(), 1, bfp) != 1)
 	{
-		clear(); // Handle read failure
+		clear();
 	}
 }
 
@@ -187,7 +170,6 @@ void CBits::setup(const unsigned iNumBits)
 	std::memset(m_cBits, 0, iSize);
 }
 
-// memory size
 unsigned CBits::size() const
 {
 	return (m_iNumBits + 7) / 8;

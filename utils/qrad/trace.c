@@ -8,14 +8,12 @@
  *
  ****/
 
-// trace.c
 
 #include "cmdlib.h"
 #include "mathlib.h"
 #include "bspfile.h"
 #include "polylib.h"
 
-// #define	ON_EPSILON	0.001
 
 typedef struct tnode_s
 {
@@ -28,13 +26,12 @@ typedef struct tnode_s
 
 tnode_t *tnodes, *tnode_p;
 
-/*
-==============
-MakeTnode
 
-Converts the disk node structure into the efficient tracing structure
-==============
-*/
+
+
+
+
+
 void MakeTnode( int nodenum )
 {
 	tnode_t *t;
@@ -63,16 +60,14 @@ void MakeTnode( int nodenum )
 	}
 }
 
-/*
-=============
-MakeTnodes
 
-Loads the node structure out of a .bsp file to be used for light occlusion
-=============
-*/
+
+
+
+
+
 void MakeTnodes( dmodel_t *bm )
 {
-	// 32 byte align the structs
 	tnodes  = calloc( ( numnodes + 1 ), sizeof( tnode_t ) );
 	tnodes  = (tnode_t *)( ( (int)tnodes + 31 ) & ~31 );
 	tnode_p = tnodes;
@@ -80,16 +75,14 @@ void MakeTnodes( dmodel_t *bm )
 	MakeTnode( 0 );
 }
 
-//==========================================================
 
 byte nodehit[MAX_MAP_NODES];
 
-/*
-=============
-PartialHead
 
-=============
-*/
+
+
+
+
 int PartialHead( void )
 {
 	int nodenum;
@@ -97,7 +90,6 @@ int PartialHead( void )
 
 	tnode_p = tnodes;
 
-	// skip single sided nodes from root
 	nodenum = 0;
 	while ( nodenum >= 0 )
 	{
@@ -112,7 +104,6 @@ int PartialHead( void )
 	return nodenum;
 }
 
-//==========================================================
 
 int TestLine_r( int node, vec3_t start, vec3_t stop )
 {
@@ -176,16 +167,15 @@ int TestLine( vec3_t start, vec3_t stop )
 	return TestLine_r( 0, start, stop );
 }
 
-/*
-==============================================================================
 
-LINE TRACING
 
-The major lighting operation is a point to point visibility test, performed
-by recursive subdivision of the line by the BSP tree.
 
-==============================================================================
-*/
+
+
+
+
+
+
 
 typedef struct
 {
@@ -194,11 +184,10 @@ typedef struct
 	int node;
 } tracestack_t;
 
-/*
-==============
-TestLine
-==============
-*/
+
+
+
+
 qboolean _TestLine( vec3_t start, vec3_t stop )
 {
 	int node;
@@ -232,24 +221,21 @@ qboolean _TestLine( vec3_t start, vec3_t stop )
 
 			if (d1*d1 + d2*d2 + d3*d3 > 1)
 #endif
-			return false; // DONE!
+			return false;
 		}
 
 		while ( node < 0 )
 		{
-			// pop up the stack for a back side
 			tstack_p--;
 			if ( tstack_p < tracestack )
 				return true;
 			node = tstack_p->node;
 
-			// set the hit point for this plane
 
 			frontx = backx;
 			fronty = backy;
 			frontz = backz;
 
-			// go down the back side
 
 			backx = tstack_p->backpt[0];
 			backy = tstack_p->backpt[1];

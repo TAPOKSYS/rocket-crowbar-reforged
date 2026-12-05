@@ -28,10 +28,6 @@
 #include "systems/effects.h"
 #include "customentity.h"
 #include "monsters/hgrunt.h"
-//=========================================================
-// CHGruntRepel - when triggered, spawns a monster_human_grunt
-// repelling down a line.
-//=========================================================
 LINK_ENTITY_TO_CLASS( monster_grunt_repel, CHGruntRepel );
 
 void CHGruntRepel::Spawn( void )
@@ -52,17 +48,15 @@ void CHGruntRepel::RepelUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_
 {
 	TraceResult tr;
 	UTIL_TraceLine( pev->origin, pev->origin + Vector( 0, 0, -4096.0 ), dont_ignore_monsters, ENT( pev ), &tr );
-	/*
-	if ( tr.pHit && Instance( tr.pHit )->pev->solid != SOLID_BSP)
-	    return NULL;
-	*/
+
+
+
 
 	CBaseEntity *pEntity  = Create( "monster_human_grunt", pev->origin, pev->angles );
 	CBaseMonster *pGrunt  = pEntity->MyMonsterPointer();
 	pGrunt->pev->movetype = MOVETYPE_FLY;
 	pGrunt->pev->velocity = Vector( 0, 0, RANDOM_FLOAT( -196, -128 ) );
 	pGrunt->SetActivity( ACT_GLIDE );
-	// Verify rope descent terminal position
 	pGrunt->m_vecLastPosition = tr.vecEndPos;
 
 	CBeam *pBeam = CBeam::BeamCreate( "sprites/rope.spr", 10 );
@@ -75,9 +69,6 @@ void CHGruntRepel::RepelUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_
 	UTIL_Remove( this );
 }
 
-//=========================================================
-// DEAD HGRUNT PROP
-//=========================================================
 char *CDeadHGrunt::m_szPoses[] = { "deadstomach", "deadside", "deadsitting" };
 
 void CDeadHGrunt::KeyValue( KeyValueData *pkvd )
@@ -93,9 +84,6 @@ void CDeadHGrunt::KeyValue( KeyValueData *pkvd )
 
 LINK_ENTITY_TO_CLASS( monster_hgrunt_dead, CDeadHGrunt );
 
-//=========================================================
-// ********** DeadHGrunt SPAWN **********
-//=========================================================
 void CDeadHGrunt ::Spawn( void )
 {
 	PRECACHE_MODEL( "models/hgrunt.mdl" );
@@ -113,31 +101,29 @@ void CDeadHGrunt ::Spawn( void )
 		ALERT( at_console, "Dead hgrunt with bad pose\n" );
 	}
 
-	// Corpses have less health
 	pev->health = 8;
 
-	// map old bodies onto new bodies
 	switch ( pev->body )
 	{
-	case 0: // Grunt with Gun
+	case 0:
 		pev->body = 0;
 		pev->skin = 0;
 		SetBodygroup( HEAD_GROUP, HEAD_GRUNT );
 		SetBodygroup( GUN_GROUP, GUN_MP5 );
 		break;
-	case 1: // Commander with Gun
+	case 1:
 		pev->body = 0;
 		pev->skin = 0;
 		SetBodygroup( HEAD_GROUP, HEAD_COMMANDER );
 		SetBodygroup( GUN_GROUP, GUN_MP5 );
 		break;
-	case 2: // Grunt no Gun
+	case 2:
 		pev->body = 0;
 		pev->skin = 0;
 		SetBodygroup( HEAD_GROUP, HEAD_GRUNT );
 		SetBodygroup( GUN_GROUP, GUN_NONE );
 		break;
-	case 3: // Commander no Gun
+	case 3:
 		pev->body = 0;
 		pev->skin = 0;
 		SetBodygroup( HEAD_GROUP, HEAD_COMMANDER );

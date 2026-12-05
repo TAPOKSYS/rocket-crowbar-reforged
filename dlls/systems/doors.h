@@ -18,7 +18,6 @@
 #include "core/cbase.h"
 #include "systems/locksound.h"
 
-// doors
 #define SF_DOOR_ROTATE_Y 0
 #define SF_DOOR_START_OPEN 1
 #define SF_DOOR_ROTATE_BACKWARDS 2
@@ -27,8 +26,8 @@
 #define SF_DOOR_NO_AUTO_RETURN 32
 #define SF_DOOR_ROTATE_Z 64
 #define SF_DOOR_ROTATE_X 128
-#define SF_DOOR_USE_ONLY 256   // door must be opened by player's use button.
-#define SF_DOOR_NOMONSTERS 512 // Monster can't open
+#define SF_DOOR_USE_ONLY 256
+#define SF_DOOR_NOMONSTERS 512
 #define SF_DOOR_SILENT 0x80000000
 
 class CBaseDoor : public CBaseToggle
@@ -54,24 +53,22 @@ class CBaseDoor : public CBaseToggle
 
 	virtual void SetToggleState( int state );
 
-	// used to selectively override defaults
 	void EXPORT DoorTouch( CBaseEntity *pOther );
 
-	// local functions
 	int DoorActivate();
 	void EXPORT DoorGoUp( void );
 	void EXPORT DoorGoDown( void );
 	void EXPORT DoorHitTop( void );
 	void EXPORT DoorHitBottom( void );
 
-	BYTE m_bHealthValue; // some doors are medi-kit doors, they give players health
+	BYTE m_bHealthValue;
 
-	BYTE m_bMoveSnd; // sound a door makes while moving
-	BYTE m_bStopSnd; // sound a door makes when it stops
+	BYTE m_bMoveSnd;
+	BYTE m_bStopSnd;
 
-	locksound_t m_ls; // door lock sounds
+	locksound_t m_ls;
 
-	BYTE m_bLockedSound; // ordinals from entity selection
+	BYTE m_bLockedSound;
 	BYTE m_bLockedSentence;
 	BYTE m_bUnlockedSound;
 	BYTE m_bUnlockedSentence;
@@ -100,7 +97,7 @@ class CMomentaryDoor : public CBaseToggle
 
 	void EXPORT DoorMoveDone( void );
 
-	BYTE m_bMoveSnd; // sound a door makes while moving
+	BYTE m_bMoveSnd;
 };
 
-#endif // DOORS_H
+#endif

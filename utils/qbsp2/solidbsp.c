@@ -8,30 +8,26 @@
  *
  ****/
 
-// solidbsp.c
 
 #include "bsp5.h"
 
-/*
 
-  Each node or leaf will have a set of portals that completely enclose
-  the volume of the node and pass into an adjacent node.
 
-*/
+
+
+
 
 int c_leaffaces;
 int c_nodefaces;
 int c_splitnodes;
 
-//============================================================================
 
-/*
-==================
-FaceSide
 
-For BSP hueristic
-==================
-*/
+
+
+
+
+
 int FaceSide( face_t *in, dplane_t *split )
 {
 	int frontcount, backcount;
@@ -41,7 +37,6 @@ int FaceSide( face_t *in, dplane_t *split )
 
 	frontcount = backcount = 0;
 
-	// axial planes are fast
 	if ( split->type < 3 )
 		for ( i = 0, p = in->pts[0] + split->type; i < in->numpoints; i++, p += 3 )
 		{
@@ -59,7 +54,6 @@ int FaceSide( face_t *in, dplane_t *split )
 			}
 		}
 	else
-		// sloping planes take longer
 		for ( i = 0, p = in->pts[0]; i < in->numpoints; i++, p += 3 )
 		{
 			dot = DotProduct( p, split->normal );
@@ -86,14 +80,13 @@ int FaceSide( face_t *in, dplane_t *split )
 	return SIDE_ON;
 }
 
-/*
-==================
-ChooseMidPlaneFromList
 
-When there are a huge number of planes, just choose one closest
-to the middle.
-==================
-*/
+
+
+
+
+
+
 surface_t *ChooseMidPlaneFromList( surface_t *surfaces, vec3_t mins, vec3_t maxs )
 {
 	int j, l;
@@ -101,9 +94,6 @@ surface_t *ChooseMidPlaneFromList( surface_t *surfaces, vec3_t mins, vec3_t maxs
 	vec_t bestvalue, value, dist;
 	dplane_t *plane;
 
-	//
-	// pick the plane that splits the least
-	//
 	bestvalue   = 6 * 8192 * 8192;
 	bestsurface = NULL;
 
@@ -114,14 +104,10 @@ surface_t *ChooseMidPlaneFromList( surface_t *surfaces, vec3_t mins, vec3_t maxs
 
 		plane = &dplanes[p->planenum];
 
-		// check for axis aligned surfaces
 		l = plane->type;
 		if ( l > PLANE_Z )
 			continue;
 
-		//
-		// calculate the split metric along axis l, smaller values are better
-		//
 		value = 0;
 
 		dist = plane->dist * plane->normal[l];
@@ -139,9 +125,6 @@ surface_t *ChooseMidPlaneFromList( surface_t *surfaces, vec3_t mins, vec3_t maxs
 		if ( value > bestvalue )
 			continue;
 
-		//
-		// currently the best!
-		//
 		bestvalue   = value;
 		bestsurface = p;
 	}
@@ -150,20 +133,19 @@ surface_t *ChooseMidPlaneFromList( surface_t *surfaces, vec3_t mins, vec3_t maxs
 	{
 		for ( p = surfaces; p; p = p->next )
 			if ( !p->onnode )
-				return p; // first valid surface
+				return p;
 		Error( "ChooseMidPlaneFromList: no valid planes" );
 	}
 
 	return bestsurface;
 }
 
-/*
-==================
-ChoosePlaneFromList
 
-Choose the plane that splits the least faces
-==================
-*/
+
+
+
+
+
 surface_t *ChoosePlaneFromList( surface_t *surfaces, vec3_t mins, vec3_t maxs )
 {
 	int j, k, l;
@@ -172,9 +154,6 @@ surface_t *ChoosePlaneFromList( surface_t *surfaces, vec3_t mins, vec3_t maxs )
 	dplane_t *plane;
 	face_t *f;
 
-	//
-	// pick the plane that splits the least
-	//
 	bestvalue        = 99999;
 	bestsurface      = NULL;
 	bestdistribution = 9e30;
@@ -210,18 +189,13 @@ surface_t *ChoosePlaneFromList( surface_t *surfaces, vec3_t mins, vec3_t maxs )
 		if ( k > bestvalue )
 			continue;
 
-		// if equal numbers, axial planes win, then decide on spatial subdivision
 
 		if ( k < bestvalue || ( k == bestvalue && plane->type < PLANE_ANYX ) )
 		{
-			// check for axis aligned surfaces
 			l = plane->type;
 
 			if ( l <= PLANE_Z )
-			{ // axial aligned
-				//
-				// calculate the split metric along axis l
-				//
+			{
 				value = 0;
 
 				for ( j = 0; j < 3; j++ )
@@ -240,9 +214,6 @@ surface_t *ChoosePlaneFromList( surface_t *surfaces, vec3_t mins, vec3_t maxs )
 					continue;
 				bestdistribution = value;
 			}
-			//
-			// currently the best!
-			//
 			bestvalue   = k;
 			bestsurface = p;
 		}
@@ -251,22 +222,18 @@ surface_t *ChoosePlaneFromList( surface_t *surfaces, vec3_t mins, vec3_t maxs )
 	return bestsurface;
 }
 
-/*
-==================
-SelectPartition
 
-Selects a surface from a linked list of surfaces to split the group on
-returns NULL if the surface list can not be divided any more (a leaf)
-==================
-*/
+
+
+
+
+
+
 surface_t *SelectPartition( surface_t *surfaces, node_t *node, qboolean usemidsplit )
 {
 	int i, j;
 	surface_t *p, *bestsurface;
 
-	//
-	// count surface choices
-	//
 	i           = 0;
 	bestsurface = NULL;
 	for ( p = surfaces; p; p = p->next )
@@ -277,27 +244,24 @@ surface_t *SelectPartition( surface_t *surfaces, node_t *node, qboolean usemidsp
 		}
 
 	if ( i == 0 )
-		return NULL; // this is a leafnode
+		return NULL;
 
 	if ( i == 1 )
-		return bestsurface; // this is a final split
+		return bestsurface;
 
-	if ( usemidsplit ) // do fast way for clipping hull
+	if ( usemidsplit )
 		return ChooseMidPlaneFromList( surfaces, node->mins, node->maxs );
 
-	// do slow way to save poly splits for drawing hull
 	return ChoosePlaneFromList( surfaces, node->mins, node->maxs );
 }
 
-//============================================================================
 
-/*
-=================
-CalcSurfaceInfo
 
-Calculates the bounding box
-=================
-*/
+
+
+
+
+
 void CalcSurfaceInfo( surface_t *surf )
 {
 	int i, j;
@@ -306,9 +270,6 @@ void CalcSurfaceInfo( surface_t *surf )
 	if ( !surf->faces )
 		Error( "CalcSurfaceInfo: surface without a face" );
 
-	//
-	// calculate a bounding box
-	//
 	for ( i = 0; i < 3; i++ )
 	{
 		surf->mins[i] = 99999;
@@ -330,11 +291,10 @@ void CalcSurfaceInfo( surface_t *surf )
 	}
 }
 
-/*
-==================
-DivideSurface
-==================
-*/
+
+
+
+
 void DivideSurface( surface_t *in, dplane_t *split, surface_t **front, surface_t **back )
 {
 	face_t *facet, *next;
@@ -345,7 +305,6 @@ void DivideSurface( surface_t *in, dplane_t *split, surface_t **front, surface_t
 
 	inplane = &dplanes[in->planenum];
 
-	// parallel case is easy
 
 	if ( inplane->normal[0] == split->normal[0] && inplane->normal[1] == split->normal[1] && inplane->normal[2] == split->normal[2] )
 	{
@@ -360,7 +319,7 @@ void DivideSurface( surface_t *in, dplane_t *split, surface_t **front, surface_t
 			*back  = in;
 		}
 		else
-		{ // split the surface into front and back
+		{
 			frontlist = NULL;
 			backlist  = NULL;
 			for ( facet = in->faces; facet; facet = next )
@@ -382,8 +341,6 @@ void DivideSurface( surface_t *in, dplane_t *split, surface_t **front, surface_t
 		return;
 	}
 
-	// do a real split.  may still end up entirely on one side
-	// OPTIMIZE: use bounding box for fast test
 	frontlist = NULL;
 	backlist  = NULL;
 
@@ -403,7 +360,6 @@ void DivideSurface( surface_t *in, dplane_t *split, surface_t **front, surface_t
 		}
 	}
 
-// if nothing actually got split, just move the in plane
 makesurfs:
 	if ( frontlist == NULL )
 	{
@@ -421,7 +377,6 @@ makesurfs:
 		return;
 	}
 
-	// stuff got split, so allocate one new surface and reuse in
 	news        = AllocSurface();
 	*news       = *in;
 	news->faces = backlist;
@@ -430,16 +385,14 @@ makesurfs:
 	in->faces = frontlist;
 	*front    = in;
 
-	// recalc bboxes and flags
 	CalcSurfaceInfo( news );
 	CalcSurfaceInfo( in );
 }
 
-/*
-=============
-SplitNodeSurfaces
-=============
-*/
+
+
+
+
 void SplitNodeSurfaces( surface_t *surfaces, node_t *node )
 {
 	surface_t *p, *next;
@@ -518,7 +471,7 @@ int ContentsForRank( int rank )
 	switch ( rank )
 	{
 	case -1:
-		return CONTENTS_SOLID; // no faces at all
+		return CONTENTS_SOLID;
 	case 0:
 		return CONTENTS_EMPTY;
 	case 1:
@@ -551,11 +504,10 @@ int ContentsForRank( int rank )
 	return -1;
 }
 
-/*
-=============
-FreeLeafSurfs
-=============
-*/
+
+
+
+
 void FreeLeafSurfs( node_t *leaf )
 {
 	surface_t *surf, *snext;
@@ -575,14 +527,13 @@ void FreeLeafSurfs( node_t *leaf )
 	leaf->surfaces = NULL;
 }
 
-/*
-==================
-LinkLeafFaces
 
-Determines the contents of the leaf and creates the final list of
-original faces that have some fragment inside this leaf
-==================
-*/
+
+
+
+
+
+
 #define MAX_LEAF_FACES 1024
 void LinkLeafFaces( surface_t *planelist, node_t *leafnode )
 {
@@ -623,7 +574,7 @@ void LinkLeafFaces( surface_t *planelist, node_t *leafnode )
 		}
 
 		c_leaffaces += nummarkfaces;
-		markfaces[nummarkfaces] = NULL; // end marker
+		markfaces[nummarkfaces] = NULL;
 		nummarkfaces++;
 
 		leafnode->markfaces = malloc( nummarkfaces * sizeof( *leafnode->markfaces ) );
@@ -634,17 +585,16 @@ void LinkLeafFaces( surface_t *planelist, node_t *leafnode )
 	leafnode->surfaces = NULL;
 }
 
-/*
-==================
-MakeNodePortal
 
-create the new portal by taking the full plane winding for the cutting plane
-and clipping it by all of the planes from the other portals.
 
-Each portal tracks the node that created it, so unused nodes
-can be removed later.
-==================
-*/
+
+
+
+
+
+
+
+
 void MakeNodePortal( node_t *node )
 {
 	portal_t *new_portal, *p;
@@ -660,7 +610,7 @@ void MakeNodePortal( node_t *node )
 	new_portal->plane  = *plane;
 	new_portal->onnode = node;
 
-	side = 0; // shut up compiler warning
+	side = 0;
 	for ( p = node->portals; p; p = p->next[side] )
 	{
 		clipplane = p->plane;
@@ -694,14 +644,13 @@ void MakeNodePortal( node_t *node )
 	AddPortalToNodes( new_portal, node->children[0], node->children[1] );
 }
 
-/*
-==============
-SplitNodePortals
 
-Move or split the portals that bound node so that the node's
-children have portals instead of node.
-==============
-*/
+
+
+
+
+
+
 void SplitNodePortals( node_t *node )
 {
 	portal_t *p, *next_portal, *new_portal;
@@ -728,9 +677,6 @@ void SplitNodePortals( node_t *node )
 		RemovePortalFromNode( p, p->nodes[0] );
 		RemovePortalFromNode( p, p->nodes[1] );
 
-		//
-		// cut the portal into two portals, one on each side of the cut plane
-		//
 		DivideWinding( p->winding, plane, &frontwinding, &backwinding );
 
 		if ( !frontwinding )
@@ -750,7 +696,6 @@ void SplitNodePortals( node_t *node )
 			continue;
 		}
 
-		// the winding is split
 		new_portal          = AllocPortal();
 		*new_portal         = *p;
 		new_portal->winding = backwinding;
@@ -772,17 +717,16 @@ void SplitNodePortals( node_t *node )
 	node->portals = NULL;
 }
 
-/*
-==================
-CalcNodeBounds
 
-Determines the boundaries of a node by
-minmaxing all the portal points, whcih
-completely enclose the node.
 
- Returns true if the node should be midsplit.(very large)
-==================
-*/
+
+
+
+
+
+
+
+
 qboolean CalcNodeBounds( node_t *node )
 {
 	int i, j;
@@ -822,26 +766,23 @@ qboolean CalcNodeBounds( node_t *node )
 	return false;
 }
 
-/*
-==================
-CopyFacesToNode
 
-Do a final merge attempt, then subdivide the faces
-to surface cache size if needed.
 
-These are final faces that will be drawable in the game.
-Copies of these faces are further chopped up into the leafs,
-but they will reference these originals.
-==================
-*/
+
+
+
+
+
+
+
+
+
 void CopyFacesToNode( node_t *node, surface_t *surf )
 {
 	face_t **prevptr, *f, *newf;
 
-	// merge as much as possible
 	MergePlaneFaces( surf );
 
-	// subdivide large faces
 	prevptr = &surf->faces;
 	while ( 1 )
 	{
@@ -853,7 +794,6 @@ void CopyFacesToNode( node_t *node, surface_t *surf )
 		prevptr = &f->next;
 	}
 
-	// copy the faces to the node, and consider them the originals
 	node->surfaces = NULL;
 	node->faces    = NULL;
 	for ( f = surf->faces; f; f = f->next )
@@ -870,11 +810,10 @@ void CopyFacesToNode( node_t *node, surface_t *surf )
 	}
 }
 
-/*
-==================
-DrawSurfaces
-==================
-*/
+
+
+
+
 void DrawSurfaces( surface_t *surf )
 {
 	face_t *f;
@@ -889,11 +828,10 @@ void DrawSurfaces( surface_t *surf )
 	}
 }
 
-/*
-==================
-BuildBspTree_r
-==================
-*/
+
+
+
+
 void BuildBspTree_r( node_t *node )
 {
 	surface_t *split;
@@ -906,16 +844,13 @@ void BuildBspTree_r( node_t *node )
 
 	split = SelectPartition( node->surfaces, node, midsplit );
 	if ( !split )
-	{ // this is a leaf node
+	{
 		node->planenum = PLANENUM_LEAF;
 		LinkLeafFaces( node->surfaces, node );
 		return;
 	}
 
-	//
-	// these are final polygons
-	//
-	split->onnode  = node; // can't use again
+	split->onnode  = node;
 	allsurfs       = node->surfaces;
 	node->planenum = split->planenum;
 	node->faces    = NULL;
@@ -925,38 +860,25 @@ void BuildBspTree_r( node_t *node )
 	node->children[0] = AllocNode();
 	node->children[1] = AllocNode();
 
-	//
-	// split all the polysurfaces into front and back lists
-	//
 	SplitNodeSurfaces( allsurfs, node );
 
-	//
-	// create the portal that seperates the two children
-	//
 	MakeNodePortal( node );
 
-	//
-	// carve the portals on the boundaries of the node
-	//
 	SplitNodePortals( node );
 
-	//
-	// recursively do the children
-	//
 	BuildBspTree_r( node->children[0] );
 	BuildBspTree_r( node->children[1] );
 }
 
-/*
-==================
-SolidBSP
 
-Takes a chain of surfaces plus a split type, and
-returns a bsp tree with faces off the nodes.
 
-The original surface chain will be completely freed.
-==================
-*/
+
+
+
+
+
+
+
 node_t *SolidBSP( surfchain_t *surfhead )
 {
 	int i;
@@ -974,20 +896,13 @@ node_t *SolidBSP( surfchain_t *surfhead )
 
 	if ( !surfhead->surfaces )
 	{
-		// nothing at all to build
 		headnode->planenum = -1;
 		headnode->contents = CONTENTS_EMPTY;
 		return headnode;
 	}
 
-	//
-	// generate six portals that enclose the entire world
-	//
 	MakeHeadnodePortals( headnode, surfhead->mins, surfhead->maxs );
 
-	//
-	// recursively partition everything
-	//
 	BuildBspTree_r( headnode );
 
 	qprintf( "%5i split nodes\n", c_splitnodes );

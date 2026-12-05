@@ -18,16 +18,11 @@
 
 #include "ai/basemonster.h"
 
-//=========================================================
-// CSquadMonster - all the extra data for monsters that
-// form squads.
-//=========================================================
 
 #define SF_SQUADMONSTER_LEADER 32
 
 #define bits_NO_SLOT 0
 
-// HUMAN GRUNT SLOTS
 #define bits_SLOT_HGRUNT_ENGAGE1 ( 1 << 0 )
 #define bits_SLOT_HGRUNT_ENGAGE2 ( 1 << 1 )
 #define bits_SLOTS_HGRUNT_ENGAGE ( bits_SLOT_HGRUNT_ENGAGE1 | bits_SLOT_HGRUNT_ENGAGE2 )
@@ -36,40 +31,32 @@
 #define bits_SLOT_HGRUNT_GRENADE2 ( 1 << 3 )
 #define bits_SLOTS_HGRUNT_GRENADE ( bits_SLOT_HGRUNT_GRENADE1 | bits_SLOT_HGRUNT_GRENADE2 )
 
-// ALIEN GRUNT SLOTS
 #define bits_SLOT_AGRUNT_HORNET1 ( 1 << 4 )
 #define bits_SLOT_AGRUNT_HORNET2 ( 1 << 5 )
 #define bits_SLOT_AGRUNT_CHASE ( 1 << 6 )
 #define bits_SLOTS_AGRUNT_HORNET ( bits_SLOT_AGRUNT_HORNET1 | bits_SLOT_AGRUNT_HORNET2 )
 
-// HOUNDEYE SLOTS
 #define bits_SLOT_HOUND_ATTACK1 ( 1 << 7 )
 #define bits_SLOT_HOUND_ATTACK2 ( 1 << 8 )
 #define bits_SLOT_HOUND_ATTACK3 ( 1 << 9 )
 #define bits_SLOTS_HOUND_ATTACK ( bits_SLOT_HOUND_ATTACK1 | bits_SLOT_HOUND_ATTACK2 | bits_SLOT_HOUND_ATTACK3 )
 
-// global slots
-#define bits_SLOT_SQUAD_SPLIT ( 1 << 10 ) // squad members don't all have the same enemy
+#define bits_SLOT_SQUAD_SPLIT ( 1 << 10 )
 
-#define NUM_SLOTS 11 // update this every time you add/remove a slot.
+#define NUM_SLOTS 11
 
 #define MAX_SQUAD_MEMBERS 5
 
-//=========================================================
-// CSquadMonster - for any monster that forms squads.
-//=========================================================
 class CSquadMonster : public CBaseMonster
 {
   public:
-	// squad leader info
-	EHANDLE m_hSquadLeader;                        // who is my leader
-	EHANDLE m_hSquadMember[MAX_SQUAD_MEMBERS - 1]; // valid only for leader
+	EHANDLE m_hSquadLeader;
+	EHANDLE m_hSquadMember[MAX_SQUAD_MEMBERS - 1];
 	int m_afSquadSlots;
-	float m_flLastEnemySightTime; // last time anyone in the squad saw the enemy
+	float m_flLastEnemySightTime;
 	BOOL m_fEnemyEluded;
 
-	// squad member info
-	int m_iMySlot; // this is the behaviour slot that the monster currently holds in the squad.
+	int m_iMySlot;
 
 	int CheckEnemy( CBaseEntity *pEnemy );
 	void StartMonster( void );
@@ -79,7 +66,6 @@ class CSquadMonster : public CBaseMonster
 	BOOL OccupySlot( int iDesiredSlot );
 	BOOL NoFriendlyFire( void );
 
-	// squad functions still left in base class
 	CSquadMonster *MySquadLeader()
 	{
 		CSquadMonster *pSquadLeader = (CSquadMonster *)( (CBaseEntity *)m_hSquadLeader );
@@ -128,4 +114,4 @@ class CSquadMonster : public CBaseMonster
 	Schedule_t *GetScheduleOfType( int iType );
 };
 
-#endif // SQUADMONSTER_H
+#endif

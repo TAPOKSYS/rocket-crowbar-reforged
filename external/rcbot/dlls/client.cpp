@@ -1,5 +1,3 @@
-// This is an open source non-commercial project. Dear PVS-Studio, please check it.
-// PVS-Studio Static Code Analyzer for C, C++, C#, and Java: http://www.viva64.com
 /*
  *    This file is part of RCBot.
  *
@@ -30,21 +28,6 @@
  *    version.
  *
  */
- //////////////////////////////////////////////////
- // RCBOT : Paul Murphy @ {cheeseh@rcbot.net}
- //
- // (http://www.rcbot.net)
- //
- // Based on botman's High Ping Bastard bot
- //
- // (http://planethalflife.com/botman/)
- //
- // client.cpp
- //
- //////////////////////////////////////////////////
- //
- // Client functions, all players on the server are clients
- //
 #include "extdll.h"
 
 #ifndef RCBOT_META_BUILD
@@ -66,30 +49,22 @@ extern CBotGlobals gBotGlobals;
 extern CWaypointLocations WaypointLocations;
 extern CWaypointVisibilityTable WaypointVisibility;
 
-// waypoints with information bits (flags)
-extern WAYPOINTS waypoints;//[MAX_WAYPOINTS];
+extern WAYPOINTS waypoints;
 
-// number of waypoints currently in use
 extern int num_waypoints;
 
-// declare the array of head pointers to the path structures...
 extern PATH* paths[MAX_WAYPOINTS];
 
-//
-// Set up player
 void CClient::SetEdict(edict_t* pPlayer)
 {
-	// set edict of player
 	m_pPlayer = pPlayer;
 
-	// set won id [if available]
 	m_iWonId = (*g_engfuncs.pfnGetPlayerWONId)(pPlayer);
 }
 
 static bool s_bAutoWptDirty = false;
 static float s_fAutoWptSave = 0.0f;
 
-// never overwrites a waypoint file with an empty set
 void AutoWaypointSave()
 {
 	if (!s_bAutoWptDirty || num_waypoints <= 0)
@@ -102,7 +77,6 @@ void AutoWaypointSave()
 
 void CClient::Think()
 {
-	// debugging a bot
 	if (m_iDebugBot != -1)
 	{
 		if (m_iDebugBot >= MAX_PLAYERS || m_iDebugBot < 0)
@@ -117,20 +91,19 @@ void CClient::Think()
 			{
 				HudText hudmessage;
 
-				/*
-				void SetPosition ( float x, float y )
-void SetEffect ( int effect )
-void SetFadeTime ( float fadein, float fadeout )
-void SetHoldTime ( float holdtime )
-void SetChannel ( int channel )
-void SetEffectTime ( float time )
-void SayMessage  ( const char *message, edict_t *pPlayer );
-void SayMessage  ( const char *message, Vector colour1, Vector colour2, edict_t *pPlayer );
-void Initialise  ( void );
-void SetColour1  ( Vector colours, int alpha )
-void SetColour2  ( Vector colours, int alpha )
-void InitMessage ( const char *message );
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
 				char message[512];
 				CBotTask* pTask;
 
@@ -163,20 +136,19 @@ void InitMessage ( const char *message );
 	{
 		HudText hudmessage;
 
-		/*
-		void SetPosition ( float x, float y )
-		void SetEffect ( int effect )
-		void SetFadeTime ( float fadein, float fadeout )
-		void SetHoldTime ( float holdtime )
-		void SetChannel ( int channel )
-		void SetEffectTime ( float time )
-		void SayMessage  ( const char *message, edict_t *pPlayer );
-		void SayMessage  ( const char *message, Vector colour1, Vector colour2, edict_t *pPlayer );
-		void Initialise  ( void );
-		void SetColour1  ( Vector colours, int alpha )
-		void SetColour2  ( Vector colours, int alpha )
-		void InitMessage ( const char *message );
-		*/
+
+
+
+
+
+
+
+
+
+
+
+
+
 		char message[1024];
 
 		snprintf(message, sizeof(message), "name %s, flags %d\nhealth %0.1f, max_health %0.2f, armorvalue %0.2f\niuser1 %d, iuser2 %d\niuser3 %d, iuser4 %d\nfuser1 %0.2f, fuser2 %0.2f\nfuser3 %0.2f, fuser4 %0.2f\nvuser1 (%0.2f,%0.2f,%0.2f), vuser2 (%0.2f,%0.2f,%0.2f)\nvuser3 (%0.2f,%0.2f,%0.2f), vuser4 (%0.2f,%0.2f,%0.2f)",
@@ -219,26 +191,25 @@ void InitMessage ( const char *message );
 		m_bRecheckAuth = false;
 	}
 
-	/*if (m_fCheckSentryTime && m_fCheckSentryTime < gpGlobals->time)
-	{
-		edict_t* pent = NULL;
 
-		m_fCheckSentryTime = 0;
 
-		while ((pent = UTIL_FindEntityByClassname(pent, "building_sentrygun")) != NULL)
-		{
-			if (!ignoreSentries.IsMember(pent) && gBotGlobals.TFC_getTeamViaColorMap(pent) == m_pPlayer->v.team)
-			{
-				if (BotFunc_DistanceBetweenEdicts(pent, m_pPlayer) < 128)
-				{
-					setTFCSentry(pent);
-					pent->v.iuser1 = 1;
-					pent->v.euser1 = m_pPlayer;
-					break;
-				}
-			}
-		}
-	}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 	if (m_pForceGripEntity)
 	{
@@ -278,33 +249,24 @@ void InitMessage ( const char *message );
 		vAngles.x = m_pForceGripEntity->v.v_angle.x;
 
 		m_pForceGripEntity->v.v_angle = vAngles;
-		//m_pForceGripEntity->v.angles.x = -m_pForceGripEntity->v.angles.x;
 		m_pForceGripEntity->v.angles = m_pForceGripEntity->v.v_angle;
 		m_pForceGripEntity->v.angles.x = m_pForceGripEntity->v.v_angle.x / 3;
 		m_pForceGripEntity->v.flags |= FL_FROZEN;
 	}
 
-	// not a bot
-	// and has not recieved a welcome?
 	if (!(m_pPlayer->v.flags & FL_FAKECLIENT))
 	{
-		// and has not recieved a welcome?
 		if (gBotGlobals.IsConfigSettingOn(BOT_CONFIG_TOOLTIPS) && !HasToolTipSent(BOT_TOOL_TIP_SERVER_WELCOME) && !HasToolTipSent(BOT_TOOL_TIP_CLIENT_WELCOME))
 		{
-			// joined 5 seconds ago
 			if (m_fJoinServerTime + 5.0f < gpGlobals->time)
 			{
-				// send message
 
-				// send special message to server player
 				if (m_pPlayer == gBotGlobals.m_pListenServerEdict)
 				{
 					AddNewToolTip(BOT_TOOL_TIP_SERVER_WELCOME);
 				}
 				else
 				{
-					// send other message to client
-					// (where to get the bot e.g.!)
 					AddNewToolTip(BOT_TOOL_TIP_CLIENT_WELCOME);
 				}
 
@@ -328,12 +290,10 @@ void InitMessage ( const char *message );
 				}
 			}
 		}
-		// given a welcome
 		else if (!HasToolTipSent(BOT_TOOL_TIP_CREATE_SQUAD) && m_pPlayer->v.flags & FL_ONGROUND)
 		{
 			if (gBotGlobals.m_iNumBots > 1)
 			{
-				// joined at least 30 seconds ago
 				if (m_fJoinServerTime + 30.0f < gpGlobals->time)
 				{
 					AddNewToolTip(BOT_TOOL_TIP_CREATE_SQUAD);
@@ -359,7 +319,7 @@ void InitMessage ( const char *message );
 	{
 		edict_t* pEntity = nullptr;
 
-		Vector v_other; //Not used? [APG]RoboCop[CL]
+		Vector v_other;
 		Vector v_comp;
 		Vector v_origin = m_pPlayer->v.origin - Vector(0, 0, m_pPlayer->v.size.z * 0.5f);
 		Vector v_original_vel;
@@ -381,14 +341,11 @@ void InitMessage ( const char *message );
 				v_comp = EntityOrigin(pEntity) - v_origin;
 				pEntity->v.velocity = v_comp.Normalize() * v_original_vel.Length();
 
-				//v_other = CrossProduct(v_comp.Normalize(),Vector(0,0,1));
 
-				//pEntity->v.velocity = CrossProduct(v_comp,v_other);
 			}
 		}
 	}
 
-	// Waypoints ON???
 	if (m_bWaypointOn && m_fWaypointDisplayTime < gpGlobals->time)
 	{
 		int iCurrentWaypoint;
@@ -397,8 +354,6 @@ void InitMessage ( const char *message );
 
 		Vector vOrigin;
 
-		/////////////////////////////////////////////////////////////////
-		// GET ALL INFO NEEDED...
 		m_fWaypointDisplayTime = gpGlobals->time + 1.0f;
 
 		pPlayer = GetPlayer();
@@ -406,10 +361,7 @@ void InitMessage ( const char *message );
 		vOrigin = pPlayer->v.origin;
 
 		iCurrentWaypoint = m_iCurrentWaypoint;
-		/////////////////////////////////////////////////////////////////
-		// DRAW WAYPOINTS
 		WaypointLocations.DrawWaypoints(pPlayer, vOrigin, 600.0f);
-		/////////////////////////////////////////////////////////////////
 
 		if (m_bWaypointPathsOn)
 		{
@@ -420,16 +372,9 @@ void InitMessage ( const char *message );
 				m_iCurrentWaypoint = iCurrentWaypoint;
 
 				int n;
-				// check if path waypointing is on...
 
 				PATH* p;
 
-				// Copied from RedFox's FoXBot and adapted for RCBot
-				// reverse paths: draw a yellow beam from any waypoint whose path
-				// leads to the one the player is standing on. Render as two
-				// segments with a symmetric gap in the middle so the dashed look
-				// reads as "incoming" without overlapping the outgoing whites.
-				// [APG]RoboCop[CL]
 				for (int ii = 0; ii < num_waypoints; ii++)
 				{
 					if ((waypoints[iCurrentWaypoint].origin - waypoints[ii].origin).Length() >= 800.0f)
@@ -445,8 +390,6 @@ void InitMessage ( const char *message );
 						{
 							if (p->index[n] == iCurrentWaypoint)
 							{
-								// raised toward the waypoint centre (small drop only),
-								// continuous from A to B
 								Vector v_src = waypoints[ii].origin - Vector(0, 0, 4);
 								Vector v_dest = waypoints[iCurrentWaypoint].origin - Vector(0, 0, 4);
 								WaypointDrawBeam(pPlayer, v_src, v_dest, 10, 2, 200, 200, 0, 200, 10);
@@ -469,10 +412,6 @@ void InitMessage ( const char *message );
 					{
 						if (p->index[n] != -1)
 						{
-							// Code copied from RedFox's FoXBot and adapted for RCBot [APG]RoboCop[CL]
-							// draw a white line to this index's waypoint, raised
-							// above the centre so the yellow incoming beam has
-							// clear vertical separation
 							Vector v_white_src = waypoints[iCurrentWaypoint].origin + Vector(0, 0, 16);
 							Vector v_white_dest = waypoints[p->index[n]].origin + Vector(0, 0, 16);
 							WaypointDrawBeam(pPlayer, v_white_src, v_white_dest, 10, 2, 250, 250, 250, 200, 10);
@@ -481,7 +420,7 @@ void InitMessage ( const char *message );
 						n++;
 					}
 
-					p = p->next;  // go to next node in linked list
+					p = p->next;
 				}
 			}
 		}
@@ -489,17 +428,15 @@ void InitMessage ( const char *message );
 
 	if (IsAutoWaypointOn())
 	{
-		// save what has been learned every 10 seconds
 		s_bAutoWptDirty = true;
 		if (s_fAutoWptSave > gpGlobals->time + 10.0f)
-			s_fAutoWptSave = 0.0f; // new map, the clock restarted
+			s_fAutoWptSave = 0.0f;
 		if (s_fAutoWptSave < gpGlobals->time)
 		{
 			s_fAutoWptSave = gpGlobals->time + 10.0f;
 			AutoWaypointSave();
 		}
 
-		// points and links only from walking: no jumps, no ducking (navbot.cpp)
 		NavHumanFrame(m_pPlayer);
 	}
 
@@ -519,19 +456,15 @@ void CClient::FreeGlobalMemory()
 void CClient::AddNewToolTip(const eToolTip iToolTip)
 {
 	if (!gBotGlobals.IsConfigSettingOn(BOT_CONFIG_TOOLTIPS))
-		return; // tooltips switched off
+		return;
 
-	// only send if haven't sent it before
 	if (!HasToolTipSent(iToolTip))
 	{
-		// update send state
 		ToolTipSent(iToolTip);
 
-		// don't send to bots
 		if (m_pPlayer->v.flags & FL_FAKECLIENT)
 			return;
 
-		// add tool tip to queue
 		m_Tooltips.Add(iToolTip);
 	}
 }
@@ -584,14 +517,11 @@ void CClient::addIgnoreSentry(edict_t* pEdict)
 
 CClient* CClients::ClientConnected(edict_t* pPlayer)
 {
-	// Find a free client spot
 
-	/*int i = 0;
 
-	while ( (i < MAX_PLAYERS) && m_Clients[i].IsUsed() )
-		i++;*/
 
-	//	gBotGlobals.m_iNumClients ++;
+
+
 
 	if (const int i = ENTINDEX(pPlayer) - 1; i >= 0 && i < MAX_PLAYERS)
 	{
@@ -656,10 +586,7 @@ CClient* CClients::ClientConnected(edict_t* pPlayer)
 
 void CClients::ClientDisconnected(edict_t* pPlayer)
 {
-	//	gBotGlobals.m_iNumClients --;
-	//	gBotGlobals.m_iJoiningClients --;
 
-		//BotMessage(NULL,0,"Client left, number of clients = %d",UTIL_GetNumClients());
 
 	if (CClient* pClient = GetClientByEdict(pPlayer))
 	{
@@ -695,15 +622,11 @@ void CClients::ClientDisconnected(CClient* pClient)
 
 	int iPlayerIndex = -1;
 
-	////////////////////
-	// squad leave fix
 
-	// if leader of a squad, change the leader
 	if (CBotSquad* pSquad = gBotGlobals.m_Squads.FindSquadByLeader(pPlayer))
 	{
 		gBotGlobals.m_Squads.ChangeLeader(pSquad);
 	}
-	////////////////////
 
 	if (pPlayer != nullptr)
 		iPlayerIndex = ENTINDEX(pPlayer) - 1;
@@ -711,7 +634,6 @@ void CClients::ClientDisconnected(CClient* pClient)
 	if (pPlayer == gBotGlobals.m_pListenServerEdict)
 		gBotGlobals.m_pListenServerEdict = nullptr;
 
-	// give a few seconds before adding more bots.
 	gBotGlobals.m_fBotRejoinTime = gpGlobals->time + 5.0f;
 
 	const bool RemoveGreeting = iPlayerIndex >= 0 && iPlayerIndex < MAX_PLAYERS;

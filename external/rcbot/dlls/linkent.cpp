@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// linkent.cpp - export entities from mod "games" back to the HL engine
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -34,13 +31,10 @@
  *
  */
 
-#include <extdll.h>		// always
+#include <extdll.h>
 
-#include "linkent.h"	// LINK_ENTITY_TO_GAME
+#include "linkent.h"
 
-// Function to perform common code of LINK_ENTITY_TO_GAME, rather than
-// duplicating the code in ~2000 expanded macros.  Based on code from Jussi
-// Kivilinna <kijuhe00@students.oamk.fi>.
 void do_link_ent(ENTITY_FN *pfnEntity, int *missing, char *entStr, 
 		entvars_t *pev)
 {;

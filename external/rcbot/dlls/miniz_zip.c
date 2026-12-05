@@ -33,7 +33,6 @@ extern "C"
 {
 #endif
 
-    /* ------------------- .ZIP archive reading */
 
 #ifdef MINIZ_NO_STDIO
 #define MZ_FILE void *
@@ -153,7 +152,7 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 #define MZ_FREOPEN(f, m, s) freopen(f, m, s)
 #define MZ_DELETE_FILE remove
 
-#elif defined(__USE_LARGEFILE64) /* gcc, clang */
+#elif defined(__USE_LARGEFILE64)
 #ifndef MINIZ_NO_TIME
 #include <utime.h>
 #endif
@@ -206,15 +205,13 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 #define MZ_FFLUSH fflush
 #define MZ_FREOPEN(f, m, s) freopen(f, m, s)
 #define MZ_DELETE_FILE remove
-#endif /* #ifdef _MSC_VER */
-#endif /* #ifdef MINIZ_NO_STDIO */
+#endif
+#endif
 
 #define MZ_TOLOWER(c) ((((c) >= 'A') && ((c) <= 'Z')) ? ((c) - 'A' + 'a') : (c))
 
-    /* Various ZIP archive enums. To completely avoid cross platform compiler alignment and platform endian issues, miniz.c doesn't use structs for any of this stuff. */
     enum
     {
-        /* ZIP archive identifiers and record sizes */
         MZ_ZIP_END_OF_CENTRAL_DIR_HEADER_SIG = 0x06054b50,
         MZ_ZIP_CENTRAL_DIR_HEADER_SIG = 0x02014b50,
         MZ_ZIP_LOCAL_DIR_HEADER_SIG = 0x04034b50,
@@ -222,7 +219,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         MZ_ZIP_CENTRAL_DIR_HEADER_SIZE = 46,
         MZ_ZIP_END_OF_CENTRAL_DIR_HEADER_SIZE = 22,
 
-        /* ZIP64 archive identifier and record sizes */
         MZ_ZIP64_END_OF_CENTRAL_DIR_HEADER_SIG = 0x06064b50,
         MZ_ZIP64_END_OF_CENTRAL_DIR_LOCATOR_SIG = 0x07064b50,
         MZ_ZIP64_END_OF_CENTRAL_DIR_HEADER_SIZE = 56,
@@ -232,7 +228,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         MZ_ZIP_DATA_DESCRIPTER_SIZE64 = 24,
         MZ_ZIP_DATA_DESCRIPTER_SIZE32 = 16,
 
-        /* Central directory header record offsets */
         MZ_ZIP_CDH_SIG_OFS = 0,
         MZ_ZIP_CDH_VERSION_MADE_BY_OFS = 4,
         MZ_ZIP_CDH_VERSION_NEEDED_OFS = 6,
@@ -251,7 +246,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         MZ_ZIP_CDH_EXTERNAL_ATTR_OFS = 38,
         MZ_ZIP_CDH_LOCAL_HEADER_OFS = 42,
 
-        /* Local directory header offsets */
         MZ_ZIP_LDH_SIG_OFS = 0,
         MZ_ZIP_LDH_VERSION_NEEDED_OFS = 4,
         MZ_ZIP_LDH_BIT_FLAG_OFS = 6,
@@ -265,7 +259,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         MZ_ZIP_LDH_EXTRA_LEN_OFS = 28,
         MZ_ZIP_LDH_BIT_FLAG_HAS_LOCATOR = 1 << 3,
 
-        /* End of central directory offsets */
         MZ_ZIP_ECDH_SIG_OFS = 0,
         MZ_ZIP_ECDH_NUM_THIS_DISK_OFS = 4,
         MZ_ZIP_ECDH_NUM_DISK_CDIR_OFS = 6,
@@ -275,23 +268,21 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         MZ_ZIP_ECDH_CDIR_OFS_OFS = 16,
         MZ_ZIP_ECDH_COMMENT_SIZE_OFS = 20,
 
-        /* ZIP64 End of central directory locator offsets */
-        MZ_ZIP64_ECDL_SIG_OFS = 0,                    /* 4 bytes */
-        MZ_ZIP64_ECDL_NUM_DISK_CDIR_OFS = 4,          /* 4 bytes */
-        MZ_ZIP64_ECDL_REL_OFS_TO_ZIP64_ECDR_OFS = 8,  /* 8 bytes */
-        MZ_ZIP64_ECDL_TOTAL_NUMBER_OF_DISKS_OFS = 16, /* 4 bytes */
+        MZ_ZIP64_ECDL_SIG_OFS = 0,
+        MZ_ZIP64_ECDL_NUM_DISK_CDIR_OFS = 4,
+        MZ_ZIP64_ECDL_REL_OFS_TO_ZIP64_ECDR_OFS = 8,
+        MZ_ZIP64_ECDL_TOTAL_NUMBER_OF_DISKS_OFS = 16,
 
-        /* ZIP64 End of central directory header offsets */
-        MZ_ZIP64_ECDH_SIG_OFS = 0,                       /* 4 bytes */
-        MZ_ZIP64_ECDH_SIZE_OF_RECORD_OFS = 4,            /* 8 bytes */
-        MZ_ZIP64_ECDH_VERSION_MADE_BY_OFS = 12,          /* 2 bytes */
-        MZ_ZIP64_ECDH_VERSION_NEEDED_OFS = 14,           /* 2 bytes */
-        MZ_ZIP64_ECDH_NUM_THIS_DISK_OFS = 16,            /* 4 bytes */
-        MZ_ZIP64_ECDH_NUM_DISK_CDIR_OFS = 20,            /* 4 bytes */
-        MZ_ZIP64_ECDH_CDIR_NUM_ENTRIES_ON_DISK_OFS = 24, /* 8 bytes */
-        MZ_ZIP64_ECDH_CDIR_TOTAL_ENTRIES_OFS = 32,       /* 8 bytes */
-        MZ_ZIP64_ECDH_CDIR_SIZE_OFS = 40,                /* 8 bytes */
-        MZ_ZIP64_ECDH_CDIR_OFS_OFS = 48,                 /* 8 bytes */
+        MZ_ZIP64_ECDH_SIG_OFS = 0,
+        MZ_ZIP64_ECDH_SIZE_OF_RECORD_OFS = 4,
+        MZ_ZIP64_ECDH_VERSION_MADE_BY_OFS = 12,
+        MZ_ZIP64_ECDH_VERSION_NEEDED_OFS = 14,
+        MZ_ZIP64_ECDH_NUM_THIS_DISK_OFS = 16,
+        MZ_ZIP64_ECDH_NUM_DISK_CDIR_OFS = 20,
+        MZ_ZIP64_ECDH_CDIR_NUM_ENTRIES_ON_DISK_OFS = 24,
+        MZ_ZIP64_ECDH_CDIR_TOTAL_ENTRIES_OFS = 32,
+        MZ_ZIP64_ECDH_CDIR_SIZE_OFS = 40,
+        MZ_ZIP64_ECDH_CDIR_OFS_OFS = 48,
         MZ_ZIP_VERSION_MADE_BY_DOS_FILESYSTEM_ID = 0,
         MZ_ZIP_DOS_DIR_ATTRIBUTE_BITFLAG = 0x10,
         MZ_ZIP_GENERAL_PURPOSE_BIT_FLAG_IS_ENCRYPTED = 1,
@@ -314,16 +305,12 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         mz_zip_array m_central_dir_offsets;
         mz_zip_array m_sorted_central_dir_offsets;
 
-        /* The flags passed in when the archive is initially opened. */
         mz_uint32 m_init_flags;
 
-        /* MZ_TRUE if the archive has a zip64 end of central directory headers, etc. */
         mz_bool m_zip64;
 
-        /* MZ_TRUE if we found zip64 extended info in the central directory (m_zip64 will also be slammed to true too, even if we didn't find a zip64 end of central dir header, etc.) */
         mz_bool m_zip64_has_extended_info_fields;
 
-        /* These fields are used by the file, FILE, memory, and memory/heap read/write helpers. */
         MZ_FILE *m_pFile;
         mz_uint64 m_file_archive_start_ofs;
 
@@ -443,12 +430,12 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         }
 #else
         struct tm *tm = localtime(&time);
-#endif /* #ifdef _MSC_VER */
+#endif
 
         *pDOS_time = (mz_uint16)(((tm->tm_hour) << 11) + ((tm->tm_min) << 5) + ((tm->tm_sec) >> 1));
         *pDOS_date = (mz_uint16)(((tm->tm_year + 1900 - 1980) << 9) + ((tm->tm_mon + 1) << 5) + tm->tm_mday);
     }
-#endif /* MINIZ_NO_ARCHIVE_WRITING_APIS */
+#endif
 
 #ifndef MINIZ_NO_STDIO
 #ifndef MINIZ_NO_ARCHIVE_WRITING_APIS
@@ -456,7 +443,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
     {
         struct MZ_FILE_STAT_STRUCT file_stat;
 
-        /* On Linux with x86 glibc, this call will fail on large files (I think >= 0x80000000 bytes) unless you compiled with _LARGEFILE64_SOURCE. Argh. */
         if (MZ_FILE_STAT(pFilename, &file_stat) != 0)
             return MZ_FALSE;
 
@@ -464,7 +450,7 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
         return MZ_TRUE;
     }
-#endif /* #ifndef MINIZ_NO_ARCHIVE_WRITING_APIS*/
+#endif
 
     static mz_bool mz_zip_set_file_times(const char *pFilename, MZ_TIME_T access_time, MZ_TIME_T modified_time)
     {
@@ -476,8 +462,8 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
         return !utime(pFilename, &t);
     }
-#endif /* #ifndef MINIZ_NO_STDIO */
-#endif /* #ifndef MINIZ_NO_TIME */
+#endif
+#endif
 
     static MZ_FORCEINLINE mz_bool mz_zip_set_error(mz_zip_archive *pZip, mz_zip_error err_num)
     {
@@ -548,7 +534,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
     }                        \
     MZ_MACRO_END
 
-    /* Heap sort of lowercased filenames, used to help accelerate plain central directory searches by mz_zip_reader_locate_file(). (Could also use qsort(), but it could allocate memory.) */
     static void mz_zip_reader_sort_central_dir_offsets_by_filename(mz_zip_archive *pZip)
     {
         mz_zip_internal_state *pState = pZip->m_pState;
@@ -607,11 +592,9 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         mz_uint32 buf_u32[4096 / sizeof(mz_uint32)];
         mz_uint8 *pBuf = (mz_uint8 *)buf_u32;
 
-        /* Basic sanity checks - reject files which are too small */
         if (pZip->m_archive_size < record_size)
             return MZ_FALSE;
 
-        /* Find the record by scanning the file from the end towards the beginning. */
         cur_file_ofs = MZ_MAX((mz_int64)pZip->m_archive_size - (mz_int64)sizeof(buf_u32), 0);
         for (;;)
         {
@@ -636,7 +619,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
                 break;
             }
 
-            /* Give up if we've searched the entire file, or we've gone back "too far" (~64kb) */
             if ((!cur_file_ofs) || ((pZip->m_archive_size - cur_file_ofs) >= ((mz_uint64)(MZ_UINT16_MAX) + record_size)))
                 return MZ_FALSE;
 
@@ -678,7 +660,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
         mz_uint64 zip64_end_of_central_dir_ofs = 0;
 
-        /* Basic sanity checks - reject files which are too small, and check the first 4 bytes of the file to make sure a local header is there. */
         if (pZip->m_archive_size < MZ_ZIP_END_OF_CENTRAL_DIR_HEADER_SIZE)
             return mz_zip_set_error(pZip, MZ_ZIP_NOT_AN_ARCHIVE);
 
@@ -686,7 +667,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
             return mz_zip_set_error(pZip, MZ_ZIP_FAILED_FINDING_CENTRAL_DIR);
 
         eocd_ofs = cur_file_ofs;
-        /* Read and verify the end of central directory record. */
         if (pZip->m_pRead(pZip->m_pIO_opaque, cur_file_ofs, pBuf, MZ_ZIP_END_OF_CENTRAL_DIR_HEADER_SIZE) != MZ_ZIP_END_OF_CENTRAL_DIR_HEADER_SIZE)
             return mz_zip_set_error(pZip, MZ_ZIP_FILE_READ_FAILED);
 
@@ -706,8 +686,7 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
         if (pZip->m_pState->m_zip64)
         {
-            /* Try locating the EOCD64 right before the EOCD64 locator. This works even
-             * when the effective start of the zip header is not yet known. */
+
             if (cur_file_ofs < MZ_ZIP64_END_OF_CENTRAL_DIR_LOCATOR_SIZE +
                                    MZ_ZIP64_END_OF_CENTRAL_DIR_HEADER_SIZE)
                 return mz_zip_set_error(pZip, MZ_ZIP_NOT_AN_ARCHIVE);
@@ -719,7 +698,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
             if (!mz_zip_reader_eocd64_valid(pZip, zip64_end_of_central_dir_ofs,
                                             pZip64_end_of_central_dir))
             {
-                /* That failed, try reading where the locator tells us to. */
                 zip64_end_of_central_dir_ofs = MZ_READ_LE64(
                     pZip64_locator + MZ_ZIP64_ECDL_REL_OFS_TO_ZIP64_ECDR_OFS);
 
@@ -754,7 +732,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
             if (zip64_total_num_of_disks != 1U)
                 return mz_zip_set_error(pZip, MZ_ZIP_UNSUPPORTED_MULTIDISK);
 
-            /* Check for miniz's practical limits */
             if (zip64_cdir_total_entries > MZ_UINT32_MAX)
                 return mz_zip_set_error(pZip, MZ_ZIP_TOO_MANY_FILES);
 
@@ -765,7 +742,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
             cdir_entries_on_this_disk = (mz_uint32)zip64_cdir_total_entries_on_this_disk;
 
-            /* Check for miniz's current practical limits (sorry, this should be enough for millions of files) */
             if (zip64_size_of_central_directory > MZ_UINT32_MAX)
                 return mz_zip_set_error(pZip, MZ_ZIP_UNSUPPORTED_CDIR_SIZE);
 
@@ -793,8 +769,7 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         if (eocd_ofs < cdir_ofs + cdir_size)
             return mz_zip_set_error(pZip, MZ_ZIP_INVALID_HEADER_OR_CORRUPTED);
 
-        /* The end of central dir follows the central dir, unless the zip file has
-         * some trailing data (e.g. it is appended to an executable file). */
+
         archive_ofs = eocd_ofs - (cdir_ofs + cdir_size);
         if (pZip->m_pState->m_zip64)
         {
@@ -806,7 +781,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
                            MZ_ZIP64_END_OF_CENTRAL_DIR_LOCATOR_SIZE;
         }
 
-        /* Update the archive start position, but only if not specified. */
         if ((pZip->m_zip_type == MZ_ZIP_TYPE_FILE || pZip->m_zip_type == MZ_ZIP_TYPE_CFILE ||
             pZip->m_zip_type == MZ_ZIP_TYPE_USER) && pZip->m_pState->m_file_archive_start_ofs == 0)
         {
@@ -819,7 +793,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         if (pZip->m_total_files)
         {
             mz_uint i, n;
-            /* Read the entire central directory into a heap block, and allocate another heap block to hold the unsorted central dir file record offsets, and possibly another to hold the sorted indices. */
             if ((!mz_zip_array_resize(pZip, &pZip->m_pState->m_central_dir, cdir_size, MZ_FALSE)) ||
                 (!mz_zip_array_resize(pZip, &pZip->m_pState->m_central_dir_offsets, pZip->m_total_files, MZ_FALSE)))
                 return mz_zip_set_error(pZip, MZ_ZIP_ALLOC_FAILED);
@@ -833,7 +806,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
             if (pZip->m_pRead(pZip->m_pIO_opaque, cdir_ofs, pZip->m_pState->m_central_dir.m_p, cdir_size) != cdir_size)
                 return mz_zip_set_error(pZip, MZ_ZIP_FILE_READ_FAILED);
 
-            /* Now create an index into the central directory file records, do some basic sanity checking on each record */
             p = (const mz_uint8 *)pZip->m_pState->m_central_dir.m_p;
             for (n = cdir_size, i = 0; i < pZip->m_total_files; ++i)
             {
@@ -858,7 +830,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
                     (ext_data_size) &&
                     (MZ_MAX(MZ_MAX(comp_size, decomp_size), local_header_ofs) == MZ_UINT32_MAX))
                 {
-                    /* Attempt to find zip64 extended information field in the entry's extra data */
                     mz_uint32 extra_size_remaining = ext_data_size;
 
                     if (extra_size_remaining)
@@ -907,7 +878,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
                             if (field_id == MZ_ZIP64_EXTENDED_INFORMATION_FIELD_HEADER_ID)
                             {
-                                /* Ok, the archive didn't have any zip64 headers but it uses a zip64 extended information field so mark it as zip64 anyway (this can occur with infozip's zip util when it reads compresses files from stdin). */
                                 pZip->m_pState->m_zip64 = MZ_TRUE;
                                 pZip->m_pState->m_zip64_has_extended_info_fields = MZ_TRUE;
                                 break;
@@ -921,7 +891,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
                     }
                 }
 
-                /* I've seen archives that aren't marked as zip64 that uses zip64 ext data, argh */
                 if ((comp_size != MZ_UINT32_MAX) && (decomp_size != MZ_UINT32_MAX))
                 {
                     if (((!MZ_READ_LE32(p + MZ_ZIP_CDH_METHOD_OFS)) && (decomp_size != comp_size)) || (decomp_size && !comp_size))
@@ -1000,7 +969,7 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
                 }
                 pState->m_pFile = NULL;
             }
-#endif /* #ifndef MINIZ_NO_STDIO */
+#endif
 
             pZip->m_pFree(pZip->m_pAlloc_opaque, pState);
         }
@@ -1118,7 +1087,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
             file_size = MZ_FTELL64(pFile);
         }
 
-        /* TODO: Better sanity check archive_size and the # of actual remaining bytes */
 
         if (file_size < MZ_ZIP_END_OF_CENTRAL_DIR_HEADER_SIZE)
         {
@@ -1188,7 +1156,7 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         return MZ_TRUE;
     }
 
-#endif /* #ifndef MINIZ_NO_STDIO */
+#endif
 
     static MZ_FORCEINLINE const mz_uint8 *mz_zip_get_cdh(mz_zip_archive *pZip, mz_uint file_index)
     {
@@ -1264,9 +1232,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
                 return MZ_TRUE;
         }
 
-        /* Bugfix: This code was also checking if the internal attribute was non-zero, which wasn't correct. */
-        /* Most/all zip writers (hopefully) set DOS file/directory attributes in the low 16-bits, so check for the DOS directory flag and ignore the source OS ID in the created by field. */
-        /* FIXME: Remove this check? Is it necessary - we already check the filename. */
         attribute_mapping_id = MZ_READ_LE16(p + MZ_ZIP_CDH_VERSION_MADE_BY_OFS) >> 8;
         (void)attribute_mapping_id;
 
@@ -1290,7 +1255,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         if ((!p) || (!pStat))
             return mz_zip_set_error(pZip, MZ_ZIP_INVALID_PARAMETER);
 
-        /* Extract fields from the central directory record. */
         pStat->m_file_index = file_index;
         pStat->m_central_dir_ofs = MZ_ZIP_ARRAY_ELEMENT(&pZip->m_pState->m_central_dir_offsets, mz_uint32, file_index);
         pStat->m_version_made_by = MZ_READ_LE16(p + MZ_ZIP_CDH_VERSION_MADE_BY_OFS);
@@ -1307,7 +1271,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         pStat->m_external_attr = MZ_READ_LE32(p + MZ_ZIP_CDH_EXTERNAL_ATTR_OFS);
         pStat->m_local_header_ofs = MZ_READ_LE32(p + MZ_ZIP_CDH_LOCAL_HEADER_OFS);
 
-        /* Copy as much of the filename and comment as possible. */
         n = MZ_READ_LE16(p + MZ_ZIP_CDH_FILENAME_LEN_OFS);
         n = MZ_MIN(n, MZ_ZIP_MAX_ARCHIVE_FILENAME_SIZE - 1);
         memcpy(pStat->m_filename, p + MZ_ZIP_CENTRAL_DIR_HEADER_SIZE, n);
@@ -1319,16 +1282,12 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         memcpy(pStat->m_comment, p + MZ_ZIP_CENTRAL_DIR_HEADER_SIZE + MZ_READ_LE16(p + MZ_ZIP_CDH_FILENAME_LEN_OFS) + MZ_READ_LE16(p + MZ_ZIP_CDH_EXTRA_LEN_OFS), n);
         pStat->m_comment[n] = '\0';
 
-        /* Set some flags for convienance */
         pStat->m_is_directory = mz_zip_reader_is_file_a_directory(pZip, file_index);
         pStat->m_is_encrypted = mz_zip_reader_is_file_encrypted(pZip, file_index);
         pStat->m_is_supported = mz_zip_reader_is_file_supported(pZip, file_index);
 
-        /* See if we need to read any zip64 extended information fields. */
-        /* Confusingly, these zip64 fields can be present even on non-zip64 archives (Debian zip on a huge files from stdin piped to stdout creates them). */
         if (MZ_MAX(MZ_MAX(pStat->m_comp_size, pStat->m_uncomp_size), pStat->m_local_header_ofs) == MZ_UINT32_MAX)
         {
-            /* Attempt to find zip64 extended information field in the entry's extra data */
             mz_uint32 extra_size_remaining = MZ_READ_LE16(p + MZ_ZIP_CDH_EXTRA_LEN_OFS);
 
             if (extra_size_remaining)
@@ -1441,8 +1400,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
         if (size)
         {
-            /* yes I could use uint32_t's, but then we would have to add some special case checks in the loop, argh, and */
-            /* honestly the major expense here on 32-bit CPU's will still be the filename compare */
             mz_int64 l = 0, h = (mz_int64)size - 1;
 
             while (l <= h)
@@ -1487,7 +1444,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         if ((!pZip) || (!pZip->m_pState) || (!pName))
             return mz_zip_set_error(pZip, MZ_ZIP_INVALID_PARAMETER);
 
-        /* See if we can use a binary search */
         if (((pZip->m_pState->m_init_flags & MZ_ZIP_FLAG_DO_NOT_SORT_CENTRAL_DIRECTORY) == 0) &&
             (pZip->m_zip_mode == MZ_ZIP_MODE_READING) &&
             ((flags & (MZ_ZIP_FLAG_IGNORE_PATH | MZ_ZIP_FLAG_CASE_SENSITIVE)) == 0) && (!pComment) && (pZip->m_pState->m_sorted_central_dir_offsets.m_size))
@@ -1495,7 +1451,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
             return mz_zip_locate_file_binary_search(pZip, pName, pIndex);
         }
 
-        /* Locate the entry by scanning the entire central directory */
         name_len = strlen(pName);
         if (name_len > MZ_UINT16_MAX)
             return mz_zip_set_error(pZip, MZ_ZIP_INVALID_PARAMETER);
@@ -1561,24 +1516,19 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         else if (!mz_zip_reader_file_stat(pZip, file_index, &file_stat))
             return MZ_FALSE;
 
-        /* A directory or zero length file */
         if ((file_stat.m_is_directory) || (!file_stat.m_comp_size))
             return MZ_TRUE;
 
-        /* Encryption and patch files are not supported. */
         if (file_stat.m_bit_flag & (MZ_ZIP_GENERAL_PURPOSE_BIT_FLAG_IS_ENCRYPTED | MZ_ZIP_GENERAL_PURPOSE_BIT_FLAG_USES_STRONG_ENCRYPTION | MZ_ZIP_GENERAL_PURPOSE_BIT_FLAG_COMPRESSED_PATCH_FLAG))
             return mz_zip_set_error(pZip, MZ_ZIP_UNSUPPORTED_ENCRYPTION);
 
-        /* This function only supports decompressing stored and deflate. */
         if ((!(flags & MZ_ZIP_FLAG_COMPRESSED_DATA)) && (file_stat.m_method != 0) && (file_stat.m_method != MZ_DEFLATED))
             return mz_zip_set_error(pZip, MZ_ZIP_UNSUPPORTED_METHOD);
 
-        /* Ensure supplied output buffer is large enough. */
         needed_size = (flags & MZ_ZIP_FLAG_COMPRESSED_DATA) ? file_stat.m_comp_size : file_stat.m_uncomp_size;
         if (buf_size < needed_size)
             return mz_zip_set_error(pZip, MZ_ZIP_BUF_TOO_SMALL);
 
-        /* Read and parse the local directory entry. */
         cur_file_ofs = file_stat.m_local_header_ofs;
         if (pZip->m_pRead(pZip->m_pIO_opaque, cur_file_ofs, pLocal_header, MZ_ZIP_LOCAL_DIR_HEADER_SIZE) != MZ_ZIP_LOCAL_DIR_HEADER_SIZE)
             return mz_zip_set_error(pZip, MZ_ZIP_FILE_READ_FAILED);
@@ -1592,7 +1542,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
         if ((flags & MZ_ZIP_FLAG_COMPRESSED_DATA) || (!file_stat.m_method))
         {
-            /* The file is stored or the caller has requested the compressed data. */
             if (pZip->m_pRead(pZip->m_pIO_opaque, cur_file_ofs, pBuf, (size_t)needed_size) != needed_size)
                 return mz_zip_set_error(pZip, MZ_ZIP_FILE_READ_FAILED);
 
@@ -1607,19 +1556,16 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
             return MZ_TRUE;
         }
 
-        /* Decompress the file either directly from memory or from a file input buffer. */
         tinfl_init(&inflator);
 
         if (pZip->m_pState->m_pMem)
         {
-            /* Read directly from the archive in memory. */
             pRead_buf = (mz_uint8 *)pZip->m_pState->m_pMem + cur_file_ofs;
             read_buf_size = read_buf_avail = file_stat.m_comp_size;
             comp_remaining = 0;
         }
         else if (pUser_read_buf)
         {
-            /* Use a user provided read buffer. */
             if (!user_read_buf_size)
                 return MZ_FALSE;
             pRead_buf = (mz_uint8 *)pUser_read_buf;
@@ -1629,7 +1575,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         }
         else
         {
-            /* Temporarily allocate a read buffer. */
             read_buf_size = MZ_MIN(file_stat.m_comp_size, (mz_uint64)MZ_ZIP_MAX_IO_BUF_SIZE);
             if (((sizeof(size_t) == sizeof(mz_uint32))) && (read_buf_size > 0x7FFFFFFF))
                 return mz_zip_set_error(pZip, MZ_ZIP_INTERNAL_ERROR);
@@ -1643,7 +1588,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
         do
         {
-            /* The size_t cast here should be OK because we've verified that the output buffer is >= file_stat.m_uncomp_size above */
             size_t in_buf_size, out_buf_size = (size_t)(file_stat.m_uncomp_size - out_buf_ofs);
             if ((!read_buf_avail) && (!pZip->m_pState->m_pMem))
             {
@@ -1667,7 +1611,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
         if (status == TINFL_STATUS_DONE)
         {
-            /* Make sure the entire file was decompressed, and check its CRC. */
             if (out_buf_ofs != file_stat.m_uncomp_size)
             {
                 mz_zip_set_error(pZip, MZ_ZIP_UNEXPECTED_DECOMPRESSED_SIZE);
@@ -1778,19 +1721,15 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         if (!mz_zip_reader_file_stat(pZip, file_index, &file_stat))
             return MZ_FALSE;
 
-        /* A directory or zero length file */
         if ((file_stat.m_is_directory) || (!file_stat.m_comp_size))
             return MZ_TRUE;
 
-        /* Encryption and patch files are not supported. */
         if (file_stat.m_bit_flag & (MZ_ZIP_GENERAL_PURPOSE_BIT_FLAG_IS_ENCRYPTED | MZ_ZIP_GENERAL_PURPOSE_BIT_FLAG_USES_STRONG_ENCRYPTION | MZ_ZIP_GENERAL_PURPOSE_BIT_FLAG_COMPRESSED_PATCH_FLAG))
             return mz_zip_set_error(pZip, MZ_ZIP_UNSUPPORTED_ENCRYPTION);
 
-        /* This function only supports decompressing stored and deflate. */
         if ((!(flags & MZ_ZIP_FLAG_COMPRESSED_DATA)) && (file_stat.m_method != 0) && (file_stat.m_method != MZ_DEFLATED))
             return mz_zip_set_error(pZip, MZ_ZIP_UNSUPPORTED_METHOD);
 
-        /* Read and do some minimal validation of the local directory entry (this doesn't crack the zip64 stuff, which we already have from the central dir) */
         cur_file_ofs = file_stat.m_local_header_ofs;
         if (pZip->m_pRead(pZip->m_pIO_opaque, cur_file_ofs, pLocal_header, MZ_ZIP_LOCAL_DIR_HEADER_SIZE) != MZ_ZIP_LOCAL_DIR_HEADER_SIZE)
             return mz_zip_set_error(pZip, MZ_ZIP_FILE_READ_FAILED);
@@ -1802,7 +1741,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         if ((cur_file_ofs + file_stat.m_comp_size) > pZip->m_archive_size)
             return mz_zip_set_error(pZip, MZ_ZIP_INVALID_HEADER_OR_CORRUPTED);
 
-        /* Decompress the file either directly from memory or from a file input buffer. */
         if (pZip->m_pState->m_pMem)
         {
             pRead_buf = (mz_uint8 *)pZip->m_pState->m_pMem + cur_file_ofs;
@@ -1821,7 +1759,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
         if ((flags & MZ_ZIP_FLAG_COMPRESSED_DATA) || (!file_stat.m_method))
         {
-            /* The file is stored or the caller has requested the compressed data. */
             if (pZip->m_pState->m_pMem)
             {
                 if (((sizeof(size_t) == sizeof(mz_uint32))) && (file_stat.m_comp_size > MZ_UINT32_MAX))
@@ -1935,7 +1872,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
         if ((status == TINFL_STATUS_DONE) && (!(flags & MZ_ZIP_FLAG_COMPRESSED_DATA)))
         {
-            /* Make sure the entire file was decompressed, and check its CRC. */
             if (out_buf_ofs != file_stat.m_uncomp_size)
             {
                 mz_zip_set_error(pZip, MZ_ZIP_UNEXPECTED_DECOMPRESSED_SIZE);
@@ -1974,11 +1910,9 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         mz_uint32 local_header_u32[(MZ_ZIP_LOCAL_DIR_HEADER_SIZE + sizeof(mz_uint32) - 1) / sizeof(mz_uint32)];
         mz_uint8 *pLocal_header = (mz_uint8 *)local_header_u32;
 
-        /* Argument sanity check */
         if ((!pZip) || (!pZip->m_pState))
             return NULL;
 
-        /* Allocate an iterator status structure */
         pState = (mz_zip_reader_extract_iter_state *)pZip->m_pAlloc(pZip->m_pAlloc_opaque, 1, sizeof(mz_zip_reader_extract_iter_state));
         if (!pState)
         {
@@ -1986,14 +1920,12 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
             return NULL;
         }
 
-        /* Fetch file details */
         if (!mz_zip_reader_file_stat(pZip, file_index, &pState->file_stat))
         {
             pZip->m_pFree(pZip->m_pAlloc_opaque, pState);
             return NULL;
         }
 
-        /* Encryption and patch files are not supported. */
         if (pState->file_stat.m_bit_flag & (MZ_ZIP_GENERAL_PURPOSE_BIT_FLAG_IS_ENCRYPTED | MZ_ZIP_GENERAL_PURPOSE_BIT_FLAG_USES_STRONG_ENCRYPTION | MZ_ZIP_GENERAL_PURPOSE_BIT_FLAG_COMPRESSED_PATCH_FLAG))
         {
             mz_zip_set_error(pZip, MZ_ZIP_UNSUPPORTED_ENCRYPTION);
@@ -2001,7 +1933,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
             return NULL;
         }
 
-        /* This function only supports decompressing stored and deflate. */
         if ((!(flags & MZ_ZIP_FLAG_COMPRESSED_DATA)) && (pState->file_stat.m_method != 0) && (pState->file_stat.m_method != MZ_DEFLATED))
         {
             mz_zip_set_error(pZip, MZ_ZIP_UNSUPPORTED_METHOD);
@@ -2009,11 +1940,9 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
             return NULL;
         }
 
-        /* Init state - save args */
         pState->pZip = pZip;
         pState->flags = flags;
 
-        /* Init state - reset variables to defaults */
         pState->status = TINFL_STATUS_DONE;
 #ifndef MINIZ_DISABLE_ZIP_READER_CRC32_CHECKS
         pState->file_crc32 = MZ_CRC32_INIT;
@@ -2024,7 +1953,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         pState->pWrite_buf = NULL;
         pState->out_blk_remain = 0;
 
-        /* Read and parse the local directory entry. */
         pState->cur_file_ofs = pState->file_stat.m_local_header_ofs;
         if (pZip->m_pRead(pZip->m_pIO_opaque, pState->cur_file_ofs, pLocal_header, MZ_ZIP_LOCAL_DIR_HEADER_SIZE) != MZ_ZIP_LOCAL_DIR_HEADER_SIZE)
         {
@@ -2048,7 +1976,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
             return NULL;
         }
 
-        /* Decompress the file either directly from memory or from a file input buffer. */
         if (pZip->m_pState->m_pMem)
         {
             pState->pRead_buf = (mz_uint8 *)pZip->m_pState->m_pMem + pState->cur_file_ofs;
@@ -2059,7 +1986,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         {
             if (!((flags & MZ_ZIP_FLAG_COMPRESSED_DATA) || (!pState->file_stat.m_method)))
             {
-                /* Decompression required, therefore intermediate read buffer required */
                 pState->read_buf_size = MZ_MIN(pState->file_stat.m_comp_size, (mz_uint64)MZ_ZIP_MAX_IO_BUF_SIZE);
                 if (NULL == (pState->pRead_buf = pZip->m_pAlloc(pZip->m_pAlloc_opaque, 1, (size_t)pState->read_buf_size)))
                 {
@@ -2070,7 +1996,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
             }
             else
             {
-                /* Decompression not required - we will be reading directly into user buffer, no temp buf required */
                 pState->read_buf_size = 0;
             }
             pState->read_buf_avail = 0;
@@ -2079,10 +2004,8 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
         if (!((flags & MZ_ZIP_FLAG_COMPRESSED_DATA) || (!pState->file_stat.m_method)))
         {
-            /* Decompression required, init decompressor */
             tinfl_init(&pState->inflator);
 
-            /* Allocate write buffer */
             if (NULL == (pState->pWrite_buf = pZip->m_pAlloc(pZip->m_pAlloc_opaque, 1, TINFL_LZ_DICT_SIZE)))
             {
                 mz_zip_set_error(pZip, MZ_ZIP_ALLOC_FAILED);
@@ -2100,11 +2023,9 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
     {
         mz_uint32 file_index;
 
-        /* Locate file index by name */
         if (!mz_zip_reader_locate_file_v2(pZip, pFilename, NULL, flags, &file_index))
             return NULL;
 
-        /* Construct iterator */
         return mz_zip_reader_extract_iter_new(pZip, file_index, flags);
     }
 
@@ -2112,28 +2033,22 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
     {
         size_t copied_to_caller = 0;
 
-        /* Argument sanity check */
         if ((!pState) || (!pState->pZip) || (!pState->pZip->m_pState) || (!pvBuf))
             return 0;
 
         if ((pState->flags & MZ_ZIP_FLAG_COMPRESSED_DATA) || (!pState->file_stat.m_method))
         {
-            /* The file is stored or the caller has requested the compressed data, calc amount to return. */
             copied_to_caller = (size_t)MZ_MIN(buf_size, pState->comp_remaining);
 
-            /* Zip is in memory....or requires reading from a file? */
             if (pState->pZip->m_pState->m_pMem)
             {
-                /* Copy data to caller's buffer */
                 memcpy(pvBuf, pState->pRead_buf, copied_to_caller);
                 pState->pRead_buf = ((mz_uint8 *)pState->pRead_buf) + copied_to_caller;
             }
             else
             {
-                /* Read directly into caller's buffer */
                 if (pState->pZip->m_pRead(pState->pZip->m_pIO_opaque, pState->cur_file_ofs, pvBuf, copied_to_caller) != copied_to_caller)
                 {
-                    /* Failed to read all that was asked for, flag failure and alert user */
                     mz_zip_set_error(pState->pZip, MZ_ZIP_FILE_READ_FAILED);
                     pState->status = TINFL_STATUS_FAILED;
                     copied_to_caller = 0;
@@ -2141,12 +2056,10 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
             }
 
 #ifndef MINIZ_DISABLE_ZIP_READER_CRC32_CHECKS
-            /* Compute CRC if not returning compressed data only */
             if (!(pState->flags & MZ_ZIP_FLAG_COMPRESSED_DATA))
                 pState->file_crc32 = (mz_uint32)mz_crc32(pState->file_crc32, (const mz_uint8 *)pvBuf, copied_to_caller);
 #endif
 
-            /* Advance offsets, dec counters */
             pState->cur_file_ofs += copied_to_caller;
             pState->out_buf_ofs += copied_to_caller;
             pState->comp_remaining -= copied_to_caller;
@@ -2155,18 +2068,14 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         {
             do
             {
-                /* Calc ptr to write buffer - given current output pos and block size */
                 mz_uint8 *pWrite_buf_cur = (mz_uint8 *)pState->pWrite_buf + (pState->out_buf_ofs & (TINFL_LZ_DICT_SIZE - 1));
 
-                /* Calc max output size - given current output pos and block size */
                 size_t in_buf_size, out_buf_size = TINFL_LZ_DICT_SIZE - (pState->out_buf_ofs & (TINFL_LZ_DICT_SIZE - 1));
 
                 if (!pState->out_blk_remain)
                 {
-                    /* Read more data from file if none available (and reading from file) */
                     if ((!pState->read_buf_avail) && (!pState->pZip->m_pState->m_pMem))
                     {
-                        /* Calc read size */
                         pState->read_buf_avail = MZ_MIN(pState->read_buf_size, pState->comp_remaining);
                         if (pState->pZip->m_pRead(pState->pZip->m_pIO_opaque, pState->cur_file_ofs, pState->pRead_buf, (size_t)pState->read_buf_avail) != pState->read_buf_avail)
                         {
@@ -2175,39 +2084,31 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
                             break;
                         }
 
-                        /* Advance offsets, dec counters */
                         pState->cur_file_ofs += pState->read_buf_avail;
                         pState->comp_remaining -= pState->read_buf_avail;
                         pState->read_buf_ofs = 0;
                     }
 
-                    /* Perform decompression */
                     in_buf_size = (size_t)pState->read_buf_avail;
                     pState->status = tinfl_decompress(&pState->inflator, (const mz_uint8 *)pState->pRead_buf + pState->read_buf_ofs, &in_buf_size, (mz_uint8 *)pState->pWrite_buf, pWrite_buf_cur, &out_buf_size, pState->comp_remaining ? TINFL_FLAG_HAS_MORE_INPUT : 0);
                     pState->read_buf_avail -= in_buf_size;
                     pState->read_buf_ofs += in_buf_size;
 
-                    /* Update current output block size remaining */
                     pState->out_blk_remain = out_buf_size;
                 }
 
                 if (pState->out_blk_remain)
                 {
-                    /* Calc amount to return. */
                     size_t to_copy = MZ_MIN((buf_size - copied_to_caller), pState->out_blk_remain);
 
-                    /* Copy data to caller's buffer */
                     memcpy((mz_uint8 *)pvBuf + copied_to_caller, pWrite_buf_cur, to_copy);
 
 #ifndef MINIZ_DISABLE_ZIP_READER_CRC32_CHECKS
-                    /* Perform CRC */
                     pState->file_crc32 = (mz_uint32)mz_crc32(pState->file_crc32, pWrite_buf_cur, to_copy);
 #endif
 
-                    /* Decrement data consumed from block */
                     pState->out_blk_remain -= to_copy;
 
-                    /* Inc output offset, while performing sanity check */
                     if ((pState->out_buf_ofs += to_copy) > pState->file_stat.m_uncomp_size)
                     {
                         mz_zip_set_error(pState->pZip, MZ_ZIP_DECOMPRESSION_FAILED);
@@ -2215,13 +2116,11 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
                         break;
                     }
 
-                    /* Increment counter of data copied to caller */
                     copied_to_caller += to_copy;
                 }
             } while ((copied_to_caller < buf_size) && ((pState->status == TINFL_STATUS_NEEDS_MORE_INPUT) || (pState->status == TINFL_STATUS_HAS_MORE_OUTPUT)));
         }
 
-        /* Return how many bytes were copied into user buffer */
         return copied_to_caller;
     }
 
@@ -2229,14 +2128,11 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
     {
         int status;
 
-        /* Argument sanity check */
         if ((!pState) || (!pState->pZip) || (!pState->pZip->m_pState))
             return MZ_FALSE;
 
-        /* Was decompression completed and requested? */
         if ((pState->status == TINFL_STATUS_DONE) && (!(pState->flags & MZ_ZIP_FLAG_COMPRESSED_DATA)))
         {
-            /* Make sure the entire file was decompressed, and check its CRC. */
             if (pState->out_buf_ofs != pState->file_stat.m_uncomp_size)
             {
                 mz_zip_set_error(pState->pZip, MZ_ZIP_UNEXPECTED_DECOMPRESSED_SIZE);
@@ -2251,16 +2147,13 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 #endif
         }
 
-        /* Free buffers */
         if (!pState->pZip->m_pState->m_pMem)
             pState->pZip->m_pFree(pState->pZip->m_pAlloc_opaque, pState->pRead_buf);
         if (pState->pWrite_buf)
             pState->pZip->m_pFree(pState->pZip->m_pAlloc_opaque, pState->pWrite_buf);
 
-        /* Save status */
         status = pState->status;
 
-        /* Free context */
         pState->pZip->m_pFree(pState->pZip->m_pAlloc_opaque, pState);
 
         return status == TINFL_STATUS_DONE;
@@ -2338,7 +2231,7 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
         return mz_zip_reader_extract_to_cfile(pZip, file_index, pFile, flags);
     }
-#endif /* #ifndef MINIZ_NO_STDIO */
+#endif
 
     static size_t mz_zip_compute_crc32_callback(void *pOpaque, mz_uint64 file_ofs, const void *pBuf, size_t n)
     {
@@ -2380,22 +2273,18 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         if (!mz_zip_file_stat_internal(pZip, file_index, pCentral_dir_header, &file_stat, &found_zip64_ext_data_in_cdir))
             return MZ_FALSE;
 
-        /* A directory or zero length file */
         if ((file_stat.m_is_directory) || (!file_stat.m_uncomp_size))
             return MZ_TRUE;
 
-        /* Encryption and patch files are not supported. */
         if (file_stat.m_is_encrypted)
             return mz_zip_set_error(pZip, MZ_ZIP_UNSUPPORTED_ENCRYPTION);
 
-        /* This function only supports stored and deflate. */
         if ((file_stat.m_method != 0) && (file_stat.m_method != MZ_DEFLATED))
             return mz_zip_set_error(pZip, MZ_ZIP_UNSUPPORTED_METHOD);
 
         if (!file_stat.m_is_supported)
             return mz_zip_set_error(pZip, MZ_ZIP_UNSUPPORTED_FEATURE);
 
-        /* Read and parse the local directory entry. */
         local_header_ofs = file_stat.m_local_header_ofs;
         if (pZip->m_pRead(pZip->m_pIO_opaque, local_header_ofs, pLocal_header, MZ_ZIP_LOCAL_DIR_HEADER_SIZE) != MZ_ZIP_LOCAL_DIR_HEADER_SIZE)
             return mz_zip_set_error(pZip, MZ_ZIP_FILE_READ_FAILED);
@@ -2431,7 +2320,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
                 goto handle_failure;
             }
 
-            /* I've seen 1 archive that had the same pathname, but used backslashes in the local dir and forward slashes in the central dir. Do we care about this? For now, this case will fail validation. */
             if (memcmp(file_stat.m_filename, file_data_array.m_p, local_header_filename_len) != 0)
             {
                 mz_zip_set_error(pZip, MZ_ZIP_VALIDATION_FAILED);
@@ -2492,8 +2380,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
             } while (extra_size_remaining);
         }
 
-        /* TODO: parse local header extra data when local_header_comp_size is 0xFFFFFFFF! (big_descriptor.zip) */
-        /* I've seen zips in the wild with the data descriptor bit set, but proper local header values and bogus data descriptors */
         if ((has_data_descriptor) && (!local_header_comp_size) && (!local_header_crc32))
         {
             mz_uint8 descriptor_buf[32];
@@ -2548,7 +2434,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
             if (!mz_zip_reader_extract_to_callback(pZip, file_index, mz_zip_compute_crc32_callback, &uncomp_crc32, 0))
                 return MZ_FALSE;
 
-            /* 1 more check to be sure, although the extract checks too. */
             if (uncomp_crc32 != file_stat.m_crc32)
             {
                 mz_zip_set_error(pZip, MZ_ZIP_VALIDATION_FAILED);
@@ -2573,7 +2458,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
         pState = pZip->m_pState;
 
-        /* Basic sanity checks */
         if (!pState->m_zip64)
         {
             if (pZip->m_total_files > MZ_UINT16_MAX)
@@ -2601,7 +2485,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
                 if (!mz_zip_reader_locate_file_v2(pZip, stat.m_filename, NULL, 0, &found_index))
                     return MZ_FALSE;
 
-                /* This check can fail if there are duplicate filenames in the archive (which we don't check for when writing - that's up to the user) */
                 if (found_index != i)
                     return mz_zip_set_error(pZip, MZ_ZIP_VALIDATION_FAILED);
             }
@@ -2695,9 +2578,8 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
         return success;
     }
-#endif /* #ifndef MINIZ_NO_STDIO */
+#endif
 
-    /* ------------------- .ZIP archive writing */
 
 #ifndef MINIZ_NO_ARCHIVE_WRITING_APIS
 
@@ -2732,7 +2614,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         if (!n)
             return 0;
 
-        /* An allocation this big is likely to just fail on 32-bit systems, so don't even go there. */
         if ((sizeof(size_t) == sizeof(mz_uint32)) && (new_size > 0x7FFFFFFF))
         {
             mz_zip_set_error(pZip, MZ_ZIP_FILE_TOO_LARGE);
@@ -2794,7 +2675,7 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
             pState->m_pFile = NULL;
         }
-#endif /* #ifndef MINIZ_NO_STDIO */
+#endif
 
         if ((pZip->m_pWrite == mz_zip_heap_write_func) && (pState->m_pMem))
         {
@@ -2822,7 +2703,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
         if (pZip->m_file_offset_alignment)
         {
-            /* Ensure user specified file offset alignment is a power of 2. */
             if (pZip->m_file_offset_alignment & (pZip->m_file_offset_alignment - 1))
                 return mz_zip_set_error(pZip, MZ_ZIP_INVALID_PARAMETER);
         }
@@ -2982,7 +2862,7 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
         return MZ_TRUE;
     }
-#endif /* #ifndef MINIZ_NO_STDIO */
+#endif
 
     mz_bool mz_zip_writer_init_from_reader_v2(mz_zip_archive *pZip, const char *pFilename, mz_uint flags)
     {
@@ -2993,12 +2873,10 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
         if (flags & MZ_ZIP_FLAG_WRITE_ZIP64)
         {
-            /* We don't support converting a non-zip64 file to zip64 - this seems like more trouble than it's worth. (What about the existing 32-bit data descriptors that could follow the compressed data?) */
             if (!pZip->m_pState->m_zip64)
                 return mz_zip_set_error(pZip, MZ_ZIP_INVALID_PARAMETER);
         }
 
-        /* No sense in trying to write to an archive that's already at the support max size */
         if (pZip->m_pState->m_zip64)
         {
             if (pZip->m_total_files == MZ_UINT32_MAX)
@@ -3030,10 +2908,8 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
                 if (!pFilename)
                     return mz_zip_set_error(pZip, MZ_ZIP_INVALID_PARAMETER);
 
-                /* Archive is being read from stdio and was originally opened only for reading. Try to reopen as writable. */
                 if (NULL == (pState->m_pFile = MZ_FREOPEN(pFilename, "r+b", pState->m_pFile)))
                 {
-                    /* The mz_zip_archive is now in a bogus state because pState->m_pFile is NULL, so just close it. */
                     mz_zip_reader_end_internal(pZip, MZ_FALSE);
                     return mz_zip_set_error(pZip, MZ_ZIP_FILE_OPEN_FAILED);
                 }
@@ -3041,11 +2917,10 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
             pZip->m_pWrite = mz_zip_file_write_func;
             pZip->m_pNeeds_keepalive = NULL;
-#endif /* #ifdef MINIZ_NO_STDIO */
+#endif
         }
         else if (pState->m_pMem)
         {
-            /* Archive lives in a memory block. Assume it's from the heap that we can resize using the realloc callback. */
             if (pZip->m_pIO_opaque != pZip)
                 return mz_zip_set_error(pZip, MZ_ZIP_INVALID_PARAMETER);
 
@@ -3053,18 +2928,12 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
             pZip->m_pWrite = mz_zip_heap_write_func;
             pZip->m_pNeeds_keepalive = NULL;
         }
-        /* Archive is being read via a user provided read function - make sure the user has specified a write function too. */
         else if (!pZip->m_pWrite)
             return mz_zip_set_error(pZip, MZ_ZIP_INVALID_PARAMETER);
 
-        /* Start writing new files at the archive's current central directory location. */
-        /* TODO: We could add a flag that lets the user start writing immediately AFTER the existing central dir - this would be safer. */
         pZip->m_archive_size = pZip->m_central_directory_file_ofs;
         pZip->m_central_directory_file_ofs = 0;
 
-        /* Clear the sorted central dir offsets, they aren't useful or maintained now. */
-        /* Even though we're now in write mode, files can still be extracted and verified, but file locates will be slow. */
-        /* TODO: We could easily maintain the sorted central directory offsets. */
         mz_zip_array_clear(pZip, &pZip->m_pState->m_sorted_central_dir_offsets);
 
         pZip->m_zip_mode = MZ_ZIP_MODE_WRITING;
@@ -3077,7 +2946,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         return mz_zip_writer_init_from_reader_v2(pZip, pFilename, 0);
     }
 
-    /* TODO: pArchive_name is a terrible name here! */
     mz_bool mz_zip_writer_add_mem(mz_zip_archive *pZip, const char *pArchive_name, const void *pBuf, size_t buf_size, mz_uint level_and_flags)
     {
         return mz_zip_writer_add_mem_ex(pZip, pArchive_name, pBuf, buf_size, NULL, 0, level_and_flags, 0, 0);
@@ -3199,7 +3067,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
                 return mz_zip_set_error(pZip, MZ_ZIP_FILE_TOO_LARGE);
         }
 
-        /* miniz doesn't support central dirs >= MZ_UINT32_MAX bytes yet */
         if (((mz_uint64)pState->m_central_dir.m_size + MZ_ZIP_CENTRAL_DIR_HEADER_SIZE + filename_size + extra_size + user_extra_data_len + comment_size) >= MZ_UINT32_MAX)
             return mz_zip_set_error(pZip, MZ_ZIP_UNSUPPORTED_CDIR_SIZE);
 
@@ -3213,7 +3080,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
             (!mz_zip_array_push_back(pZip, &pState->m_central_dir, pComment, comment_size)) ||
             (!mz_zip_array_push_back(pZip, &pState->m_central_dir_offsets, &central_dir_ofs, 1)))
         {
-            /* Try to resize the central directory array back into its original state. */
             mz_zip_array_resize(pZip, &pState->m_central_dir, orig_central_dir_size, MZ_FALSE);
             return mz_zip_set_error(pZip, MZ_ZIP_ALLOC_FAILED);
         }
@@ -3223,11 +3089,9 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
     static mz_bool mz_zip_writer_validate_archive_name(const char *pArchive_name)
     {
-        /* Basic ZIP archive filename validity checks: Valid filenames cannot start with a forward slash, cannot contain a drive letter, and cannot use DOS-style backward slashes. */
         if (*pArchive_name == '/')
             return MZ_FALSE;
 
-        /* Making sure the name does not contain drive letters or DOS style backward slashes is the responsibility of the program using miniz*/
 
         return MZ_TRUE;
     }
@@ -3307,12 +3171,10 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
             if (pZip->m_total_files == MZ_UINT16_MAX)
             {
                 pState->m_zip64 = MZ_TRUE;
-                /*return mz_zip_set_error(pZip, MZ_ZIP_TOO_MANY_FILES); */
             }
             if (((mz_uint64)buf_size > 0xFFFFFFFF) || (uncomp_size > 0xFFFFFFFF))
             {
                 pState->m_zip64 = MZ_TRUE;
-                /*return mz_zip_set_error(pZip, MZ_ZIP_ARCHIVE_TOO_LARGE); */
             }
         }
 
@@ -3335,7 +3197,7 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         }
 #else
         (void)last_modified;
-#endif /* #ifndef MINIZ_NO_TIME */
+#endif
 
         if (!(level_and_flags & MZ_ZIP_FLAG_COMPRESSED_DATA))
         {
@@ -3354,32 +3216,26 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
         num_alignment_padding_bytes = mz_zip_writer_compute_padding_needed_for_file_alignment(pZip);
 
-        /* miniz doesn't support central dirs >= MZ_UINT32_MAX bytes yet */
         if (((mz_uint64)pState->m_central_dir.m_size + MZ_ZIP_CENTRAL_DIR_HEADER_SIZE + archive_name_size + MZ_ZIP64_MAX_CENTRAL_EXTRA_FIELD_SIZE + comment_size) >= MZ_UINT32_MAX)
             return mz_zip_set_error(pZip, MZ_ZIP_UNSUPPORTED_CDIR_SIZE);
 
         if (!pState->m_zip64)
         {
-            /* Bail early if the archive would obviously become too large */
             if ((pZip->m_archive_size + num_alignment_padding_bytes + MZ_ZIP_LOCAL_DIR_HEADER_SIZE + archive_name_size + MZ_ZIP_CENTRAL_DIR_HEADER_SIZE + archive_name_size + comment_size + user_extra_data_len +
                  pState->m_central_dir.m_size + MZ_ZIP_END_OF_CENTRAL_DIR_HEADER_SIZE + user_extra_data_central_len + MZ_ZIP_DATA_DESCRIPTER_SIZE32) > 0xFFFFFFFF)
             {
                 pState->m_zip64 = MZ_TRUE;
-                /*return mz_zip_set_error(pZip, MZ_ZIP_ARCHIVE_TOO_LARGE); */
             }
         }
 
         if ((archive_name_size) && (pArchive_name[archive_name_size - 1] == '/'))
         {
-            /* Set DOS Subdirectory attribute bit. */
             ext_attributes |= MZ_ZIP_DOS_DIR_ATTRIBUTE_BITFLAG;
 
-            /* Subdirectories cannot contain data. */
             if ((buf_size) || (uncomp_size))
                 return mz_zip_set_error(pZip, MZ_ZIP_INVALID_PARAMETER);
         }
 
-        /* Try to do any allocations before writing to the archive, so if an allocation fails the file remains unmodified. (A good idea if we're doing an in-place modification.) */
         if ((!mz_zip_array_ensure_room(pZip, &pState->m_central_dir, MZ_ZIP_CENTRAL_DIR_HEADER_SIZE + archive_name_size + comment_size + (pState->m_zip64 ? MZ_ZIP64_MAX_CENTRAL_EXTRA_FIELD_SIZE : 0))) || (!mz_zip_array_ensure_room(pZip, &pState->m_central_dir_offsets, 1)))
             return mz_zip_set_error(pZip, MZ_ZIP_ALLOC_FAILED);
 
@@ -3573,7 +3429,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         if (!(level_and_flags & MZ_ZIP_FLAG_ASCII_FILENAME))
             gen_flags |= MZ_ZIP_GENERAL_PURPOSE_BIT_FLAG_UTF8;
 
-        /* Sanity checks */
         if ((!pZip) || (!pZip->m_pState) || (pZip->m_zip_mode != MZ_ZIP_MODE_WRITING) || (!pArchive_name) || ((comment_size) && (!pComment)) || (level > MZ_UBER_COMPRESSION))
             return mz_zip_set_error(pZip, MZ_ZIP_INVALID_PARAMETER);
 
@@ -3581,12 +3436,9 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
         if ((!pState->m_zip64) && (max_size > MZ_UINT32_MAX))
         {
-            /* Source file is too large for non-zip64 */
-            /*return mz_zip_set_error(pZip, MZ_ZIP_ARCHIVE_TOO_LARGE); */
             pState->m_zip64 = MZ_TRUE;
         }
 
-        /* We could support this, but why? */
         if (level_and_flags & MZ_ZIP_FLAG_COMPRESSED_DATA)
             return mz_zip_set_error(pZip, MZ_ZIP_INVALID_PARAMETER);
 
@@ -3603,7 +3455,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
             if (pZip->m_total_files == MZ_UINT16_MAX)
             {
                 pState->m_zip64 = MZ_TRUE;
-                /*return mz_zip_set_error(pZip, MZ_ZIP_TOO_MANY_FILES); */
             }
         }
 
@@ -3613,17 +3464,14 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
         num_alignment_padding_bytes = mz_zip_writer_compute_padding_needed_for_file_alignment(pZip);
 
-        /* miniz doesn't support central dirs >= MZ_UINT32_MAX bytes yet */
         if (((mz_uint64)pState->m_central_dir.m_size + MZ_ZIP_CENTRAL_DIR_HEADER_SIZE + archive_name_size + MZ_ZIP64_MAX_CENTRAL_EXTRA_FIELD_SIZE + comment_size) >= MZ_UINT32_MAX)
             return mz_zip_set_error(pZip, MZ_ZIP_UNSUPPORTED_CDIR_SIZE);
 
         if (!pState->m_zip64)
         {
-            /* Bail early if the archive would obviously become too large */
             if ((pZip->m_archive_size + num_alignment_padding_bytes + MZ_ZIP_LOCAL_DIR_HEADER_SIZE + archive_name_size + MZ_ZIP_CENTRAL_DIR_HEADER_SIZE + archive_name_size + comment_size + user_extra_data_len + pState->m_central_dir.m_size + MZ_ZIP_END_OF_CENTRAL_DIR_HEADER_SIZE + 1024 + MZ_ZIP_DATA_DESCRIPTER_SIZE32 + user_extra_data_central_len) > 0xFFFFFFFF)
             {
                 pState->m_zip64 = MZ_TRUE;
-                /*return mz_zip_set_error(pZip, MZ_ZIP_ARCHIVE_TOO_LARGE); */
             }
         }
 
@@ -3959,11 +3807,10 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
         return status;
     }
-#endif /* #ifndef MINIZ_NO_STDIO */
+#endif
 
     static mz_bool mz_zip_writer_update_zip64_extension_block(mz_zip_array *pNew_ext, mz_zip_archive *pZip, const mz_uint8 *pExt, mz_uint32 ext_len, mz_uint64 *pComp_size, mz_uint64 *pUncomp_size, mz_uint64 *pLocal_header_ofs, mz_uint32 *pDisk_start)
     {
-        /* + 64 should be enough for any new zip64 data */
         if (!mz_zip_array_reserve(pZip, pNew_ext, ext_len + 64, MZ_FALSE))
             return mz_zip_set_error(pZip, MZ_ZIP_ALLOC_FAILED);
 
@@ -4040,7 +3887,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         return MZ_TRUE;
     }
 
-    /* TODO: This func is now pretty freakin complex due to zip64, split it up? */
     mz_bool mz_zip_writer_add_from_zip_reader(mz_zip_archive *pZip, mz_zip_archive *pSource_zip, mz_uint src_file_index)
     {
         mz_uint n, bit_flags, num_alignment_padding_bytes, src_central_dir_following_data_size;
@@ -4059,17 +3905,14 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         mz_uint64 local_header_comp_size, local_header_uncomp_size;
         mz_bool found_zip64_ext_data_in_ldir = MZ_FALSE;
 
-        /* Sanity checks */
         if ((!pZip) || (!pZip->m_pState) || (pZip->m_zip_mode != MZ_ZIP_MODE_WRITING) || (!pSource_zip->m_pRead))
             return mz_zip_set_error(pZip, MZ_ZIP_INVALID_PARAMETER);
 
         pState = pZip->m_pState;
 
-        /* Don't support copying files from zip64 archives to non-zip64, even though in some cases this is possible */
         if ((pSource_zip->m_pState->m_zip64) && (!pZip->m_pState->m_zip64))
             return mz_zip_set_error(pZip, MZ_ZIP_INVALID_PARAMETER);
 
-        /* Get pointer to the source central dir header and crack it */
         if (NULL == (pSrc_central_header = mz_zip_get_cdh(pSource_zip, src_file_index)))
             return mz_zip_set_error(pZip, MZ_ZIP_INVALID_PARAMETER);
 
@@ -4081,7 +3924,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         src_ext_len = MZ_READ_LE16(pSrc_central_header + MZ_ZIP_CDH_EXTRA_LEN_OFS);
         src_central_dir_following_data_size = src_filename_len + src_ext_len + src_comment_len;
 
-        /* TODO: We don't support central dir's >= MZ_UINT32_MAX bytes right now (+32 fudge factor in case we need to add more extra data) */
         if ((pState->m_central_dir.m_size + MZ_ZIP_CENTRAL_DIR_HEADER_SIZE + src_central_dir_following_data_size + 32) >= MZ_UINT32_MAX)
             return mz_zip_set_error(pZip, MZ_ZIP_UNSUPPORTED_CDIR_SIZE);
 
@@ -4094,7 +3936,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         }
         else
         {
-            /* TODO: Our zip64 support still has some 32-bit limits that may not be worth fixing. */
             if (pZip->m_total_files == MZ_UINT32_MAX)
                 return mz_zip_set_error(pZip, MZ_ZIP_TOO_MANY_FILES);
         }
@@ -4105,7 +3946,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         cur_src_file_ofs = src_file_stat.m_local_header_ofs;
         cur_dst_file_ofs = pZip->m_archive_size;
 
-        /* Read the source archive's local dir header */
         if (pSource_zip->m_pRead(pSource_zip->m_pIO_opaque, cur_src_file_ofs, pLocal_header, MZ_ZIP_LOCAL_DIR_HEADER_SIZE) != MZ_ZIP_LOCAL_DIR_HEADER_SIZE)
             return mz_zip_set_error(pZip, MZ_ZIP_FILE_READ_FAILED);
 
@@ -4114,14 +3954,12 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
         cur_src_file_ofs += MZ_ZIP_LOCAL_DIR_HEADER_SIZE;
 
-        /* Compute the total size we need to copy (filename+extra data+compressed data) */
         local_header_filename_size = MZ_READ_LE16(pLocal_header + MZ_ZIP_LDH_FILENAME_LEN_OFS);
         local_header_extra_len = MZ_READ_LE16(pLocal_header + MZ_ZIP_LDH_EXTRA_LEN_OFS);
         local_header_comp_size = MZ_READ_LE32(pLocal_header + MZ_ZIP_LDH_COMPRESSED_SIZE_OFS);
         local_header_uncomp_size = MZ_READ_LE32(pLocal_header + MZ_ZIP_LDH_DECOMPRESSED_SIZE_OFS);
         src_archive_bytes_remaining = src_file_stat.m_comp_size + local_header_filename_size + local_header_extra_len;
 
-        /* Try to find a zip64 extended information field */
         if ((local_header_extra_len) && ((local_header_comp_size == MZ_UINT32_MAX) || (local_header_uncomp_size == MZ_UINT32_MAX)))
         {
             mz_zip_array file_data_array;
@@ -4173,7 +4011,7 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
                     }
 
                     local_header_uncomp_size = MZ_READ_LE64(pSrc_field_data);
-                    local_header_comp_size = MZ_READ_LE64(pSrc_field_data + sizeof(mz_uint64)); /* may be 0 if there's a descriptor */
+                    local_header_comp_size = MZ_READ_LE64(pSrc_field_data + sizeof(mz_uint64));
 
                     found_zip64_ext_data_in_ldir = MZ_TRUE;
                     break;
@@ -4188,8 +4026,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
         if (!pState->m_zip64)
         {
-            /* Try to detect if the new archive will most likely wind up too big and bail early (+(sizeof(mz_uint32) * 4) is for the optional descriptor which could be present, +64 is a fudge factor). */
-            /* We also check when the archive is finalized so this doesn't need to be perfect. */
             mz_uint64 approx_new_archive_size = cur_dst_file_ofs + num_alignment_padding_bytes + MZ_ZIP_LOCAL_DIR_HEADER_SIZE + src_archive_bytes_remaining + (sizeof(mz_uint32) * 4) +
                                                 pState->m_central_dir.m_size + MZ_ZIP_CENTRAL_DIR_HEADER_SIZE + src_central_dir_following_data_size + MZ_ZIP_END_OF_CENTRAL_DIR_HEADER_SIZE + 64;
 
@@ -4197,7 +4033,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
                 return mz_zip_set_error(pZip, MZ_ZIP_ARCHIVE_TOO_LARGE);
         }
 
-        /* Write dest archive padding */
         if (!mz_zip_writer_write_zeros(pZip, cur_dst_file_ofs, num_alignment_padding_bytes))
             return MZ_FALSE;
 
@@ -4209,13 +4044,11 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
             MZ_ASSERT((local_dir_header_ofs & (pZip->m_file_offset_alignment - 1)) == 0);
         }
 
-        /* The original zip's local header+ext block doesn't change, even with zip64, so we can just copy it over to the dest zip */
         if (pZip->m_pWrite(pZip->m_pIO_opaque, cur_dst_file_ofs, pLocal_header, MZ_ZIP_LOCAL_DIR_HEADER_SIZE) != MZ_ZIP_LOCAL_DIR_HEADER_SIZE)
             return mz_zip_set_error(pZip, MZ_ZIP_FILE_WRITE_FAILED);
 
         cur_dst_file_ofs += MZ_ZIP_LOCAL_DIR_HEADER_SIZE;
 
-        /* Copy over the source archive bytes to the dest archive, also ensure we have enough buf space to handle optional data descriptor */
         if (NULL == (pBuf = pZip->m_pAlloc(pZip->m_pAlloc_opaque, 1, (size_t)MZ_MAX(32U, MZ_MIN((mz_uint64)MZ_ZIP_MAX_IO_BUF_SIZE, src_archive_bytes_remaining)))))
             return mz_zip_set_error(pZip, MZ_ZIP_ALLOC_FAILED);
 
@@ -4239,20 +4072,12 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
             src_archive_bytes_remaining -= n;
         }
 
-        /* Now deal with the optional data descriptor */
         bit_flags = MZ_READ_LE16(pLocal_header + MZ_ZIP_LDH_BIT_FLAG_OFS);
         if (bit_flags & 8)
         {
-            /* Copy data descriptor */
             if ((pSource_zip->m_pState->m_zip64) || (found_zip64_ext_data_in_ldir))
             {
-                /* src is zip64, dest must be zip64 */
 
-                /* name			uint32_t's */
-                /* id				1 (optional in zip64?) */
-                /* crc			1 */
-                /* comp_size	2 */
-                /* uncomp_size 2 */
                 if (pSource_zip->m_pRead(pSource_zip->m_pIO_opaque, cur_src_file_ofs, pBuf, (sizeof(mz_uint32) * 6)) != (sizeof(mz_uint32) * 6))
                 {
                     pZip->m_pFree(pZip->m_pAlloc_opaque, pBuf);
@@ -4263,7 +4088,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
             }
             else
             {
-                /* src is NOT zip64 */
                 mz_bool has_id;
 
                 if (pSource_zip->m_pRead(pSource_zip->m_pIO_opaque, cur_src_file_ofs, pBuf, sizeof(mz_uint32) * 4) != sizeof(mz_uint32) * 4)
@@ -4276,7 +4100,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
                 if (pZip->m_pState->m_zip64)
                 {
-                    /* dest is zip64, so upgrade the data descriptor */
                     const mz_uint8 *pSrc_descriptor = (const mz_uint8 *)pBuf + (has_id ? sizeof(mz_uint32) : 0);
                     const mz_uint32 src_crc32 = MZ_READ_LE32(pSrc_descriptor);
                     const mz_uint64 src_comp_size = MZ_READ_LE32(pSrc_descriptor + sizeof(mz_uint32));
@@ -4291,7 +4114,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
                 }
                 else
                 {
-                    /* dest is NOT zip64, just copy it as-is */
                     n = sizeof(mz_uint32) * (has_id ? 4 : 3);
                 }
             }
@@ -4307,14 +4129,12 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         }
         pZip->m_pFree(pZip->m_pAlloc_opaque, pBuf);
 
-        /* Finally, add the new central dir header */
         orig_central_dir_size = pState->m_central_dir.m_size;
 
         memcpy(new_central_header, pSrc_central_header, MZ_ZIP_CENTRAL_DIR_HEADER_SIZE);
 
         if (pState->m_zip64)
         {
-            /* This is the painful part: We need to write a new central dir header + ext block with updated zip64 fields, and ensure the old fields (if any) are not included. */
             const mz_uint8 *pSrc_ext = pSrc_central_header + MZ_ZIP_CENTRAL_DIR_HEADER_SIZE + src_filename_len;
             mz_zip_array new_ext_block;
 
@@ -4363,7 +4183,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         }
         else
         {
-            /* sanity checks */
             if (cur_dst_file_ofs > MZ_UINT32_MAX)
                 return mz_zip_set_error(pZip, MZ_ZIP_ARCHIVE_TOO_LARGE);
 
@@ -4382,10 +4201,8 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
             }
         }
 
-        /* This shouldn't trigger unless we screwed up during the initial sanity checks */
         if (pState->m_central_dir.m_size >= MZ_UINT32_MAX)
         {
-            /* TODO: Support central dirs >= 32-bits in size */
             mz_zip_array_resize(pZip, &pState->m_central_dir, orig_central_dir_size, MZ_FALSE);
             return mz_zip_set_error(pZip, MZ_ZIP_UNSUPPORTED_CDIR_SIZE);
         }
@@ -4429,7 +4246,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         central_dir_size = 0;
         if (pZip->m_total_files)
         {
-            /* Write central directory */
             central_dir_ofs = pZip->m_archive_size;
             central_dir_size = pState->m_central_dir.m_size;
             pZip->m_central_directory_file_ofs = central_dir_ofs;
@@ -4441,13 +4257,12 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
         if (pState->m_zip64)
         {
-            /* Write zip64 end of central directory header */
             mz_uint64 rel_ofs_to_zip64_ecdr = pZip->m_archive_size;
 
             MZ_CLEAR_ARR(hdr);
             MZ_WRITE_LE32(hdr + MZ_ZIP64_ECDH_SIG_OFS, MZ_ZIP64_END_OF_CENTRAL_DIR_HEADER_SIG);
             MZ_WRITE_LE64(hdr + MZ_ZIP64_ECDH_SIZE_OF_RECORD_OFS, MZ_ZIP64_END_OF_CENTRAL_DIR_HEADER_SIZE - sizeof(mz_uint32) - sizeof(mz_uint64));
-            MZ_WRITE_LE16(hdr + MZ_ZIP64_ECDH_VERSION_MADE_BY_OFS, 0x031E); /* TODO: always Unix */
+            MZ_WRITE_LE16(hdr + MZ_ZIP64_ECDH_VERSION_MADE_BY_OFS, 0x031E);
             MZ_WRITE_LE16(hdr + MZ_ZIP64_ECDH_VERSION_NEEDED_OFS, 0x002D);
             MZ_WRITE_LE64(hdr + MZ_ZIP64_ECDH_CDIR_NUM_ENTRIES_ON_DISK_OFS, pZip->m_total_files);
             MZ_WRITE_LE64(hdr + MZ_ZIP64_ECDH_CDIR_TOTAL_ENTRIES_OFS, pZip->m_total_files);
@@ -4458,7 +4273,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
             pZip->m_archive_size += MZ_ZIP64_END_OF_CENTRAL_DIR_HEADER_SIZE;
 
-            /* Write zip64 end of central directory locator */
             MZ_CLEAR_ARR(hdr);
             MZ_WRITE_LE32(hdr + MZ_ZIP64_ECDL_SIG_OFS, MZ_ZIP64_END_OF_CENTRAL_DIR_LOCATOR_SIG);
             MZ_WRITE_LE64(hdr + MZ_ZIP64_ECDL_REL_OFS_TO_ZIP64_ECDR_OFS, rel_ofs_to_zip64_ecdr);
@@ -4469,7 +4283,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
             pZip->m_archive_size += MZ_ZIP64_END_OF_CENTRAL_DIR_LOCATOR_SIZE;
         }
 
-        /* Write end of central directory record */
         MZ_CLEAR_ARR(hdr);
         MZ_WRITE_LE32(hdr + MZ_ZIP_ECDH_SIG_OFS, MZ_ZIP_END_OF_CENTRAL_DIR_HEADER_SIG);
         MZ_WRITE_LE16(hdr + MZ_ZIP_ECDH_CDIR_NUM_ENTRIES_ON_DISK_OFS, MZ_MIN(MZ_UINT16_MAX, pZip->m_total_files));
@@ -4483,7 +4296,7 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 #ifndef MINIZ_NO_STDIO
         if ((pState->m_pFile) && (MZ_FFLUSH(pState->m_pFile) == EOF))
             return mz_zip_set_error(pZip, MZ_ZIP_FILE_CLOSE_FAILED);
-#endif /* #ifndef MINIZ_NO_STDIO */
+#endif
 
         pZip->m_archive_size += MZ_ZIP_END_OF_CENTRAL_DIR_HEADER_SIZE;
 
@@ -4552,11 +4365,8 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
             return MZ_FALSE;
         }
 
-        /* Important: The regular non-64 bit version of stat() can fail here if the file is very large, which could cause the archive to be overwritten. */
-        /* So be sure to compile with _LARGEFILE64_SOURCE 1 */
         if (MZ_FILE_STAT(pZip_filename, &file_stat) != 0)
         {
-            /* Create a new archive. */
             if (!mz_zip_writer_init_file_v2(&zip_archive, pZip_filename, 0, level_and_flags))
             {
                 if (pErr)
@@ -4568,7 +4378,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         }
         else
         {
-            /* Append to an existing archive. */
             if (!mz_zip_reader_init_file_v2(&zip_archive, pZip_filename, level_and_flags | MZ_ZIP_FLAG_DO_NOT_SORT_CENTRAL_DIRECTORY | MZ_ZIP_FLAG_READ_ALLOW_WRITING, 0, 0))
             {
                 if (pErr)
@@ -4590,7 +4399,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         status = mz_zip_writer_add_mem_ex(&zip_archive, pArchive_name, pBuf, buf_size, pComment, comment_size, level_and_flags, 0, 0);
         actual_err = zip_archive.m_last_error;
 
-        /* Always finalize, even if adding failed for some reason, so we have a valid central directory. (This may not always succeed, but we can try.) */
         if (!mz_zip_writer_finalize_archive(&zip_archive))
         {
             if (!actual_err)
@@ -4609,7 +4417,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 
         if ((!status) && (created_new_archive))
         {
-            /* It's a new archive and something went wrong, so just delete it. */
             int ignoredStatus = MZ_DELETE_FILE(pZip_filename);
             (void)ignoredStatus;
         }
@@ -4664,11 +4471,10 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         return mz_zip_extract_archive_file_to_heap_v2(pZip_filename, pArchive_name, NULL, pSize, flags, NULL);
     }
 
-#endif /* #ifndef MINIZ_NO_STDIO */
+#endif
 
-#endif /* #ifndef MINIZ_NO_ARCHIVE_WRITING_APIS */
+#endif
 
-    /* ------------------- Misc utils */
 
     mz_zip_mode mz_zip_get_mode(mz_zip_archive *pZip)
     {
@@ -4796,7 +4602,6 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
         return "unknown error";
     }
 
-    /* Note: Just because the archive is not zip64 doesn't necessarily mean it doesn't have Zip64 extended information extra field, argh. */
     mz_bool mz_zip_is_zip64(mz_zip_archive *pZip)
     {
         if ((!pZip) || (!pZip->m_pState))
@@ -4892,4 +4697,4 @@ static int mz_stat64(const char *path, struct __stat64 *buffer)
 }
 #endif
 
-#endif /*#ifndef MINIZ_NO_ARCHIVE_APIS*/
+#endif

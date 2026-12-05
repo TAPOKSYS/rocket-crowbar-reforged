@@ -13,14 +13,13 @@
  *
  ****/
 
-/*
-==========================
-This file contains "stubs" of class member implementations so that we can predict certain
- weapons client side.  From time to time you might find that you need to implement part of the
- these functions.  If so, cut it from here, paste it in hl_weapons.cpp or somewhere else and
- add in the functionality you need.
-==========================
-*/
+
+
+
+
+
+
+
 #include "extdll.h"
 #include "util.h"
 #include "cbase.h"
@@ -31,7 +30,6 @@ This file contains "stubs" of class member implementations so that we can predic
 #include "ai/soundent.h"
 #include "skill.h"
 
-// Globals used by game logic
 const Vector g_vecZero = Vector( 0, 0, 0 );
 int gmsgWeapPickup     = 0;
 enginefuncs_t g_engfuncs;
@@ -41,7 +39,6 @@ ItemInfo CBasePlayerItem::ItemInfoArray[MAX_WEAPONS];
 
 void EMIT_SOUND_DYN( edict_t *entity, int channel, const char *sample, float volume, float attenuation, int flags, int pitch ) {}
 
-// CBaseEntity Stubs
 void CBaseEntity::UpdateOnRemove( void ) {}
 int CBaseEntity ::TakeHealth( float flHealth, int bitsDamageType )
 {
@@ -91,7 +88,6 @@ CBaseEntity *CBaseEntity::Create( char *szName, const Vector &vecOrigin, const V
 }
 void CBaseEntity::SUB_Remove( void ) {}
 
-// CBaseDelay Stubs
 void CBaseDelay ::KeyValue( struct KeyValueData_s * ) {}
 int CBaseDelay::Restore( class CRestore & )
 {
@@ -102,7 +98,6 @@ int CBaseDelay::Save( class CSave & )
 	return 1;
 }
 
-// CBaseAnimating Stubs
 int CBaseAnimating::Restore( class CRestore & )
 {
 	return 1;
@@ -112,14 +107,12 @@ int CBaseAnimating::Save( class CSave & )
 	return 1;
 }
 
-// DEBUG Stubs
 edict_t *DBG_EntOfVars( const entvars_t *pev )
 {
 	return NULL;
 }
 void DBG_AssertFunction( BOOL fExpr, const char *szExpr, const char *szFile, int szLine, const char *szMessage ) {}
 
-// UTIL_* Stubs
 void UTIL_PrecacheOther( const char *szClassname ) {}
 void UTIL_BloodDrips( const Vector &origin, const Vector &direction, int color, int amount ) {}
 void UTIL_DecalTrace( TraceResult *pTrace, int decalNumber ) {}
@@ -138,7 +131,6 @@ void UTIL_LogPrintf( char *, ... ) {}
 void UTIL_ClientPrintAll( int, char const *, char const *, char const *, char const *, char const * ) {}
 void ClientPrint( entvars_t *client, int msg_dest, const char *msg_name, const char *param1, const char *param2, const char *param3, const char *param4 ) {}
 
-// CBaseToggle Stubs
 int CBaseToggle::Restore( class CRestore & )
 {
 	return 1;
@@ -151,7 +143,6 @@ void CBaseToggle ::KeyValue( struct KeyValueData_s * ) {}
 void CBaseToggle::PlaySentence( const char *pszSentence, float duration, float volume, float attenuation ) {}
 void CBaseToggle::PlayScriptedSentence( const char *pszSentence, float duration, float volume, float attenuation, BOOL bConcurrent, CBaseEntity *pListener ) {}
 void CBaseToggle::SentenceStop( void ) {}
-// CGrenade Stubs
 void CGrenade::BounceSound( void ) {}
 void CGrenade::Explode( Vector, Vector ) {}
 void CGrenade::Explode( TraceResult *, int ) {}

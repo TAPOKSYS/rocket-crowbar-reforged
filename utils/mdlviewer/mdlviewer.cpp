@@ -3,8 +3,6 @@
  *	Copyright (c) 1996-2002, Valve LLC. All rights reserved.
  *
  ****/
-// updates:
-// 1-4-98	fixed initialization
 
 #include <stdio.h>
 
@@ -15,24 +13,23 @@
 #include <gl\glut.h>
 
 #include "mathlib.h"
-#include "../../public/steam/steamtypes.h" // defines int32, required by studio.h
+#include "../../public/steam/steamtypes.h"
 #include "..\..\engine\studio.h"
 #include "mdlviewer.h"
 
-#pragma warning( disable : 4244 ) // conversion from 'double ' to 'float ', possible loss of data
-#pragma warning( disable : 4305 ) // truncation from 'const double ' to 'float '
+#pragma warning( disable : 4244 )
+#pragma warning( disable : 4305 )
 
-vec3_t g_vright; // needs to be set to viewer's right in order for chrome to work
+vec3_t g_vright;
 float g_lambert = 1.5;
 
 float gldepthmin = 0;
 float gldepthmax = 10.0;
 
-/*
-=============
-R_Clear
-=============
-*/
+
+
+
+
 void R_Clear( void )
 {
 	glDepthFunc( GL_LEQUAL );
@@ -59,8 +56,6 @@ void mdlviewer_display()
 
 void mdlviewer_init( char *modelname )
 {
-	// make a bogus texture
-	// R_InitTexture( );
 
 	tempmodel.Init( modelname );
 	tempmodel.SetSequence( 0 );
@@ -89,7 +84,6 @@ void mdlviewer_nextsequence( void )
 	}
 }
 
-//////////////////////////////////////////////////////////////////
 
 static int pstyle;
 static int translate = 1;
@@ -188,8 +182,6 @@ void init( char *arg )
 	gluPerspective( 50., 1., .1, 10. );
 	glMatrixMode( GL_MODELVIEW );
 	glLoadIdentity();
-	// glTranslatef(0.,0.,-5.5);
-	// glTranslatef(-.2.,1.0,-1.5);
 
 	glClearColor( 0, 0, 0.5, 0 );
 }
@@ -222,7 +214,6 @@ void reshape( int w, int h )
 	glViewport( 0, 0, w, h );
 }
 
-/*ARGSUSED1*/
 void key( unsigned char key, int x, int y )
 {
 	switch ( key )
@@ -235,7 +226,7 @@ void key( unsigned char key, int x, int y )
 		printf( "Translation: %f, %f %f\n", transx, transy, transz );
 		break;
 
-	case '\033': // Escape
+	case '\033':
 		exit( EXIT_SUCCESS );
 		break;
 

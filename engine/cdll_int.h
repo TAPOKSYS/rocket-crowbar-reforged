@@ -12,12 +12,6 @@
  *   without written permission from Valve LLC.
  *
  ****/
-//
-//  cdll_int.h
-//
-// 4-23-98
-// JOHN:  client dll interface declarations
-//
 
 #ifndef CDLL_INT_H
 #define CDLL_INT_H
@@ -38,10 +32,8 @@ extern "C"
 #include <windows.h>
 #endif
 
-	// this file is included by both the engine and the client-dll,
-	// so make sure engine declarations aren't done twice
 
-	typedef int HANDLE_SPRITE; // handle to a graphic
+	typedef int HANDLE_SPRITE;
 #define HSPRITE HANDLE_SPRITE
 
 #define SCRINFO_SCREENFLASH 1
@@ -59,14 +51,11 @@ extern "C"
 
 	typedef struct client_data_s
 	{
-		// fields that cannot be modified  (ie. have no effect if changed)
 		vec3_t origin;
 
-		// fields that can be changed by the cldll
 		vec3_t viewangles;
 		int iWeaponBits;
-		//	int		iAccessoryBits;
-		float fov; // field of view
+		float fov;
 	} client_data_t;
 
 	typedef struct client_sprite_s
@@ -82,7 +71,7 @@ extern "C"
 	{
 		char *name;
 		short ping;
-		byte thisplayer; // TRUE if this is the calling player
+		byte thisplayer;
 
 		byte spectator;
 		byte packetloss;
@@ -96,8 +85,8 @@ extern "C"
 
 	typedef struct module_s
 	{
-		unsigned char ucMD5Hash[16]; // hash over code
-		qboolean fLoaded;            // true if successfully loaded
+		unsigned char ucMD5Hash[16];
+		qboolean fLoaded;
 	} module_t;
 
 #ifndef IN_BUTTONS_H
@@ -110,7 +99,7 @@ extern "C"
 	extern void LoadSecurityModuleFromMemory( unsigned char *pCode, int nSize );
 	extern void CloseSecurityModule();
 
-	extern void ClientDLL_Init( void ); // from cdll_int.c
+	extern void ClientDLL_Init( void );
 	extern void ClientDLL_Shutdown( void );
 	extern void ClientDLL_HudInit( void );
 	extern void ClientDLL_HudVidInit( void );
@@ -156,18 +145,15 @@ extern "C"
 	extern void ClientDLL_DirectorMessage( int iSize, void *pbuf );
 	extern void ClientDLL_ChatInputPosition( int *x, int *y );
 
-// #include "server.h" // server_static_t define for apiproxy
 #include "APIProxy.h"
 
 	extern cldll_func_t cl_funcs;
 	extern cl_enginefunc_t cl_engsrcProxies;
 	extern cl_enginefunc_dst_t g_engdstAddrs;
 
-	// Module exports
 	extern modfuncs_t g_modfuncs;
 	extern module_t g_module;
 
-// Macros for exported engine funcs
 #define RecEngSPR_Load( a ) ( g_engdstAddrs.pfnSPR_Load( &a ) )
 #define RecEngSPR_Frames( a ) ( g_engdstAddrs.pfnSPR_Frames( &a ) )
 #define RecEngSPR_Height( a, b ) ( g_engdstAddrs.pfnSPR_Height( &a, &b ) )
@@ -279,10 +265,8 @@ extern "C"
 #define RecEngResetTutorMessageDecayBuffer() ( g_engdstAddrs.pfnResetTutorMessageDecayBuffer() )
 #define RecEngDraw_FillRGBABlend( a, b, c, d, e, f, g, h ) ( g_engdstAddrs.pfnFillRGBABlend( &a, &b, &c, &d, &e, &f, &g, &h ) )
 
-	// Dummy destination function for use when there's no security module
 	extern void NullDst( void );
 
-// Use this to init an engdst structure to point to NullDst
 #define k_engdstNull                                              \
 	{                                                             \
 	    (pfnEngDst_pfnSPR_Load_t)NullDst,                         \
@@ -410,7 +394,6 @@ extern "C"
 	    (pfnEngDst_pfnFilteredClientCmd_t)NullDst,                \
 	};
 
-// Use this to init a cldll_func_dst structure to point to NullDst
 #define k_cldstNull                                    \
 	{                                                  \
 		( DST_INITIALIZE_FUNC ) NullDst,               \
@@ -461,4 +444,4 @@ extern "C"
 }
 #endif
 
-#endif // CDLL_INT_H
+#endif

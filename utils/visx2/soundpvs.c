@@ -10,19 +10,17 @@
 
 #include "vis.h"
 
-/*
 
-Some textures (sky, water, slime, lava) are considered ambien sound emiters.
-Find an aproximate distance to the nearest emiter of each class for each leaf.
 
-*/
 
-/*
-====================
-SurfaceBBox
 
-====================
-*/
+
+
+
+
+
+
+
 void SurfaceBBox( dface_t *s, vec3_t mins, vec3_t maxs )
 {
 	int i, j;
@@ -52,12 +50,11 @@ void SurfaceBBox( dface_t *s, vec3_t mins, vec3_t maxs )
 	}
 }
 
-/*
-====================
-CalcAmbientSounds
 
-====================
-*/
+
+
+
+
 void CalcAmbientSounds( void )
 {
 	int i, j, k, l;
@@ -77,9 +74,6 @@ void CalcAmbientSounds( void )
 	{
 		leaf = &dleafs[i + 1];
 
-		//
-		// clear ambients
-		//
 		for ( j = 0; j < NUM_AMBIENTS; j++ )
 			dists[j] = 1020;
 
@@ -90,9 +84,6 @@ void CalcAmbientSounds( void )
 			if ( !( vis[j >> 3] & ( 1 << ( j & 7 ) ) ) )
 				continue;
 
-			//
-			// check this leaf for sound textures
-			//
 			hit = &dleafs[j + 1];
 
 			for ( k = 0; k < hit->nummarksurfaces; k++ )
@@ -107,7 +98,7 @@ void CalcAmbientSounds( void )
 				else if ( !Q_strncasecmp( miptex->name, "sky", 3 ) )
 					ambient_type = AMBIENT_SKY;
 				else if ( !Q_strncasecmp( miptex->name, "!slime", 6 ) )
-					ambient_type = AMBIENT_WATER; // AMBIENT_SLIME;
+					ambient_type = AMBIENT_WATER;
 				else if ( !Q_strncasecmp( miptex->name, "!lava", 6 ) )
 					ambient_type = AMBIENT_LAVA;
 				else if ( !Q_strncasecmp( miptex->name, "!04water", 8 ) )
@@ -115,7 +106,6 @@ void CalcAmbientSounds( void )
 				else
 					continue;
 
-				// find distance from source leaf to polygon
 				SurfaceBBox( surf, mins, maxs );
 				maxd = 0;
 				for ( l = 0; l < 3; l++ )

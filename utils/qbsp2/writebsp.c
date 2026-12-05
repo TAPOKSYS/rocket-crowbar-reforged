@@ -10,14 +10,12 @@
 
 #include "bsp5.h"
 
-//===========================================================================
 
-/*
-==================
-WriteClipNodes_r
 
-==================
-*/
+
+
+
+
 int WriteClipNodes_r( node_t *node )
 {
 	int i, c;
@@ -32,7 +30,6 @@ int WriteClipNodes_r( node_t *node )
 		return num;
 	}
 
-	// emit a clipnode
 	if ( numclipnodes == MAX_MAP_CLIPNODES )
 		Error( "MAX_MAP_CLIPNODES" );
 	c  = numclipnodes;
@@ -48,53 +45,42 @@ int WriteClipNodes_r( node_t *node )
 	return c;
 }
 
-/*
-==================
-WriteClipNodes
 
-Called after the clipping hull is completed.  Generates a disk format
-representation and frees the original memory.
-==================
-*/
+
+
+
+
+
+
 void WriteClipNodes( node_t *nodes )
 {
 	WriteClipNodes_r( nodes );
 }
 
-//===========================================================================
 
-/*
-==================
-WriteDrawLeaf
-==================
-*/
+
+
+
+
 void WriteDrawLeaf( node_t *node )
 {
 	face_t **fp, *f;
 	dleaf_t *leaf_p;
 
-	// emit a leaf
 	leaf_p = &dleafs[numleafs];
 	numleafs++;
 
 	leaf_p->contents = node->contents;
 
-	//
-	// write bounding box info
-	//
 	VectorCopy( node->mins, leaf_p->mins );
 	VectorCopy( node->maxs, leaf_p->maxs );
 
-	leaf_p->visofs = -1; // no vis info yet
+	leaf_p->visofs = -1;
 
-	//
-	// write the marksurfaces
-	//
 	leaf_p->firstmarksurface = nummarksurfaces;
 
 	for ( fp = node->markfaces; *fp; fp++ )
 	{
-		// emit a marksurface
 		f = *fp;
 		do
 		{
@@ -102,7 +88,7 @@ void WriteDrawLeaf( node_t *node )
 			if ( nummarksurfaces >= MAX_MAP_MARKSURFACES )
 				Error( "nummarksurfaces == MAX_MAP_MARKSURFACES" );
 			nummarksurfaces++;
-			f = f->original; // grab tjunction split faces
+			f = f->original;
 		} while ( f );
 	}
 	free( node->markfaces );
@@ -110,11 +96,10 @@ void WriteDrawLeaf( node_t *node )
 	leaf_p->nummarksurfaces = nummarksurfaces - leaf_p->firstmarksurface;
 }
 
-/*
-==================
-WriteFace
-==================
-*/
+
+
+
+
 void WriteFace( face_t *f )
 {
 	dface_t *df;
@@ -143,18 +128,16 @@ void WriteFace( face_t *f )
 	}
 }
 
-/*
-==================
-WriteDrawNodes_r
-==================
-*/
+
+
+
+
 void WriteDrawNodes_r( node_t *node )
 {
 	dnode_t *n;
 	int i;
 	face_t *f, *next;
 
-	// emit a node
 	if ( numnodes == MAX_MAP_NODES )
 		Error( "numnodes == MAX_MAP_NODES" );
 	n = &dnodes[numnodes];
@@ -173,9 +156,6 @@ void WriteDrawNodes_r( node_t *node )
 
 	n->numfaces = numfaces - n->firstface;
 
-	//
-	// recursively output the other nodes
-	//
 	for ( i = 0; i < 2; i++ )
 	{
 		if ( node->children[i]->planenum == -1 )
@@ -196,11 +176,10 @@ void WriteDrawNodes_r( node_t *node )
 	}
 }
 
-/*
-===========
-FreeDrawNodes_r
-===========
-*/
+
+
+
+
 void FreeDrawNodes_r( node_t *node )
 {
 	int i;
@@ -210,9 +189,6 @@ void FreeDrawNodes_r( node_t *node )
 		if ( node->children[i]->planenum != -1 )
 			FreeDrawNodes_r( node->children[i] );
 
-	//
-	// free the faces on the node
-	//
 	for ( f = node->faces; f; f = next )
 	{
 		next = f->next;
@@ -222,14 +198,13 @@ void FreeDrawNodes_r( node_t *node )
 	free( node );
 }
 
-/*
-==================
-WriteDrawNodes
 
-Called after a drawing hull is completed
-Frees all nodes and faces.
-==================
-*/
+
+
+
+
+
+
 void WriteDrawNodes( node_t *headnode )
 {
 	if ( headnode->contents < 0 )
@@ -241,17 +216,13 @@ void WriteDrawNodes( node_t *headnode )
 	}
 }
 
-//===========================================================================
 
-/*
-==================
-BeginBSPFile
-==================
-*/
+
+
+
+
 void BeginBSPFile( void )
 {
-	// these values may actually be initialized
-	// if the file existed when loaded, so clear them explicitly
 	nummodels       = 0;
 	numfaces        = 0;
 	numnodes        = 0;
@@ -260,19 +231,16 @@ void BeginBSPFile( void )
 	nummarksurfaces = 0;
 	numsurfedges    = 0;
 
-	// edge 0 is not used, because 0 can't be negated
 	numedges = 1;
 
-	// leaf 0 is common solid with no faces
 	numleafs           = 1;
 	dleafs[0].contents = CONTENTS_SOLID;
 }
 
-/*
-==================
-FinishBSPFile
-==================
-*/
+
+
+
+
 void FinishBSPFile( void )
 {
 	int i;

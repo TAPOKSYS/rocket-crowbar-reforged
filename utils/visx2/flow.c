@@ -23,11 +23,9 @@ void CheckStack( leaf_t *leaf, threaddata_t *thread )
 
 	for ( p = thread->pstack_head.next; p; p = p->next )
 	{
-		//		printf ("=");
 		if ( p->leaf == leaf )
 			Error( "CheckStack: leaf recursion" );
 	}
-	//	printf ("\n");
 }
 
 winding_t *AllocStackWinding( pstack_t *stack )
@@ -55,19 +53,18 @@ void FreeStackWinding( winding_t *w, pstack_t *stack )
 	i = w - stack->windings;
 
 	if ( i < 0 || i > 2 )
-		return; // not from local
+		return;
 
 	if ( stack->freewindings[i] )
 		Error( "FreeStackWinding: allready free" );
 	stack->freewindings[i] = 1;
 }
 
-/*
-==============
-ChopWinding
 
-==============
-*/
+
+
+
+
 winding_t *ChopWinding( winding_t *in, pstack_t *stack, plane_t *split )
 {
 	vec_t dists[128];
@@ -85,7 +82,6 @@ winding_t *ChopWinding( winding_t *in, pstack_t *stack, plane_t *split )
 	if ( in->numpoints > ( sizeof( sides ) / sizeof( *sides ) ) )
 		Error( "Winding with too many sides!" );
 
-	// determine sides for each point
 	for ( i = 0; i < in->numpoints; i++ )
 	{
 		dot = DotProduct( in->points[i], split->normal );
@@ -103,7 +99,7 @@ winding_t *ChopWinding( winding_t *in, pstack_t *stack, plane_t *split )
 	}
 
 	if ( !counts[1] )
-		return in; // completely on front side
+		return in;
 
 	if ( !counts[0] )
 	{
@@ -125,7 +121,7 @@ winding_t *ChopWinding( winding_t *in, pstack_t *stack, plane_t *split )
 		if ( neww->numpoints == MAX_POINTS_ON_FIXED_WINDING )
 		{
 			FreeStackWinding( neww, stack );
-			return in; // can't chop -- fall back to original
+			return in;
 		}
 
 		if ( sides[i] == SIDE_ON )
@@ -147,15 +143,14 @@ winding_t *ChopWinding( winding_t *in, pstack_t *stack, plane_t *split )
 		if ( neww->numpoints == MAX_POINTS_ON_FIXED_WINDING )
 		{
 			FreeStackWinding( neww, stack );
-			return in; // can't chop -- fall back to original
+			return in;
 		}
 
-		// generate a split point
 		p2 = in->points[( i + 1 ) % in->numpoints];
 
 		dot = dists[i] / ( dists[i] - dists[i + 1] );
 		for ( j = 0; j < 3; j++ )
-		{ // avoid round off error when possible
+		{
 			if ( split->normal[j] == 1 )
 				mid[j] = split->dist;
 			else if ( split->normal[j] == -1 )
@@ -168,22 +163,20 @@ winding_t *ChopWinding( winding_t *in, pstack_t *stack, plane_t *split )
 		neww->numpoints++;
 	}
 
-	// free the original winding
 	FreeStackWinding( in, stack );
 
 	return neww;
 }
 
-/*
-==============
-InTheBallpark
 
-Build a bounding box using the start and end windings
-then verify that the clip winding bounding box touches
-the start/end bounding box.
 
-==============
-*/
+
+
+
+
+
+
+
 
 int InTheBallpark( winding_t *start, winding_t *clip, winding_t *end )
 {
@@ -195,7 +188,6 @@ int InTheBallpark( winding_t *start, winding_t *clip, winding_t *end )
 
 	for ( d = 0; d < 3; d++ )
 	{
-		// Establish a bounding box based on start winding
 		for ( p = 0; p < start->numpoints; p++ )
 		{
 			if ( start->points[p][d] < bmin[d] )
@@ -203,7 +195,6 @@ int InTheBallpark( winding_t *start, winding_t *clip, winding_t *end )
 			if ( start->points[p][d] > bmax[d] )
 				bmax[d] = start->points[p][d];
 		}
-		// Extend this bounding box based on end winding
 		for ( p = 0; p < end->numpoints; p++ )
 		{
 			if ( end->points[p][d] < bmin[d] )
@@ -211,7 +202,6 @@ int InTheBallpark( winding_t *start, winding_t *clip, winding_t *end )
 			if ( end->points[p][d] > bmax[d] )
 				bmax[d] = end->points[p][d];
 		}
-		// Establish a second box based on clip winding
 		for ( p = 0; p < clip->numpoints; p++ )
 		{
 			if ( clip->points[p][d] < cmin[d] )
@@ -219,37 +209,33 @@ int InTheBallpark( winding_t *start, winding_t *clip, winding_t *end )
 			if ( clip->points[p][d] > cmax[d] )
 				cmax[d] = clip->points[p][d];
 		}
-		// Calculate the center of each bounding box
-		bcenter[d] = ( bmax[d] + bmin[d] ); // Optimized out /2;
-		ccenter[d] = ( cmax[d] + cmin[d] ); // Optimized out /2;
+		bcenter[d] = ( bmax[d] + bmin[d] );
+		ccenter[d] = ( cmax[d] + cmin[d] );
 
-		// Calculate the distances from center to the edges
-		bsize[d] = ( bmax[d] - bmin[d] ); // Optimized out /2;
-		csize[d] = ( cmax[d] - cmin[d] ); // Optimized out /2;
+		bsize[d] = ( bmax[d] - bmin[d] );
+		csize[d] = ( cmax[d] - cmin[d] );
 
-		// Are the centers further apart than the distance to the edges
 		if ( fabs( bcenter[d] - ccenter[d] ) > bsize[d] + csize[d] + ON_EPSILON )
 			return 0;
 	}
 	return 1;
 }
 
-/*
-==============
-ClipToSeperators
 
-Source, pass, and target are an ordering of portals.
 
-Generates seperating planes canidates by taking two points from source and one
-point from pass, and clips target by them.
 
-If target is totally clipped away, that portal can not be seen through.
 
-Normal clip keeps target on the same side as pass, which is correct if the
-order goes source, pass, target.  If the order goes pass, source, target then
-flipclip should be set.
-==============
-*/
+
+
+
+
+
+
+
+
+
+
+
 winding_t *ClipToSeperators( winding_t *source, winding_t *pass, winding_t *target, qboolean flipclip, pstack_t *stack )
 {
 	int i, j, k, l;
@@ -260,15 +246,11 @@ winding_t *ClipToSeperators( winding_t *source, winding_t *pass, winding_t *targ
 	int counts[3];
 	qboolean fliptest;
 
-	// check all combinations
 	for ( i = 0; i < source->numpoints; i++ )
 	{
 		l = ( i + 1 ) % source->numpoints;
 		VectorSubtract( source->points[l], source->points[i], v1 );
 
-		// fing a vertex of pass that makes a plane that puts all of the
-		// vertexes of pass on the front side and all of the vertexes of
-		// source on the back side
 		for ( j = 0; j < pass->numpoints; j++ )
 		{
 			VectorSubtract( pass->points[j], source->points[i], v2 );
@@ -277,7 +259,6 @@ winding_t *ClipToSeperators( winding_t *source, winding_t *pass, winding_t *targ
 			plane.normal[1] = v1[2] * v2[0] - v1[0] * v2[2];
 			plane.normal[2] = v1[0] * v2[1] - v1[1] * v2[0];
 
-			// if points don't make a valid plane, skip it
 
 			length = plane.normal[0] * plane.normal[0] + plane.normal[1] * plane.normal[1] + plane.normal[2] * plane.normal[2];
 
@@ -292,10 +273,6 @@ winding_t *ClipToSeperators( winding_t *source, winding_t *pass, winding_t *targ
 
 			plane.dist = DotProduct( pass->points[j], plane.normal );
 
-			//
-			// find out which side of the generated seperating plane has the
-			// source portal
-			//
 #if 1
 			fliptest = false;
 			for ( k = 0; k < source->numpoints; k++ )
@@ -304,36 +281,27 @@ winding_t *ClipToSeperators( winding_t *source, winding_t *pass, winding_t *targ
 					continue;
 				d = DotProduct( source->points[k], plane.normal ) - plane.dist;
 				if ( d < -ON_EPSILON )
-				{ // source is on the negative side, so we want all
-					// pass and target on the positive side
+				{
 					fliptest = false;
 					break;
 				}
 				else if ( d > ON_EPSILON )
-				{ // source is on the positive side, so we want all
-					// pass and target on the negative side
+				{
 					fliptest = true;
 					break;
 				}
 			}
 			if ( k == source->numpoints )
-				continue; // planar with source portal
+				continue;
 #else
 			fliptest = flipclip;
 #endif
-			//
-			// flip the normal if the source portal is backwards
-			//
 			if ( fliptest )
 			{
 				VectorSubtract( vec3_origin, plane.normal, plane.normal );
 				plane.dist = -plane.dist;
 			}
 #if 1
-			//
-			// if all of the pass portal points are now on the positive side,
-			// this is the seperating plane
-			//
 			counts[0] = counts[1] = counts[2] = 0;
 			for ( k = 0; k < pass->numpoints; k++ )
 			{
@@ -348,10 +316,10 @@ winding_t *ClipToSeperators( winding_t *source, winding_t *pass, winding_t *targ
 					counts[2]++;
 			}
 			if ( k != pass->numpoints )
-				continue; // points on negative side, not a seperating plane
+				continue;
 
 			if ( !counts[0] )
-				continue; // planar with seperating plane
+				continue;
 #else
 			k = ( j + 1 ) % pass->numpoints;
 			d = DotProduct( pass->points[k], plane.normal ) - plane.dist;
@@ -362,35 +330,28 @@ winding_t *ClipToSeperators( winding_t *source, winding_t *pass, winding_t *targ
 			if ( d < -ON_EPSILON )
 				continue;
 #endif
-			//
-			// flip the normal if we want the back side
-			//
 			if ( flipclip )
 			{
 				VectorSubtract( vec3_origin, plane.normal, plane.normal );
 				plane.dist = -plane.dist;
 			}
 
-			//
-			// clip target by the seperating plane
-			//
 			target = ChopWinding( target, stack, &plane );
 			if ( !target )
-				return NULL; // target is not visible
+				return NULL;
 		}
 	}
 
 	return target;
 }
 
-/*
-==================
-RecursiveLeafFlow
 
-Flood fill through the leafs
-If src_portal is NULL, this is the originating leaf
-==================
-*/
+
+
+
+
+
+
 void RecursiveLeafFlow( int leafnum, threaddata_t *thread, pstack_t *prevstack )
 {
 	pstack_t stack;
@@ -404,9 +365,7 @@ void RecursiveLeafFlow( int leafnum, threaddata_t *thread, pstack_t *prevstack )
 	c_chains++;
 
 	leaf = &leafs[leafnum];
-	//	CheckStack (leaf, thread);
 
-	// mark the leaf as visible
 	if ( !( thread->leafvis[leafnum >> 3] & ( 1 << ( leafnum & 7 ) ) ) )
 	{
 		thread->leafvis[leafnum >> 3] |= 1 << ( leafnum & 7 );
@@ -422,7 +381,6 @@ void RecursiveLeafFlow( int leafnum, threaddata_t *thread, pstack_t *prevstack )
 	might = (long *)stack.mightsee;
 	vis   = (long *)thread->leafvis;
 
-	// check all portals for flowing into other leafs
 	for ( i = 0; i < leaf->numportals; i++ )
 	{
 		p = leaf->portals[i];
@@ -430,17 +388,16 @@ void RecursiveLeafFlow( int leafnum, threaddata_t *thread, pstack_t *prevstack )
 		if ( !( prevstack->mightsee[p->leaf >> 3] & ( 1 << ( p->leaf & 7 ) ) ) )
 		{
 			c_leafskip++;
-			continue; // can't possibly see it
+			continue;
 		}
 #if 0
 		pnum = p - portals;
 		if ( (thread->fullportal[pnum>>3] & (1<<(pnum&7)) ) )
 		{
 			c_fullskip++;
-			continue;	// allready have full vis info
+			continue;
 		}
 #endif
-		// if the portal can't see anything we haven't allready seen, skip it
 		if ( p->status == stat_done )
 		{
 			c_vistest++;
@@ -460,18 +417,17 @@ void RecursiveLeafFlow( int leafnum, threaddata_t *thread, pstack_t *prevstack )
 		}
 
 		if ( !more )
-		{ // can't see anything new
+		{
 			c_portalskip++;
 			continue;
 		}
 
-		// get plane of portal, point normal into the neighbor leaf
 		stack.portalplane = p->plane;
 		VectorSubtract( vec3_origin, p->plane.normal, backplane.normal );
 		backplane.dist = -p->plane.dist;
 
 		if ( VectorCompare( prevstack->portalplane.normal, backplane.normal ) )
-			continue; // can't go out a coplanar face
+			continue;
 
 		c_portalcheck++;
 
@@ -490,7 +446,7 @@ void RecursiveLeafFlow( int leafnum, threaddata_t *thread, pstack_t *prevstack )
 			continue;
 
 		if ( !prevstack->pass )
-		{ // the second leaf can only be blocked if coplanar
+		{
 			RecursiveLeafFlow( p->leaf, thread, &stack );
 			continue;
 		}
@@ -528,17 +484,15 @@ void RecursiveLeafFlow( int leafnum, threaddata_t *thread, pstack_t *prevstack )
 				might[j] = ((long *)thread->pstack_head.mightsee)[j] & test[j];
 		}
 #endif
-		// flow through it for real
 		RecursiveLeafFlow( p->leaf, thread, &stack );
 	}
 }
 
-/*
-===============
-PortalFlow
 
-===============
-*/
+
+
+
+
 void PortalFlow( portal_t *p )
 {
 	threaddata_t data;
@@ -565,14 +519,13 @@ void PortalFlow( portal_t *p )
 	p->status = stat_done;
 }
 
-/*
-===============================================================================
 
-This is a rough first-order aproximation that is used to trivially reject some
-of the final calculations.
 
-===============================================================================
-*/
+
+
+
+
+
 
 void SimpleFlood( portal_t *srcportal, int leafnum, byte *portalsee, int *c_leafsee )
 {
@@ -596,11 +549,10 @@ void SimpleFlood( portal_t *srcportal, int leafnum, byte *portalsee, int *c_leaf
 	}
 }
 
-/*
-==============
-BasePortalVis
-==============
-*/
+
+
+
+
 void BasePortalVis( int threadnum )
 {
 	int i, j, k;
@@ -634,7 +586,7 @@ void BasePortalVis( int threadnum )
 					break;
 			}
 			if ( k == w->numpoints )
-				continue; // no points on front
+				continue;
 
 			w = p->winding;
 			for ( k = 0; k < w->numpoints; k++ )
@@ -644,7 +596,7 @@ void BasePortalVis( int threadnum )
 					break;
 			}
 			if ( k == w->numpoints )
-				continue; // no points on front
+				continue;
 
 			portalsee[j] = 1;
 		}
@@ -652,6 +604,5 @@ void BasePortalVis( int threadnum )
 		c_leafsee = 0;
 		SimpleFlood( p, p->leaf, portalsee, &c_leafsee );
 		p->nummightsee = c_leafsee;
-		//		printf ("portal:%4i  c_leafsee:%4i \n", i, c_leafsee);
 	}
 }

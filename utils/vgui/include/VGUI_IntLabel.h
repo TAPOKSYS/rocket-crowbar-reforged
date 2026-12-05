@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_INTLABEL_H
 #define VGUI_INTLABEL_H
@@ -33,6 +28,6 @@ class VGUIAPI IntLabel : public Label, public IntChangeSignal
 	int _value;
 };
 
-} // namespace vgui
+}
 
 #endif

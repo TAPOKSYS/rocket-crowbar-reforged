@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// linkgame.cpp - export entities from mod "games" back to the HL engine
 
 /*
  * Copyright (c) 2001-2002 Will Day <willday@hpgx.net>
@@ -34,15 +31,11 @@
  *
  */
 
-#include <extdll.h>		// always
+#include <extdll.h>
 
-#include "linkent.h"	// LINK_ENTITY_TO_GAME
+#include "linkent.h"
 
-// Entity list for gamedlls adapted from adminmod linkfunc.cpp.
 
-// NOTE: This list of entities is automatically generated via the script
-// "mklinkgame.sh".  See the files in the directory "ents" for the actual
-// list of entities.
 
 LINK_ENTITY_TO_GAME(AngleIMatrix);
 LINK_ENTITY_TO_GAME(AngleMatrix);

@@ -20,13 +20,10 @@
 
 #include <vector>
 
-// Callback function type for transparent triangle rendering
 typedef void ( *TransparentTriangleCallback )( void );
 
-// Callback function type for normal triangle rendering
 typedef void ( *NormalTriangleCallback )( void );
 
-// Interface for object-oriented transparent triangle rendering
 class ITransparentTriangleHook
 {
   public:
@@ -34,7 +31,6 @@ class ITransparentTriangleHook
 	virtual void RenderTransparentTriangles( void ) = 0;
 };
 
-// Interface for object-oriented normal triangle rendering
 class INormalTriangleHook
 {
   public:
@@ -42,7 +38,6 @@ class INormalTriangleHook
 	virtual void RenderNormalTriangles( void ) = 0;
 };
 
-// Registration descriptor for transparent triangle renderers
 struct TransparentTriangleDescriptor
 {
 	TransparentTriangleCallback pfnCallback;
@@ -51,7 +46,6 @@ struct TransparentTriangleDescriptor
 	const char *pszName;
 };
 
-// Registration descriptor for normal triangle renderers
 struct NormalTriangleDescriptor
 {
 	NormalTriangleCallback pfnCallback;
@@ -63,7 +57,6 @@ struct NormalTriangleDescriptor
 class TriangleRenderRegistry
 {
   public:
-	// --- Transparent Triangles ---
 	static void RegisterTransparentCallback( TransparentTriangleCallback pfnCallback, int iDrawOrder = 0, const char *pszName = nullptr );
 	static bool UnregisterTransparentCallback( TransparentTriangleCallback pfnCallback );
 
@@ -96,7 +89,6 @@ class TriangleRenderRegistry
 	static const TransparentTriangleDescriptor *FindTransparentRenderer( const char *pszName );
 	static void ClearTransparent( void );
 
-	// --- Normal Triangles ---
 	static void RegisterNormalCallback( NormalTriangleCallback pfnCallback, int iDrawOrder = 0, const char *pszName = nullptr );
 	static bool UnregisterNormalCallback( NormalTriangleCallback pfnCallback );
 
@@ -129,7 +121,6 @@ class TriangleRenderRegistry
 	static const NormalTriangleDescriptor *FindNormalRenderer( const char *pszName );
 	static void ClearNormal( void );
 
-	// --- All ---
 	static void Clear( void );
 
   private:
@@ -137,7 +128,6 @@ class TriangleRenderRegistry
 	static bool s_hasNormalHooks;
 };
 
-// Convenience macros for static registration
 #define REGISTER_TRANSPARENT_TRIANGLE_RENDERER( renderFunc )                  \
 	static struct AutoRegTransparentTriangle_##renderFunc                     \
 	{                                                                         \
@@ -192,4 +182,4 @@ class TriangleRenderRegistry
 		}                                                                     \
 	} s_autoRegNormalHook_##hookInstance;
 
-#endif // TRIANGLE_RENDER_REGISTRY_H
+#endif

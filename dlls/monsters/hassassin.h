@@ -17,28 +17,19 @@
 
 #include "ai/monsters.h"
 
-//=========================================================
-// monster-specific schedule types
-//=========================================================
 enum
 {
-	SCHED_ASSASSIN_EXPOSED = LAST_COMMON_SCHEDULE + 1, // cover was blown.
-	SCHED_ASSASSIN_JUMP,                               // fly through the air
-	SCHED_ASSASSIN_JUMP_ATTACK,                        // fly through the air and shoot
-	SCHED_ASSASSIN_JUMP_LAND,                          // hit and run away
+	SCHED_ASSASSIN_EXPOSED = LAST_COMMON_SCHEDULE + 1,
+	SCHED_ASSASSIN_JUMP,
+	SCHED_ASSASSIN_JUMP_ATTACK,
+	SCHED_ASSASSIN_JUMP_LAND,
 };
 
-//=========================================================
-// monster-specific tasks
-//=========================================================
 enum
 {
-	TASK_ASSASSIN_FALL_TO_GROUND = LAST_COMMON_TASK + 1, // falling and waiting to hit ground
+	TASK_ASSASSIN_FALL_TO_GROUND = LAST_COMMON_TASK + 1,
 };
 
-//=========================================================
-// Monster's Anim Events Go Here
-//=========================================================
 #define ASSASSIN_AE_SHOOT1 1
 #define ASSASSIN_AE_TOSS1 2
 #define ASSASSIN_AE_JUMP 3
@@ -57,10 +48,9 @@ class CHAssassin : public CBaseMonster
 	void HandleAnimEvent( MonsterEvent_t *pEvent );
 	Schedule_t *GetSchedule( void );
 	Schedule_t *GetScheduleOfType( int Type );
-	BOOL CheckMeleeAttack1( float flDot, float flDist ); // jump
-	// BOOL CheckMeleeAttack2 ( float flDot, float flDist );
-	BOOL CheckRangeAttack1( float flDot, float flDist ); // shoot
-	BOOL CheckRangeAttack2( float flDot, float flDist ); // throw grenade
+	BOOL CheckMeleeAttack1( float flDot, float flDist );
+	BOOL CheckRangeAttack1( float flDot, float flDist );
+	BOOL CheckRangeAttack2( float flDot, float flDist );
 	void StartTask( Task_t *pTask );
 	void RunAI( void );
 	void RunTask( Task_t *pTask );
@@ -89,4 +79,4 @@ class CHAssassin : public CBaseMonster
 	int m_iShell;
 };
 
-#endif // MONSTERS_HASSASSIN_H
+#endif

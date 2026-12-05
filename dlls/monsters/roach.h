@@ -42,9 +42,8 @@ class CRoach : public CBaseMonster
 	void Look( int iDistance );
 	int ISoundMask( void );
 
-	// Roach state fields preserved for save/restore consistency
 	BOOL m_fLightHacked;
 	int m_iMode;
 };
 
-#endif // MONSTERS_ROACH_H
+#endif

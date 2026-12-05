@@ -1,5 +1,3 @@
-// This is an open source non-commercial project. Dear PVS-Studio, please check it.
-// PVS-Studio Static Code Analyzer for C, C++, C#, and Java: http://www.viva64.com
 /*
  *    This file is part of RCBot.
  *
@@ -39,8 +37,7 @@
 #include "h_export_meta.h"
 #include "meta_api.h"
 #endif
-#include "cbase.h" // Need CBASE for classify()
- //#include "player.h"
+#include "cbase.h"
 #include "bot_const.h"
 #include "bot.h"
 #include "bot_ga.h"
@@ -66,7 +63,6 @@ void CBotGAValues::clear()
 	m_theValues.clear();
 }
 
-// crossover with other individual
 void CBotGAValues::crossOver(IIndividual* other)
 {
 	if (m_theValues.empty())
@@ -84,7 +80,6 @@ void CBotGAValues::crossOver(IIndividual* other)
 	}
 }
 
-// mutate some values
 void CBotGAValues::mutate()
 {
 	for (unsigned i = 0; i < m_theValues.size(); i++)
@@ -98,7 +93,6 @@ void CBotGAValues::mutate()
 	}
 }
 
-// Replace the inline stub with a proper implementation
 void CBotGAValues::mutateWithRate(const float rate)
 {
 	for (unsigned i = 0; i < m_theValues.size(); i++)
@@ -127,8 +121,6 @@ void CBotGAValues::set(const unsigned iIndex, const ga_value fVal)
 	m_theValues[iIndex] = fVal;
 }
 
-// get new copy of this
-// sub classes return their class with own values
 IIndividual* CBotGAValues::copy()
 {
 	IIndividual* individual = new CBotGAValues(m_theValues);
@@ -143,7 +135,7 @@ void CBotGAValues::setVector(const std::vector<ga_value>& values)
 	m_theValues = values;
 }
 
-void CBotGAValues::getVector(std::vector<ga_value>& values) const // Use reference instead of pointer
+void CBotGAValues::getVector(std::vector<ga_value>& values) const
 {
 	values = m_theValues;
 }
@@ -152,28 +144,27 @@ void CBotGAValues::freeMemory()
 {
 	m_theValues.clear();
 }
-/*
-void CBotGAValues :: loadForBot (const char *file, const int iProfile, const int chromosize)
-{
-	FILE *bfp = RCBOpenFile(file,"rb",SAVETYPE_BOT,iProfile);
 
-	if ( bfp )
-	{
-		load(bfp, chromosize);
-		std::fclose(bfp);
-	}
-}
 
-void CBotGAValues :: saveForBot (const char *file, const int iProfile)
-{
-	FILE *bfp = RCBOpenFile(file,"wb",SAVETYPE_BOT,iProfile);
 
-	if ( bfp )
-	{
-		save(bfp);
-		std::fclose(bfp);
-	}
-}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void CBotGAValues::save(std::FILE* bfp)
 {
@@ -233,9 +224,6 @@ void CBotGAValues::load(std::FILE* bfp, const int req_size)
 		BotMessage(nullptr, 0, "Learn data error - could not read fitness");
 	}
 }
-//----------------------
-// bits
-//----------------------
 
 unsigned CBitsGAValues::size() const
 {
@@ -258,7 +246,6 @@ CBitsGAValues::CBitsGAValues(const unsigned iNumBits)
 
 void CBitsGAValues::load(std::FILE* bfp, const int req_size)
 {
-	// TODO : header
 	const CGenericHeader header = CGenericHeader(LEARNTYPE_GAVALUES, req_size);
 
 	if (!CGenericHeader::read(bfp, header))
@@ -275,22 +262,18 @@ void CBitsGAValues::load(std::FILE* bfp, const int req_size)
 
 void CBitsGAValues::save(std::FILE* bfp)
 {
-	// TODO : header
 	const CGenericHeader header = CGenericHeader(LEARNTYPE_GAVALUES, m_theBits->numBits());
 	header.write(bfp);
 	m_theBits->save(bfp);
 	std::fwrite(&m_fFitness, sizeof(ga_value), 1, bfp);
 }
 
-//void loadForBot ( char *file, int iProfile );
-//void saveForBot ( char *file, int iProfile );
 
 CBitsGAValues::CBitsGAValues(CBits* bits)
 {
 	m_theBits = bits;
 }
 
-// crossover with other individual
 void CBitsGAValues::crossOver(IIndividual* other)
 {
 	const CBitsGAValues* otherBits = static_cast<CBitsGAValues*>(other);
@@ -302,21 +285,17 @@ void CBitsGAValues::crossOver(IIndividual* other)
 	}
 	const int iCrossoverPoint = RANDOM_LONG(0, iNumBits - 1);
 
-	// For performance, we can swap raw bytes up to the crossover point's byte boundary,
-	// then handle the remaining bits in the crossover byte, and finally swap the rest of the bytes [APG]RoboCop[CL]
 	const int cross_byte = iCrossoverPoint / 8;
 	const int cross_bit = iCrossoverPoint % 8;
 
 	unsigned char* p1 = m_theBits->getBits();
 	unsigned char* p2 = otherBits->m_theBits->getBits();
 
-	// Swap whole bytes before the crossover point
 	for (int i = 0; i < cross_byte; i++)
 	{
 		std::swap(p1[i], p2[i]);
 	}
 
-	// Swap the bits within the crossover byte
 	if (cross_bit > 0)
 	{
 		const unsigned char mask1 = (1 << cross_bit) - 1;
@@ -327,14 +306,12 @@ void CBitsGAValues::crossOver(IIndividual* other)
 		p2[cross_byte] = (b2 & mask2) | (b1 & mask1);
 	}
 
-	// Swap the remaining whole bytes
 	for (unsigned i = cross_byte + 1; i < m_theBits->size(); i++)
 	{
 		std::swap(p1[i], p2[i]);
 	}
 }
 
-// mutate some values
 void CBitsGAValues::mutate()
 {
 	for (unsigned i = 0; i < m_theBits->numBits(); i++)
@@ -346,8 +323,6 @@ void CBitsGAValues::mutate()
 	}
 }
 
-// get new copy of this
-// sub classes return their class with own values
 IIndividual* CBitsGAValues::copy()
 {
 	CBits* newBits = new CBits(*m_theBits);
@@ -356,8 +331,6 @@ IIndividual* CBitsGAValues::copy()
 	return individual;
 }
 
-//void setBits ( CBits values );
-//void getBits ( CBits *values );
 
 bool CBitsGAValues::get(const int iIndex) const
 {

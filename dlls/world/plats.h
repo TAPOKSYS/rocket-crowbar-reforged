@@ -32,9 +32,9 @@ class CBasePlatTrain : public CBaseToggle
 	virtual int Restore( CRestore &restore );
 	static TYPEDESCRIPTION m_SaveData[];
 
-	BYTE m_bMoveSnd; // sound a plat makes while moving
-	BYTE m_bStopSnd; // sound a plat makes when it stops
-	float m_volume;  // Sound volume
+	BYTE m_bMoveSnd;
+	BYTE m_bStopSnd;
+	float m_volume;
 };
 
 class CFuncPlat : public CBasePlatTrain
@@ -86,4 +86,4 @@ class CFuncPlatRot : public CFuncPlat
 	Vector m_end, m_start;
 };
 
-#endif // PLATS_H
+#endif

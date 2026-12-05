@@ -1,9 +1,4 @@
 //========= Copyright ? 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose: Shared environmental audio and sound local declarations.
-//
-// $NoKeywords: $
-//=============================================================================
 
 #if !defined( SOUND_LOCAL_H )
 #define SOUND_LOCAL_H
@@ -59,4 +54,4 @@ static inline char *memfgets( byte *pMemFile, int fileSize, int &filePos, char *
 	return NULL;
 }
 
-#endif // SOUND_LOCAL_H
+#endif

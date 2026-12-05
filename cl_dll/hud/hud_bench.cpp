@@ -1,6 +1,3 @@
-//
-//-----------------------------------------------------
-//
 #define BENCH_TIME 10.0
 
 #include "hud.h"
@@ -29,7 +26,7 @@
 #include "entity_types.h"
 
 #ifndef M_PI
-#define M_PI 3.14159265358979323846 // matches value in gcc v2 math.h
+#define M_PI 3.14159265358979323846
 #endif
 
 #define NUM_BENCH_OBJ 12
@@ -43,15 +40,9 @@
 #define BENCH_BALLHEIGHT 72.0
 #define BENCH_BALL_VIEWDRIFT 60.0;
 #define BENCH_RANGE 60.0
-// Scale:
-// 0 - 100
-// 0 is worst
-// 100 is best
-//  PP has 40 - 100 range
-//  Non-pp has 0 - 60 range
 const float weights[3] = { 0.2, 0.3, 0.5 };
 
-const char *g_title = "PowerPlay QoS Test"; // uality of Service Test";
+const char *g_title = "PowerPlay QoS Test";
 const char *pp_strings[2] =
     {
         "  PowerPlay Detected",
@@ -184,7 +175,6 @@ void CHudBenchmark::StartNextSection( int section )
 	switch ( section )
 	{
 	case 1:
-		// Stage 2 requires that we tell the server to "drop" an item
 		m_fSendTime        = gHUD.m_flTime;
 		m_fReceiveTime     = 0.0;
 		m_StoredLatency    = 0.0;
@@ -202,11 +192,11 @@ void CHudBenchmark::StartNextSection( int section )
 			m_StoredPacketLoss = status.packet_loss;
 			gEngfuncs.Con_Printf( "PL == %i\n", (int)m_StoredPacketLoss );
 		}
-		m_nSentFinish = 0; // added by minman
+		m_nSentFinish = 0;
 		ServerCmd( "ppdemo 2\n" );
 		break;
 	case 3:
-		m_nSentFinish = 0; // added by minman
+		m_nSentFinish = 0;
 		ServerCmd( "ppdemo 3\n" );
 		break;
 	default:
@@ -250,7 +240,6 @@ void CHudBenchmark::Think( void )
 	{
 		started = 0;
 
-		// Clear variable
 		m_fReceiveTime     = 0.0;
 		m_nFPSCount        = 0;
 		m_fAverageFT       = 0.0;
@@ -275,7 +264,6 @@ void CHudBenchmark::Think( void )
 
 	if ( Bench_InStage( FIRST_STAGE ) )
 	{
-		// Assume 1000 ms lag is the max and that would take all but 2 seconds of this interval to traverse
 		if ( m_fReceiveTime )
 		{
 			float latency = 2.0 * m_StoredLatency;
@@ -310,12 +298,11 @@ void CHudBenchmark::Think( void )
 
 	if ( Bench_InStage( SECOND_STAGE ) )
 	{
-		// frametime
 		static float lasttime;
 		float elapsed;
 		float total;
 		float frac;
-		float switch_time; // added by minman
+		float switch_time;
 
 		if ( lasttime )
 		{
@@ -335,7 +322,6 @@ void CHudBenchmark::Think( void )
 		{
 			frac = elapsed / total;
 
-			// Only takes 1/2 time to get up to maximum speed
 			frac *= 2.0;
 			frac = max( 0.0f, frac );
 			frac = min( 1.0f, frac );
@@ -344,7 +330,6 @@ void CHudBenchmark::Think( void )
 		}
 		switch_time = m_fStageStarted + total;
 
-		/* BELOW ADDED BY minman */
 		if ( gHUD.m_flTime >= switch_time )
 		{
 			if ( !m_nSentFinish )
@@ -357,7 +342,6 @@ void CHudBenchmark::Think( void )
 			g_benchSwitchTime = gHUD.m_flTime + 10.0;
 	}
 
-	/* BELOW ADDED BY minman */
 	if ( Bench_InStage( THIRD_STAGE ) )
 	{
 		float switch_time = m_fStageStarted + Bench_GetSwitchTime();
@@ -413,16 +397,15 @@ int CHudBenchmark::Bench_ScoreForValue( int stage, float raw )
 
 	switch ( stage )
 	{
-	case 1: // ping
+	case 1:
 		score = 100.0 * ( m_StoredLatency );
 		score = max( score, 0 );
 		score = min( score, 100 );
 
-		// score is inverted
 		score = 100 - score;
 
 		break;
-	case 2: // framerate/performance
+	case 2:
 		score = (int)( 100 * m_fAvgFrameRate ) / 72;
 		score = min( score, 100 );
 		score = max( score, 0 );
@@ -433,12 +416,11 @@ int CHudBenchmark::Bench_ScoreForValue( int stage, float raw )
 			score += ( 100 - BENCH_RANGE );
 		}
 		break;
-	case 3: // tracking
+	case 3:
 		score = ( 100 * m_fAvgScore ) / 40;
 		score = max( score, 0 );
 		score = min( score, 100 );
 
-		// score is inverted
 		score = 100 - score;
 
 		score *= BENCH_RANGE / 100.0;
@@ -478,21 +460,18 @@ int CHudBenchmark::Draw( float flTime )
 	}
 
 	x = 10;
-	y = 25; // 480 - 150;
+	y = 25;
 
 	snprintf( sz, sizeof( sz ), "%s: %s", g_title, pp_strings[Bench_GetPowerPlay() ? 0 : 1] );
 
-	gHUD.DrawHudString( x, y, 320, sz, 251, 237, 7 ); // , 200, 200); //255, 255, 255 );
+	gHUD.DrawHudString( x, y, 320, sz, 251, 237, 7 );
 
 	y += 20;
 
-	//	sprintf( sz, pp_strings[ Bench_GetPowerPlay() ? 0 : 1 ] );
 
-	//	gHUD.DrawHudString( x, y, 320, sz, 31, 200, 200 );
 
-	//	y += 20;
 
-	if ( Bench_InStage( FIRST_STAGE ) /*|| Bench_InStage( SECOND_STAGE ) || Bench_InStage( THIRD_STAGE )*/ || Bench_InStage( FOURTH_STAGE ) )
+	if ( Bench_InStage( FIRST_STAGE )  || Bench_InStage( FOURTH_STAGE ) )
 	{
 		if ( m_fReceiveTime && m_nSentFinish )
 		{
@@ -507,7 +486,7 @@ int CHudBenchmark::Draw( float flTime )
 		y += 20;
 	}
 
-	if ( Bench_InStage( SECOND_STAGE ) /* || Bench_InStage( THIRD_STAGE )*/ || Bench_InStage( FOURTH_STAGE ) )
+	if ( Bench_InStage( SECOND_STAGE )  || Bench_InStage( FOURTH_STAGE ) )
 	{
 		float avg = 0.0;
 
@@ -517,7 +496,7 @@ int CHudBenchmark::Draw( float flTime )
 			m_fAvgFrameRate = 1.0 / avg;
 		}
 
-		if ( m_nSentFinish /* Bench_InStage( THIRD_STAGE ) */ || Bench_InStage( FOURTH_STAGE ) )
+		if ( m_nSentFinish  || Bench_InStage( FOURTH_STAGE ) )
 		{
 			snprintf( sz, sizeof( sz ), g_stage2[1], Bench_ScoreForValue( SECOND_STAGE, m_fAvgFrameRate ) );
 		}
@@ -560,7 +539,6 @@ int CHudBenchmark::Draw( float flTime )
 
 void CHudBenchmark::SetScore( float score )
 {
-	// added by minman
 	if ( m_nSentFinish )
 		return;
 
@@ -582,7 +560,6 @@ int Bench_GetDotAdded( void )
 
 void Bench_SpotPosition( vec3_t dot, vec3_t target )
 {
-	// Compute new score
 	vec3_t delta;
 
 	VectorSubtract( target, dot, delta );
@@ -593,7 +570,7 @@ void Bench_SpotPosition( vec3_t dot, vec3_t target )
 typedef struct model_s
 {
 	char name[64];
-	qboolean needload; // bmodels and sprites don't cache normally
+	qboolean needload;
 
 	int type;
 	int numframes;
@@ -601,9 +578,6 @@ typedef struct model_s
 
 	int flags;
 
-	//
-	// volume occupied by the model
-	//
 	vec3_t mins, maxs;
 } model_t;
 
@@ -630,7 +604,6 @@ void Bench_CheckEntity( int type, struct cl_entity_s *ent, const char *modelname
 		Bench_SetDotAdded( 1 );
 		VectorCopy( ent->origin, g_dotorg );
 
-		// Adjust end position
 		if ( Bench_Active() && Bench_InStage( THIRD_STAGE ) )
 		{
 			static float fZAdjust = 0.0;
@@ -686,22 +659,17 @@ int HUD_SetupBenchObjects( cl_entity_t *bench, int plindex, vec3_t origin )
 	pmtrace_t tr;
 
 	ang = vec3_origin;
-	// ang[1] = 90.0;
 
-	// Determine forward vector
 	AngleVectors( ang, forward, right, up );
 
-	// Try to find the laserdot sprite model and retrieve the modelindex for it
 	mdl = gEngfuncs.CL_LoadModel( "models/spikeball.mdl", &index );
 	if ( !mdl )
 		return 0;
 
 	gEngfuncs.pEventAPI->EV_SetUpPlayerPrediction( false, true );
 
-	// Store off the old count
 	gEngfuncs.pEventAPI->EV_PushPMStates();
 
-	// Now add in all of the players.
 	gEngfuncs.pEventAPI->EV_SetSolidPlayers( plindex );
 
 	gEngfuncs.pEventAPI->EV_SetTraceHull( 2 );
@@ -714,7 +682,6 @@ int HUD_SetupBenchObjects( cl_entity_t *bench, int plindex, vec3_t origin )
 	centerspot = tr.endpos;
 	centerspot[2] += BENCH_BALLHEIGHT;
 
-	// Move center out from here
 	centerspot = centerspot + BENCH_VIEW_OFFSET * forward;
 
 	g_flStartTime = gHUD.m_flTime;
@@ -727,52 +694,41 @@ int HUD_SetupBenchObjects( cl_entity_t *bench, int plindex, vec3_t origin )
 		ang[2] = 0;
 		ang[1] = BENCH_SWEEP * offset;
 
-		// normalize
 		NormalizeVector( ang );
 
-		// Determine forward vector
 		AngleVectors( ang, forward, right, up );
 
 		bench[i].model = mdl;
 
 		bench[i].curstate.modelindex = index;
 
-		// Set up dot info.
 		bench[i].curstate.movetype = MOVETYPE_NONE;
 		bench[i].curstate.solid    = SOLID_NOT;
 
-		// Get a far point for ray trace
 		farpoint = centerspot + BENCH_RADIUS * forward;
 
 		gEngfuncs.pEventAPI->EV_PlayerTrace( (float *)&centerspot, (float *)&farpoint, PM_NORMAL, -1, &tr );
 
-		// Move dot to trace endpoint
 		bench[i].origin          = tr.endpos;
 		bench[i].curstate.origin = bench[i].origin;
-		// bench[ i ].curstate.gravity = 0.5;
 		for ( j = 0; j < 2; j++ )
 		{
-			//	bench[ i ].curstate.velocity[ j ] = gEngfuncs.pfnRandomLong( -300, 300 );
 		}
-		// bench[ i ].curstate.velocity[ 2 ] = gEngfuncs.pfnRandomLong( 0, 50 );
 		bench[i].curstate.velocity = vec3_origin;
 
 		bench[i].curstate.angles[2] = 0.0;
 		bench[i].curstate.angles[0] = 0.0;
-		bench[i].curstate.angles[1] = 0.0; // gEngfuncs.pfnRandomLong( -180, 180 );
+		bench[i].curstate.angles[1] = 0.0;
 
 		for ( j = 0; j < 3; j++ )
 		{
-			// angular velocity
 			bench[i].baseline.angles[0] = gEngfuncs.pfnRandomLong( -300, 300 );
-			// bench[ i ].baseline.angles[ 0 ] = 0;
 			bench[i].baseline.angles[2] = 0;
 			bench[i].baseline.angles[1] = gEngfuncs.pfnRandomLong( -300, 300 );
 		}
 
 		bench[i].curstate.renderamt = 0;
 
-		// Force no interpolation, etc., probably not necessary
 		bench[i].prevstate = bench[i].curstate;
 	}
 
@@ -831,10 +787,8 @@ void HUD_CreateBenchObjects( vec3_t origin )
 
 	gEngfuncs.pEventAPI->EV_SetUpPlayerPrediction( false, true );
 
-	// Store off the old count
 	gEngfuncs.pEventAPI->EV_PushPMStates();
 
-	// Now add in all of the players.
 	gEngfuncs.pEventAPI->EV_SetSolidPlayers( player->index - 1 );
 
 	gEngfuncs.pEventAPI->EV_SetTraceHull( 2 );
@@ -855,7 +809,6 @@ void HUD_CreateBenchObjects( vec3_t origin )
 		frac2 = frac2 - (float)(int)frac2;
 	}
 
-	// Determine forward vector
 	AngleVectors( vec3_origin, forward, right, up );
 
 	centerspot = origin;
@@ -866,7 +819,6 @@ void HUD_CreateBenchObjects( vec3_t origin )
 	centerspot = tr.endpos;
 	centerspot[2] += BENCH_BALLHEIGHT;
 
-	// Move center out from here
 	centerspot = centerspot + BENCH_VIEW_OFFSET * forward;
 
 	for ( i = 0; i < NUM_BENCH_OBJ; i++ )
@@ -883,66 +835,59 @@ void HUD_CreateBenchObjects( vec3_t origin )
 		ang[0] = 0;
 		ang[2] = 0;
 		ang[1] = BENCH_SWEEP * offset + frac * 360.0;
-		// normalize
 		NormalizeVector( ang );
 
-		// Determine forward vector
 		AngleVectors( ang, forward, right, up );
 
-		// Get a far point for ray trace
 		farpoint = centerspot + ( BENCH_RADIUS + ofs_radius * sin( BENCH_SWEEP * offset + frac2 * 2 * M_PI ) ) * forward;
 		farpoint[2] += 10 * cos( BENCH_SWEEP * offset + frac2 * 2 * M_PI );
 
 		gEngfuncs.pEventAPI->EV_PlayerTrace( (float *)&centerspot, (float *)&farpoint, PM_NORMAL, -1, &tr );
 
-		// Add angular velocity
 		VectorMA( bench[i].curstate.angles, frametime, bench[i].baseline.angles, bench[i].curstate.angles );
 
 		NormalizeVector( bench[i].curstate.angles );
 
 		jfrac = ( (float)gHUD.m_Benchmark.GetObjects() / (float)NUM_BENCH_OBJ );
 
-		// Adjust velocity
-		// bench[ i ].curstate.velocity[ 2 ] -= bench[ i ].curstate.gravity * frametime * 800;
 
-		/*
-		// Did we hit something?
-		if ( tr.fraction != 1.0 && !tr.inwater )
-		{
-		    float damp;
-		    float proj;
-		    vec3_t traceNormal;
-		    int j;
 
-		    traceNormal = tr.plane.normal;
 
-		    damp = 0.9;
 
-		    // Reflect velocity
-		    if ( damp != 0 )
-		    {
-		        proj = DotProduct( bench[ i ].curstate.velocity, traceNormal );
-		        VectorMA( bench[ i ].curstate.velocity, -proj*2, traceNormal, bench[ i ].curstate.velocity );
-		        // Reflect rotation (fake)
 
-		        for ( j = 0 ; j < 3; j++ )
-		        {
-		            if ( bench[ i ].curstate.velocity[ j ] > 1000.0 )
-		            {
-		                bench[ i ].curstate.velocity[ j ] = 1000.0;
-		            }
-		            else if ( bench[ i ].curstate.velocity[ j ] < -1000.0 )
-		            {
-		                bench[ i ].curstate.velocity[ j ] = -1000.0;
-		            }
-		        }
 
-		        bench[ i ].baseline.angles[1] = -bench[ i ].baseline.angles[1];
 
-		        VectorScale( bench[ i ].curstate.velocity, damp, bench[ i ].curstate.velocity );
-		    }
-		}
-		*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 		if ( i == ( NUM_BENCH_OBJ - 1 ) )
 		{
@@ -965,13 +910,10 @@ void HUD_CreateBenchObjects( vec3_t origin )
 			tr.endpos[j] += gEngfuncs.pfnRandomFloat( -jitter, jitter );
 		}
 
-		// Add to visedicts list for rendering
-		// Move dot to trace endpoint
 		bench[i].origin          = tr.endpos;
 		bench[i].curstate.origin = bench[i].origin;
 		bench[i].angles          = bench[i].curstate.angles;
 
-		// Force no interpolation, etc., probably not necessary
 		bench[i].prevstate = bench[i].curstate;
 
 		if ( ( NUM_BENCH_OBJ - i - 1 ) < gHUD.m_Benchmark.GetObjects() )
@@ -1018,7 +960,6 @@ void Bench_SetViewAngles( int recalc_wander, float *viewangles, float frametime,
 	int i;
 	vec3_t lookdir;
 
-	// Clear stochastic offset between runs
 	if ( Bench_InStage( FIRST_STAGE ) )
 	{
 		VectorCopy( vec3_origin, v_stochastic );
@@ -1032,25 +973,24 @@ void Bench_SetViewAngles( int recalc_wander, float *viewangles, float frametime,
 
 		viewangles[0] = -viewangles[0];
 
-		/*
-		if ( recalc_wander )
-		{
-		    float fmag = 2.0;
-		    if ( Bench_GetPowerPlay() )
-		    {
-		        fmag = 10.0;
-		    }
 
-		    for ( i = 0; i < 2; i++ )
-		    {
-		        v_stochastic[ i ] += frametime * gEngfuncs.pfnRandomFloat( -fmag, fmag );
-		        v_stochastic[ i ] = max( -15.0, v_stochastic[ i ] );
-		        v_stochastic[ i ] = min( 15.0, v_stochastic[ i ] );
-		    }
 
-		    v_stochastic[ 2 ] = 0.0;
-		}
-		*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 		VectorAdd( viewangles, v_stochastic, viewangles );
 
@@ -1110,7 +1050,6 @@ void Bench_SetViewOrigin( float *vieworigin, float frametime )
 
 	AngleVectors( ang, NULL, right, NULL );
 
-	// offset along right axis
 	move = right * drift;
 
 	VectorAdd( vieworigin, move, vieworigin );

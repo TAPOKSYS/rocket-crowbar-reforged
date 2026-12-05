@@ -1,4 +1,3 @@
-// hlrefactor: the bots' own waypoints and attention to the PowerUp carrier (navbot.cpp)
 #ifndef NAVBOT_H
 #define NAVBOT_H
 
@@ -27,6 +26,7 @@ void NavLinkFailed(CBot* pBot, int from, int to);
 void NavFlush();
 void NavLog(const char* text);
 bool NavFree(CBot* pBot);
+bool NavMayChase(CBot* pBot);
 bool NavSafeWay(CBot* pBot, const Vector& dir, float distance);
 edict_t* NavFoe(entvars_t* pev);
 

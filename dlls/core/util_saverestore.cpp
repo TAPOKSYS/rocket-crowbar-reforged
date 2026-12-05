@@ -108,7 +108,6 @@ TYPEDESCRIPTION gEntvarsDescription[] =
         DEFINE_ENTITY_FIELD( waterlevel, FIELD_INTEGER ),
         DEFINE_ENTITY_FIELD( watertype, FIELD_INTEGER ),
 
-        // Having these fields be local to the individual levels makes it easier to test those levels individually.
         DEFINE_ENTITY_GLOBAL_FIELD( target, FIELD_STRING ),
         DEFINE_ENTITY_GLOBAL_FIELD( targetname, FIELD_STRING ),
         DEFINE_ENTITY_FIELD( netname, FIELD_STRING ),
@@ -133,31 +132,30 @@ TYPEDESCRIPTION gEntvarsDescription[] =
 
 static int gSizes[FIELD_TYPECOUNT] =
     {
-        sizeof( float ),     // FIELD_FLOAT
-        sizeof( int ),       // FIELD_STRING
-        sizeof( int ),       // FIELD_ENTITY
-        sizeof( int ),       // FIELD_CLASSPTR
-        sizeof( int ),       // FIELD_EHANDLE
-        sizeof( int ),       // FIELD_entvars_t
-        sizeof( int ),       // FIELD_EDICT
-        sizeof( float ) * 3, // FIELD_VECTOR
-        sizeof( float ) * 3, // FIELD_POSITION_VECTOR
-        sizeof( int * ),     // FIELD_POINTER
-        sizeof( int ),       // FIELD_INTEGER
+        sizeof( float ),
+        sizeof( int ),
+        sizeof( int ),
+        sizeof( int ),
+        sizeof( int ),
+        sizeof( int ),
+        sizeof( int ),
+        sizeof( float ) * 3,
+        sizeof( float ) * 3,
+        sizeof( int * ),
+        sizeof( int ),
 #ifdef GNUC
-        sizeof( int * ) * 2, // FIELD_FUNCTION
+        sizeof( int * ) * 2,
 #else
-        sizeof( int * ), // FIELD_FUNCTION
+        sizeof( int * ),
 #endif
-        sizeof( int ),   // FIELD_BOOLEAN
-        sizeof( short ), // FIELD_SHORT
-        sizeof( char ),  // FIELD_CHARACTER
-        sizeof( float ), // FIELD_TIME
-        sizeof( int ),   // FIELD_MODELNAME
-        sizeof( int ),   // FIELD_SOUNDNAME
+        sizeof( int ),
+        sizeof( short ),
+        sizeof( char ),
+        sizeof( float ),
+        sizeof( int ),
+        sizeof( int ),
 };
 
-// Base class includes common SAVERESTOREDATA pointer, and manages the entity table
 CSaveRestoreBuffer ::CSaveRestoreBuffer( void )
 {
 	m_pdata = NULL;
@@ -254,18 +252,18 @@ extern "C"
 {
 	unsigned _rotr( unsigned val, int shift )
 	{
-		register unsigned lobit;     /* non-zero means lo bit set */
-		register unsigned num = val; /* number to rotate */
+		register unsigned lobit;
+		register unsigned num = val;
 
-		shift &= 0x1f; /* modulo 32 -- this will also make
-		                  negative shifts work */
+		shift &= 0x1f;
+
 
 		while ( shift-- )
 		{
-			lobit = num & 1; /* get high bit */
-			num >>= 1;       /* shift right one bit */
+			lobit = num & 1;
+			num >>= 1;
 			if ( lobit )
-				num |= 0x80000000; /* set hi bit if lo bit was set */
+				num |= 0x80000000;
 		}
 
 		return num;
@@ -316,8 +314,6 @@ unsigned short CSaveRestoreBuffer ::TokenHash( const char *pszToken )
 		}
 	}
 
-	// Token hash table full!!!
-	// [Consider doing overflow table(s) after the main table & limiting linear hash table search]
 	ALERT( at_error, "CSaveRestoreBuffer :: TokenHash() is COMPLETELY FULL!" );
 	return 0;
 }
@@ -352,8 +348,6 @@ void CSave ::WriteTime( const char *pname, const float *data, int count )
 	{
 		float tmp = data[0];
 
-		// Always encode time as a delta from the current time so it can be re-based if loaded in a new level
-		// Times of 0 are never written to the file, so they will be restored as 0, not a relative time
 		if ( m_pdata )
 			tmp -= m_pdata->time;
 
@@ -504,7 +498,6 @@ int CSave ::WriteFields( const char *pname, void *pBaseData, TYPEDESCRIPTION *pF
 	TYPEDESCRIPTION *pTest;
 	int entityArray[MAX_ENTITYARRAY];
 
-	// Precalculate the number of empty fields
 	emptyCount = 0;
 	for ( i = 0; i < fieldCount; i++ )
 	{
@@ -514,7 +507,6 @@ int CSave ::WriteFields( const char *pname, void *pBaseData, TYPEDESCRIPTION *pF
 			emptyCount++;
 	}
 
-	// Empty fields will not be written, write out the actual number of fields to be written
 	actualCount = fieldCount - emptyCount;
 	WriteInt( pname, &actualCount, 1 );
 
@@ -524,7 +516,6 @@ int CSave ::WriteFields( const char *pname, void *pBaseData, TYPEDESCRIPTION *pF
 		pTest       = &pFields[i];
 		pOutputData = ( (char *)pBaseData + pTest->fieldOffset );
 
-		// Token verification check
 		if ( DataEmpty( (const char *)pOutputData, pTest->fieldSize * gSizes[pTest->fieldType] ) )
 			continue;
 
@@ -591,7 +582,6 @@ int CSave ::WriteFields( const char *pname, void *pBaseData, TYPEDESCRIPTION *pF
 			WriteData( pTest->fieldName, pTest->fieldSize, ( (char *)pOutputData ) );
 			break;
 
-		// For now, just write the address out, we're not going to change memory while doing this yet!
 		case FIELD_POINTER:
 			WriteInt( pTest->fieldName, (int *)(char *)pOutputData, pTest->fieldSize );
 			break;
@@ -611,8 +601,8 @@ void CSave ::BufferString( char *pdata, int len )
 {
 	char c = 0;
 
-	BufferData( pdata, len ); // Write the string
-	BufferData( &c, 1 );      // Write a null terminator
+	BufferData( pdata, len );
+	BufferData( &c, 1 );
 }
 
 int CSave ::DataEmpty( const char *pdata, int size )
@@ -657,11 +647,6 @@ void CSave ::BufferData( const char *pdata, int size )
 	m_pdata->size += size;
 }
 
-// --------------------------------------------------------------
-//
-// CRestore
-//
-// --------------------------------------------------------------
 
 int CRestore::ReadField( void *pBaseData, TYPEDESCRIPTION *pFields, int fieldCount, int startField, int size, char *pName, void *pData )
 {
@@ -699,7 +684,6 @@ int CRestore::ReadField( void *pBaseData, TYPEDESCRIPTION *pFields, int fieldCou
 					{
 					case FIELD_TIME:
 						timeData = *(float *)pInputData;
-						// Re-base time variables
 						timeData += time;
 						*( (float *)pOutputData ) = timeData;
 						break;
@@ -709,7 +693,6 @@ int CRestore::ReadField( void *pBaseData, TYPEDESCRIPTION *pFields, int fieldCou
 					case FIELD_MODELNAME:
 					case FIELD_SOUNDNAME:
 					case FIELD_STRING:
-						// Skip over j strings
 						pString = (char *)pData;
 						for ( stringCount = 0; stringCount < j; stringCount++ )
 						{
@@ -759,7 +742,6 @@ int CRestore::ReadField( void *pBaseData, TYPEDESCRIPTION *pFields, int fieldCou
 						*( (edict_t **)pOutputData ) = pent;
 						break;
 					case FIELD_EHANDLE:
-						// Input and Output sizes are different!
 						pOutputData = (char *)pOutputData + j * ( sizeof( EHANDLE ) - gSizes[pTest->fieldType] );
 						entityIndex = *(int *)pInputData;
 						pent        = EntityFromIndex( entityIndex );
@@ -834,27 +816,22 @@ int CRestore::ReadFields( const char *pname, void *pBaseData, TYPEDESCRIPTION *p
 	HEADER header;
 
 	i = ReadShort();
-	ASSERT( i == sizeof( int ) ); // First entry should be an int
+	ASSERT( i == sizeof( int ) );
 
 	token = ReadShort();
 
-	// Check the struct name
-	if ( token != TokenHash( pname ) ) // Field Set marker
+	if ( token != TokenHash( pname ) )
 	{
-		//		ALERT( at_error, "Expected %s found %s!\n", pname, BufferPointer() );
 		BufferRewind( 2 * sizeof( short ) );
 		return 0;
 	}
 
-	// Skip over the struct name
-	fileCount = ReadInt(); // Read field count
+	fileCount = ReadInt();
 
-	lastField = 0; // Make searches faster, most data is read/written in the same order
+	lastField = 0;
 
-	// Clear out base data
 	for ( i = 0; i < fieldCount; i++ )
 	{
-		// Don't clear global fields
 		if ( !m_global || !( pFields[i].flags & FTYPEDESC_GLOBAL ) )
 			memset( ( (char *)pBaseData + pFields[i].fieldOffset ), 0, pFields[i].fieldSize * gSizes[pFields[i].fieldType] );
 	}
@@ -872,10 +849,10 @@ int CRestore::ReadFields( const char *pname, void *pBaseData, TYPEDESCRIPTION *p
 void CRestore::BufferReadHeader( HEADER *pheader )
 {
 	ASSERT( pheader != NULL );
-	pheader->size  = ReadShort();     // Read field size
-	pheader->token = ReadShort();     // Read field name token
-	pheader->pData = BufferPointer(); // Field Data is next
-	BufferSkipBytes( pheader->size ); // Advance to next field
+	pheader->size  = ReadShort();
+	pheader->token = ReadShort();
+	pheader->pData = BufferPointer();
+	BufferSkipBytes( pheader->size );
 }
 
 short CRestore::ReadShort( void )

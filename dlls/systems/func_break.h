@@ -35,12 +35,11 @@ typedef enum
 	matLastMaterial
 } Materials;
 
-#define NUM_SHARDS 6 // this many shards spawned when breakable objects break;
+#define NUM_SHARDS 6
 
 class CBreakable : public CBaseDelay
 {
   public:
-	// basic functions
 	void Spawn( void );
 	void Precache( void );
 	void KeyValue( KeyValueData *pkvd );
@@ -48,9 +47,7 @@ class CBreakable : public CBaseDelay
 	void Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
 	void DamageSound( void );
 
-	// breakables use an overridden takedamage
 	virtual int TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType );
-	// To spark when hit
 	void TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vecDir, TraceResult *ptr, int bitsDamageType );
 
 	BOOL IsBreakable( void );
@@ -89,4 +86,4 @@ class CBreakable : public CBaseDelay
 	EHANDLE m_hAttacker;
 };
 
-#endif // FUNC_BREAK_H
+#endif

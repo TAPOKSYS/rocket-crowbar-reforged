@@ -28,21 +28,6 @@
  *    version.
  *
  */
- //////////////////////////////////////////////////
- // RCBOT : Paul Murphy @ {cheeseh@rcbot.net}
- //
- // (http://www.rcbot.net)
- //
- // Based on botman's High Ping Bastard bot
- //
- // (http://planethalflife.com/botman/)
- //
- // bot_const.h
- //
- //////////////////////////////////////////////////
- //
- // Constants and macros
- //
 
 #ifndef __BOT_CONST_H__
 #define __BOT_CONST_H__
@@ -109,12 +94,12 @@ private:
 typedef enum : std::uint8_t
 {
 	BOT_CLIMB_NONE = 0,
-	BOT_CLIMB_NOT_TOUCHING, // current waypoint is a ladder waypoint but not touching it yet.
-	BOT_CLIMB_CLIMBING,		// currently climbing something
-	BOT_CLIMB_NOT_FLYING,	// current waypoint is a fly waypoint but i'm not flying
-	BOT_CLIMB_FLYING,		// currently flying
-	BOT_CLIMB_WALL_STICKING, // current wall-sticking
-	BOT_CLIMB_TRYING_WALL_STICK // trying to wall-stick
+	BOT_CLIMB_NOT_TOUCHING,
+	BOT_CLIMB_CLIMBING,
+	BOT_CLIMB_NOT_FLYING,
+	BOT_CLIMB_FLYING,
+	BOT_CLIMB_WALL_STICKING,
+	BOT_CLIMB_TRYING_WALL_STICK
 }eClimbType;
 
 typedef enum : std::uint8_t
@@ -122,7 +107,7 @@ typedef enum : std::uint8_t
 	BOT_CAN_NONE,
 	BOT_CAN_BUILD_HIVE,
 	BOT_CAN_BUILD_RESOURCE,
-	BOT_CAN_REFILL_STRUCT, // already built but needs health
+	BOT_CAN_REFILL_STRUCT,
 	BOT_CAN_BUILD_STRUCT,
 	BOT_CAN_HEAL,
 	BOT_CAN_BUILD_SENTRY,
@@ -134,7 +119,6 @@ typedef enum : std::uint8_t
 	BOT_CAN_REPAIR_TELE_EXIT
 }eCanDoStuff;
 
-// macros
 
 #ifdef __linux__
 constexpr int NS_PLAYER_EXPERIENCE_OFFSET = 1554;
@@ -144,48 +128,39 @@ constexpr int NS_PLAYER_EXPERIENCE_OFFSET = 1579;
 constexpr int NS_PLAYER_POINTS_OFFSET = NS_PLAYER_EXPERIENCE_OFFSET + 2;
 #endif
 
-//#define NS_GET_PLAYER_POINTS(player) (int)((char*)(player)+NS_PLAYER_POINTS_OFFSET)
 #define NS_GET_PLAYER_POINTS(player) *(int*)(((int)(player)->pvPrivateData)+NS_PLAYER_POINTS_OFFSET)
 
-/////////////
-// SVENCOOP MONSTERS
 enum : std::int8_t
 {
-	R_AL = -2,	// (ALLY) pals. Good alternative to R_NO when applicable.
-	R_FR = -1,	// (FEAR)will run
-	R_NO = 0,	// (NO RELATIONSHIP) disregard
-	R_DL = 1,	// (DISLIKE) will attack
-	R_HT = 2,	// (HATE)will attack this character instead of any visible DISLIKEd characters
-	R_NM = 3	// (NEMESIS)  A monster Will ALWAYS attack its nemsis, no matter what
+	R_AL = -2,
+	R_FR = -1,
+	R_NO = 0,
+	R_DL = 1,
+	R_HT = 2,
+	R_NM = 3
 };
 
-// these bits represent the monster's memory
 enum : std::uint32_t
 {
 	MEMORY_CLEAR = 0,
-	bits_MEMORY_PROVOKED = 1u << 0,    // right now only used for houndeyes.
-	bits_MEMORY_INCOVER = 1u << 1,     // monster knows it is in a covered position.
-	bits_MEMORY_SUSPICIOUS = 1u << 2,  // Ally is suspicious of the player, and will move to provoked more easily
-	bits_MEMORY_PATH_FINISHED = 1u << 3,   // Finished monster path (just used by big momma for now)
-	bits_MEMORY_ON_PATH = 1u << 4,     // Moving on a path
-	bits_MEMORY_MOVE_FAILED = 1u << 5, // Movement has already failed
-	bits_MEMORY_FLINCHED = 1u << 6,    // Has already flinched
-	bits_MEMORY_KILLED = 1u << 7,      // HACKHACK -- remember that I've already called my Killed()
-	bits_MEMORY_CUSTOM4 = 1u << 28,    // Monster-specific memory
-	bits_MEMORY_CUSTOM3 = 1u << 29,    // Monster-specific memory
-	bits_MEMORY_CUSTOM2 = 1u << 30,    // Monster-specific memory
-	bits_MEMORY_CUSTOM1 = 1u << 31     // Monster-specific memory
+	bits_MEMORY_PROVOKED = 1u << 0,
+	bits_MEMORY_INCOVER = 1u << 1,
+	bits_MEMORY_SUSPICIOUS = 1u << 2,
+	bits_MEMORY_PATH_FINISHED = 1u << 3,
+	bits_MEMORY_ON_PATH = 1u << 4,
+	bits_MEMORY_MOVE_FAILED = 1u << 5,
+	bits_MEMORY_FLINCHED = 1u << 6,
+	bits_MEMORY_KILLED = 1u << 7,
+	bits_MEMORY_CUSTOM4 = 1u << 28,
+	bits_MEMORY_CUSTOM3 = 1u << 29,
+	bits_MEMORY_CUSTOM2 = 1u << 30,
+	bits_MEMORY_CUSTOM1 = 1u << 31
 };
 
 constexpr int MAX_REMEMBER_POSITIONS = 8;
 
-//////////////////
-// CLIENTS STEAM IDS
 constexpr int STEAM_ID_LEN = 32;
 
-///////////////////////////////////////////////////////////////////////
-// BOT CONSTANTS
-// (constants that bot structures may depend on below)
 
 constexpr float MAX_JUMP_HEIGHT = 45.0f;
 constexpr float BOT_STUCK_CLIMB_SPEED = 10.0f;
@@ -201,8 +176,6 @@ constexpr float BOT_DEF_MSECDELTIME = 0.5f;
 
 constexpr int BOT_MAX_PASSWORD_LEN = 16;
 
-// start messages
-// Science and Industry
 enum : std::uint8_t
 {
 	MSG_SI_IDLE = 1,
@@ -210,7 +183,6 @@ enum : std::uint8_t
 	MSG_SI_MODEL_SELECT = 3
 };
 
-// Science and Industry carry types
 enum SICarryType : std::uint8_t
 {
 	SI_CARRY_NONE = 0,
@@ -218,7 +190,6 @@ enum SICarryType : std::uint8_t
 	SI_CARRY_RSRC
 };
 
-// Science and Industry bot roles
 enum SIRole : std::uint8_t
 {
 	SI_ROLE_NONE = 0,
@@ -226,7 +197,6 @@ enum SIRole : std::uint8_t
 	SI_ROLE_ATTACK
 };
 
-// Science and Industry bot sub-roles
 enum SISubRole : std::uint8_t
 {
 	SI_ROLE_SUB_NONE = 0,
@@ -243,8 +213,6 @@ enum SISubRole : std::uint8_t
 	SI_ROLE_SUB_DEF_BREAK
 };
 
-////////////////////////////////
-// NATURAL SELECTION TEAMS
 enum : std::uint8_t
 {
 	TEAM_NONE = 0,
@@ -271,10 +239,7 @@ enum : std::uint8_t
 };
 
 #define BOT_USERS_FILE "bot_users.ini"
-//#define BOT_PASSWORD_KEY "rcbot_pass"
 
-// Bot Sounds
-// different sound types the bot might hear
 typedef enum : std::uint8_t
 {
 	SOUND_UNKNOWN = 0,
@@ -300,28 +265,19 @@ typedef enum : std::uint8_t
 	SOUND_TAKE_COVER,
 	SOUND_PLAYER_PAIN
 }eSoundType;
-// Bot Hear Prototypes
 
-///////////////////////////////////////////////////////////////////////
-// NATURAL SELECTION
-// (mod defined structures : Flayra@overmind.org)
 
 typedef enum : std::uint8_t
 {
-	// Special or misc. actions
 	MESSAGE_NULL = 0,
 
-	// Use an item or ability (these are currently forced to be less than 10 because it's
-	// used as an index into some weapons/equipment array <sigh>)
 	WEAPON_NEXT = 1,
 	WEAPON_RELOAD = 2,
 	WEAPON_DROP = 3,
 
-	// Admin commands
 	ADMIN_READYROOM = 5,
 	ADMIN_VOTEDOWNCOMMANDER = 6,
 
-	// Talk to your teammates
 	SAYING_1 = 7,
 	SAYING_2 = 8,
 	SAYING_3 = 9,
@@ -332,12 +288,10 @@ typedef enum : std::uint8_t
 	SAYING_8 = 14,
 	SAYING_9 = 15,
 
-	// Chat
 	COMM_CHAT_PUBLIC = 16,
 	COMM_CHAT_TEAM = 17,
 	COMM_CHAT_NEARBY = 18,
 
-	// Research
 	RESEARCH_ARMOR_ONE = 20,
 	RESEARCH_ARMOR_TWO = 21,
 	RESEARCH_ARMOR_THREE = 22,
@@ -349,7 +303,7 @@ typedef enum : std::uint8_t
 	RESEARCH_JETPACKS = 28,
 	RESEARCH_HEAVYARMOR = 29,
 	RESEARCH_DISTRESSBEACON = 30,
-	RESEARCH_RESUPPLY = 31, // NS Combat
+	RESEARCH_RESUPPLY = 31,
 	MESSAGE_CANCEL = 32,
 	RESEARCH_MOTIONTRACK = 33,
 	RESEARCH_PHASETECH = 34,
@@ -357,7 +311,6 @@ typedef enum : std::uint8_t
 	RESEARCH_ELECTRICAL = 36,
 	RESEARCH_GRENADES = 37,
 
-	// Buildings
 	BUILD_HEAVY = 38,
 	BUILD_JETPACK = 39,
 	BUILD_INFANTRYPORTAL = 40,
@@ -378,7 +331,6 @@ typedef enum : std::uint8_t
 	BUILD_SIEGE = 57,
 	BUILD_COMMANDSTATION = 58,
 
-	// Weapons and items
 	BUILD_HEALTH = 59,
 	BUILD_AMMO = 60,
 	BUILD_MINES = 61,
@@ -389,7 +341,6 @@ typedef enum : std::uint8_t
 	BUILD_GRENADE_GUN = 66,
 	BUILD_NUKE = 67,
 
-	// Misc
 	BUILD_RECYCLE = 69,
 
 	GROUP_CREATE_1 = 70,
@@ -404,11 +355,9 @@ typedef enum : std::uint8_t
 	GROUP_SELECT_4 = 78,
 	GROUP_SELECT_5 = 79,
 
-	// Orders
 	ORDER_REQUEST = 80,
 	ORDER_ACK = 81,
 
-	// Commander mode
 	COMMANDER_MOUSECOORD = 82,
 	COMMANDER_MOVETO = 83,
 	COMMANDER_SCROLL = 84,
@@ -416,14 +365,12 @@ typedef enum : std::uint8_t
 	COMMANDER_SELECTALL = 105,
 	COMMANDER_REMOVESELECTION = 96,
 
-	// Sub-menus
 	MENU_BUILD = 85,
 	MENU_BUILD_ADVANCED = 86,
 	MENU_ASSIST = 87,
 	MENU_EQUIP = 88,
 	MENU_SOLDIER_FACE = 89,
 
-	// These messages aren't sent as impulses, but are used internally in the shared code.  They can be removed if necessary with some work.
 	ALIEN_BUILD_RESOURCES = 90,
 	ALIEN_BUILD_OFFENSE_CHAMBER = 91,
 	ALIEN_BUILD_DEFENSE_CHAMBER = 92,
@@ -435,33 +382,29 @@ typedef enum : std::uint8_t
 	IMPULSE_SPRAYPAINT = 201,
 	IMPULSE_DEMORECORD = 204,
 
-	// Alien menu items (there are assumptions that these are contiguous)
-	ALIEN_EVOLUTION_ONE = 101,		// Carapace
-	ALIEN_EVOLUTION_TWO = 102,		// Regeneration
-	ALIEN_EVOLUTION_THREE = 103,	// Redemption
+	ALIEN_EVOLUTION_ONE = 101,
+	ALIEN_EVOLUTION_TWO = 102,
+	ALIEN_EVOLUTION_THREE = 103,
 
-	ALIEN_EVOLUTION_SEVEN = 107,	// Celerity
-	ALIEN_EVOLUTION_EIGHT = 108,	// Adrenaline
-	ALIEN_EVOLUTION_NINE = 109,		// Silence
-	ALIEN_EVOLUTION_TEN = 110,		// Cloaking
-	ALIEN_EVOLUTION_ELEVEN = 111,	// Pheromones
-	ALIEN_EVOLUTION_TWELVE = 112,	// Scent of fear
+	ALIEN_EVOLUTION_SEVEN = 107,
+	ALIEN_EVOLUTION_EIGHT = 108,
+	ALIEN_EVOLUTION_NINE = 109,
+	ALIEN_EVOLUTION_TEN = 110,
+	ALIEN_EVOLUTION_ELEVEN = 111,
+	ALIEN_EVOLUTION_TWELVE = 112,
 
-	// Alien lifeforms
 	ALIEN_LIFEFORM_ONE = 113,
 	ALIEN_LIFEFORM_TWO = 114,
 	ALIEN_LIFEFORM_THREE = 115,
 	ALIEN_LIFEFORM_FOUR = 116,
 	ALIEN_LIFEFORM_FIVE = 117,
 
-	// Unlock alien abilities in Combat mode
 	BUILD_RESUPPLY = 31,
 	ALIEN_HIVE_TWO_UNLOCK = 118,
 	ALIEN_HIVE_THREE_UNLOCK = 126,
 	COMBAT_TIER2_UNLOCK = 31,
 	COMBAT_TIER3_UNLOCK = 54,
 
-	// Alien abilities
 	ALIEN_ABILITY_LEAP = 119,
 	ALIEN_ABILITY_BLINK = 120,
 	ALIEN_ABILITY_CHARGE = 122,
@@ -472,63 +415,51 @@ typedef enum : std::uint8_t
 
 	MESSAGE_LAST = 127
 
-	// NOTE: If this gets larger then a byte, AvHTechNode will have to change it's networking, possibly other code too
-	// NOTE: When changing any of these values, make sure to update titles.txt, skill.cfg and dlls\game.cpp, and tech*s.spr
 } AvHMessageID;
 
-//-----------------------------------------------------------------------------
-// Possible Research Options - Science and Industry
-//-----------------------------------------------------------------------------
 enum ResearchGoal : std::uint8_t
 {
-	RESEARCH_NULL = 0,			// starting research option (sets up research), it's also the end-game research
-	RESEARCH_ARMOR_25,			// level one armor upgrade
-	RESEARCH_ARMOR_50,			// level two armor upgrade
-	RESEARCH_A_REGEN,			// player armor regeneration
-	RESEARCH_ARMOR_75,			// level three armor upgrade
-	RESEARCH_A_REGEN2,			// advanced player armor regeneration
-	RESEARCH_ARMOR_100,			// level four armor upgrade
-	RESEARCH_H_REGEN,			// player health regeneration
-	RESEARCH_H_REGEN2,			// advanced player health regeneration
-	RESEARCH_LEGS_1,			// faster player movement
-	RESEARCH_AMMO_REPLICATE,	// ammo replication
-	RESEARCH_STRENGTH,			// bionic strength
-	RESEARCH_SUPERJUMP,			// super jump module
-	RESEARCH_OPTICS,			// optical implants
-	RESEARCH_LEGS_2,			// long jump power
-	RESEARCH_AMMO_REPLICATE2,	// advanced ammo replication
-	RESEARCH_STRENGTH2,			// enhanced strength
-	RESEARCH_SHOTGUN,			// weapon_shotgun
-	RESEARCH_TOMMYGUN,			// weapon_tommygun
-	RESEARCH_SNUZI,				// weapon_snUZI
-	RESEARCH_GRENADE,			// weapon_grenade
-	RESEARCH_FEV,				// flesh eating virus
-	RESEARCH_CROSSBOW,			// weapon_crossbow
-	RESEARCH_GAUSS,				// weapon_gauss
-	RESEARCH_ROCKETPISTOL,		// weapon_rocketpistol
-	RESEARCH_BRIEFCASE,			// weapon_briefcase
-	RESEARCH_RADIO,				// weapon_transistor
-	RESEARCH_CLOAKING,			// cloaking device
-	RESEARCH_MINDRAY,			// weapon_mindray
-	RESEARCH_EMPCANNON,			// weapon_empcannon
-	RESEARCH_VOMIT,				// weapon_vomit
-	RESEARCH_SATCHEL,			// weapon_satchel
-	RESEARCH_TRIPMINE,			// weapon_tripmine
-	RESEARCH_COFFEE,			// quicker wake up for scientists and higher max eff.
-	RESEARCH_MANUFACTURING,		// cash reward, incentive for scis (cheaper and quicker replacemnts)
-	//RESEARCH_PRODUCTION,		// shortend weapon/ammo spawn times
-	RESEARCH_CLONING,			// cheaper/quicker player respawn
-	RESEARCH_COLT,				// weapon_colt
+	RESEARCH_NULL = 0,
+	RESEARCH_ARMOR_25,
+	RESEARCH_ARMOR_50,
+	RESEARCH_A_REGEN,
+	RESEARCH_ARMOR_75,
+	RESEARCH_A_REGEN2,
+	RESEARCH_ARMOR_100,
+	RESEARCH_H_REGEN,
+	RESEARCH_H_REGEN2,
+	RESEARCH_LEGS_1,
+	RESEARCH_AMMO_REPLICATE,
+	RESEARCH_STRENGTH,
+	RESEARCH_SUPERJUMP,
+	RESEARCH_OPTICS,
+	RESEARCH_LEGS_2,
+	RESEARCH_AMMO_REPLICATE2,
+	RESEARCH_STRENGTH2,
+	RESEARCH_SHOTGUN,
+	RESEARCH_TOMMYGUN,
+	RESEARCH_SNUZI,
+	RESEARCH_GRENADE,
+	RESEARCH_FEV,
+	RESEARCH_CROSSBOW,
+	RESEARCH_GAUSS,
+	RESEARCH_ROCKETPISTOL,
+	RESEARCH_BRIEFCASE,
+	RESEARCH_RADIO,
+	RESEARCH_CLOAKING,
+	RESEARCH_MINDRAY,
+	RESEARCH_EMPCANNON,
+	RESEARCH_VOMIT,
+	RESEARCH_SATCHEL,
+	RESEARCH_TRIPMINE,
+	RESEARCH_COFFEE,
+	RESEARCH_MANUFACTURING,
+	RESEARCH_CLONING,
+	RESEARCH_COLT,
 
-	NUM_RESEARCH_OPTIONS		// leave this as the last item in the list
+	NUM_RESEARCH_OPTIONS
 };
 
-// -----------------------------------------------------------------------------
-// notice_type
-//
-// Notice types are used with the "Notice" message. Send one of these types as a
-// BYTE to the player
-// -----------------------------------------------------------------------------
 enum notice_type : std::uint8_t
 {
 	Notice_None = 0,
@@ -576,7 +507,7 @@ enum notice_type : std::uint8_t
 	Notice_Research_End,
 	Notice_Startmatch,
 
-	NUM_NOTICETYPES		// leave this one last
+	NUM_NOTICETYPES
 };
 
 typedef struct
@@ -587,9 +518,6 @@ typedef struct
 	bool	disabled;
 } bot_research_t;
 
-////////////////
-// NS Stuff
-// 200 units away max from building (2d distance)
 constexpr int MAX_BUILD_RANGE = 800;
 
 constexpr int NS_HIVE_RESOURCES = 40;
@@ -625,7 +553,6 @@ typedef enum : std::uint8_t
 	PLAYERCLASS_REINFORCINGCOMPLETE
 } AvHPlayerClass;
 
-// Only one of these allowed per entity, stored in pev->iuser3.
 typedef enum : std::uint8_t
 {
 	AVH_USER3_NONE = 0,
@@ -639,11 +566,11 @@ typedef enum : std::uint8_t
 	AVH_USER3_ALIEN_EMBRYO,
 	AVH_USER3_SPAWN_TEAMA,
 	AVH_USER3_SPAWN_TEAMB,
-	AVH_USER3_PARTICLE_ON,				// only valid for AvHParticleEntity: entindex as int in fuser1, template index stored in fuser2
-	AVH_USER3_PARTICLE_OFF,				// only valid for AvHParticleEntity: particle system handle in fuser1
-	AVH_USER3_WELD,						// float progress (0 - 100) stored in fuser1
-	AVH_USER3_ALPHA,					// fuser1 indicates how much alpha this entity toggles to in commander mode, fuser2 for players
-	AVH_USER3_MARINEITEM,				// Something a friendly marine can pick up
+	AVH_USER3_PARTICLE_ON,
+	AVH_USER3_PARTICLE_OFF,
+	AVH_USER3_WELD,
+	AVH_USER3_ALPHA,
+	AVH_USER3_MARINEITEM,
 	AVH_USER3_WAYPOINT,
 	AVH_USER3_HIVE,
 	AVH_USER3_NOBUILD,
@@ -708,39 +635,35 @@ typedef enum : std::uint8_t
 	BALANCE_ACTION_NOTIFY_FINISHED = 6
 } BalanceMessageAction;
 
-// AvHSpecials, only one per entity, stored in pev->iuser4.
-// Stored in iuser4.  Some entities don't use these values, but most do.  The ones that don't include:
-// AVH_USER3_AUDIO_OFF
-// AVH_USER3_AUDIO_ON
 typedef enum
 {
 	MASK_NONE = 0x00000000,
-	MASK_VIS_SIGHTED = 0x00000001,	// This means this is an entity that can be seen by at least one member of the opposing team.  Assumes commanders can never be seen.
-	MASK_VIS_DETECTED = 0x00000002,	// This entity has been detected by the other team but isn't currently seen
-	MASK_BUILDABLE = 0x00000004,	// This entity is buildable
-	MASK_UPGRADE_1 = 0x00000008,	// Marine weapons 1, armor, marine basebuildable slot #0
-	MASK_UPGRADE_2 = 0x00000010,	// Marine weapons 2, regen, marine basebuildable slot #1
-	MASK_UPGRADE_3 = 0x00000020,	// Marine weapons 3, redemption, marine basebuildable slot #2
-	MASK_UPGRADE_4 = 0x00000040,	// Marine armor 1, speed, marine basebuildable slot #3
-	MASK_UPGRADE_5 = 0x00000080,	// Marine armor 2, adrenaline, marine basebuildable slot #4
-	MASK_UPGRADE_6 = 0x00000100,	// Marine armor 3, silence, marine basebuildable slot #5
-	MASK_UPGRADE_7 = 0x00000200,	// Marine jetpacks, Cloaking, marine basebuildable slot #6
-	MASK_UPGRADE_8 = 0x00000400,	// Pheromone, motion-tracking, marine basebuildable slot #7
-	MASK_UPGRADE_9 = 0x00000800,	// Scent of fear, exoskeleton
-	MASK_UPGRADE_10 = 0x00001000,	// Defensive level 2, power armor
-	MASK_UPGRADE_11 = 0x00002000,	// Defensive level 3, electrical defense
-	MASK_UPGRADE_12 = 0x00004000,	// Movement level 2,
-	MASK_UPGRADE_13 = 0x00008000,	// Movement level 3, marine heavy armor
-	MASK_UPGRADE_14 = 0x00010000,	// Sensory level 2
-	MASK_UPGRADE_15 = 0x00020000,	// Sensory level 3
-	MASK_ALIEN_MOVEMENT = 0x00040000,	// Onos is charging
-	MASK_WALLSTICKING = 0x00080000,	// Flag for wall-sticking
-	MASK_BUFFED = 0x00100000,	// Alien is in range of active primal scream, or marine is under effects of catalyst
+	MASK_VIS_SIGHTED = 0x00000001,
+	MASK_VIS_DETECTED = 0x00000002,
+	MASK_BUILDABLE = 0x00000004,
+	MASK_UPGRADE_1 = 0x00000008,
+	MASK_UPGRADE_2 = 0x00000010,
+	MASK_UPGRADE_3 = 0x00000020,
+	MASK_UPGRADE_4 = 0x00000040,
+	MASK_UPGRADE_5 = 0x00000080,
+	MASK_UPGRADE_6 = 0x00000100,
+	MASK_UPGRADE_7 = 0x00000200,
+	MASK_UPGRADE_8 = 0x00000400,
+	MASK_UPGRADE_9 = 0x00000800,
+	MASK_UPGRADE_10 = 0x00001000,
+	MASK_UPGRADE_11 = 0x00002000,
+	MASK_UPGRADE_12 = 0x00004000,
+	MASK_UPGRADE_13 = 0x00008000,
+	MASK_UPGRADE_14 = 0x00010000,
+	MASK_UPGRADE_15 = 0x00020000,
+	MASK_ALIEN_MOVEMENT = 0x00040000,
+	MASK_WALLSTICKING = 0x00080000,
+	MASK_BUFFED = 0x00100000,
 	MASK_UMBRA = 0x00200000,
-	MASK_DIGESTING = 0x00400000,	// When set on a visible player, player is digesting.  When set on invisible player, player is being digested
+	MASK_DIGESTING = 0x00400000,
 	MASK_RECYCLING = 0x00800000,
 	MASK_TOPDOWN = 0x01000000,
-	MASK_PLAYER_STUNNED = 0x02000000,	// Player has been stunned by stomp
+	MASK_PLAYER_STUNNED = 0x02000000,
 	MASK_ENSNARED = 0x04000000,
 	MASK_ALIEN_EMBRYO = 0x08000000,
 	MASK_SELECTABLE = 0x10000000,
@@ -803,43 +726,34 @@ typedef enum : std::uint8_t
 	TEAMMATE_ALIEN_ORDER_UNKNOWN = 20
 } TeammateOrderEnum;
 
-////////////////////////////////////////////////////////////////
-// BOT AI COMPONENTS
-// Ideas: [Lars Liden] : Valve
 
-///////////////////
-// DEFINITIONS
 
-// Bot Conditions
-// --------------
-// All conditions here specify the index in an array
-// Use bit mask, much quicker at adding/removing and checking. limited to 32 conditions.
 
 enum
 {
-	BOT_CONDITION_SEE_ENEMY = 1 << 0,	// See an enemy
-	BOT_CONDITION_HEAR_DANGER = 1 << 1,	// Hear danger
-	BOT_CONDITION_SEE_NEXT_WAYPOINT = 1 << 2,	// bot see's it's waypoint, useful for checking when stuck
-	BOT_CONDITION_TASK_EDICT_NA = 1 << 3,	// Task edict not avaialable anymore.
-	BOT_CONDITION_ENEMY_OCCLUDED = 1 << 4,	// Enemy blocked by something??
-	BOT_CONDITION_ENEMY_DEAD = 1 << 5,	// Enemy killed
-	BOT_CONDITION_HAS_WEAPON = 1 << 6,	// Has weapons
-	BOT_CONDITION_OUT_OF_AMMO = 1 << 7,	// Out of ammo on current weapon
-	BOT_CONDITION_SQUAD_LEADER_DEAD = 1 << 8,	// Bots leader died
-	BOT_CONDITION_SEE_SQUAD_LEADER = 1 << 9,	// See's squad leader
-	BOT_CONDITION_SEE_TASK_EDICT = 1 << 10,	// see the current edict for current task
-	BOT_CONDITION_SEE_GOAL_EDICT = 1 << 11,	// see's the entity at bots objective
-	BOT_CONDITION_CANT_SHOOT = 1 << 12,	// can't shoot
+	BOT_CONDITION_SEE_ENEMY = 1 << 0,
+	BOT_CONDITION_HEAR_DANGER = 1 << 1,
+	BOT_CONDITION_SEE_NEXT_WAYPOINT = 1 << 2,
+	BOT_CONDITION_TASK_EDICT_NA = 1 << 3,
+	BOT_CONDITION_ENEMY_OCCLUDED = 1 << 4,
+	BOT_CONDITION_ENEMY_DEAD = 1 << 5,
+	BOT_CONDITION_HAS_WEAPON = 1 << 6,
+	BOT_CONDITION_OUT_OF_AMMO = 1 << 7,
+	BOT_CONDITION_SQUAD_LEADER_DEAD = 1 << 8,
+	BOT_CONDITION_SEE_SQUAD_LEADER = 1 << 9,
+	BOT_CONDITION_SEE_TASK_EDICT = 1 << 10,
+	BOT_CONDITION_SEE_GOAL_EDICT = 1 << 11,
+	BOT_CONDITION_CANT_SHOOT = 1 << 12,
 	BOT_CONDITION_SEE_BUILDABLE = 1 << 13,
 	BOT_CONDITION_SEE_ENEMY_HEAD = 1 << 14,
 	BOT_CONDITION_SEE_ENEMY_BODY = 1 << 15,
 	BOT_CONDITION_NEED_WEAPONS = 1 << 16,
 	BOT_CONDITION_ENEMY_IS_OSPREY = 1 << 17,
 	BOT_CONDITION_STOPPED_BUILDING = 1 << 18,
-	BOT_CONDITION_TASKS_CORRUPTED = 1 << 19,	// bot tasks can change while in task code causing problems
-	BOT_CONDITION_TASK_EDICT_PAIN = 1 << 20,	// bot heardtask edict
-	BOT_CONDITION_WANT_TO_LEAVE_GAME = 1 << 21,	// will be set if the bot wants to leave the game
-	BOT_CONDITION_SELECTED_GUN = 1 << 22,	// TS: make a gun to use
+	BOT_CONDITION_TASKS_CORRUPTED = 1 << 19,
+	BOT_CONDITION_TASK_EDICT_PAIN = 1 << 20,
+	BOT_CONDITION_WANT_TO_LEAVE_GAME = 1 << 21,
+	BOT_CONDITION_SELECTED_GUN = 1 << 22,
 	BOT_CONDITION_DONT_CLEAR_OBJECTIVES = 1 << 23
 };
 
@@ -857,19 +771,13 @@ constexpr int BOT_TASKSTATUS_RANDOM_WAYPOINT = -1;
 constexpr int BOT_TASKSTATUS_JUMP_OUT = -2;
 constexpr int BOT_TASKSTATUS_STILL_PENDING = -3;
 
-//////////////////////
-// ENUMERTOR TYPES
 
-/*
 
-  Tasks & Schedules
 
-*/
+
+
 
 typedef enum : std::uint8_t
-// collection of tasks
-// (Not really.. just told to be so when you make the tasks)
-// see bot_navigate lift tasks.
 {
 	BOT_SCHED_NONE = 0,
 	BOT_SCHED_USE_LIFT,
@@ -886,16 +794,14 @@ typedef enum : std::uint8_t
 	BOT_SCHED_PICKUP_FLAG,
 	BOT_SCHED_USE_TELEPORTER,
 	BOT_SCHED_MAKE_NEW_TELE_EXIT
-	// etc
 }eScheduleDesc;
 
 typedef enum : std::uint8_t
 {
-	/*								*
-	 *  General + NS bot tasks		*
-	 */
+
+
 	BOT_TASK_NONE,
-	BOT_TASK_USE_TANK,				// currently using a turret
+	BOT_TASK_USE_TANK,
 	BOT_TASK_WAIT_FOR_LIFT,
 	BOT_TASK_RELOAD,
 	BOT_TASK_LISTEN_TO_SOUND,
@@ -926,10 +832,10 @@ typedef enum : std::uint8_t
 	BOT_TASK_FACE_EDICT,
 	BOT_TASK_WAIT_AND_FACE_VECTOR,
 	BOT_TASK_AVOID_OBJECT,
-	BOT_TASK_BUILD,				// Might be same as USE, but requires the bot to wait until it is built.
-	BOT_TASK_USE,				// USE object
-	BOT_TASK_DEFEND,			// DEFEND object
-	BOT_TASK_WAIT,				// WAIT at object (for team mates for example)
+	BOT_TASK_BUILD,
+	BOT_TASK_USE,
+	BOT_TASK_DEFEND,
+	BOT_TASK_WAIT,
 	BOT_TASK_DEPLOY_MINES,
 	BOT_TASK_USE_AMMO_DISP,
 	BOT_TASK_WALK_PATH,
@@ -945,12 +851,11 @@ typedef enum : std::uint8_t
 	BOT_TASK_PUSH_PUSHABLE,
 	BOT_TASK_SECONDARY_ATTACK,
 	BOT_TASK_WAIT_FOR_FLAG,
-	/*								*
-	 *  NS Command tasks to be used	*
-	 *  in comm chair				*
-	 *								*
-	 *  not used!					*
-	 */
+
+
+
+
+
 	BOT_COMMAND_TASK_MOVE_TO_VECTOR,
 	BOT_COMMAND_TASK_SELECT_PLAYERS,
 	BOT_COMMAND_TASK_BUILD_OBJECT,
@@ -958,38 +863,31 @@ typedef enum : std::uint8_t
 	BOT_COMMAND_TASK_SELECT_POINT,
 	BOT_COMMAND_TASK_SELECT_AREA,
 	BOT_COMMAND_TASK_ISSUE_COMMAND,
-	/*								*
-	 *  example TFC tasks			*
-	 */
-	 // engineer build tasks
-	 // take integer
-	 // 1 to build, 0 to destroy
-	 /*BOT_TASK_TFC_BUILD_SENTRY,
-	 // take edict of sentry
-	 BOT_TASK_TFC_REPAIR_BUILDABLE,
-	 BOT_TASK_TFC_BUILD_TELEPORT_ENTRANCE,
-	 BOT_TASK_TFC_BUILD_TELEPORT_EXIT,
-	 BOT_TASK_TFC_BUILD_DISPENSER,
-	 BOT_TASK_TFC_DETONATE_DISPENSER,
-	 // Feign, taskint = 0 for silent feign,
-	 // 1 for non silent feign
-	 BOT_TASK_TFC_FEIGN_DEATH,
-	 BOT_TASK_TFC_SNIPE,
-	 BOT_TASK_TFC_PLACE_DETPACK,
-	 BOT_TASK_TFC_CONC_JUMP,
-	 BOT_TASK_TFC_ROCKET_JUMP,
-	 BOT_TASK_TFC_PLACE_PIPES,
-	 BOT_TASK_TFC_DETONATE_PIPES,
-	 BOT_TASK_TFC_DISGUISE,
-	 BOT_TASK_TFC_DETONATE_ENTRY_TELEPORT,
-	 BOT_TASK_TFC_DETONATE_EXIT_TELEPORT,
-	 BOT_TASK_TFC_ROTATE_SENTRY,
-	 BOT_TASK_TFC_DISCARD,*/
-	 ///////////////////////////////////////
-	 /* find cover pos, Take an integer which
-	  * will represent memory position of
-	  * vector to alter
-	  */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	BOT_TASK_FIND_COVER_POS,
 	BOT_TASK_USE_TELEPORT,
 	BOT_TASK_COMBAT_UPGRADE,
@@ -1005,8 +903,6 @@ typedef enum : std::uint8_t
 	BOT_TASK_SENSE_ENEMY
 }eBotTask;
 
-// A Task the bot should only change its view angles for
-// i.e. turning
 typedef enum : std::uint8_t
 {
 	BOT_LOOK_TASK_NONE,
@@ -1025,8 +921,6 @@ typedef enum : std::uint8_t
 	BOT_LOOK_TASK_FACE_HURT_ORIGIN
 }eBotLookTask;
 
-// bot events.
-// can be handled inside bot code whilst being called from outside the bot
 typedef enum : std::uint8_t
 {
 	BOT_EVENT_DIED,
@@ -1053,8 +947,6 @@ enum eBotCvarState : std::uint8_t
 	BOT_CVAR_CONTINUE
 };
 
-///////////////////////////////////////////
-// MESSAGES
 
 typedef enum : std::uint8_t
 {
@@ -1062,7 +954,6 @@ typedef enum : std::uint8_t
 	BOT_LANG_MAX
 }eLanguage;
 
-// NO MORE THAN 31 !!!
 typedef enum : std::uint8_t
 {
 	BOT_TOOL_TIP_SERVER_WELCOME = 0,
@@ -1082,8 +973,6 @@ typedef enum : std::uint8_t
 	BOT_TOOL_TIP_MAX
 }eToolTip;
 
-///////////////////////////////////////////////////////////////////////////////////
-// BOT DEFINITIONS
 constexpr int LADDER_UP = 1;
 constexpr int LADDER_UNKNOWN = 0;
 constexpr int LADDER_DOWN = 2;
@@ -1104,34 +993,29 @@ enum : std::uint8_t
 constexpr float BOT_DEFAULT_REACTION_TIME = 0.3f;
 constexpr float BOT_DEFAULT_THINK_TIME = 0.04f;
 
-//#define BOT_WAYPOINT_TOUCH_DIST(pev) max36.0pev->absmin.z
 constexpr float BOT_WAYPOINT_TOUCH_DIST = 32.0f;
 
 #define BOT_DEFAULT_NAME "RCBot"
-///////////////////////////////////////////////////////////////////////////////////
-// MOD ID's
-// add new mod Id's to the end!!!
-// notice some aren't used
 enum : std::uint8_t
 {
 	MOD_NOT_SUPPORTED = 0,
 	MOD_ANY = 1,
-	MOD_NS = 2,			// natural selection
+	MOD_NS = 2,
 	MOD_BUMPERCARS = 3,
-	MOD_RC = 4,			// rocket crowbar
-	MOD_RC2 = 5,		// rocket crowbar 2
-	MOD_SI = 6,			// Science and Industry
-	MOD_DMC = 7,		// deathmatch classic
-	MOD_TS = 8,			// the specialists
-	MOD_GEARBOX = 9,	// Opposing Force
-	MOD_IOS = 10,		// international online soccer (gave up :p)
-	MOD_BG = 11,		// battlegrounds
-	MOD_HL_RALLY = 12,  // half-life rally (game crashes when adding a bot!!)
-	MOD_HL_DM = 13,		// half-life deathmatch
-	MOD_RS = 14,		// rival species meh...
-	MOD_WW = 15,		// Wizard Wars
-	MOD_FLF = 16,		// TODO: Front Line Force
-	MOD_AHL = 17,		// Action Half-Life
+	MOD_RC = 4,
+	MOD_RC2 = 5,
+	MOD_SI = 6,
+	MOD_DMC = 7,
+	MOD_TS = 8,
+	MOD_GEARBOX = 9,
+	MOD_IOS = 10,
+	MOD_BG = 11,
+	MOD_HL_RALLY = 12,
+	MOD_HL_DM = 13,
+	MOD_RS = 14,
+	MOD_WW = 15,
+	MOD_FLF = 16,
+	MOD_AHL = 17,
 };
 
 enum : std::uint8_t
@@ -1150,7 +1034,6 @@ constexpr bool TEAM_OPPOSING_FORCE = true;
 constexpr int VGUI_MENU_WW_TEAM_SELECT = 2;
 constexpr int VGUI_MENU_WW_CLASS_SELECT = 3;
 
-// Wizard Wars class IDs
 enum : std::uint8_t
 {
 	WWCLASS_NONE = 0,
@@ -1167,61 +1050,53 @@ enum : std::uint8_t
 	WWCLASS_MAX
 };
 
-//#define VGUI_MENU_TFC_TEAM_SELECT 2
-//#define VGUI_MENU_TFC_CLASS_SELECT 3
 
-////////////////////////////
-/*#define TFC_MAX_CLASSES 10
 
-#define TFC_CLASS_CIVILIAN  0
-#define TFC_CLASS_SCOUT		1
-#define TFC_CLASS_SNIPER	2
-#define TFC_CLASS_SOLDIER	3
-#define TFC_CLASS_DEMOMAN	4
-#define TFC_CLASS_MEDIC		5
-#define TFC_CLASS_HWGUY		6
-#define TFC_CLASS_PYRO		7
-#define TFC_CLASS_SPY		8
-#define TFC_CLASS_ENGINEER	9
 
-/////////// macros
-#define TFC_CLASS_CIVILIAN_LIMIT    (int)CVAR_GET_FLOAT("cr_civilian")
-#define TFC_CLASS_SCOUT_LIMIT		(int)CVAR_GET_FLOAT("cr_scout")
-#define TFC_CLASS_SNIPER_LIMIT		(int)CVAR_GET_FLOAT("cr_sniper")
-#define TFC_CLASS_SOLDIER_LIMIT		(int)CVAR_GET_FLOAT("cr_soldier")
-#define TFC_CLASS_DEMOMAN_LIMIT		(int)CVAR_GET_FLOAT("cr_demoman")
-#define TFC_CLASS_MEDIC_LIMIT		(int)CVAR_GET_FLOAT("cr_medic")
-#define TFC_CLASS_HWGUY_LIMIT		(int)CVAR_GET_FLOAT("cr_hwguy")
-#define TFC_CLASS_PYRO_LIMIT		(int)CVAR_GET_FLOAT("cr_pyro")
-#define TFC_CLASS_SPY_LIMIT			(int)CVAR_GET_FLOAT("cr_spy")
-#define TFC_CLASS_ENGINEER_LIMIT	(int)CVAR_GET_FLOAT("cr_engineer")
 
-#define TFC_TELEPORTER_ENTRANCE 1
-#define TFC_TELEPORTER_EXIT		2
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 typedef enum : std::uint8_t
 {
-	MAP_UNKNOWN = 0,		// unknown map type
-	MAP_CTF = 1,			// normal capture the flag (flag in enemy base) e.g. 2fort
-	MAP_CAPTURE = 2,		// capture without flag e.g. warpath
-	MAP_ATTACK_DEFEND = 3,  // team attacks other defends e.g. dustbowl/avanti
-	MAP_CTF_BASE = 4,		// capture the flag (flag in your base) e.g. epicenter
-	MAP_FLAG_MULTIPLE = 5,  // take many flags capture all of them, e.g. flagrun
-	MAP_CAPTURE_FLAG_MULTIPLE = 6,  // capture many points e.g. cz2
-	MAP_VIP = 7, // hunted type map*
+	MAP_UNKNOWN = 0,
+	MAP_CTF = 1,
+	MAP_CAPTURE = 2,
+	MAP_ATTACK_DEFEND = 3,
+	MAP_CTF_BASE = 4,
+	MAP_FLAG_MULTIPLE = 5,
+	MAP_CAPTURE_FLAG_MULTIPLE = 6,
+	MAP_VIP = 7,
 	NON_TS_TEAMPLAY = 12
 }eMapType;
 
-////////////////////////////////
-// AUTHOR SHIP & PLUGIN INFO
 
 constexpr const char* BOT_NAME = "RCBot";
 constexpr const char* BOT_WEBSITE = "http://rcbot.bots-united.com";
 constexpr const char* BOT_DBG_MSG_TAG = "[RCBOT] ";
 constexpr const char* BOT_DEBUG_TAG = "[DEBUG]";
 
-///
-// combat stuff in NS, what bots want to get
 enum
 {
 	BOT_COMBAT_WANT_SHOTGUN = 1 << 0,
@@ -1248,9 +1123,6 @@ enum
 	BOT_COMBAT_WANT_SENUP3 = 1 << 21
 };
 
-//////////////////////////////////////////////
-// Bits in GA Individual for combat
-//////////////////////////////////////////////
 enum : std::uint8_t
 {
 	BOT_GA_COMBAT_WANT_SHOTGUN = 1,
@@ -1278,13 +1150,9 @@ enum : std::uint8_t
 	BOT_GA_COMBAT_WANT_SEN_UPGRADE3 = 21
 };
 
-//////////////////////////////////////////////
 
 #ifdef __linux__
 
-///////////////////////
-// linux names
-///////////////////////
 #ifdef RCBOT_META_BUILD
 
 #ifdef _DEBUG
@@ -1302,13 +1170,9 @@ constexpr const char* BOT_VER = "1.51b14";
 #endif
 
 #endif
-//////////////////////
 
 #else
 
-///////////////////////
-// windows names
-///////////////////////
 #ifdef RCBOT_META_BUILD
 
 #ifdef _DEBUG
@@ -1326,24 +1190,18 @@ constexpr const char* BOT_VER = "1.51b14";
 #endif
 
 #endif
-//////////////////////
 
 #endif
-				// bot version
-//#define BOT_DATE "10/03/2006"		// date of creation
-#define BOT_AUTHOR "Cheeseh (cheeseh@bots-united.com)" // bot author
+#define BOT_AUTHOR "Cheeseh (cheeseh@bots-united.com)"
 #define BOT_TAG "[RCBOT]"
 #define BOT_VER_CVAR "rcbot_ver"
 
-// Opposing Force: let bots switch the Desert Eagle laser sight on themselves
 #define BOT_EAGLE_LASER_CVAR "rcbot_eagle_laser"
 
-#define BOT_COMMAND_ACCESS "rcbot" // main bot command
+#define BOT_COMMAND_ACCESS "rcbot"
 
 constexpr int MAX_PLAYERS = 32;
 
-// How long a bot keeps turning towards the place a shot came from, once it has
-// been hit and has no enemy of its own to look at - [APG]RoboCop[CL]
 constexpr float BOT_FACE_HURT_TIME = 0.5f;
 constexpr int RCBOT_ACCESS_FORCE_GRIP = 9;
 
@@ -1354,8 +1212,6 @@ constexpr const char* BOT_PLAYER_ID_FILE = "bot_playerids.ini";
 
 constexpr const char* BOT_PLAYER_ID_FILE_HEADER = "# Automatically generated, do not edit.\n# however this file is safe to delete\n# but will be re-generated.\n";
 
-////////////////////////////////////////////
-// BOT CONFIGURATION
 
 constexpr int DEFAULT_BOT_CHAT_PERCENT = 15;
 constexpr int BOT_CHAT_MESSAGE_LENGTH = 128;
@@ -1383,7 +1239,6 @@ enum
 	BOT_CONFIG_NOT_NS3_FINAL = 1 << 17,
 	BOT_CONFIG_BLINKING = 1 << 18,
 	BOT_CONFIG_WAIT_AT_RESOURCES = 1 << 19,
-	// marine bots wait for commander to drop res tower
 	BOT_CONFIG_DISABLE_WEAPON_LEARN = 1 << 20,
 	BOT_CONFIG_TS_KUNGFU = 1 << 21,
 	BOT_CONFIG_DISABLE_BOT_SQUADS = 1 << 22,
@@ -1391,9 +1246,6 @@ enum
 	BOT_CONFIG_TS_DONT_PICKUP_WEAPONS = 1 << 24
 };
 
-////////////////////////////////////////////
-// BOT CHAT
-// TODO: those need to be declared for bot_chat.ini to work? [APG]RoboCop[CL]
 #define BOT_CHAT_FILE "bot_chat.ini"
 
 enum eBotChatType : std::int8_t
@@ -1439,32 +1291,27 @@ enum eBattleGroundsMessage : std::uint8_t
 	BOT_BG_MSG_CEASEFIRE
 };
 
-/*
-#define BOT_CHAT_LAUGH_TAG "laugh"
-#define BOT_CHAT_KILL_TAG "kills"
-#define BOT_CHAT_KILLED_TAG "killed"
-#define BOT_CHAT_THANKS_TAG "thanks"
-#define BOT_CHAT_GREETINGS_TAG "greetings"
-#define BOT_CHAT_IDLE_TAG "idle"
-#define BOT_CHAT_HELP_TAG "help"*/
 
-/////////////////////////
-// DEBUG LEVELS							Debug Messages Will Be Shown When :
+
+
+
+
+
+
+
 enum : std::uint16_t
 {
-	BOT_DEBUG_TOUCH_LEVEL = 1 << 0,	// Bot touched object
-	BOT_DEBUG_THINK_LEVEL = 1 << 1,	// Bot thinks
-	BOT_DEBUG_HEAR_LEVEL = 1 << 2,	// Bot hears a sound
-	BOT_DEBUG_MESSAGE_LEVEL = 1 << 3,	// Bot recieves net message
-	BOT_DEBUG_BLOCK_LEVEL = 1 << 4,	// Bot blocks object
-	BOT_DEBUG_MOVE_LEVEL = 1 << 5,	// Bot moves somewhere
-	BOT_DEBUG_AIM_LEVEL = 1 << 6,	// Bot aims at something
-	BOT_DEBUG_NAV_LEVEL = 1 << 7,	// Bot touches/finds waypoints
-	BOT_DEBUG_SEE_LEVEL = 1 << 8	// Bot sees something
+	BOT_DEBUG_TOUCH_LEVEL = 1 << 0,
+	BOT_DEBUG_THINK_LEVEL = 1 << 1,
+	BOT_DEBUG_HEAR_LEVEL = 1 << 2,
+	BOT_DEBUG_MESSAGE_LEVEL = 1 << 3,
+	BOT_DEBUG_BLOCK_LEVEL = 1 << 4,
+	BOT_DEBUG_MOVE_LEVEL = 1 << 5,
+	BOT_DEBUG_AIM_LEVEL = 1 << 6,
+	BOT_DEBUG_NAV_LEVEL = 1 << 7,
+	BOT_DEBUG_SEE_LEVEL = 1 << 8
 };
 
-/////////////////////////////////
-// PROFILE
 
 constexpr int BOT_PROFILE_READ_ERROR = 0;
 constexpr int BOT_PROFILE_READ_BOT_INFO = 1;
@@ -1488,8 +1335,6 @@ constexpr int BOT_PROFILE_READ_REP_INFO = 2;
 
 #define POINTER_INCREMENT_VALUE(x) (*(x) = *(x) + 1)
 #define POINTER_VALUE(x) (*(x))
-//////////////////////////////
-// PATH INDEXES FOR A WAYPOINT
 constexpr int MAX_PATH_INDEX = 4;
 
 #define BEGIN_SEARCH_THROUGH_PLAYERS(Variable) \
@@ -1504,18 +1349,13 @@ constexpr int MAX_PATH_INDEX = 4;
 
 #define END_SEARCH_THROUGH_PLAYERS }
 
-/////////////////////
 constexpr int MAX_BOT_ID = 1000;
 
-//////////////////////////////////////////////////////////
-// SKILLS
 
 constexpr int MAX_BOT_SKILL = 100;
 constexpr int MIN_BOT_SKILL = 1;
 constexpr int DEF_BOT_SKILL = (MAX_BOT_SKILL + MIN_BOT_SKILL) / 2;
 
-//////////////////////////////////////////////////////////
-// REPUTATION DEFINITIONS
 
 constexpr int BOT_MAX_REP = 10;
 constexpr int BOT_MIN_REP = 0;
@@ -1524,15 +1364,12 @@ constexpr int BOT_LOW_REP = 3;
 constexpr int BOT_HIGH_REP = 6;
 
 constexpr int BOT_VIEW_DISTANCE = 2048;
-//#define BOT_DEFAULT_TURN_SPEED 10
 
 #define BOT_PROFILES_FOLDER "botprofiles"
 
-// sven co-op entity flags - w00tguy
-/*#define SF_BREAK_INSTANT                256// instant break if hit with crowbar/electric crowbar/wrench (depends on weapon key)
-#define SF_BREAK_EXPLOSIVES             512 // takes damage from explosives only
-#define SF_BREAK_IMMUNE_TO_CLIENTS      64 // can't be damaged by players
-#define SF_BREAK_REPAIRABLE             8 // can be repaired with the wrench
-*/
+
+
+
+
 
 #endif

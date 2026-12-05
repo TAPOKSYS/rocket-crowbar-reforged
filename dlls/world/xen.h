@@ -66,7 +66,6 @@ class CXenHair : public CActAnimating
 	void Think( void );
 };
 
-// Fake collision box for big spores
 class CXenHull : public CPointEntity
 {
   public:
@@ -142,4 +141,4 @@ class CXenSporeLarge : public CXenSpore
 	static const Vector m_hullSizes[];
 };
 
-#endif // XEN_H
+#endif

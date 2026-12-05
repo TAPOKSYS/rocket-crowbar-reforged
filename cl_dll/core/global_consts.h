@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 #ifndef GLOBALCONSTS_H
 #define GLOBALCONSTS_H
 #ifdef _WIN32
@@ -25,4 +20,4 @@ enum
 #define MAX_SERVERNAME_LENGTH 64
 #define MAX_TEAMNAME_SIZE 32
 
-#endif // GLOBALCONSTS_H
+#endif

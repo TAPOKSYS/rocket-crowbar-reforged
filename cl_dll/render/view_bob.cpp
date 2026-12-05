@@ -1,6 +1,5 @@
 #include "view_local.h"
 
-// Quakeworld bob code, this fixes jitters in the mutliplayer since the clock (pparams->time) isn't quite linear
 float V_CalcBob( struct ref_params_s *pparams )
 {
 	static double bobtime;
@@ -12,7 +11,6 @@ float V_CalcBob( struct ref_params_s *pparams )
 	if ( pparams->onground == -1 ||
 	     pparams->time == lasttime )
 	{
-		// just use old value
 		return bob;
 	}
 
@@ -31,8 +29,6 @@ float V_CalcBob( struct ref_params_s *pparams )
 		cycle = M_PI + M_PI * ( cycle - cl_bobup->value ) / ( 1.0 - cl_bobup->value );
 	}
 
-	// bob is proportional to simulated velocity in the xy plane
-	// (don't count Z, or jumping messes it up)
 	VectorCopy( pparams->simvel, vel );
 	vel[2] = 0;
 
@@ -43,12 +39,11 @@ float V_CalcBob( struct ref_params_s *pparams )
 	return bob;
 }
 
-/*
-===============
-V_CalcRoll
-Used by view and sv_user
-===============
-*/
+
+
+
+
+
 float V_CalcRoll( vec3_t angles, vec3_t velocity, float rollangle, float rollspeed )
 {
 	float sign;
@@ -88,7 +83,7 @@ void V_StartPitchDrift( void )
 {
 	if ( pd.laststop == gEngfuncs.GetClientTime() )
 	{
-		return; // something else is keeping it from drifting
+		return;
 	}
 
 	if ( pd.nodrift || !pd.pitchvel )
@@ -106,16 +101,15 @@ void V_StopPitchDrift( void )
 	pd.pitchvel = 0;
 }
 
-/*
-===============
-V_DriftPitch
 
-Moves the client pitch angle towards idealpitch sent by the server.
 
-If the user is adjusting pitch manually, either with lookup/lookdown,
-mlook and mouse, or klook and keyboard, pitch drifting is constantly stopped.
-===============
-*/
+
+
+
+
+
+
+
 void V_DriftPitch( struct ref_params_s *pparams )
 {
 	float delta, move;
@@ -127,14 +121,10 @@ void V_DriftPitch( struct ref_params_s *pparams )
 		return;
 	}
 
-	// don't count small mouse motion
 	if ( pd.nodrift )
 	{
 		if ( v_centermove->value > 0 && !( in_mlook.state & 1 ) )
 		{
-			// this is for lazy players. if they stopped, looked around and then continued
-			// to move the view will be centered automatically if they move more than
-			// v_centermove units.
 
 			if ( fabs( pparams->cmd->forwardmove ) < cl_forwardspeed->value )
 				pd.driftmove = 0;
@@ -147,11 +137,11 @@ void V_DriftPitch( struct ref_params_s *pparams )
 			}
 			else
 			{
-				return; // player didn't move enough
+				return;
 			}
 		}
 
-		return; // don't drift view
+		return;
 	}
 
 	delta = pparams->idealpitch - pparams->cl_viewangles[PITCH];
@@ -164,7 +154,7 @@ void V_DriftPitch( struct ref_params_s *pparams )
 
 	move = pparams->frametime * pd.pitchvel;
 
-	pd.pitchvel *= ( 1.0f + ( pparams->frametime * 0.25f ) ); // get faster by time
+	pd.pitchvel *= ( 1.0f + ( pparams->frametime * 0.25f ) );
 
 	if ( delta > 0 )
 	{
@@ -186,17 +176,15 @@ void V_DriftPitch( struct ref_params_s *pparams )
 	}
 }
 
-/*
-==============================================================================
-VIEW RENDERING
-==============================================================================
-*/
 
-/*
-==================
-V_CalcGunAngle
-==================
-*/
+
+
+
+
+
+
+
+
 void V_CalcGunAngle( struct ref_params_s *pparams )
 {
 	cl_entity_t *viewent;
@@ -209,18 +197,16 @@ void V_CalcGunAngle( struct ref_params_s *pparams )
 	viewent->angles[PITCH] = -pparams->viewangles[PITCH] + pparams->crosshairangle[PITCH] * 0.25;
 	viewent->angles[ROLL] -= v_idlescale * sin( pparams->time * v_iroll_cycle.value ) * v_iroll_level.value;
 
-	// don't apply all of the v_ipitch to prevent normally unseen parts of viewmodel from coming into view.
 	viewent->angles[PITCH] -= v_idlescale * sin( pparams->time * v_ipitch_cycle.value ) * ( v_ipitch_level.value * 0.5 );
 	viewent->angles[YAW] -= v_idlescale * sin( pparams->time * v_iyaw_cycle.value ) * v_iyaw_level.value;
 }
 
-/*
-==============
-V_AddIdle
 
-Idle swaying
-==============
-*/
+
+
+
+
+
 void V_AddIdle( struct ref_params_s *pparams )
 {
 	pparams->viewangles[ROLL] += v_idlescale * sin( pparams->time * v_iroll_cycle.value ) * v_iroll_level.value;
@@ -228,13 +214,12 @@ void V_AddIdle( struct ref_params_s *pparams )
 	pparams->viewangles[YAW] += v_idlescale * sin( pparams->time * v_iyaw_cycle.value ) * v_iyaw_level.value;
 }
 
-/*
-==============
-V_CalcViewRoll
 
-Roll is induced by movement and damage
-==============
-*/
+
+
+
+
+
 void V_CalcViewRoll( struct ref_params_s *pparams )
 {
 	float side;
@@ -250,19 +235,16 @@ void V_CalcViewRoll( struct ref_params_s *pparams )
 
 	if ( pparams->health <= 0 && ( pparams->viewheight[2] != 0 ) )
 	{
-		// only roll the view if the player is dead and the viewheight[2] is nonzero
-		// this is so deadcam in multiplayer will work.
-		pparams->viewangles[ROLL] = 80; // dead view angle
+		pparams->viewangles[ROLL] = 80;
 		return;
 	}
 }
 
-/*
-=============
-V_DropPunchAngle
 
-=============
-*/
+
+
+
+
 void V_DropPunchAngle( float frametime, float *ev_punchangle )
 {
 	float len;
@@ -273,13 +255,12 @@ void V_DropPunchAngle( float frametime, float *ev_punchangle )
 	VectorScale( ev_punchangle, len, ev_punchangle );
 }
 
-/*
-=============
-V_PunchAxis
 
-Client side punch effect
-=============
-*/
+
+
+
+
+
 void V_PunchAxis( int axis, float punch )
 {
 	ev_punchangle[axis] = punch;

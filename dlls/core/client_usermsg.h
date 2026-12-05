@@ -6,4 +6,4 @@
 #include "core/user_message_registry.h"
 #include "core/player_network.h"
 
-#endif // CLIENT_USERMSG_H
+#endif

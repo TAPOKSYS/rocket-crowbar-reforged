@@ -51,9 +51,6 @@ TYPEDESCRIPTION COsprey::m_SaveData[] =
         DEFINE_ARRAY( COsprey, m_vecOrigin, FIELD_POSITION_VECTOR, MAX_CARRY ),
         DEFINE_ARRAY( COsprey, m_hRepel, FIELD_EHANDLE, 4 ),
 
-        // DEFINE_FIELD( COsprey, m_iSoundState, FIELD_INTEGER ),
-        // DEFINE_FIELD( COsprey, m_iSpriteTexture, FIELD_INTEGER ),
-        // DEFINE_FIELD( COsprey, m_iPitch, FIELD_INTEGER ),
 
         DEFINE_FIELD( COsprey, m_iDoLeftSmokePuff, FIELD_INTEGER ),
         DEFINE_FIELD( COsprey, m_iDoRightSmokePuff, FIELD_INTEGER ),
@@ -63,7 +60,6 @@ IMPLEMENT_SAVERESTORE( COsprey, CBaseMonster );
 void COsprey ::Spawn( void )
 {
 	Precache();
-	// motor
 	pev->movetype = MOVETYPE_FLY;
 	pev->solid    = SOLID_BBOX;
 
@@ -77,7 +73,7 @@ void COsprey ::Spawn( void )
 	m_flLeftHealth  = 200;
 	pev->health     = 400;
 
-	m_flFieldOfView = 0; // 180 degrees
+	m_flFieldOfView = 0;
 
 	pev->sequence = 0;
 	ResetSequenceInfo();
@@ -187,7 +183,7 @@ BOOL COsprey ::HasDead()
 		}
 		else
 		{
-			m_vecOrigin[i] = m_hGrunt[i]->pev->origin; // send them to where they died
+			m_vecOrigin[i] = m_hGrunt[i]->pev->origin;
 		}
 	}
 	return FALSE;
@@ -224,13 +220,11 @@ CBaseMonster *COsprey ::MakeGrunt( Vector vecSrc )
 			pBeam->SetThink( &CBeam::SUB_Remove );
 			pBeam->pev->nextthink = gpGlobals->time + -4096.0 * tr.flFraction / pGrunt->pev->velocity.z + 0.5;
 
-			// ALERT( at_console, "%d at %.0f %.0f %.0f\n", i, m_vecOrigin[i].x, m_vecOrigin[i].y, m_vecOrigin[i].z );
 			pGrunt->m_vecLastPosition = m_vecOrigin[i];
 			m_hGrunt[i]               = pGrunt;
 			return pGrunt;
 		}
 	}
-	// ALERT( at_console, "none dead\n");
 	return NULL;
 }
 
@@ -296,7 +290,7 @@ void COsprey::FlyThink( void )
 	StudioFrameAdvance();
 	pev->nextthink = gpGlobals->time + 0.1;
 
-	if ( m_pGoalEnt == NULL && !FStringNull( pev->target ) ) // this monster has a target
+	if ( m_pGoalEnt == NULL && !FStringNull( pev->target ) )
 	{
 		m_pGoalEnt = CBaseEntity::Instance( FIND_ENTITY_BY_TARGETNAME( NULL, STRING( pev->target ) ) );
 		UpdateGoal();
@@ -335,11 +329,9 @@ void COsprey::Flight()
 	UTIL_MakeAimVectors( pev->angles );
 	float flSpeed = DotProduct( gpGlobals->v_forward, m_velocity );
 
-	// float flSpeed = DotProduct( gpGlobals->v_forward, pev->velocity );
 
 	float m_flIdealtilt = ( 160 - flSpeed ) / 10.0;
 
-	// ALERT( at_console, "%f %f\n", flSpeed, flIdealtilt );
 	if ( m_flRotortilt < m_flIdealtilt )
 	{
 		m_flRotortilt += 0.5;
@@ -357,16 +349,14 @@ void COsprey::Flight()
 	if ( m_iSoundState == 0 )
 	{
 		EMIT_SOUND_DYN( ENT( pev ), CHAN_STATIC, "apache/ap_rotor4.wav", 1.0, 0.15, 0, 110 );
-		// EMIT_SOUND_DYN(ENT(pev), CHAN_STATIC, "apache/ap_whine1.wav", 0.5, 0.2, 0, 110 );
 
-		m_iSoundState = SND_CHANGE_PITCH; // Preserve sound pitch state across level transition
+		m_iSoundState = SND_CHANGE_PITCH;
 	}
 	else
 	{
 		CBaseEntity *pPlayer = NULL;
 
 		pPlayer = UTIL_FindEntityByClassname( NULL, "player" );
-		// Client-specific engine audio pitch modulation
 		if ( pPlayer )
 		{
 			float pitch = DotProduct( m_velocity - pPlayer->pev->velocity, ( pPlayer->pev->origin - pev->origin ).Normalize() );
@@ -385,10 +375,8 @@ void COsprey::Flight()
 			{
 				m_iPitch = pitch;
 				EMIT_SOUND_DYN( ENT( pev ), CHAN_STATIC, "apache/ap_rotor4.wav", 1.0, 0.15, SND_CHANGE_PITCH | SND_CHANGE_VOL, pitch );
-				// ALERT( at_console, "%.0f\n", pitch );
 			}
 		}
-		// EMIT_SOUND_DYN(ENT(pev), CHAN_STATIC, "apache/ap_whine1.wav", flVol, 0.2, SND_CHANGE_PITCH | SND_CHANGE_VOL, pitch);
 	}
 }
 
@@ -397,21 +385,20 @@ void COsprey::HitTouch( CBaseEntity *pOther )
 	pev->nextthink = gpGlobals->time + 2.0;
 }
 
-/*
-int COsprey::TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType )
-{
-    if (m_flRotortilt <= -90)
-    {
-        m_flRotortilt = 0;
-    }
-    else
-    {
-        m_flRotortilt -= 45;
-    }
-    SetBoneController( 0, m_flRotortilt );
-    return 0;
-}
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void COsprey ::Killed( entvars_t *pevAttacker, int iGib )
 {
@@ -433,7 +420,6 @@ void COsprey ::Killed( entvars_t *pevAttacker, int iGib )
 
 void COsprey::CrashTouch( CBaseEntity *pOther )
 {
-	// only crash if we hit something solid
 	if ( pOther->pev->solid == SOLID_BSP )
 	{
 		SetTouch( NULL );
@@ -450,7 +436,6 @@ void COsprey ::DyingThink( void )
 
 	pev->avelocity = pev->avelocity * 1.02;
 
-	// still falling?
 	if ( m_startTime > gpGlobals->time )
 	{
 		UTIL_MakeAimVectors( pev->angles );
@@ -463,7 +448,6 @@ void COsprey ::DyingThink( void )
 		vecSpot = pev->origin + ( pev->mins + pev->maxs ) * 0.5;
 		Aircraft_BreakModel( vecSpot, Vector( 800, 800, 132 ), pev->velocity, 50, m_iTailGibs, 8, 200, BREAK_METAL );
 
-		// don't stop it we touch a entity
 		pev->flags &= ~FL_ONGROUND;
 		pev->nextthink = gpGlobals->time + 0.2;
 		return;
@@ -472,17 +456,14 @@ void COsprey ::DyingThink( void )
 	{
 		Vector vecSpot = pev->origin + ( pev->mins + pev->maxs ) * 0.5;
 
-		// gibs
 		Aircraft_CrashExplosionSprite( vecSpot + Vector( 0, 0, 512 ), m_iExplode, 250, 255 );
 
-		// blast circle
 		Aircraft_CrashBlastCylinder( pev->origin, m_iSpriteTexture, MSG_PAS );
 
 		EMIT_SOUND( ENT( pev ), CHAN_STATIC, "weapons/mortarhit.wav", 1.0, 0.3 );
 
 		RadiusDamage( pev->origin, pev, pev, 300, CLASS_NONE, DMG_BLAST );
 
-		// gibs
 		vecSpot = pev->origin + ( pev->mins + pev->maxs ) * 0.5;
 		Aircraft_BreakModel( vecSpot + Vector( 0, 0, 64 ), Vector( 800, 800, 128 ), Vector( m_velocity.x, m_velocity.y, fabs( m_velocity.z ) * 0.25 ), 40, m_iBodyGibs, 128, 200, BREAK_METAL, MSG_PAS );
 
@@ -501,8 +482,8 @@ void COsprey ::ShowDamage( void )
 		WRITE_COORD( vecSrc.y );
 		WRITE_COORD( vecSrc.z );
 		WRITE_SHORT( g_sModelIndexSmoke );
-		WRITE_BYTE( RANDOM_LONG( 0, 9 ) + 20 ); // scale * 10
-		WRITE_BYTE( 12 );                       // framerate
+		WRITE_BYTE( RANDOM_LONG( 0, 9 ) + 20 );
+		WRITE_BYTE( 12 );
 		MESSAGE_END();
 		if ( m_iDoLeftSmokePuff > 0 )
 			m_iDoLeftSmokePuff--;
@@ -516,8 +497,8 @@ void COsprey ::ShowDamage( void )
 		WRITE_COORD( vecSrc.y );
 		WRITE_COORD( vecSrc.z );
 		WRITE_SHORT( g_sModelIndexSmoke );
-		WRITE_BYTE( RANDOM_LONG( 0, 9 ) + 20 ); // scale * 10
-		WRITE_BYTE( 12 );                       // framerate
+		WRITE_BYTE( RANDOM_LONG( 0, 9 ) + 20 );
+		WRITE_BYTE( 12 );
 		MESSAGE_END();
 		if ( m_iDoRightSmokePuff > 0 )
 			m_iDoRightSmokePuff--;
@@ -526,9 +507,7 @@ void COsprey ::ShowDamage( void )
 
 void COsprey::TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vecDir, TraceResult *ptr, int bitsDamageType )
 {
-	// ALERT( at_console, "%d %.0f\n", ptr->iHitgroup, flDamage );
 
-	// only so much per engine
 	if ( ptr->iHitgroup == 3 )
 	{
 		if ( m_flRightHealth < 0 )
@@ -547,10 +526,8 @@ void COsprey::TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vecDir
 		m_iDoRightSmokePuff = 3 + ( flDamage / 5.0 );
 	}
 
-	// hit hard, hits cockpit, hits engines
 	if ( flDamage > 50 || ptr->iHitgroup == 1 || ptr->iHitgroup == 2 || ptr->iHitgroup == 3 )
 	{
-		// ALERT( at_console, "%.0f\n", flDamage );
 		AddMultiDamage( pevAttacker, this, flDamage, bitsDamageType );
 	}
 	else

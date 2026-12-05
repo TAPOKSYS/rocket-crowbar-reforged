@@ -28,20 +28,19 @@
  *    version.
  *
  */
- /****************************************************
-  * RCBOT Bot Menu's                                 *
-  *                                                  *
-  * Code by : Paul Murphy {paul.murphy@ntlworld.com} *
-  *                       {cheeseh@rcbot.net}   *
-  *                                                  *
-  ****************************************************
-  *
-  * Paul M'(cheeseh@rcbot.net/paul.murphy@ntlworld.com)
-  * If using any of these components please keep this tag
-  * pa..please .. I know its a nice way of using menus :-p
-  *
-  ****************************************************
- */
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 #ifndef __BOT_MENU_H__
 #define __BOT_MENU_H__
@@ -49,7 +48,6 @@
 class CClient;
 class CBotMenu;
 
-// menu types
 typedef enum : std::uint8_t
 {
 	BOT_MENU_NONE = 0,
@@ -72,15 +70,11 @@ typedef enum : std::uint8_t
 	BOT_MENU_SQUAD_FORMATION2,
 	BOT_MENU_SQUAD_MODES1,
 	BOT_MENU_KICKBOT_TEAM,
-	/* Need 'max items' item, will tell the program how many menus to make */
 	BOT_MENU_WAYPOINT_GIVE_FLAGS7,
 	BOT_MENU_MAX_ITEMS
 }eBotMenus;
 
-//////////////////////////////
-// MENU HANDLING
 
-// Could have made this more oo'd, just uses polymorphic functions instead.
 class CBotMenuItem
 {
 public:
@@ -134,10 +128,8 @@ public:
 	CBotMenu()
 	{
 		this->InitMenu();
-		//std::memset(m_Menus,0,sizeof(CBotMenuItem)*10);
 	}
 
-	//CBotMenu& operator=(const CBotMenu& other) = delete;
 
 	void DestroyMenu() const;
 	void InitMenu();
@@ -146,24 +138,18 @@ public:
 
 	void AddExitMenuItem(const int iMenuNum)
 	{
-		//if ( m_Menus[iMenuNum] )
-		//	delete m_Menus[iMenuNum];
 
 		m_Menus[iMenuNum] = new CBotMenuItem("Exit");
 	}
 
 	void AddMenuItem(const int iMenuNum, const char* szMenuCaption, CBotMenu* pNextMenu)
 	{
-		//if ( m_Menus[iMenuNum] )
-		//	delete m_Menus[iMenuNum];
 
 		m_Menus[iMenuNum] = new CBotMenuItem(szMenuCaption, pNextMenu);
 	}
 
 	void AddMenuItem(const int iMenuNum, const char* szMenuCaption, void (*m_pMenuFunction)(CClient*))
 	{
-		//if ( m_Menus[iMenuNum] )
-		//	delete m_Menus[iMenuNum];
 
 		m_Menus[iMenuNum] = new CBotMenuItem(szMenuCaption, m_pMenuFunction);
 	}
@@ -181,9 +167,8 @@ public:
 
 private:
 
-	//	int m_iExitItem;
 
-	CBotMenuItem* m_Menus[10]; // Maximum of ten sub-menu's
+	CBotMenuItem* m_Menus[10];
 
 	char* m_szCaption;
 };

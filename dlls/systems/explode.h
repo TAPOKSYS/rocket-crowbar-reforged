@@ -17,12 +17,12 @@
 
 #include "ai/basemonster.h"
 
-#define SF_ENVEXPLOSION_NODAMAGE ( 1 << 0 )   // when set, ENV_EXPLOSION will not actually inflict damage
-#define SF_ENVEXPLOSION_REPEATABLE ( 1 << 1 ) // can this entity be refired?
-#define SF_ENVEXPLOSION_NOFIREBALL ( 1 << 2 ) // don't draw the fireball
-#define SF_ENVEXPLOSION_NOSMOKE ( 1 << 3 )    // don't draw the smoke
-#define SF_ENVEXPLOSION_NODECAL ( 1 << 4 )    // don't make a scorch mark
-#define SF_ENVEXPLOSION_NOSPARKS ( 1 << 5 )   // don't make a scorch mark
+#define SF_ENVEXPLOSION_NODAMAGE ( 1 << 0 )
+#define SF_ENVEXPLOSION_REPEATABLE ( 1 << 1 )
+#define SF_ENVEXPLOSION_NOFIREBALL ( 1 << 2 )
+#define SF_ENVEXPLOSION_NOSMOKE ( 1 << 3 )
+#define SF_ENVEXPLOSION_NODECAL ( 1 << 4 )
+#define SF_ENVEXPLOSION_NOSPARKS ( 1 << 5 )
 
 extern DLL_GLOBAL short g_sModelIndexFireball;
 extern DLL_GLOBAL short g_sModelIndexSmoke;
@@ -41,8 +41,8 @@ class CEnvExplosion : public CBaseMonster
 	virtual int Restore( CRestore &restore );
 	static TYPEDESCRIPTION m_SaveData[];
 
-	int m_iMagnitude;  // how large is the fireball? how much damage?
-	int m_spriteScale; // what's the exact fireball sprite scale?
+	int m_iMagnitude;
+	int m_spriteScale;
 };
 
-#endif // EXPLODE_H
+#endif

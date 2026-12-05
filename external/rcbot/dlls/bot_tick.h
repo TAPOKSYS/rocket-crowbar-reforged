@@ -17,15 +17,13 @@ public:
 	void reset()
 	{
 		m_bDone = false;
-		m_iTicksLeft = 0; // ?
-		//reset();
+		m_iTicksLeft = 0;
 	}
 
 	virtual void _reset();
 
 	virtual void tick();
 	bool isDone() const { return m_bDone; }
-	// more priorty with those with more ticks required to complete
 	bool operator < (const CTickable* other) const { return m_iTicksLeft > other->ticksLeft(); }
 	unsigned ticksLeft() const { return m_iTicksLeft; }
 
@@ -46,7 +44,6 @@ public:
 	{
 		unsigned iTicks = 300;
 
-		// round robin
 		m_Tickables.sort();
 
 		for (CTickable* pCurrent : m_Tickables)

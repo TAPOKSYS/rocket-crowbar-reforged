@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_WIZARDPANEL_H
 #define VGUI_WIZARDPANEL_H
@@ -128,6 +123,6 @@ class VGUIAPI WizardPanel : public Panel
 	virtual WizardPage *getCurrentWizardPage();
 };
 
-} // namespace vgui
+}
 
 #endif

@@ -12,9 +12,6 @@
  *   use or distribution of this code by or to any unlicensed person is illegal.
  *
  ****/
-//=========================================================
-// nodes_debug.cpp - AI node graph validation, debugging, and visualization tools.
-//=========================================================
 
 #include "core/extdll.h"
 #include "core/util.h"
@@ -28,7 +25,7 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <fcntl.h>
-#include <unistd.h> // mkdir
+#include <unistd.h>
 #endif
 
 #ifdef _LINUX
@@ -38,10 +35,6 @@
 
 extern DLL_GLOBAL edict_t *g_pBodyQueueHead;
 
-//=========================================================
-// CGraph - ShowNodeConnections - draws a line from the given node
-// to all connected nodes
-//=========================================================
 void CGraph ::ShowNodeConnections( int iNode )
 {
 	Vector vecSpot;
@@ -91,9 +84,6 @@ void CGraph ::ShowNodeConnections( int iNode )
 
 LINK_ENTITY_TO_CLASS( testhull, CTestHull );
 
-//=========================================================
-// CTestHull::Spawn
-//=========================================================
 void CTestHull ::Spawn( entvars_t *pevMasterNode )
 {
 	SET_MODEL( ENT( pev ), "models/player.mdl" );
@@ -120,10 +110,6 @@ void CTestHull ::Spawn( entvars_t *pevMasterNode )
 	pev->renderamt  = 0;
 }
 
-//=========================================================
-// TestHull::DropDelay - spawns TestHull on top of
-// the 0th node and drops it to the ground.
-//=========================================================
 void CTestHull::DropDelay( void )
 {
 	UTIL_SetOrigin( VARS( pev ), WorldGraph.m_pNodes[0].m_vecOrigin );
@@ -133,12 +119,6 @@ void CTestHull::DropDelay( void )
 	pev->nextthink = gpGlobals->time + 1;
 }
 
-//=========================================================
-// CTestHull - ShowBadNode - makes a bad node fizzle. When
-// there's a problem with node graph generation, the test
-// hull will be placed up the bad node's location and will generate
-// particles
-//=========================================================
 void CTestHull ::ShowBadNode( void )
 {
 	pev->movetype = MOVETYPE_FLY;
@@ -163,10 +143,6 @@ void CTestHull::CallBuildNodeGraph( void )
 	gTouchDisabled = FALSE;
 }
 
-//=========================================================
-// BuildNodeGraph - think function called by the empty walk
-// hull that is spawned by the first node to spawn.
-//=========================================================
 void CTestHull ::BuildNodeGraph( void )
 {
 	TraceResult tr;
@@ -218,9 +194,6 @@ void CTestHull ::BuildNodeGraph( void )
 		return;
 	}
 
-	// Determine whether to generate the human-readable .nrp debug report.
-	// In retail Half-Life, .nrp generation was disabled by default.
-	// Only generate it if running in _DEBUG or if the 'developer' cvar is enabled (> 0).
 	BOOL fGenerateReport = FALSE;
 #if defined( _DEBUG )
 	fGenerateReport = TRUE;
@@ -235,7 +208,6 @@ void CTestHull ::BuildNodeGraph( void )
 
 	if ( fGenerateReport )
 	{
-		// make sure directories have been made
 		GET_GAME_DIR( szNrpFilename );
 		strncat( szNrpFilename, "/maps", sizeof( szNrpFilename ) - strlen( szNrpFilename ) - 1 );
 #ifdef _WIN32
@@ -257,7 +229,7 @@ void CTestHull ::BuildNodeGraph( void )
 		file = fopen( szNrpFilename, "w+" );
 
 		if ( !file )
-		{ // file error
+		{
 			ALERT( at_aiconsole, "Couldn't create %s!\n", szNrpFilename );
 		}
 	}
@@ -269,7 +241,7 @@ void CTestHull ::BuildNodeGraph( void )
 	}
 
 	for ( i = 0; i < WorldGraph.m_cNodes; i++ )
-	{ // print all node numbers and their locations to the file.
+	{
 		WorldGraph.m_pNodes[i].m_cNumLinks  = 0;
 		WorldGraph.m_pNodes[i].m_iFirstLink = 0;
 		memset( WorldGraph.m_pNodes[i].m_pNextBestNode, 0, sizeof( WorldGraph.m_pNodes[i].m_pNextBestNode ) );
@@ -289,13 +261,10 @@ void CTestHull ::BuildNodeGraph( void )
 		fprintf( file, "\n\n" );
 	}
 
-	// Automatically recognize WATER nodes and drop the LAND nodes to the floor.
-	//
 	for ( i = 0; i < WorldGraph.m_cNodes; i++ )
 	{
 		if ( WorldGraph.m_pNodes[i].m_afNodeInfo & bits_NODE_AIR )
 		{
-			// do nothing
 		}
 		else if ( UTIL_PointContents( WorldGraph.m_pNodes[i].m_vecOrigin ) == CONTENTS_WATER )
 		{
@@ -305,30 +274,23 @@ void CTestHull ::BuildNodeGraph( void )
 		{
 			WorldGraph.m_pNodes[i].m_afNodeInfo |= bits_NODE_LAND;
 
-			// trace to the ground, then pop up 8 units and place node there to make it
-			// easier for them to connect (think stairs, chairs, and bumps in the floor).
-			// After the routing is done, push them back down.
-			//
 			TraceResult tr;
 
 			UTIL_TraceLine( WorldGraph.m_pNodes[i].m_vecOrigin,
 			                WorldGraph.m_pNodes[i].m_vecOrigin - Vector( 0, 0, 384 ),
 			                ignore_monsters,
-			                g_pBodyQueueHead, //!!!HACKHACK no real ent to supply here, using a global we don't care about
+			                g_pBodyQueueHead,
 			                &tr );
 
-			// This trace is ONLY used if we hit an entity flagged with FL_WORLDBRUSH
 			TraceResult trEnt;
 			UTIL_TraceLine( WorldGraph.m_pNodes[i].m_vecOrigin,
 			                WorldGraph.m_pNodes[i].m_vecOrigin - Vector( 0, 0, 384 ),
 			                dont_ignore_monsters,
-			                g_pBodyQueueHead, //!!!HACKHACK no real ent to supply here, using a global we don't care about
+			                g_pBodyQueueHead,
 			                &trEnt );
 
-			// Did we hit something closer than the floor?
 			if ( trEnt.flFraction < tr.flFraction )
 			{
-				// If it was a world brush entity, copy the node location
 				if ( trEnt.pHit && ( trEnt.pHit->v.flags & FL_WORLDBRUSH ) )
 					tr.vecEndPos = trEnt.vecEndPos;
 			}
@@ -344,8 +306,7 @@ void CTestHull ::BuildNodeGraph( void )
 	{
 		ALERT( at_aiconsole, "**ConnectVisibleNodes FAILED!\n" );
 
-		SetThink( &CTestHull::ShowBadNode ); // send the hull off to show the offending node.
-		// pev->solid = SOLID_NOT;
+		SetThink( &CTestHull::ShowBadNode );
 		pev->origin = WorldGraph.m_pNodes[iBadNode].m_vecOrigin;
 
 		if ( pTempPool )
@@ -354,15 +315,13 @@ void CTestHull ::BuildNodeGraph( void )
 		}
 
 		if ( file )
-		{ // close the file
+		{
 			fclose( file );
 		}
 
 		return;
 	}
 
-	// send the walkhull to all of this node's connections now. We'll do this here since
-	// so much of it relies on being able to control the test hull.
 	if ( file )
 	{
 		fprintf( file, "----------------------------------------------------------------------------\n" );
@@ -381,17 +340,13 @@ void CTestHull ::BuildNodeGraph( void )
 
 		for ( j = 0; j < pSrcNode->m_cNumLinks; j++ )
 		{
-			// assume that all hulls can walk this link, then eliminate the ones that can't.
 			pTempPool[pSrcNode->m_iFirstLink + j].m_afLinkInfo = bits_LINK_SMALL_HULL | bits_LINK_HUMAN_HULL | bits_LINK_LARGE_HULL | bits_LINK_FLY_HULL;
 
-			// do a check for each hull size.
 
-			// if we can't fit a tiny hull through a connection, no other hulls with fit either, so we
-			// should just fall out of the loop. Do so by setting the SkipRemainingHulls flag.
 			fSkipRemainingHulls = FALSE;
 			for ( hull = 0; hull < MAX_NODE_HULLS; hull++ )
 			{
-				if ( fSkipRemainingHulls && ( hull == NODE_HUMAN_HULL || hull == NODE_LARGE_HULL ) ) // skip the remaining walk hulls
+				if ( fSkipRemainingHulls && ( hull == NODE_HUMAN_HULL || hull == NODE_LARGE_HULL ) )
 					continue;
 
 				switch ( hull )
@@ -410,14 +365,13 @@ void CTestHull ::BuildNodeGraph( void )
 					break;
 				}
 
-				UTIL_SetOrigin( pev, pSrcNode->m_vecOrigin ); // place the hull on the node
+				UTIL_SetOrigin( pev, pSrcNode->m_vecOrigin );
 
 				if ( !FBitSet( pev->flags, FL_ONGROUND ) )
 				{
 					ALERT( at_aiconsole, "OFFGROUND!\n" );
 				}
 
-				// now build a yaw that points to the dest node, and get the distance.
 				if ( j < 0 )
 				{
 					ALERT( at_aiconsole, "**** j = %d ****\n", j );
@@ -427,7 +381,7 @@ void CTestHull ::BuildNodeGraph( void )
 					}
 
 					if ( file )
-					{ // close the file
+					{
 						fclose( file );
 					}
 					return;
@@ -453,7 +407,6 @@ void CTestHull ::BuildNodeGraph( void )
 
 					int fWalkFailed = FALSE;
 
-					// in this loop we take tiny steps from the current node to the nodes that it links to, one at a time.
 					for ( step = 0; step < flDist && !fWalkFailed; step += HULL_STEP_SIZE )
 					{
 						float stepSize = HULL_STEP_SIZE;
@@ -462,7 +415,7 @@ void CTestHull ::BuildNodeGraph( void )
 							stepSize = ( flDist - step ) - 1;
 
 						if ( !WALK_MOVE( ENT( pev ), flYaw, stepSize, MoveMode ) )
-						{ // can't take the next step
+						{
 
 							fWalkFailed = TRUE;
 							break;
@@ -476,20 +429,19 @@ void CTestHull ::BuildNodeGraph( void )
 
 					if ( fWalkFailed )
 					{
-						// now me must eliminate the hull that couldn't walk this connection
 						switch ( hull )
 						{
-						case NODE_SMALL_HULL: // if this hull can't fit, nothing can, so drop the connection
+						case NODE_SMALL_HULL:
 							if ( file )
 								fprintf( file, "NODE_SMALL_HULL step %f\n", (float)step );
 							pTempPool[pSrcNode->m_iFirstLink + j].m_afLinkInfo &= ~( bits_LINK_SMALL_HULL | bits_LINK_HUMAN_HULL | bits_LINK_LARGE_HULL );
-							fSkipRemainingHulls = TRUE; // don't bother checking larger hulls
+							fSkipRemainingHulls = TRUE;
 							break;
 						case NODE_HUMAN_HULL:
 							if ( file )
 								fprintf( file, "NODE_HUMAN_HULL step %f\n", (float)step );
 							pTempPool[pSrcNode->m_iFirstLink + j].m_afLinkInfo &= ~( bits_LINK_HUMAN_HULL | bits_LINK_LARGE_HULL );
-							fSkipRemainingHulls = TRUE; // don't bother checking larger hulls
+							fSkipRemainingHulls = TRUE;
 							break;
 						case NODE_LARGE_HULL:
 							if ( file )
@@ -521,7 +473,7 @@ void CTestHull ::BuildNodeGraph( void )
 				pTempPool[pSrcNode->m_iFirstLink + j] = pTempPool[pSrcNode->m_iFirstLink + ( pSrcNode->m_cNumLinks - 1 )];
 
 				pSrcNode->m_cNumLinks--;
-				cPoolLinks--; // we just removed a link, so decrement the total number of links in the pool.
+				cPoolLinks--;
 				j--;
 			}
 		}
@@ -534,18 +486,17 @@ void CTestHull ::BuildNodeGraph( void )
 
 	cPoolLinks -= WorldGraph.RejectInlineLinks( pTempPool, file );
 
-	// now malloc a pool just large enough to hold the links that are actually used
 	WorldGraph.m_pLinkPool = (CLink *)calloc( sizeof( CLink ), cPoolLinks );
 
 	if ( !WorldGraph.m_pLinkPool )
-	{ // couldn't make the link pool!
+	{
 		ALERT( at_aiconsole, "Couldn't malloc LinkPool!\n" );
 		if ( pTempPool )
 		{
 			free( pTempPool );
 		}
 		if ( file )
-		{ // close the file
+		{
 			fclose( file );
 		}
 
@@ -553,13 +504,12 @@ void CTestHull ::BuildNodeGraph( void )
 	}
 	WorldGraph.m_cLinks = cPoolLinks;
 
-	// copy only the used portions of the TempPool into the graph's link pool
 	int iFinalPoolIndex = 0;
 	int iOldFirstLink;
 
 	for ( i = 0; i < WorldGraph.m_cNodes; i++ )
 	{
-		iOldFirstLink = WorldGraph.m_pNodes[i].m_iFirstLink; // store this, because we have to re-assign it before entering the copy loop
+		iOldFirstLink = WorldGraph.m_pNodes[i].m_iFirstLink;
 
 		WorldGraph.m_pNodes[i].m_iFirstLink = iFinalPoolIndex;
 
@@ -569,15 +519,11 @@ void CTestHull ::BuildNodeGraph( void )
 		}
 	}
 
-	// Node sorting numbers linked nodes close to each other
-	//
 	WorldGraph.SortNodes();
 
-	// This is used for HashSearch
-	//
 	WorldGraph.BuildLinkLookups();
 
-	fPairsValid = TRUE; // assume that the connection pairs are all valid to start
+	fPairsValid = TRUE;
 
 	if ( file )
 	{
@@ -585,9 +531,6 @@ void CTestHull ::BuildNodeGraph( void )
 		fprintf( file, "Link Pairings:\n" );
 	}
 
-	// link integrity check. The idea here is that if Node A links to Node B, node B should
-	// link to node A. If not, we have a situation that prevents us from using a basic
-	// optimization in the FindNearestLink function.
 	for ( i = 0; i < WorldGraph.m_cNodes; i++ )
 	{
 		for ( j = 0; j < WorldGraph.m_pNodes[i].m_cNumLinks; j++ )
@@ -596,7 +539,7 @@ void CTestHull ::BuildNodeGraph( void )
 			WorldGraph.HashSearch( WorldGraph.INodeLink( i, j ), i, iLink );
 			if ( iLink < 0 )
 			{
-				fPairsValid = FALSE; // unmatched link pair.
+				fPairsValid = FALSE;
 				if ( file )
 				{
 					fprintf( file, "WARNING: Node %3d does not connect back to Node %3d\n", WorldGraph.INodeLink( i, j ), i );
@@ -605,8 +548,6 @@ void CTestHull ::BuildNodeGraph( void )
 		}
 	}
 
-	// !!!LATER - if all connections are properly paired, when can enable an optimization in the pathfinding code
-	// (in the find nearest line function)
 	if ( fPairsValid )
 	{
 		if ( file )
@@ -627,12 +568,8 @@ void CTestHull ::BuildNodeGraph( void )
 
 	ALERT( at_aiconsole, "%d Nodes, %d Connections\n", WorldGraph.m_cNodes, cPoolLinks );
 
-	// This is used for FindNearestNode
-	//
 	WorldGraph.BuildRegionTables();
 
-	// Push all of the LAND nodes down to the ground now. Leave the water and air nodes alone.
-	//
 	for ( i = 0; i < WorldGraph.m_cNodes; i++ )
 	{
 		if ( ( WorldGraph.m_pNodes[i].m_afNodeInfo & bits_NODE_LAND ) )
@@ -642,7 +579,7 @@ void CTestHull ::BuildNodeGraph( void )
 	}
 
 	if ( pTempPool )
-	{ // free the temp pool
+	{
 		free( pTempPool );
 	}
 
@@ -651,17 +588,12 @@ void CTestHull ::BuildNodeGraph( void )
 		fclose( file );
 	}
 
-	// We now have some graphing capabilities.
-	//
-	WorldGraph.m_fGraphPresent     = TRUE;  // graph is in memory.
-	WorldGraph.m_fGraphPointersSet = TRUE;  // since the graph was generated, the pointers are ready
-	WorldGraph.m_fRoutingComplete  = FALSE; // Optimal routes aren't computed, yet.
+	WorldGraph.m_fGraphPresent     = TRUE;
+	WorldGraph.m_fGraphPointersSet = TRUE;
+	WorldGraph.m_fRoutingComplete  = FALSE;
 
-	// Compute and compress the routing information.
-	//
 	WorldGraph.ComputeStaticRoutingTables();
 
-	// save the node graph for this level
 	WorldGraph.FSaveGraph( (char *)STRING( gpGlobals->mapname ) );
 	ALERT( at_console, "Done.\n" );
 
@@ -671,9 +603,6 @@ void CTestHull ::BuildNodeGraph( void )
 	}
 }
 
-//=========================================================
-// returns a hardcoded path.
-//=========================================================
 void CTestHull ::PathFind( void )
 {
 	int iPath[50];
@@ -719,11 +648,6 @@ void CTestHull ::PathFind( void )
 	}
 }
 
-//=========================================================
-// CNodeViewer - Draws a graph of the shorted path from all nodes
-// to current location (typically the player).  It then draws
-// as many connects as it can per frame, trying not to overflow the buffer
-//=========================================================
 class CNodeViewer : public CBaseEntity
 {
   public:
@@ -875,16 +799,16 @@ void CNodeViewer ::DrawThink( void )
 		WRITE_COORD( WorldGraph.m_pNodes[m_aTo[m_iDraw]].m_vecOrigin.y );
 		WRITE_COORD( WorldGraph.m_pNodes[m_aTo[m_iDraw]].m_vecOrigin.z + NODE_HEIGHT );
 		WRITE_SHORT( g_sModelIndexLaser );
-		WRITE_BYTE( 0 );            // framerate
-		WRITE_BYTE( 0 );            // framerate
-		WRITE_BYTE( 250 );          // life
-		WRITE_BYTE( 40 );           // width
-		WRITE_BYTE( 0 );            // noise
-		WRITE_BYTE( m_vecColor.x ); // r, g, b
-		WRITE_BYTE( m_vecColor.y ); // r, g, b
-		WRITE_BYTE( m_vecColor.z ); // r, g, b
-		WRITE_BYTE( 128 );          // brightness
-		WRITE_BYTE( 0 );            // speed
+		WRITE_BYTE( 0 );
+		WRITE_BYTE( 0 );
+		WRITE_BYTE( 250 );
+		WRITE_BYTE( 40 );
+		WRITE_BYTE( 0 );
+		WRITE_BYTE( m_vecColor.x );
+		WRITE_BYTE( m_vecColor.y );
+		WRITE_BYTE( m_vecColor.z );
+		WRITE_BYTE( 128 );
+		WRITE_BYTE( 0 );
 		MESSAGE_END();
 
 		m_iDraw++;

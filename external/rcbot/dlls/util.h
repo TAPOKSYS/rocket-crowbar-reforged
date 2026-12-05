@@ -12,9 +12,6 @@
 *   without written permission from Valve LLC.
 *
 ****/
-//
-// Misc utility code
-//
 #ifndef __UTIL_H__
 #define __UTIL_H__
 
@@ -29,11 +26,10 @@
 #ifndef ENGINECALLBACK_H
 #include "enginecallback.h"
 #endif
-inline void MESSAGE_BEGIN(int msg_dest, int msg_type, const float* pOrigin, entvars_t* ent);  // implementation later in this file
+inline void MESSAGE_BEGIN(int msg_dest, int msg_type, const float* pOrigin, entvars_t* ent);
 
 extern globalvars_t* gpGlobals;
 
-// Use this instead of ALLOC_STRING on constant strings
 #define STRING(offset)		(const char *)(gpGlobals->pStringBase + (int)(offset))
 #define MAKE_STRING(str)	((int)(str) - (int)STRING(0))
 
@@ -47,13 +43,11 @@ inline edict_t* FIND_ENTITY_BY_TARGETNAME(edict_t* entStart, const char* pszName
 	return FIND_ENTITY_BY_STRING(entStart, "targetname", pszName);
 }
 
-// for doing a reverse lookup. Say you have a door, and want to find its button.
 inline edict_t* FIND_ENTITY_BY_TARGET(edict_t* entStart, const char* pszName)
 {
 	return FIND_ENTITY_BY_STRING(entStart, "target", pszName);
 }
 
-// Keeps clutter down a bit, when writing key-value pairs
 #define WRITEKEY_INT(pf, szKeyName, iKeyValue)									\
 		ENGINE_FPRINTF(pf, "\"%s\" \"%d\"\n", szKeyName, iKeyValue)
 #define WRITEKEY_FLOAT(pf, szKeyName, flKeyValue)								\
@@ -63,43 +57,29 @@ inline edict_t* FIND_ENTITY_BY_TARGET(edict_t* entStart, const char* pszName)
 #define WRITEKEY_VECTOR(pf, szKeyName, flX, flY, flZ)							\
 		ENGINE_FPRINTF(pf, "\"%s\" \"%f %f %f\"\n", szKeyName, flX, flY, flZ)
 
-// Keeps clutter down a bit, when using a float as a bit-vector
 #define SetBits(flBitVector, bits)		((flBitVector) = (int)(flBitVector) | (bits))
 #define ClearBits(flBitVector, bits)	((flBitVector) = (int)(flBitVector) & ~(bits))
 #define FBitSet(flBitVector, bit)		((int)(flBitVector) & (bit))
 
-// Makes these more explicit, and easier to find
 #define FILE_GLOBAL static
 #define DLL_GLOBAL
 
-// Until we figure out why "const" gives the compiler problems, we'll just have to use
-// this bogus "empty" define to mark things as constant.
 #define CONSTANT
 
-// More explicit than "int"
 typedef int EOFFSET;
 
-// In case it's not alread defined
 typedef int BOOL;
 
-// In case this ever changes
 #define M_PI			3.14159265358979323846
 
-// Keeps clutter down a bit, when declaring external entity/global method prototypes
 #define DECLARE_GLOBAL_METHOD(MethodName) \
 		extern void DLLEXPORT MethodName( void )
 #define GLOBAL_METHOD(funcname)					void DLLEXPORT funcname(void)
 
-// This is the glue that hooks .MAP entity class names to our CPP classes
-// The _declspec forces them to be exported by name so we can do a lookup with GetProcAddress()
-// The function is used to intialize / allocate the object for the entity
 #define LINK_ENTITY_TO_CLASS(mapClassName,DLLClassName) \
 	extern "C" EXPORT void mapClassName( entvars_t *pev ); \
 	void mapClassName( entvars_t *pev ) { GetClassPtr( (DLLClassName *)pev ); }
 
-//
-// Conversion among the three types of "entity", including identity-conversions.
-//
 #ifdef DEBUG
 extern edict_t* DBG_EntOfVars(const entvars_t* pev);
 inline edict_t* ENT(const entvars_t* pev) { return pev ? DBG_EntOfVars(pev) : nullptr; }
@@ -142,7 +122,6 @@ inline void MESSAGE_BEGIN(const int msg_dest, const int msg_type, const float* p
 	(*g_engfuncs.pfnMessageBegin)(msg_dest, msg_type, pOrigin, ENT(ent));
 }
 
-// Testing the three types of "entity" for nullity
 enum : std::uint8_t
 {
 	eoNullEntity = 0
@@ -152,7 +131,6 @@ inline bool FNullEnt(EOFFSET eoffset) { return eoffset == 0; }
 inline bool FNullEnt(const edict_t* pent) { return pent == nullptr || FNullEnt(OFFSET(pent)); }
 inline bool FNullEnt(entvars_t* pev) { return pev == nullptr || FNullEnt(OFFSET(pev)); }
 
-// Testing strings for nullity
 enum : std::uint8_t
 {
 	iStringNull = 0
@@ -165,13 +143,11 @@ enum : std::uint8_t
 	cchMapNameMost = 32
 };
 
-// Dot products for view cone checking
-#define VIEW_FIELD_FULL		(-1.0f) // +-180 degrees
-#define	VIEW_FIELD_WIDE		(-0.7f) // +-135 degrees 0.1 // +-85 degrees, used for full FOV checks
-#define	VIEW_FIELD_NARROW	0.7f // +-45 degrees, more narrow check used to set up ranged attacks
-#define	VIEW_FIELD_ULTRA_NARROW	0.9f // +-25 degrees, more narrow check used to set up ranged attacks
+#define VIEW_FIELD_FULL		(-1.0f)
+#define	VIEW_FIELD_WIDE		(-0.7f)
+#define	VIEW_FIELD_NARROW	0.7f
+#define	VIEW_FIELD_ULTRA_NARROW	0.9f
 
-// All monsters need this data
 enum : std::int8_t
 {
 	DONT_BLEED = (-1)
@@ -194,7 +170,6 @@ typedef enum : std::uint8_t
 	MONSTERSTATE_DEAD
 } MONSTERSTATE;
 
-// Things that toggle (buttons/triggers/doors) need this
 typedef enum : std::uint8_t
 {
 	TS_AT_TOP,
@@ -203,11 +178,10 @@ typedef enum : std::uint8_t
 	TS_GOING_DOWN
 } TOGGLE_STATE;
 
-// Misc useful
 inline bool FStrEq(const char* sz1, const char* sz2)
 {
 	if (sz1 == nullptr || sz2 == nullptr)
-		return sz1 == sz2; // both null = equal, one null = not equal
+		return sz1 == sz2;
 	return (std::strcmp(sz1, sz2) == 0);
 }
 inline bool FClassnameIs(edict_t* pent, const char* szClassname)
@@ -226,7 +200,6 @@ inline bool FClassnameIs(entvars_t* pev, const char* szClassname)
 
 class CBaseEntity;
 
-// Misc. Prototypes
 extern void			UTIL_SetSize(const entvars_t* pev, const Vector& vecMin, const Vector& vecMax);
 extern float		UTIL_VecToYaw(const Vector& vec);
 extern Vector		UTIL_VecToAngles(const Vector& vec);
@@ -239,15 +212,11 @@ extern CBaseEntity* UTIL_FindEntityByClassname(CBaseEntity* pStartEntity, const 
 extern CBaseEntity* UTIL_FindEntityByTargetname(CBaseEntity* pStartEntity, const char* szName);
 extern CBaseEntity* UTIL_FindEntityGeneric(const char* szName, Vector& vecSrc, float flRadius);
 
-// returns a CBaseEntity pointer to a player by index.  Only returns if the player is spawned and connected
-// otherwise returns NULL
-// Index is 1 based
 extern CBaseEntity* UTIL_PlayerByIndex(int playerIndex);
 
 #define UTIL_EntitiesInPVS(pent)			(*g_engfuncs.pfnEntitiesInPVS)(pent)
 extern void			UTIL_MakeVectors(const Vector& vecAngles);
 
-// Pass in an array of pointers and an array size, it fills the array and returns the number inserted
 extern int			UTIL_MonstersInSphere(CBaseEntity** pList, int listMax, const Vector& center, float radius);
 extern int			UTIL_EntitiesInBox(CBaseEntity** pList, int listMax, const Vector& mins, const Vector& maxs, int flagMask);
 
@@ -256,7 +225,7 @@ inline void UTIL_MakeVectorsPrivate(const Vector& vecAngles, float* p_vForward, 
 	g_engfuncs.pfnAngleVectors(vecAngles, p_vForward, p_vRight, p_vUp);
 }
 
-extern void			UTIL_MakeAimVectors(const Vector& vecAngles); // like MakeVectors, but assumes pitch isn't inverted
+extern void			UTIL_MakeAimVectors(const Vector& vecAngles);
 extern void			UTIL_MakeInvVectors(const Vector& vec, globalvars_t* pgv);
 
 extern void			UTIL_SetOrigin(const entvars_t* pev, const Vector& vecOrigin);
@@ -303,18 +272,14 @@ extern void			UTIL_Remove(CBaseEntity* pEntity);
 extern bool			UTIL_IsValidEntity(edict_t* pent);
 extern bool			UTIL_TeamsMatch(const char* pTeamName1, const char* pTeamName2);
 
-// Use for ease-in, ease-out style interpolation (accel/decel)
 extern float		UTIL_SplineFraction(float value, float scale);
 
-// Search for water transition along a vertical line
 extern float		UTIL_WaterLevel(const Vector& position, float minz, float maxz);
 extern void			UTIL_Bubbles(Vector mins, Vector maxs, int count);
 extern void			UTIL_BubbleTrail(Vector from, Vector to, int count);
 
-// allows precacheing of other entities
 extern void			UTIL_PrecacheOther(const char* szClassname);
 
-// prints a message to each client
 extern void			UTIL_ClientPrintAll(int msg_dest, const char* msg_name, const char* param1 = nullptr, const char* param2 = nullptr, const char* param3 = nullptr, const char* param4 = nullptr);
 inline void			UTIL_CenterPrintAll(const char* msg_name, const char* param1 = nullptr, const char* param2 = nullptr, const char* param3 = nullptr, const char* param4 = nullptr)
 {
@@ -325,10 +290,8 @@ class CBasePlayerItem;
 class CBasePlayer;
 extern bool UTIL_GetNextBestWeapon(CBasePlayer* pPlayer, CBasePlayerItem* pCurrentWeapon);
 
-// prints messages through the HUD
 extern void ClientPrint(entvars_t* client, int msg_dest, const char* msg_name, const char* param1 = nullptr, const char* param2 = nullptr, const char* param3 = nullptr, const char* param4 = nullptr);
 
-// prints a message to the HUD say (chat)
 extern void			UTIL_SayText(const char* pText, CBaseEntity* pEntity);
 extern void			UTIL_SayTextAll(const char* pText, CBaseEntity* pEntity);
 
@@ -346,48 +309,35 @@ typedef struct hudtextparms_s
 	int			channel;
 } hudtextparms_t;
 
-// prints as transparent 'title' to the HUD
 extern void			UTIL_HudMessageAll(const hudtextparms_t& textparms, const char* pMessage);
 extern void			UTIL_HudMessage(CBaseEntity* pEntity, const hudtextparms_t& textparms, const char* pMessage);
 
-// for handy use with ClientPrint params
 extern char* UTIL_dtos1(int d);
 extern char* UTIL_dtos2(int d);
 extern char* UTIL_dtos3(int d);
 extern char* UTIL_dtos4(int d);
 
-// Writes message to console with timestamp and FragLog header.
 extern void			UTIL_LogPrintf(const char* fmt, ...);
 
-// Sorta like FInViewCone, but for nonmonsters.
 extern float UTIL_DotPoints(const Vector& vecSrc, const Vector& vecCheck, const Vector& vecDir);
 
-extern void UTIL_StripToken(const char* pKey, char* pDest, int nLen);// for redundant keynames
+extern void UTIL_StripToken(const char* pKey, char* pDest, int nLen);
 
-// Misc functions
 extern void SetMovedir(entvars_t* pev);
 extern Vector VecBModelOrigin(entvars_t* pevBModel);
 extern int BuildChangeList(LEVELLIST* pLevelList, int maxList);
 
-//
-// How did I ever live without ASSERT?
-//
 #ifdef	DEBUG
 void DBG_AssertFunction(bool fExpr, const char* szExpr, const char* szFile, int szLine, const char* szMessage);
 #define ASSERT(f)		DBG_AssertFunction(f, #f, __FILE__, __LINE__, NULL)
 #define ASSERTSZ(f, sz)	DBG_AssertFunction(f, #f, __FILE__, __LINE__, sz)
-#else	// !DEBUG
+#else
 #define ASSERT(f)
 #define ASSERTSZ(f, sz)
-#endif	// !DEBUG
+#endif
 
 extern DLL_GLOBAL const Vector g_vecZero;
 
-//
-// Constants that were used only by QC (maybe not used at all now)
-//
-// Un-comment only as needed
-//
 enum : std::uint8_t
 {
 	LANGUAGE_ENGLISH = 0,
@@ -400,7 +350,7 @@ extern DLL_GLOBAL int			g_Language;
 
 enum : std::uint8_t
 {
-	AMBIENT_SOUND_STATIC = 0, // medium radius attenuation
+	AMBIENT_SOUND_STATIC = 0,
 	AMBIENT_SOUND_EVERYWHERE = 1,
 	AMBIENT_SOUND_SMALLRADIUS = 2,
 	AMBIENT_SOUND_MEDIUMRADIUS = 4,
@@ -411,15 +361,15 @@ enum : std::uint8_t
 
 enum : std::uint8_t
 {
-	SPEAKER_START_SILENT = 1	// wait for trigger 'on' to start announcements
+	SPEAKER_START_SILENT = 1
 };
 
 enum : std::uint16_t
 {
-	SND_SPAWNING = (1<<8), // duplicated in protocol.h we're spawing, used in some cases for ambients
-	SND_STOP = (1<<5), // duplicated in protocol.h stop sound
-	SND_CHANGE_VOL = (1<<6), // duplicated in protocol.h change sound vol
-	SND_CHANGE_PITCH = (1<<7)		// duplicated in protocol.h change sound pitch
+	SND_SPAWNING = (1<<8),
+	SND_STOP = (1<<5),
+	SND_CHANGE_VOL = (1<<6),
+	SND_CHANGE_PITCH = (1<<7)
 };
 
 enum : std::uint8_t
@@ -429,7 +379,6 @@ enum : std::uint8_t
 	LFO_RANDOM = 3
 };
 
-// func_rotating
 enum : std::uint8_t
 {
 	SF_BRUSH_ROTATE_Y_AXIS = 0,
@@ -475,24 +424,21 @@ enum : std::uint8_t
 	SVC_ROOMTYPE = 37
 };
 
-// triggers
 enum : std::uint8_t
 {
-	SF_TRIGGER_ALLOWMONSTERS = 1, // monsters allowed to fire this trigger
-	SF_TRIGGER_NOCLIENTS = 2, // players not allowed to fire this trigger
-	SF_TRIGGER_PUSHABLES = 4// only pushables can fire this trigger
+	SF_TRIGGER_ALLOWMONSTERS = 1,
+	SF_TRIGGER_NOCLIENTS = 2,
+	SF_TRIGGER_PUSHABLES = 4
 };
 
-// func breakable
 enum : std::uint16_t
 {
-	SF_BREAK_TRIGGER_ONLY = 1, // may only be broken by trigger
-	SF_BREAK_TOUCH = 2, // can be 'crashed through' by running player (plate glass)
-	SF_BREAK_PRESSURE = 4, // can be broken by a player standing on it
-	SF_BREAK_CROWBAR = 256// instant break if hit with crowbar
+	SF_BREAK_TRIGGER_ONLY = 1,
+	SF_BREAK_TOUCH = 2,
+	SF_BREAK_PRESSURE = 4,
+	SF_BREAK_CROWBAR = 256
 };
 
-// func_pushable (it's also func_breakable, so don't collide with those flags)
 enum : std::uint8_t
 {
 	SF_PUSH_BREAKABLE = 128
@@ -512,7 +458,7 @@ enum : std::uint8_t
 
 enum : std::uint8_t
 {
-	SPAWNFLAG_USEONLY = 1 // can't be touched, must be used (buttons)
+	SPAWNFLAG_USEONLY = 1
 };
 
 enum : std::uint8_t
@@ -526,16 +472,13 @@ enum : std::uint8_t
 	SF_TRIG_PUSH_ONCE = 1
 };
 
-// Sound Utilities
 
-// sentence groups
 enum : std::uint16_t
 {
 	CBSENTENCENAME_MAX = 16,
-	CVOXFILESENTENCEMAX = 1536		// max number of sentences in game. NOTE: this must match
+	CVOXFILESENTENCEMAX = 1536
 };
 
-// CVOXFILESENTENCEMAX in engine\sound.h!!!
 
 extern char gszallsentencenames[CVOXFILESENTENCEMAX][CBSENTENCENAME_MAX];
 extern int gcallsentences;
@@ -558,12 +501,12 @@ float TEXTURETYPE_PlaySound(TraceResult* ptr, Vector vecSrc, Vector vecEnd, int 
 
 enum : std::uint8_t
 {
-	CBTEXTURENAMEMAX = 13			// only load first n chars of name
+	CBTEXTURENAMEMAX = 13
 };
 
 enum : std::uint8_t
 {
-	CHAR_TEX_CONCRETE = 'C', // texture types
+	CHAR_TEX_CONCRETE = 'C',
 	CHAR_TEX_METAL = 'M',
 	CHAR_TEX_DIRT = 'D',
 	CHAR_TEX_VENT = 'V',
@@ -576,11 +519,6 @@ enum : std::uint8_t
 	CHAR_TEX_FLESH = 'F'
 };
 
-// NOTE: use EMIT_SOUND_DYN to set the pitch of a sound. Pitch of 100
-// is no pitch shift.  Pitch > 100 up to 255 is a higher pitch, pitch < 100
-// down to 1 is a lower pitch.   150 to 70 is the realistic range.
-// EMIT_SOUND_DYN with pitch != 100 should be used sparingly, as it's not quite as
-// fast as EMIT_SOUND (the pitchshift mixer is not native coded).
 
 void EMIT_SOUND_DYN(edict_t* entity, int channel, const char* sample, float volume, float attenuation,
 	int flags, int pitch);
@@ -636,4 +574,4 @@ int UTIL_SharedRandomLong(unsigned seed, int low, int high);
 float UTIL_SharedRandomFloat(unsigned seed, float low, float high);
 
 float UTIL_WeaponTimeBase();
-#endif // __UTIL_H__
+#endif

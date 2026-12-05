@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_SURFACE_H
 #define VGUI_SURFACE_H
@@ -65,6 +60,6 @@ class VGUIAPI Surface : public SurfaceBase
 	friend class Panel;
 };
 
-} // namespace vgui
+}
 
 #endif

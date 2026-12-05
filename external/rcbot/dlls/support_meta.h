@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// support_meta.h - generic support macros
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -38,63 +35,33 @@
 #define SUPPORT_META_H
 
 #include <string>
-#include <cstring>		// strcpy(), strncat()
+#include <cstring>
 #include <algorithm>
-#include <sys/types.h>	// stat
-#include <sys/stat.h>	// stat
+#include <sys/types.h>
+#include <sys/stat.h>
 
-#include "osdep.h"		// strcasecmp, S_ISREG,
+#include "osdep.h"
 
 void do_exit(int exitval) noexcept;
 
-// Unlike snprintf(), strncpy() doesn't necessarily null-terminate the
-// target.  It appears the former function reasonably considers the given
-// size to be "max size of target string" (including the null-terminator),
-// whereas strncpy() strangely considers the given size to be "total number
-// of bytes to copy".  Note strncpy() _always_ writes n bytes, whereas
-// snprintf() writes a _max_ of n bytes (incl the NULL).  If strncpy()
-// needs to write extra bytes to reach n, it uses NULLs, so the target
-// _can_ be null-terminated, but only if the source string would have fit
-// anyway -  in which case why not just use strcpy() instead?
-//
-// Thus, it appears strncpy() is not only unsafe, it's also inefficient,
-// and seemingly no better than plain strcpy() anyway.
-//
-// With this logic, strncpy() doesn't appear to be much of a "str" function
-// at all, IMHO.
-//
-// Strncat works better, although it considers the given size to be "number
-// of bytes to append", and doesn't include the null-terminator in that
-// count.  Thus, we can use it for what we want to do, by setting the
-// target to zero-length (NULL in first byte), and copying n-1 bytes
-// (leaving room for the null-termiator).
-//
-// Why does it have to be soo haaard...
 
-// Also note, some kind of wrapper is necessary to group the two
-// statements into one, for use in situations like non-braced else
-// statements.
 
-// Technique 1: use "do..while":
 #if 0
 #define STRNCPY(dst, src, size) \
 	do { strcpy(dst, "\0"); strncat(dst, src, size-1); } while(0)
 #endif
 
-// Technique 2: use parens and commas:
 #if 0
 #define STRNCPY(dst, src, size) \
 	(strcpy(dst, "\0"), strncat(dst, src, size-1))
 #endif
 
-// Technique 3: use inline
 inline char* STRNCPY(char* dst, const char* src, const int size) noexcept {
     std::fill_n(dst, size, '\0');
     std::copy_n(src, min(size - 1, static_cast<int>(std::strlen(src))), dst);
     return dst;
 }
 
-// Renamed string functions to be clearer.
 inline int strmatch(const char* s1, const char* s2) noexcept {
     return (s1 && s2) ? !std::strcmp(s1, s2) : 0;
 }
@@ -113,7 +80,6 @@ inline int strncasematch(const char* s1, const char* s2, const size_t n) noexcep
 
 inline int old_valid_file(char* path) noexcept {
     int len;
-    // Use reinterpret_cast to cast from unsigned char* to char*
     char* cp = reinterpret_cast<char*>(LOAD_FILE_FOR_ME(path, &len));
     const int ret = (cp && len) ? 1 : 0;
     FREE_FILE(cp);
@@ -123,16 +89,10 @@ inline int old_valid_file(char* path) noexcept {
 int valid_gamedir_file(const char* path);
 char* full_gamedir_path(const char* path, char* fullpath);
 
-// Turn a variable/function name into the corresponding string, optionally
-// stripping off the leading "len" characters. Useful for things like
-// turning 'pfnClientCommand' into "ClientCommand" so we don't have to
-// specify strings used for all the debugging/log messages.
 #define STRINGIZE(name, len) (#name + (len))
 
-// Max description length for plugins.ini and other places.
 constexpr int MAX_DESC_LEN = 256;
 
-// For various character string buffers.
 constexpr int MAX_STRBUF_LEN = 1024;
 
-#endif /* SUPPORT_META_H */
+#endif

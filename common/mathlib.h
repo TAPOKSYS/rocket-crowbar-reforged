@@ -12,26 +12,25 @@
  *   without written permission from Valve LLC.
  *
  ****/
-// mathlib.h
 
 typedef float vec_t;
 #ifndef DID_VEC3_T_DEFINE
 #define DID_VEC3_T_DEFINE
 typedef vec_t vec3_t[3];
 #endif
-typedef vec_t vec4_t[4]; // x,y,z,w
+typedef vec_t vec4_t[4];
 typedef vec_t vec5_t[5];
 
 typedef short vec_s_t;
 typedef vec_s_t vec3s_t[3];
-typedef vec_s_t vec4s_t[4]; // x,y,z,w
+typedef vec_s_t vec4s_t[4];
 typedef vec_s_t vec5s_t[5];
 
 typedef int fixed4_t;
 typedef int fixed8_t;
 typedef int fixed16_t;
 #ifndef M_PI
-#define M_PI 3.14159265358979323846 // matches value in gcc v2 math.h
+#define M_PI 3.14159265358979323846
 #endif
 
 #ifdef __cplusplus
@@ -84,7 +83,7 @@ extern "C"
 	int VectorCompare( const vec3_t v1, const vec3_t v2 );
 	float Length( const vec3_t v );
 	void CrossProduct( const vec3_t v1, const vec3_t v2, vec3_t cross );
-	float VectorNormalize( vec3_t v ); // returns vector length
+	float VectorNormalize( vec3_t v );
 	void VectorInverse( vec3_t v );
 	void VectorScale( const vec3_t in, vec_t scale, vec3_t out );
 	int Q_log2( int val );
@@ -92,7 +91,6 @@ extern "C"
 	void R_ConcatRotations( float in1[3][3], float in2[3][3], float out[3][3] );
 	void R_ConcatTransforms( float in1[3][4], float in2[3][4], float out[3][4] );
 
-	// Here are some "manual" INLINE routines for doing floating point to integer conversions
 	extern short new_cw, old_cw;
 
 	typedef union DLONG
@@ -121,7 +119,6 @@ extern "C"
 	int __inline quick_ftol( float f )
 	{
 		_asm {
-			// Assumes that we are already in chop mode, and only need a 32-bit int
 		fld		DWORD PTR f
 		fistp	DWORD PTR dlong
 		}
@@ -134,8 +131,8 @@ extern "C"
 	}
 #else
 #define quick_ftol( f ) ( (int)( f ) )
-#define set_fpu_cw()     /* */
-#define restore_fpu_cw() /* */
+#define set_fpu_cw()
+#define restore_fpu_cw()
 #endif
 
 	void FloorDivMod( double numer, double denom, int *quotient,

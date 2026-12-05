@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// mutil.h - prototypes for utility functions to provide to plugins
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -37,14 +34,12 @@
 #ifndef MUTIL_H
 #define MUTIL_H
 
-#include "plinfo.h"		// plugin_info_t, etc
-#include "mhook.h"		// game_event_t, etc
-#include "sdk_util.h"	// hudtextparms_t, etc
+#include "plinfo.h"
+#include "mhook.h"
+#include "sdk_util.h"
 
-// max buffer size for printed messages
 #define MAX_LOGMSG_LEN  1024
 
-// For GetGameInfo:
 typedef enum : std::uint8_t
 {
 	GINFO_NAME = 0,
@@ -55,7 +50,6 @@ typedef enum : std::uint8_t
 	GINFO_REALDLL_FULLPATH,
 } ginfo_t;
 
-// Meta Utility Function table type.
 typedef struct meta_util_funcs_s {
 	void		(*pfnLogConsole)		(plid_t plid, const char *fmt, ...);
 	void		(*pfnLogMessage)		(plid_t plid, const char *fmt, ...);
@@ -83,11 +77,10 @@ typedef struct meta_util_funcs_s {
 											logmatch_func_t pfnHandle);
 	qboolean	(*pfnRemoveHookID)		(plid_t plid, int hookid);
 	int			(*pfnRemoveHookAll)		(plid_t plid);
-#endif /* UNFINISHED */
+#endif
 } mutil_funcs_t;
 extern mutil_funcs_t MetaUtilFunctions;
 
-// Meta Utility Functions
 void mutil_LogConsole(plid_t plid, const char *fmt, ...);
 void mutil_LogMessage(plid_t plid, const char *fmt, ...);
 void mutil_LogError(plid_t plid, const char *fmt, ...);
@@ -118,9 +111,8 @@ int mutil_HookLogRegex(plid_t plid, const char *pattern,
 
 qboolean mutil_RemoveHookID(plid_t plid, int hookid);
 int mutil_RemoveHookAll(plid_t plid);
-#endif /* UNFINISHED */
+#endif
 
-// Convenience macros for MetaUtil functions
 #define LOG_CONSOLE			(*gpMetaUtilFuncs->pfnLogConsole)
 #define LOG_MESSAGE			(*gpMetaUtilFuncs->pfnLogMessage)
 #define LOG_ERROR			(*gpMetaUtilFuncs->pfnLogError)
@@ -141,6 +133,6 @@ int mutil_RemoveHookAll(plid_t plid);
 #define HOOK_LOG_REGEX		(*gpMetaUtilFuncs->pfnHookLogRegex)
 #define REMOVE_HOOK_ID		(*gpMetaUtilFuncs->pfnRemoveHookID)
 #define REMOVE_HOOK_ALL		(*gpMetaUtilFuncs->pfnRemoveHookAll)
-#endif /* UNFINISHED */
+#endif
 
-#endif /* MUTIL_H */
+#endif

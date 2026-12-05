@@ -39,23 +39,18 @@
 
 class CBits;
 
-///////////////////////////////////////////////
-// Combat Fitness Metrics
-// Multi-objective fitness calculation for combat performance
-///////////////////////////////////////////////
 class CCombatFitnessMetrics
 {
 public:
 	float damageDealt = 0.0f;
 	float damageTaken = 0.0f;
-	float accuracy = 0.0f;       // hits / shots fired (0-1)
-	float survivalTime = 0.0f;   // seconds survived
+	float accuracy = 0.0f;
+	float survivalTime = 0.0f;
 	int kills = 0;
 	int deaths = 0;
 	int assists = 0;
-	int objectivesCompleted = 0; // flags captured, objectives done, etc.
+	int objectivesCompleted = 0;
 
-	// Weights for fitness calculation (can be tuned)
 	static constexpr float WEIGHT_DAMAGE_RATIO = 0.25f;
 	static constexpr float WEIGHT_KD_RATIO = 0.25f;
 	static constexpr float WEIGHT_ACCURACY = 0.15f;
@@ -76,19 +71,16 @@ public:
 		objectivesCompleted = 0;
 	}
 
-	// Record a hit on enemy
 	void recordHit(float damage)
 	{
 		damageDealt += damage;
 	}
 
-	// Record damage taken
 	void recordDamageTaken(float damage)
 	{
 		damageTaken += damage;
 	}
 
-	// Record accuracy from shots
 	void recordAccuracy(int hits, int shotsFired)
 	{
 		if (shotsFired > 0)
@@ -97,63 +89,50 @@ public:
 		}
 	}
 
-	// Record a kill
 	void recordKill()
 	{
 		kills++;
 	}
 
-	// Record a death
 	void recordDeath()
 	{
 		deaths++;
 	}
 
-	// Record an assist
 	void recordAssist()
 	{
 		assists++;
 	}
 
-	// Record objective completion
 	void recordObjective()
 	{
 		objectivesCompleted++;
 	}
 
-	// Update survival time
 	void updateSurvivalTime(float deltaTime)
 	{
 		survivalTime += deltaTime;
 	}
 
-	// Calculate weighted multi-objective fitness score
 	ga_value calculateFitness() const
 	{
-		// Damage ratio: how much damage dealt vs taken
-		// Avoid division by zero, reward dealing damage even if none taken
 		const ga_value damageRatio = (damageTaken > 0.0f)
-			? std::min(damageDealt / damageTaken, 10.0f) / 10.0f  // Normalize to 0-1
+			? std::min(damageDealt / damageTaken, 10.0f) / 10.0f
 			: (damageDealt > 0.0f ? 1.0f : 0.0f);
 
-		// K/D ratio: kills vs deaths, with assists counting as partial kills
 		const float effectiveKills = static_cast<float>(kills) + static_cast<float>(assists) * 0.5f;
 		const ga_value kdRatio = (deaths > 0)
-			? std::min(effectiveKills / static_cast<float>(deaths), 5.0f) / 5.0f  // Normalize to 0-1
+			? std::min(effectiveKills / static_cast<float>(deaths), 5.0f) / 5.0f
 			: (effectiveKills > 0.0f ? 1.0f : 0.0f);
 
-		// Accuracy: already 0-1
 		const ga_value accuracyScore = std::clamp(accuracy, 0.0f, 1.0f);
 
-		// Survival time: normalize to 0-1 (assuming 300 seconds = 5 min is excellent)
 		constexpr float MAX_SURVIVAL_TIME = 300.0f;
 		const ga_value survivalScore = std::min(survivalTime / MAX_SURVIVAL_TIME, 1.0f);
 
-		// Objectives: normalize (assuming 5 objectives is excellent)
 		constexpr float MAX_OBJECTIVES = 5.0f;
 		const ga_value objectiveScore = std::min(static_cast<float>(objectivesCompleted) / MAX_OBJECTIVES, 1.0f);
 
-		// Calculate weighted fitness
 		const ga_value fitness =
 			(damageRatio * WEIGHT_DAMAGE_RATIO) +
 			(kdRatio * WEIGHT_KD_RATIO) +
@@ -164,7 +143,6 @@ public:
 		return fitness;
 	}
 
-	// Get individual component scores for debugging/analysis
 	void getComponentScores(ga_value& outDamage, ga_value& outKD, ga_value& outAcc,
 		ga_value& outSurvival, ga_value& outObjective) const
 	{
@@ -191,24 +169,16 @@ public:
 	void load(std::FILE* bfp, int req_size) override;
 	void save(std::FILE* bfp) override;
 
-	//void loadForBot ( char *file, int iProfile );
-	//void saveForBot ( char *file, int iProfile );
 
-	//~CBotGAValues();
 
 	CBotGAValues(const std::vector<ga_value>& values);
 
-	// crossover with other individual
 	void crossOver(IIndividual* other) override;
 
-	// mutate some values
 	void mutate() override;
 
-	// mutate with custom rate (for adaptive mutation)
 	void mutateWithRate(float rate) override;
 
-	// get new copy of this
-	// sub classes return their class with own values
 	IIndividual* copy() override;
 
 	void setVector(const std::vector<ga_value>& values);
@@ -223,14 +193,11 @@ public:
 	std::vector<ga_value>* returnVector() { return &m_theValues; }
 	void freeMemory();
 
-	//void loadForBot(const char* file, int iProfile, int chromosize);
-	//void saveForBot(const char* file, int iProfile);
 
 private:
 	std::vector<ga_value> m_theValues;
 };
 
-/////////////////////////////////////////////////
 
 class CIntGAValues : public IIndividual
 {
@@ -282,7 +249,7 @@ public:
 		if (RANDOM_FLOAT(0, 1) < rate)
 		{
 			const int iBit = RANDOM_LONG(0, 31);
-			m_Value ^= (1 << iBit);  // Flip a random bit
+			m_Value ^= (1 << iBit);
 		}
 	}
 
@@ -291,8 +258,6 @@ public:
 		m_Value = 0;
 	}
 
-	// get new copy of this
-	// sub classes return their class with own values
 	IIndividual* copy() override
 	{
 		CIntGAValues* pCopy = new CIntGAValues(m_Value);
@@ -307,35 +272,28 @@ private:
 	int m_Value;
 };
 
-/////////////////////////////////////////////////
 
 class CBitsGAValues : public IIndividual
 {
 public:
 	explicit CBitsGAValues(unsigned iNumBits);
-	explicit CBitsGAValues(CBits* bits);  // ADD THIS MISSING CONSTRUCTOR
+	explicit CBitsGAValues(CBits* bits);
 
 	void clear() override;
 
 	void load(std::FILE* bfp, int req_size) override;
 	void save(std::FILE* bfp) override;
 
-	//~CBotGAValues();
 
-	// crossover with other individual
 	void crossOver(IIndividual* other) override;
 
-	// mutate some values
 	void mutate() override;
 
-	// get new copy of this
-	// sub classes return their class with own values
 	IIndividual* copy() override;
 
 	unsigned size() const;
 	void convert(unsigned* iBits) const;
 
-	// ADD THESE MISSING DECLARATIONS
 	bool get(int iIndex) const;
 	void set(int iIndex, bool bSet) const;
 	void random() const;

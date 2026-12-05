@@ -52,16 +52,13 @@ void CBasePlayer::PlayerUse( void )
 	if ( IsObserver() )
 		return;
 
-	// Was use pressed or released?
 	if ( !( ( pev->button | m_afButtonPressed | m_afButtonReleased ) & IN_USE ) )
 		return;
 
-	// Hit Use on a train?
 	if ( m_afButtonPressed & IN_USE )
 	{
 		if ( m_pTank != NULL )
 		{
-			// Stop controlling the tank
 			m_pTank->Use( this, this, USE_OFF, 0 );
 			m_pTank = NULL;
 			return;
@@ -78,7 +75,7 @@ void CBasePlayer::PlayerUse( void )
 				return;
 			}
 			else
-			{ // Start controlling the train!
+			{
 				CBaseEntity *pTrain = CBaseEntity::Instance( pev->groundentity );
 
 				if ( pTrain && !( pev->button & IN_JUMP ) && FBitSet( pev->flags, FL_ONGROUND ) && ( pTrain->ObjectCaps() & FCAP_DIRECTIONAL_USE ) && pTrain->OnControls( pev ) )
@@ -105,35 +102,27 @@ void CBasePlayer::PlayerUse( void )
 	float flMaxDot = VIEW_FIELD_NARROW;
 	float flDot;
 
-	UTIL_MakeVectors( pev->v_angle ); // so we know which way we are facing
+	UTIL_MakeVectors( pev->v_angle );
 
 	while ( ( pObject = UTIL_FindEntityInSphere( pObject, pev->origin, PLAYER_SEARCH_RADIUS ) ) != NULL )
 	{
 
 		if ( pObject->ObjectCaps() & ( FCAP_IMPULSE_USE | FCAP_CONTINUOUS_USE | FCAP_ONOFF_USE ) )
 		{
-			// !!!PERFORMANCE- should this check be done on a per case basis AFTER we've determined that
-			// this object is actually usable? This dot is being done for every object within PLAYER_SEARCH_RADIUS
-			// when player hits the use key. How many objects can be in that area, anyway? (sjb)
 			vecLOS = ( VecBModelOrigin( pObject->pev ) - ( pev->origin + pev->view_ofs ) );
 
-			// This essentially moves the origin of the target to the corner nearest the player to test to see
-			// if it's "hull" is in the view cone
 			vecLOS = UTIL_ClampVectorToBox( vecLOS, pObject->pev->size * 0.5 );
 
 			flDot = DotProduct( vecLOS, gpGlobals->v_forward );
 			if ( flDot > flMaxDot )
-			{ // only if the item is in front of the user
+			{
 				pClosest = pObject;
 				flMaxDot = flDot;
-				//				ALERT( at_console, "%s : %f\n", STRING( pObject->pev->classname ), flDot );
 			}
-			//			ALERT( at_console, "%s : %f\n", STRING( pObject->pev->classname ), flDot );
 		}
 	}
 	pObject = pClosest;
 
-	// Found an object
 	if ( pObject )
 	{
 		int caps = pObject->ObjectCaps();
@@ -151,7 +140,6 @@ void CBasePlayer::PlayerUse( void )
 		}
 		else if ( ( m_afButtonReleased & IN_USE ) && ( pObject->ObjectCaps() & FCAP_ONOFF_USE ) )
 		{
-			// Send off state on button release for toggleable objects
 			pObject->Use( this, this, USE_SET, 0 );
 		}
 	}
@@ -164,7 +152,6 @@ void CBasePlayer::PlayerUse( void )
 
 void CBasePlayer::ImpulseCommands()
 {
-	// Handle use events
 	PlayerUse();
 
 	int iImpulse = (int)pev->impulse;
@@ -186,7 +173,6 @@ void CBasePlayer::ImpulseCommands()
 		}
 
 		ASSERT( gmsgLogo > 0 );
-		// send "health" update message
 		MESSAGE_BEGIN( MSG_ONE, gmsgLogo, NULL, pev );
 		WRITE_BYTE( iOn );
 		MESSAGE_END();
@@ -196,7 +182,6 @@ void CBasePlayer::ImpulseCommands()
 		break;
 	}
 	case 100:
-		// temporary flashlight for level designers
 		if ( FlashlightIsOn() )
 		{
 			FlashlightTurnOff();
@@ -207,11 +192,10 @@ void CBasePlayer::ImpulseCommands()
 		}
 		break;
 
-	case 201: // paint decal
+	case 201:
 	{
 		if ( gpGlobals->time < m_flNextDecalTime )
 		{
-			// too early!
 			break;
 		}
 
@@ -220,7 +204,7 @@ void CBasePlayer::ImpulseCommands()
 		UTIL_TraceLine( pev->origin + pev->view_ofs, pev->origin + pev->view_ofs + gpGlobals->v_forward * 128, ignore_monsters, ENT( pev ), &tr );
 
 		if ( tr.flFraction != 1.0 )
-		{ // line hit something, so paint a decal
+		{
 			m_flNextDecalTime = gpGlobals->time + decalfrequency.value;
 			CSprayCan *pCan   = GetClassPtr( (CSprayCan *)NULL );
 			pCan->Spawn( pev );
@@ -230,7 +214,6 @@ void CBasePlayer::ImpulseCommands()
 	}
 
 	default:
-		// check all of the cheat impulse commands now
 		CheatImpulseCommands( iImpulse );
 		break;
 	}
@@ -303,7 +286,6 @@ void CBasePlayer::CheatImpulseCommands( int iImpulse )
 		{
 			GiveNamedItem( s_szImpulse101Items[i] );
 		}
-		// Extra items registered by mods; empty (zero iterations) in vanilla Half-Life.
 		for ( const char *pszExtraItem : ItemRegistry::GetImpulse101Items() )
 		{
 			GiveNamedItem( pszExtraItem );
@@ -313,12 +295,10 @@ void CBasePlayer::CheatImpulseCommands( int iImpulse )
 	}
 
 	case 102:
-		// Gibbage!!!
 		CGib::SpawnRandomGibs( pev, 1, 1 );
 		break;
 
 	case 103:
-		// What the hell are you doing?
 		pEntity = FindEntityForward( this );
 		if ( pEntity )
 		{
@@ -329,11 +309,10 @@ void CBasePlayer::CheatImpulseCommands( int iImpulse )
 		break;
 
 	case 104:
-		// Dump all of the global state varaibles (and global entity names)
 		gGlobalState.DumpGlobals();
 		break;
 
-	case 105: // player makes no sound for monsters to hear.
+	case 105:
 	{
 		if ( m_fNoPlayerSound )
 		{
@@ -349,7 +328,6 @@ void CBasePlayer::CheatImpulseCommands( int iImpulse )
 	}
 
 	case 106:
-		// Give me the classname and targetname of this entity.
 		pEntity = FindEntityForward( this );
 		if ( pEntity )
 		{
@@ -386,38 +364,38 @@ void CBasePlayer::CheatImpulseCommands( int iImpulse )
 			ALERT( at_console, "Texture: %s\n", pTextureName );
 	}
 	break;
-	case 195: // show shortest paths for entire level to nearest node
+	case 195:
 	{
 		Create( "node_viewer_fly", pev->origin, pev->angles );
 	}
 	break;
-	case 196: // show shortest paths for entire level to nearest node
+	case 196:
 	{
 		Create( "node_viewer_large", pev->origin, pev->angles );
 	}
 	break;
-	case 197: // show shortest paths for entire level to nearest node
+	case 197:
 	{
 		Create( "node_viewer_human", pev->origin, pev->angles );
 	}
 	break;
-	case 199: // show nearest node and all connections
+	case 199:
 	{
 		ALERT( at_console, "%d\n", WorldGraph.FindNearestNode( pev->origin, bits_NODE_GROUP_REALM ) );
 		WorldGraph.ShowNodeConnections( WorldGraph.FindNearestNode( pev->origin, bits_NODE_GROUP_REALM ) );
 	}
 	break;
-	case 202: // Random blood splatter
+	case 202:
 		UTIL_MakeVectors( pev->v_angle );
 		UTIL_TraceLine( pev->origin + pev->view_ofs, pev->origin + pev->view_ofs + gpGlobals->v_forward * 128, ignore_monsters, ENT( pev ), &tr );
 
 		if ( tr.flFraction != 1.0 )
-		{ // line hit something, so paint a decal
+		{
 			CBloodSplat *pBlood = GetClassPtr( (CBloodSplat *)NULL );
 			pBlood->Spawn( pev );
 		}
 		break;
-	case 203: // remove creature.
+	case 203:
 		pEntity = FindEntityForward( this );
 		if ( pEntity )
 		{
@@ -426,5 +404,5 @@ void CBasePlayer::CheatImpulseCommands( int iImpulse )
 		}
 		break;
 	}
-#endif // HLDEMO_BUILD
+#endif
 }

@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_EDITPANEL_H
 #define VGUI_EDITPANEL_H
@@ -40,7 +35,7 @@ class VGUIAPI EditPanel : public Panel
 	virtual void setFont( Font *font );
 	virtual void getText( int lineIndex, int offset, char *buf, int bufLen );
 
-  public: // bullshit public
+  public:
 	void getCursorBlink( bool &blink, int &nextBlinkTime );
 
   protected:
@@ -64,6 +59,6 @@ class VGUIAPI EditPanel : public Panel
 	Font *_font;
 };
 
-} // namespace vgui
+}
 
 #endif

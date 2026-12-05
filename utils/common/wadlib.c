@@ -8,7 +8,6 @@
  *
  ****/
 
-// wad2lib.c
 
 #include <stdio.h>
 #include <string.h>
@@ -17,7 +16,6 @@
 #include <ctype.h>
 #include <sys/types.h>
 #include <sys/stat.h>
-// #include <sys/file.h>
 #include <stdarg.h>
 
 #ifdef NeXT
@@ -26,34 +24,29 @@
 #include "cmdlib.h"
 #include "wadlib.h"
 
-/*
-============================================================================
 
-                            WAD READING
 
-============================================================================
-*/
 
-lumpinfo_t *lumpinfo; // location of each lump on disk
+
+
+
+
+lumpinfo_t *lumpinfo;
 int numlumps;
 
 wadinfo_t header;
 FILE *wadhandle;
 
-/*
-====================
-W_OpenWad
-====================
-*/
+
+
+
+
 void W_OpenWad( char *filename )
 {
 	lumpinfo_t *lump_p;
 	unsigned i;
 	int length;
 
-	//
-	// open the file and add to directory
-	//
 	wadhandle = SafeOpenRead( filename );
 	SafeRead( wadhandle, &header, sizeof( header ) );
 
@@ -73,9 +66,6 @@ void W_OpenWad( char *filename )
 	fseek( wadhandle, header.infotableofs, SEEK_SET );
 	SafeRead( wadhandle, lumpinfo, length );
 
-	//
-	// Fill in lumpinfo
-	//
 
 	for ( i = 0; i < numlumps; i++, lump_p++ )
 	{
@@ -100,13 +90,12 @@ void CleanupName( char *in, char *out )
 		out[i] = 0;
 }
 
-/*
-====================
-W_CheckNumForName
 
-Returns -1 if name not found
-====================
-*/
+
+
+
+
+
 int W_CheckNumForName( char *name )
 {
 	char cleanname[16];
@@ -116,14 +105,12 @@ int W_CheckNumForName( char *name )
 
 	CleanupName( name, cleanname );
 
-	// make the name into four integers for easy compares
 
 	v1 = *(int *)cleanname;
 	v2 = *(int *)&cleanname[4];
 	v3 = *(int *)&cleanname[8];
 	v4 = *(int *)&cleanname[12];
 
-	// find it
 
 	lump_p = lumpinfo;
 	for ( i = 0; i < numlumps; i++, lump_p++ )
@@ -135,13 +122,12 @@ int W_CheckNumForName( char *name )
 	return -1;
 }
 
-/*
-====================
-W_GetNumForName
 
-Calls W_CheckNumForName, but bombs out if not found
-====================
-*/
+
+
+
+
+
 int W_GetNumForName( char *name )
 {
 	int i;
@@ -154,13 +140,12 @@ int W_GetNumForName( char *name )
 	return -1;
 }
 
-/*
-====================
-W_LumpLength
 
-Returns the buffer size needed to load the given lump
-====================
-*/
+
+
+
+
+
 int W_LumpLength( int lump )
 {
 	if ( lump >= numlumps )
@@ -168,13 +153,12 @@ int W_LumpLength( int lump )
 	return lumpinfo[lump].size;
 }
 
-/*
-====================
-W_ReadLumpNum
 
-Loads the lump into the given buffer, which must be >= W_LumpLength()
-====================
-*/
+
+
+
+
+
 void W_ReadLumpNum( int lump, void *dest )
 {
 	lumpinfo_t *l;
@@ -187,11 +171,10 @@ void W_ReadLumpNum( int lump, void *dest )
 	SafeRead( wadhandle, dest, l->size );
 }
 
-/*
-====================
-W_LoadLumpNum
-====================
-*/
+
+
+
+
 void *W_LoadLumpNum( int lump )
 {
 	void *buf;
@@ -205,23 +188,21 @@ void *W_LoadLumpNum( int lump )
 	return buf;
 }
 
-/*
-====================
-W_LoadLumpName
-====================
-*/
+
+
+
+
 void *W_LoadLumpName( char *name )
 {
 	return W_LoadLumpNum( W_GetNumForName( name ) );
 }
 
-/*
-===============================================================================
 
-                        WAD CREATION
 
-===============================================================================
-*/
+
+
+
+
 
 FILE *outwad;
 
@@ -231,11 +212,10 @@ int outlumps;
 short ( *wadshort )( short l );
 int ( *wadlong )( int l );
 
-/*
-===============
-NewWad
-===============
-*/
+
+
+
+
 
 void NewWad( char *pathname, qboolean bigendien )
 {
@@ -257,11 +237,10 @@ void NewWad( char *pathname, qboolean bigendien )
 	outlumps = 0;
 }
 
-/*
-===============
-AddLump
-===============
-*/
+
+
+
+
 
 void AddLump( char *name, void *buffer, int length, int type, int compress )
 {
@@ -282,30 +261,25 @@ void AddLump( char *name, void *buffer, int length, int type, int compress )
 	info->type                  = type;
 	info->compression           = compress;
 
-	// FIXME: do compression
 
 	SafeWrite( outwad, buffer, length );
 }
 
-/*
-===============
-WriteWad
-===============
-*/
+
+
+
+
 
 void WriteWad( int wad3 )
 {
 	wadinfo_t header;
 	int ofs;
 
-	// write the lumpingo
 	ofs = ftell( outwad );
 
 	SafeWrite( outwad, outinfo, outlumps * sizeof( lumpinfo_t ) );
 
-	// write the header
 
-	// a program will be able to tell the ednieness of a wad by the id
 	header.identification[0] = 'W';
 	header.identification[1] = 'A';
 	header.identification[2] = 'D';

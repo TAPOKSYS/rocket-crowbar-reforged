@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// dllapi.cpp - implementation of Half-Life DLL routines
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -34,23 +31,21 @@
  *
  */
 
-#include <extdll.h>			// always
+#include <extdll.h>
 
-#include "dllapi.h"			// me
-#include "metamod.h"		// SETUP_API_CALLS, etc
-#include "api_info.h"		// dllapi_info, etc
-#include "commands_meta.h"	// client_meta, etc
-#include "log_meta.h"		// META_ERROR, etc
+#include "dllapi.h"
+#include "metamod.h"
+#include "api_info.h"
+#include "commands_meta.h"
+#include "log_meta.h"
 
 
-// Original DLL routines, functions returning "void".
 #define META_DLLAPI_HANDLE_void(FN_TYPE, pfnName, pfn_args) \
 	SETUP_API_CALLS_void(FN_TYPE, pfnName, dllapi_info); \
 	CALL_PLUGIN_API_void(P_PRE, pfnName, pfn_args, dllapi_table); \
 	CALL_GAME_API_void(pfnName, pfn_args, dllapi_table); \
 	CALL_PLUGIN_API_void(P_POST, pfnName, pfn_args, dllapi_post_table);
 
-// Original DLL routines, functions returning an actual value.
 #define META_DLLAPI_HANDLE(ret_t, ret_init, FN_TYPE, pfnName, pfn_args) \
 	SETUP_API_CALLS(ret_t, ret_init, FN_TYPE, pfnName, dllapi_info); \
 	CALL_PLUGIN_API(P_PRE, ret_init, pfnName, pfn_args, MRES_SUPERCEDE, dllapi_table); \
@@ -58,14 +53,12 @@
 	CALL_PLUGIN_API(P_POST, ret_init, pfnName, pfn_args, MRES_OVERRIDE, dllapi_post_table);
 
 
-// The "new" api routines (just 3 right now), functions returning "void".
 #define META_NEWAPI_HANDLE_void(FN_TYPE, pfnName, pfn_args) \
 	SETUP_API_CALLS_void(FN_TYPE, pfnName, newapi_info); \
 	CALL_PLUGIN_API_void(P_PRE, pfnName, pfn_args, newapi_table); \
 	CALL_GAME_API_void(pfnName, pfn_args, newapi_table); \
 	CALL_PLUGIN_API_void(P_POST, pfnName, pfn_args, newapi_post_table);
 
-// The "new" api routines (just 3 right now), functions returning an actual value.
 #define META_NEWAPI_HANDLE(ret_t, ret_init, FN_TYPE, pfnName, pfn_args) \
 	SETUP_API_CALLS(ret_t, ret_init, FN_TYPE, pfnName, newapi_info); \
 	CALL_PLUGIN_API(P_PRE, ret_init, pfnName, pfn_args, MRES_SUPERCEDE, newapi_table); \
@@ -73,15 +66,12 @@
 	CALL_PLUGIN_API(P_POST, ret_init, pfnName, pfn_args, MRES_OVERRIDE, newapi_post_table);
 
 
-// From SDK dlls/game.cpp:
 void mm_GameDLLInit(void) {
 	META_DLLAPI_HANDLE_void(FN_GAMEINIT, pfnGameInit, ());
 	RETURN_API_void();
 }
 
-// From SDK dlls/cbase.cpp:
 int mm_DispatchSpawn(edict_t *pent) {
-	// 0==Success, -1==Failure ?
 	META_DLLAPI_HANDLE(int, 0, FN_DISPATCHSPAWN, pfnSpawn, (pent));
 	RETURN_API();
 }
@@ -110,7 +100,6 @@ void mm_DispatchSave(edict_t *pent, SAVERESTOREDATA *pSaveData) {
 	RETURN_API_void();
 }
 int mm_DispatchRestore(edict_t *pent, SAVERESTOREDATA *pSaveData, int globalEntity) {
-	// 0==Success, -1==Failure ?
 	META_DLLAPI_HANDLE(int, 0, FN_DISPATCHRESTORE, pfnRestore, (pent, pSaveData, globalEntity));
 	RETURN_API();
 }
@@ -127,7 +116,6 @@ void mm_SaveReadFields(SAVERESTOREDATA *pSaveData, const char *pname, void *pBas
 	RETURN_API_void();
 }
 
-// From SDK dlls/world.cpp:
 void mm_SaveGlobalState(SAVERESTOREDATA *pSaveData) {
 	META_DLLAPI_HANDLE_void(FN_SAVEGLOBALSTATE, pfnSaveGlobalState, (pSaveData));
 	RETURN_API_void();
@@ -141,7 +129,6 @@ void mm_ResetGlobalState(void) {
 	RETURN_API_void();
 }
 
-// From SDK dlls/client.cpp:
 BOOL mm_ClientConnect(edict_t *pEntity, const char *pszName, const char *pszAddress, char szRejectReason[ 128 ] ) {
 	META_DLLAPI_HANDLE(BOOL, TRUE, FN_CLIENTCONNECT, pfnClientConnect, (pEntity, pszName, pszAddress, szRejectReason));
 	RETURN_API();
@@ -175,22 +162,8 @@ void mm_ServerActivate(edict_t *pEdictList, int edictCount, int clientMax) {
 }
 void mm_ServerDeactivate(void) {
 	META_DLLAPI_HANDLE_void(FN_SERVERDEACTIVATE, pfnServerDeactivate, ());
-	// Update loaded plugins.  Look for new plugins in inifile, as well as
-	// any plugins waiting for a changelevel to load.  
-	//
-	// This is done in ServerDeactivate rather than Activate, as the latter
-	// isn't actually the first routine to be called on a new map.  In
-	// particular DispatchKeyValue and DispatchSpawn are called before
-	// Activate, and we want any newly loaded plugins to be able to catch
-	// these.
-	//
-	// So, we do this from Deactivate, which is the _last_ routine called
-	// from the previous map.  It's also called right before shutdown,
-	// which means whenever hlds quits, it'll reload the plugins just
-	// before it exits, which is rather silly, but oh well.
 	Plugins->refresh(PT_CHANGELEVEL);
 	Plugins->unpause_all();
-	// Plugins->retry_all(PT_CHANGELEVEL);
 	RETURN_API_void();
 }
 void mm_PlayerPreThink(edict_t *pEntity) {
@@ -238,7 +211,6 @@ void mm_Sys_Error(const char *error_string) {
 	RETURN_API_void();
 }
 
-// From SDK pm_shared/pm_shared.c:
 void mm_PM_Move (struct playermove_s *ppmove, int server) {
 	META_DLLAPI_HANDLE_void(FN_PM_MOVE, pfnPM_Move, (ppmove, server));
 	RETURN_API_void();
@@ -252,7 +224,6 @@ char mm_PM_FindTextureType(char *name) {
 	RETURN_API();
 }
 
-// From SDK dlls/client.cpp:
 void mm_SetupVisibility(edict_t *pViewEntity, edict_t *pClient, unsigned char **pvs, unsigned char **pas) {
 	META_DLLAPI_HANDLE_void(FN_SETUPVISIBILITY, pfnSetupVisibility, (pViewEntity, pClient, pvs, pas));
 	RETURN_API_void();
@@ -307,8 +278,6 @@ int mm_AllowLagCompensation(void) {
 }
 
 
-// New API functions
-// From SDK ?
 void mm_OnFreeEntPrivateData(edict_t *pEnt) {
 	META_NEWAPI_HANDLE_void(FN_ONFREEENTPRIVATEDATA, pfnOnFreeEntPrivateData, (pEnt));
 	RETURN_API_void();
@@ -323,87 +292,70 @@ int mm_ShouldCollide(edict_t *pentTouched, edict_t *pentOther) {
 }
 
 
-// From SDK dlls/cbase.cpp:
-// "(wd)" indicates my comments on the functions
 static DLL_FUNCTIONS gFunctionTable = 
 {
-	mm_GameDLLInit,				//! pfnGameInit()				Initialize the game (one-time call after loading of game .dll)
-	mm_DispatchSpawn,				//! pfnSpawn()
-	mm_DispatchThink,				//! pfnThink()
-	mm_DispatchUse,				//! pfnUse()
-	mm_DispatchTouch,				//! pfnTouch()
-	mm_DispatchBlocked,			//! pfnBlocked()
-	mm_DispatchKeyValue,			//! pfnKeyValue()
-	mm_DispatchSave,				//! pfnSave()
-	mm_DispatchRestore,			//! pfnRestore()
-	mm_DispatchObjectCollsionBox,	//! pfnSetAbsBox()
+	mm_GameDLLInit,
+	mm_DispatchSpawn,
+	mm_DispatchThink,
+	mm_DispatchUse,
+	mm_DispatchTouch,
+	mm_DispatchBlocked,
+	mm_DispatchKeyValue,
+	mm_DispatchSave,
+	mm_DispatchRestore,
+	mm_DispatchObjectCollsionBox,
 
-	mm_SaveWriteFields,			//! pfnSaveWriteFields()
-	mm_SaveReadFields,				//! pfnSaveReadFields()
+	mm_SaveWriteFields,
+	mm_SaveReadFields,
 
-	mm_SaveGlobalState,			//! pfnSaveGlobalState()
-	mm_RestoreGlobalState,			//! pfnRestoreGlobalState()
-	mm_ResetGlobalState,			//! pfnResetGlobalState()
+	mm_SaveGlobalState,
+	mm_RestoreGlobalState,
+	mm_ResetGlobalState,
 
-	mm_ClientConnect,				//! pfnClientConnect()			(wd) Client has connected
-	mm_ClientDisconnect,			//! pfnClientDisconnect()		(wd) Player has left the game
-	mm_ClientKill,					//! pfnClientKill()				(wd) Player has typed "kill"
-	mm_ClientPutInServer,			//! pfnClientPutInServer()		(wd) Client is entering the game
-	mm_ClientCommand,				//! pfnClientCommand()			(wd) Player has sent a command (typed, or from a bind)
-	mm_ClientUserInfoChanged,		//! pfnClientUserInfoChanged()	(wd) Client has updated their setinfo structure
-	mm_ServerActivate,				//! pfnServerActivate()			(wd) Server is starting a new map
-	mm_ServerDeactivate,			//! pfnServerDeactivate()		(wd) Server is leaving the map (shutdown, or changelevel); SDK2
+	mm_ClientConnect,
+	mm_ClientDisconnect,
+	mm_ClientKill,
+	mm_ClientPutInServer,
+	mm_ClientCommand,
+	mm_ClientUserInfoChanged,
+	mm_ServerActivate,
+	mm_ServerDeactivate,
 
-	mm_PlayerPreThink,				//! pfnPlayerPreThink()
-	mm_PlayerPostThink,			//! pfnPlayerPostThink()
+	mm_PlayerPreThink,
+	mm_PlayerPostThink,
 
-	mm_StartFrame,					//! pfnStartFrame()
-	mm_ParmsNewLevel,				//! pfnParmsNewLevel()
-	mm_ParmsChangeLevel,			//! pfnParmsChangeLevel()
+	mm_StartFrame,
+	mm_ParmsNewLevel,
+	mm_ParmsChangeLevel,
 
-	mm_GetGameDescription,			//! pfnGetGameDescription()		Returns string describing current .dll.  E.g. "TeamFotrress 2", "Half-Life"
-	mm_PlayerCustomization,		//! pfnPlayerCustomization()	Notifies .dll of new customization for player.
+	mm_GetGameDescription,
+	mm_PlayerCustomization,
 
-	mm_SpectatorConnect,			//! pfnSpectatorConnect()		Called when spectator joins server
-	mm_SpectatorDisconnect,		//! pfnSpectatorDisconnect()	Called when spectator leaves the server
-	mm_SpectatorThink,				//! pfnSpectatorThink()			Called when spectator sends a command packet (usercmd_t)
+	mm_SpectatorConnect,
+	mm_SpectatorDisconnect,
+	mm_SpectatorThink,
 
-	mm_Sys_Error,					//! pfnSys_Error()				Notify game .dll that engine is going to shut down.  Allows mod authors to set a breakpoint.  SDK2
+	mm_Sys_Error,
 
-	mm_PM_Move,					//! pfnPM_Move()				(wd) SDK2
-	mm_PM_Init,					//! pfnPM_Init()				Server version of player movement initialization; (wd) SDK2
-	mm_PM_FindTextureType,			//! pfnPM_FindTextureType()		(wd) SDK2
+	mm_PM_Move,
+	mm_PM_Init,
+	mm_PM_FindTextureType,
 
-	mm_SetupVisibility,			//! pfnSetupVisibility()		Set up PVS and PAS for networking for this client; (wd) SDK2
-	mm_UpdateClientData,			//! pfnUpdateClientData()		Set up data sent only to specific client; (wd) SDK2
-	mm_AddToFullPack,				//! pfnAddToFullPack()			(wd) SDK2
-	mm_CreateBaseline,				//! pfnCreateBaseline()			Tweak entity baseline for network encoding, allows setup of player baselines, too.; (wd) SDK2
-	mm_RegisterEncoders,			//! pfnRegisterEncoders()		Callbacks for network encoding; (wd) SDK2
-	mm_GetWeaponData,				//! pfnGetWeaponData()			(wd) SDK2
-	mm_CmdStart,					//! pfnCmdStart()				(wd) SDK2
-	mm_CmdEnd,						//! pfnCmdEnd()					(wd) SDK2
-	mm_ConnectionlessPacket,		//! pfnConnectionlessPacket()	(wd) SDK2
-	mm_GetHullBounds,				//! pfnGetHullBounds()			(wd) SDK2
-	mm_CreateInstancedBaselines,	//! pfnCreateInstancedBaselines()	(wd) SDK2
-	mm_InconsistentFile,			//! pfnInconsistentFile()		(wd) SDK2
-	mm_AllowLagCompensation,		//! pfnAllowLagCompensation()	(wd) SDK2
+	mm_SetupVisibility,
+	mm_UpdateClientData,
+	mm_AddToFullPack,
+	mm_CreateBaseline,
+	mm_RegisterEncoders,
+	mm_GetWeaponData,
+	mm_CmdStart,
+	mm_CmdEnd,
+	mm_ConnectionlessPacket,
+	mm_GetHullBounds,
+	mm_CreateInstancedBaselines,
+	mm_InconsistentFile,
+	mm_AllowLagCompensation,
 };
 
-// It's not clear what the difference is between GetAPI and GetAPI2; they
-// both appear to return the exact same function table.  
-//
-// Only one of them appears to be ever called, though.  If the DLL provides
-// GetAPI2, the engine/hlds will call that, and will not call GetAPI.  If
-// the engine couldn't find GetAPI2 in the DLL, it appears to fall back to
-// GetAPI.
-//
-// So, GetAPI2 appears to replace GetAPI, and appears to have been added
-// with SDK 2.0.  My best guess is that, with the new SDK, interface
-// version checking became important, and without the int ptr used in
-// GetAPI2, the engine can't find out the version of the DLL via GetAPI.
-//
-// It's unclear whether a DLL coded under SDK2 needs to provide the older
-// GetAPI or not..
 
 C_DLLEXPORT int GetEntityAPI(DLL_FUNCTIONS *pFunctionTable, int interfaceVersion)
 {
@@ -429,7 +381,6 @@ C_DLLEXPORT int GetEntityAPI2(DLL_FUNCTIONS *pFunctionTable, int *interfaceVersi
 	}
 	else if(*interfaceVersion != INTERFACE_VERSION) {
 		META_ERROR("GetEntityAPI2 version mismatch; requested=%d ours=%d", *interfaceVersion, INTERFACE_VERSION);
-		//! Tell engine what version we had, so it can figure out who is out of date.
 		*interfaceVersion = INTERFACE_VERSION;
 		return(FALSE);
 	}
@@ -438,30 +389,17 @@ C_DLLEXPORT int GetEntityAPI2(DLL_FUNCTIONS *pFunctionTable, int *interfaceVersi
 }
 
 
-// I could find _no_ documentation or examples for the intended use of
-// NEW_DLL_FUNCTIONS.  I wouldn't have even _known_ about the
-// GetNewDLLFunctions() function except for the reference in Adminmod..  It
-// appears to be new with SDK 2.0.
-//
-// Obviously, it seems to provide additional functions to the engine, but
-// it's unclear why a new table and interface were added, rather than
-// appending new functions to the GetAPI table/interface.
-//
-// Interestingly, it appears to be called by the engine _before_ GetAPI.
 
 static NEW_DLL_FUNCTIONS gNewFunctionTable = 
 {
-	mm_OnFreeEntPrivateData,		//! pfnOnFreeEntPrivateData()	Called right before the object's memory is freed.  Calls its destructor.
-	mm_GameShutdown,				//! pfnGameShutdown()
-	mm_ShouldCollide,				//! pfnShouldCollide()
+	mm_OnFreeEntPrivateData,
+	mm_GameShutdown,
+	mm_ShouldCollide,
 };
 
 C_DLLEXPORT int GetNewDLLFunctions(NEW_DLL_FUNCTIONS *pNewFunctionTable, int *interfaceVersion) 
 {
 	META_DEBUG(6, ("called: GetNewDLLFunctions; version=%d", *interfaceVersion));
-	// Don't provide these functions to engine if gamedll doesn't provide
-	// them.  Otherwise, we're in the position of having to provide answers
-	// we can't necessarily provide (for instance, ShouldCollide())...
 	if(!GameDLL.funcs.newapi_table)
 		return(FALSE);
 
@@ -471,7 +409,6 @@ C_DLLEXPORT int GetNewDLLFunctions(NEW_DLL_FUNCTIONS *pNewFunctionTable, int *in
 	}
 	else if(*interfaceVersion != NEW_DLL_FUNCTIONS_VERSION) {
 		META_ERROR("GetNewDLLFunctions version mismatch; requested=%d ours=%d", *interfaceVersion, NEW_DLL_FUNCTIONS_VERSION);
-		//! Tell engine what version we had, so it can figure out who is out of date.
 		*interfaceVersion = NEW_DLL_FUNCTIONS_VERSION;
 		return(FALSE);
 	}

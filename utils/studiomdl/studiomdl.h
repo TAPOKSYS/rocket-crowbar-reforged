@@ -8,17 +8,14 @@
  *
  ****/
 
-/*
 
 
-*/
+
 
 #define STUDIO_VERSION 10
 
 #define IDSTUDIOHEADER ( ( 'T' << 24 ) + ( 'S' << 16 ) + ( 'D' << 8 ) + 'I' )
-// little-endian "IDST"
 #define IDSTUDIOSEQHEADER ( ( 'Q' << 24 ) + ( 'S' << 16 ) + ( 'D' << 8 ) + 'I' )
-// little-endian "IDSQ"
 
 #ifndef EXTERN
 #define EXTERN extern
@@ -31,7 +28,7 @@ EXTERN char cddir[256];
 EXTERN int cdtextureset;
 EXTERN char cdtexture[16][256];
 
-EXTERN char pivotname[32][256]; // names of the pivot points
+EXTERN char pivotname[32][256];
 
 EXTERN float default_scale;
 EXTERN float scale_up;
@@ -72,27 +69,25 @@ void *kalloc( int num, int size );
 typedef struct
 {
 	int vertindex;
-	int normindex; // index into normal array
+	int normindex;
 	int s, t;
 	float u, v;
 } s_trianglevert_t;
 
 typedef struct
 {
-	int bone;   // bone transformation index
-	vec3_t org; // original position
+	int bone;
+	vec3_t org;
 } s_vertex_t;
 
 typedef struct
 {
 	int skinref;
-	int bone;   // bone transformation index
-	vec3_t org; // original position
+	int bone;
+	vec3_t org;
 } s_normal_t;
 
-//============================================================================
 
-// dstudiobone_t bone[MAXSTUDIOBONES];
 typedef struct
 {
 	vec3_t worldorg;
@@ -105,17 +100,16 @@ EXTERN s_bonefixup_t bonefixup[MAXSTUDIOSRCBONES];
 int numbones;
 typedef struct
 {
-	char name[32];      // bone name for symbolic links
-	int parent;         // parent bone
-	int bonecontroller; // -1 == 0
-	int flags;          // X, Y, Z, XR, YR, ZR
-	// short		value[6];	// default DoF values
-	vec3_t pos;        // default pos
-	vec3_t posscale;   // pos values scale
-	vec3_t rot;        // default pos
-	vec3_t rotscale;   // rotation values scale
-	int group;         // hitgroup
-	vec3_t bmin, bmax; // bounding box
+	char name[32];
+	int parent;
+	int bonecontroller;
+	int flags;
+	vec3_t pos;
+	vec3_t posscale;
+	vec3_t rot;
+	vec3_t rotscale;
+	int group;
+	vec3_t bmin, bmax;
 } s_bonetable_t;
 EXTERN s_bonetable_t bonetable[MAXSTUDIOSRCBONES];
 
@@ -130,11 +124,11 @@ EXTERN s_renamebone_t renamedbone[MAXSTUDIOSRCBONES];
 int numhitboxes;
 typedef struct
 {
-	char name[32]; // bone name
+	char name[32];
 	int bone;
-	int group; // hitgroup
+	int group;
 	int model;
-	vec3_t bmin, bmax; // bounding box
+	vec3_t bmin, bmax;
 } s_bbox_t;
 EXTERN s_bbox_t hitbox[MAXSTUDIOSRCBONES];
 
@@ -143,7 +137,7 @@ typedef struct
 {
 	int models;
 	int group;
-	char name[32]; // bone name
+	char name[32];
 } s_hitgroup_t;
 EXTERN s_hitgroup_t hitgroup[MAXSTUDIOSRCBONES];
 
@@ -230,7 +224,7 @@ typedef struct
 	int activity;
 	int actweight;
 
-	int frameoffset; // used to adjust frame numbers
+	int frameoffset;
 
 	int numevents;
 	s_event_t event[MAXSTUDIOEVENTS];
@@ -279,7 +273,6 @@ typedef struct
 	byte b, g, r, x;
 } rgb2_t;
 
-// FIXME: what about texture overrides inline with loading models
 
 typedef struct
 {
@@ -313,7 +306,7 @@ EXTERN int numtextures;
 EXTERN float gamma;
 EXTERN int numskinref;
 EXTERN int numskinfamilies;
-EXTERN int skinref[256][MAXSTUDIOSKINS]; // [skin][skinref], returns texture index
+EXTERN int skinref[256][MAXSTUDIOSKINS];
 EXTERN int numtexturegroups;
 EXTERN int numtexturelayers[32];
 EXTERN int numtexturereps[32];
@@ -342,9 +335,9 @@ typedef struct s_model_s
 	int numbones;
 	s_node_t node[MAXSTUDIOSRCBONES];
 	s_bone_t skeleton[MAXSTUDIOSRCBONES];
-	int boneref[MAXSTUDIOSRCBONES];  // is local bone (or child) referenced with a vertex
-	int bonemap[MAXSTUDIOSRCBONES];  // local bone to world bone mapping
-	int boneimap[MAXSTUDIOSRCBONES]; // world bone to local bone mapping
+	int boneref[MAXSTUDIOSRCBONES];
+	int bonemap[MAXSTUDIOSRCBONES];
+	int boneimap[MAXSTUDIOSRCBONES];
 
 	vec3_t boundingbox[MAXSTUDIOSRCBONES][2];
 

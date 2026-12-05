@@ -49,13 +49,6 @@ extern cvar_t weaponstay;
 extern DLL_GLOBAL ULONG g_ulModelIndexPlayer;
 extern DLL_GLOBAL BOOL g_fGameOver;
 
-//=========================================================
-// PackDeadPlayerItems - call this when a player dies to
-// pack up the appropriate weapons and ammo items, and to
-// destroy anything that shouldn't be packed.
-//
-// This is pretty brute force :(
-//=========================================================
 void CBasePlayer::PackDeadPlayerItems( void )
 {
 	int iWeaponRules;
@@ -63,29 +56,25 @@ void CBasePlayer::PackDeadPlayerItems( void )
 	int i;
 	CBasePlayerWeapon *rgpPackWeapons[MAX_WEAPONS];
 	int iPackAmmo[MAX_AMMO_SLOTS + 1];
-	int iPW = 0; // index into packweapons array
-	int iPA = 0; // index into packammo array
+	int iPW = 0;
+	int iPA = 0;
 
 	memset( rgpPackWeapons, 0, sizeof( rgpPackWeapons ) );
 	memset( iPackAmmo, -1, sizeof( iPackAmmo ) );
 
-	// get the game rules
 	iWeaponRules = g_pGameRules->DeadPlayerWeapons( this );
 	iAmmoRules   = g_pGameRules->DeadPlayerAmmo( this );
 
 	if ( iWeaponRules == GR_PLR_DROP_GUN_NO && iAmmoRules == GR_PLR_DROP_AMMO_NO )
 	{
-		// nothing to pack. Remove the weapons and return. Don't call create on the box!
 		RemoveAllItems( TRUE );
 		return;
 	}
 
-	// go through all of the weapons and make a list of the ones to pack
 	for ( i = 0; i < MAX_ITEM_TYPES; i++ )
 	{
 		if ( m_rgpPlayerItems[i] )
 		{
-			// there's a weapon here. Should I pack it?
 			CBasePlayerItem *pPlayerItem = m_rgpPlayerItems[i];
 
 			while ( pPlayerItem )
@@ -97,7 +86,6 @@ void CBasePlayer::PackDeadPlayerItems( void )
 					{
 						CBasePlayerWeapon *pWeapon = (CBasePlayerWeapon *)pPlayerItem;
 
-						// this is the active item. Pack it.
 						if ( iPW < MAX_WEAPONS )
 						{
 							rgpPackWeapons[iPW++] = pWeapon;
@@ -107,10 +95,8 @@ void CBasePlayer::PackDeadPlayerItems( void )
 							ALERT( at_error, "PackDeadPlayerItems: Exceeded MAX_WEAPONS capacity (%d)!\n", MAX_WEAPONS );
 						}
 
-						// Reload the weapon before dropping it if we have ammo
 						int j = min( pWeapon->iMaxClip() - pWeapon->m_iClip, m_rgAmmo[pWeapon->m_iPrimaryAmmoType] );
 
-						// Add them to the clip
 						pWeapon->m_iClip += j;
 						m_rgAmmo[pWeapon->m_iPrimaryAmmoType] -= j;
 
@@ -138,14 +124,12 @@ void CBasePlayer::PackDeadPlayerItems( void )
 		}
 	}
 
-	// now go through ammo and make a list of which types to pack.
 	if ( iAmmoRules != GR_PLR_DROP_AMMO_NO )
 	{
 		for ( i = 0; i < MAX_AMMO_SLOTS; i++ )
 		{
 			if ( m_rgAmmo[i] > 0 )
 			{
-				// player has some ammo of this type.
 				switch ( iAmmoRules )
 				{
 				case GR_PLR_DROP_AMMO_ALL:
@@ -158,7 +142,6 @@ void CBasePlayer::PackDeadPlayerItems( void )
 				case GR_PLR_DROP_AMMO_ACTIVE:
 					if ( m_pActiveItem && i == m_pActiveItem->PrimaryAmmoIndex() )
 					{
-						// this is the primary ammo type for the active weapon
 						if ( iPA < MAX_AMMO_SLOTS )
 						{
 							iPackAmmo[iPA++] = i;
@@ -166,7 +149,6 @@ void CBasePlayer::PackDeadPlayerItems( void )
 					}
 					else if ( m_pActiveItem && i == m_pActiveItem->SecondaryAmmoIndex() )
 					{
-						// this is the secondary ammo type for the active weapon
 						if ( iPA < MAX_AMMO_SLOTS )
 						{
 							iPackAmmo[iPA++] = i;
@@ -181,17 +163,15 @@ void CBasePlayer::PackDeadPlayerItems( void )
 		}
 	}
 
-	// create a box to pack the stuff into.
 	CWeaponBox *pWeaponBox = (CWeaponBox *)CBaseEntity::Create( "weaponbox", pev->origin, pev->angles, edict() );
 
-	pWeaponBox->pev->angles.x = 0; // don't let weaponbox tilt.
+	pWeaponBox->pev->angles.x = 0;
 	pWeaponBox->pev->angles.z = 0;
 
 	pWeaponBox->SetThink( &CWeaponBox::Kill );
 	pWeaponBox->pev->nextthink = gpGlobals->time + 120;
 	pWeaponBox->m_iPowerStash  = PowerUp_TakeStash( this );
 
-	// back these two lists up to their first elements
 	iPA = 0;
 	iPW = 0;
 
@@ -236,27 +216,24 @@ void CBasePlayer::PackDeadPlayerItems( void )
 
 		if ( bPackItems )
 		{
-			// pack the ammo
 			while ( iPA < MAX_AMMO_SLOTS && iPackAmmo[iPA] != -1 )
 			{
 				pWeaponBox->PackAmmo( MAKE_STRING( CBasePlayerItem::AmmoInfoArray[iPackAmmo[iPA]].pszName ), m_rgAmmo[iPackAmmo[iPA]] );
 				iPA++;
 			}
 
-			// now pack all of the items in the lists
 			while ( iPW < MAX_WEAPONS && rgpPackWeapons[iPW] )
 			{
-				// weapon unhooked from the player. Pack it into der box.
 				pWeaponBox->PackWeapon( rgpPackWeapons[iPW] );
 
 				iPW++;
 			}
 		}
 
-		pWeaponBox->pev->velocity = pev->velocity * 1.2; // weaponbox has player's velocity, then some.
+		pWeaponBox->pev->velocity = pev->velocity * 1.2;
 	}
 
-	RemoveAllItems( TRUE ); // now strip off everything that wasn't handled by the code above.
+	RemoveAllItems( TRUE );
 }
 
 void CBasePlayer::RemoveAllItems( BOOL removeSuit )
@@ -306,7 +283,6 @@ void CBasePlayer::RemoveAllItems( BOOL removeSuit )
 		m_rgAmmo[i] = 0;
 
 	UpdateClientData();
-	// send Selected Weapon Message to our client
 	MESSAGE_BEGIN( MSG_ONE, gmsgCurWeapon, NULL, pev );
 	WRITE_BYTE( 0 );
 	WRITE_BYTE( 0 );
@@ -325,9 +301,6 @@ void CBasePlayer::TabulateAmmo()
 	ammo_hornets  = AmmoInventory( GetAmmoIndex( "Hornets" ) );
 }
 
-//
-// Marks everything as new so the player will resend this to the hud.
-//
 void CBasePlayer::RenewItems( void )
 {
 }
@@ -343,7 +316,6 @@ void CBasePlayer::SelectNextItem( int iItem )
 
 	if ( pItem == m_pActiveItem )
 	{
-		// select the next one in the chain
 		pItem = m_pActiveItem->m_pNext;
 		if ( !pItem )
 		{
@@ -355,7 +327,6 @@ void CBasePlayer::SelectNextItem( int iItem )
 		while ( pLast->m_pNext )
 			pLast = pLast->m_pNext;
 
-		// relink chain
 		pLast->m_pNext          = m_pActiveItem;
 		m_pActiveItem->m_pNext  = NULL;
 		m_rgpPlayerItems[iItem] = pItem;
@@ -363,7 +334,6 @@ void CBasePlayer::SelectNextItem( int iItem )
 
 	ResetAutoaim();
 
-	// FIX, this needs to queue them up and delay
 	if ( m_pActiveItem )
 	{
 		m_pActiveItem->Holster();
@@ -411,7 +381,6 @@ void CBasePlayer::SelectItem( const char *pstr )
 
 	ResetAutoaim();
 
-	// FIX, this needs to queue them up and delay
 	if ( m_pActiveItem )
 		m_pActiveItem->Holster();
 
@@ -439,7 +408,6 @@ void CBasePlayer::SelectLastItem( void )
 
 	ResetAutoaim();
 
-	// FIX, this needs to queue them up and delay
 	if ( m_pActiveItem )
 		m_pActiveItem->Holster();
 
@@ -450,9 +418,6 @@ void CBasePlayer::SelectLastItem( void )
 	m_pActiveItem->UpdateItemInfo();
 }
 
-//==============================================
-// HasWeapons - do I have any weapons at all?
-//==============================================
 BOOL CBasePlayer::HasWeapons( void )
 {
 	int i;
@@ -472,8 +437,6 @@ void CBasePlayer::SelectPrevItem( int iItem )
 {
 }
 
-//==============================================
-// Spray decal entity creation
 
 void CBasePlayer::GiveNamedItem( const char *pszName )
 {
@@ -494,9 +457,6 @@ void CBasePlayer::GiveNamedItem( const char *pszName )
 	DispatchTouch( pent, ENT( pev ) );
 }
 
-//
-// Add a weapon to the player (Item == Weapon == Selectable Object)
-//
 int CBasePlayer::AddPlayerItem( CBasePlayerItem *pItem )
 {
 	CBasePlayerItem *pInsert;
@@ -512,7 +472,6 @@ int CBasePlayer::AddPlayerItem( CBasePlayerItem *pItem )
 				g_pGameRules->PlayerGotWeapon( this, pItem );
 				pItem->CheckRespawn();
 
-				// Update weapon clip state without broadcasting extra message
 				pInsert->UpdateItemInfo();
 				if ( m_pActiveItem )
 					m_pActiveItem->UpdateItemInfo();
@@ -521,7 +480,6 @@ int CBasePlayer::AddPlayerItem( CBasePlayerItem *pItem )
 			}
 			else if ( gEvilImpulse101 )
 			{
-				// Deathmatch item provisioning configuration
 				pItem->Kill();
 			}
 			return FALSE;
@@ -537,7 +495,6 @@ int CBasePlayer::AddPlayerItem( CBasePlayerItem *pItem )
 		pItem->m_pNext                       = m_rgpPlayerItems[pItem->iItemSlot()];
 		m_rgpPlayerItems[pItem->iItemSlot()] = pItem;
 
-		// should we switch to this item?
 		if ( g_pGameRules->FShouldSwitchWeapon( this, pItem ) )
 		{
 			SwitchWeapon( pItem );
@@ -547,7 +504,6 @@ int CBasePlayer::AddPlayerItem( CBasePlayerItem *pItem )
 	}
 	else if ( gEvilImpulse101 )
 	{
-		// Deathmatch item provisioning configuration
 		pItem->Kill();
 	}
 	return FALSE;
@@ -559,7 +515,7 @@ int CBasePlayer::RemovePlayerItem( CBasePlayerItem *pItem )
 	{
 		ResetAutoaim();
 		pItem->Holster();
-		pItem->pev->nextthink = 0; // crowbar may be trying to swing again, etc.
+		pItem->pev->nextthink = 0;
 		pItem->SetThink( NULL );
 		m_pActiveItem    = NULL;
 		pev->viewmodel   = 0;
@@ -590,20 +546,15 @@ int CBasePlayer::RemovePlayerItem( CBasePlayerItem *pItem )
 	return FALSE;
 }
 
-//
-// Returns the unique ID for the ammo, or -1 if error
-//
 int CBasePlayer ::GiveAmmo( int iCount, char *szName, int iMax )
 {
 	if ( !szName )
 	{
-		// no ammo.
 		return -1;
 	}
 
 	if ( !g_pGameRules->CanHaveAmmo( this, szName, iMax ) )
 	{
-		// game rules say I can't have any more of this ammo type.
 		return -1;
 	}
 
@@ -621,12 +572,11 @@ int CBasePlayer ::GiveAmmo( int iCount, char *szName, int iMax )
 
 	m_rgAmmo[i] += iAdd;
 
-	if ( gmsgAmmoPickup ) // make sure the ammo messages have been linked first
+	if ( gmsgAmmoPickup )
 	{
-		// Send the message that ammo has been picked up
 		MESSAGE_BEGIN( MSG_ONE, gmsgAmmoPickup, NULL, pev );
-		WRITE_BYTE( GetAmmoIndex( szName ) );        // ammo ID
-		WRITE_SHORT( max( min( iAdd, 65535 ), 0 ) ); // amount
+		WRITE_BYTE( GetAmmoIndex( szName ) );
+		WRITE_SHORT( max( min( iAdd, 65535 ), 0 ) );
 		MESSAGE_END();
 	}
 
@@ -654,7 +604,6 @@ void CBasePlayer::ItemPostFrame()
 {
 	static int fInSelect = FALSE;
 
-	// check if the player is using a tank
 	if ( m_pTank != NULL )
 		return;
 
@@ -705,8 +654,6 @@ int CBasePlayer::GetAmmoIndex( const char *psz )
 	return -1;
 }
 
-// Called from UpdateClientData
-// makes sure the client has all the necessary ammo info,  if values have changed
 void CBasePlayer::SendAmmoUpdate( void )
 {
 	for ( int i = 0; i < MAX_AMMO_SLOTS; i++ )
@@ -718,7 +665,6 @@ void CBasePlayer::SendAmmoUpdate( void )
 			ASSERT( m_rgAmmo[i] >= 0 );
 			ASSERT( m_rgAmmo[i] <= 65535 );
 
-			// send "Ammo" update message
 			MESSAGE_BEGIN( MSG_ONE, gmsgAmmoX, NULL, pev );
 			WRITE_BYTE( i );
 			WRITE_SHORT( max( min( m_rgAmmo[i], 65535 ), 0 ) );
@@ -727,23 +673,15 @@ void CBasePlayer::SendAmmoUpdate( void )
 	}
 }
 
-//=========================================================
-// DropPlayerItem - drop the named item, or if no name,
-// the active item.
-//=========================================================
 void CBasePlayer::DropPlayerItem( char *pszItemName )
 {
 	if ( !g_pGameRules->IsMultiplayer() || ( weaponstay.value > 0 ) )
 	{
-		// no dropping in single player.
 		return;
 	}
 
 	if ( !strlen( pszItemName ) )
 	{
-		// if this string has no length, the client didn't type a name!
-		// assume player wants to drop the active item.
-		// make the string null to make future operations in this function easier
 		pszItemName = NULL;
 	}
 
@@ -758,19 +696,15 @@ void CBasePlayer::DropPlayerItem( char *pszItemName )
 		{
 			if ( pszItemName )
 			{
-				// try to match by name.
 				if ( !strcmp( pszItemName, STRING( pWeapon->pev->classname ) ) )
 				{
-					// match!
 					break;
 				}
 			}
 			else
 			{
-				// trying to drop active item
 				if ( pWeapon == m_pActiveItem )
 				{
-					// active item!
 					break;
 				}
 			}
@@ -778,16 +712,14 @@ void CBasePlayer::DropPlayerItem( char *pszItemName )
 			pWeapon = pWeapon->m_pNext;
 		}
 
-		// if we land here with a valid pWeapon pointer, that's because we found the
-		// item we want to drop and hit a BREAK;  pWeapon is the item.
 		if ( pWeapon )
 		{
 			if ( !g_pGameRules->GetNextBestWeapon( this, pWeapon ) )
-				return; // can't drop the item they asked for, may be our last item or something we can't holster
+				return;
 
 			UTIL_MakeVectors( pev->angles );
 
-			pev->weapons &= ~( 1 << pWeapon->m_iId ); // take item off hud
+			pev->weapons &= ~( 1 << pWeapon->m_iId );
 
 			CWeaponBox *pWeaponBox    = (CWeaponBox *)CBaseEntity::Create( "weaponbox", pev->origin + gpGlobals->v_forward * 10, pev->angles, edict() );
 			pWeaponBox->pev->angles.x = 0;
@@ -795,36 +727,29 @@ void CBasePlayer::DropPlayerItem( char *pszItemName )
 			pWeaponBox->PackWeapon( pWeapon );
 			pWeaponBox->pev->velocity = gpGlobals->v_forward * 300 + gpGlobals->v_forward * 100;
 
-			// drop half of the ammo for this weapon.
 			int iAmmoIndex;
 
-			iAmmoIndex = GetAmmoIndex( pWeapon->pszAmmo1() ); // ???
+			iAmmoIndex = GetAmmoIndex( pWeapon->pszAmmo1() );
 
 			if ( iAmmoIndex != -1 )
 			{
-				// this weapon weapon uses ammo, so pack an appropriate amount.
 				if ( pWeapon->iFlags() & ITEM_FLAG_EXHAUSTIBLE )
 				{
-					// pack up all the ammo, this weapon is its own ammo type
 					pWeaponBox->PackAmmo( MAKE_STRING( pWeapon->pszAmmo1() ), m_rgAmmo[iAmmoIndex] );
 					m_rgAmmo[iAmmoIndex] = 0;
 				}
 				else
 				{
-					// pack half of the ammo
 					pWeaponBox->PackAmmo( MAKE_STRING( pWeapon->pszAmmo1() ), m_rgAmmo[iAmmoIndex] / 2 );
 					m_rgAmmo[iAmmoIndex] /= 2;
 				}
 			}
 
-			return; // we're done, so stop searching with the FOR loop.
+			return;
 		}
 	}
 }
 
-//=========================================================
-// HasPlayerItem Does the player already have this item?
-//=========================================================
 BOOL CBasePlayer::HasPlayerItem( CBasePlayerItem *pCheckItem )
 {
 	CBasePlayerItem *pItem = m_rgpPlayerItems[pCheckItem->iItemSlot()];
@@ -841,9 +766,6 @@ BOOL CBasePlayer::HasPlayerItem( CBasePlayerItem *pCheckItem )
 	return FALSE;
 }
 
-//=========================================================
-// HasNamedPlayerItem Does the player already have this item?
-//=========================================================
 BOOL CBasePlayer::HasNamedPlayerItem( const char *pszItemName )
 {
 	CBasePlayerItem *pItem;
@@ -866,10 +788,6 @@ BOOL CBasePlayer::HasNamedPlayerItem( const char *pszItemName )
 	return FALSE;
 }
 
-//=========================================================
-// HasPlayerItemFromID
-// Just compare IDs, rather than classnames
-//=========================================================
 BOOL CBasePlayer::HasPlayerItemFromID( int nID )
 {
 	CBasePlayerItem *pItem;
@@ -893,9 +811,6 @@ BOOL CBasePlayer::HasPlayerItemFromID( int nID )
 	return FALSE;
 }
 
-//=========================================================
-//
-//=========================================================
 BOOL CBasePlayer ::SwitchWeapon( CBasePlayerItem *pWeapon )
 {
 	if ( !pWeapon->CanDeploy() )

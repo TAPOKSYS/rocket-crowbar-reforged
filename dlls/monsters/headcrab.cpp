@@ -12,9 +12,6 @@
  *   use or distribution of this code by or to any unlicensed person is illegal.
  *
  ****/
-//=========================================================
-// headcrab.cpp - tiny, jumpy alien parasite
-//=========================================================
 
 #include "core/extdll.h"
 #include "core/util.h"
@@ -24,9 +21,6 @@
 #include "core/game.h"
 #include "gameplay/gamerules.h"
 
-//=========================================================
-// Monster's Anim Events Go Here
-//=========================================================
 #define HC_AE_JUMPATTACK ( 2 )
 
 Task_t tlHCRangeAttack1[] =
@@ -112,20 +106,11 @@ const char *CHeadCrab::pBiteSounds[] =
         "headcrab/hc_headbite.wav",
 };
 
-//=========================================================
-// Classify - indicates this monster's place in the
-// relationship table.
-//=========================================================
 int CHeadCrab ::Classify( void )
 {
 	return CLASS_ALIEN_PREY;
 }
 
-//=========================================================
-// Center - returns the real center of the headcrab.  The
-// bounding box is much larger than the actual creature so
-// this is needed for targeting
-//=========================================================
 Vector CHeadCrab ::Center( void )
 {
 	return Vector( pev->origin.x, pev->origin.y, pev->origin.z + 6 );
@@ -136,10 +121,6 @@ Vector CHeadCrab ::BodyTarget( const Vector &posSrc )
 	return Center();
 }
 
-//=========================================================
-// SetYawSpeed - allows each sequence to have a different
-// turn rate associated with it.
-//=========================================================
 void CHeadCrab ::SetYawSpeed( void )
 {
 	int ys;
@@ -168,9 +149,6 @@ void CHeadCrab ::SetYawSpeed( void )
 	pev->yaw_speed = ys;
 }
 
-//=========================================================
-// SetActivity - query FlMonsterMoveSpeed / headcrabMoveSpeed
-//=========================================================
 void CHeadCrab ::SetActivity( Activity NewActivity )
 {
 	CBaseMonster::SetActivity( NewActivity );
@@ -186,10 +164,6 @@ void CHeadCrab ::SetActivity( Activity NewActivity )
 	}
 }
 
-//=========================================================
-// HandleAnimEvent - catches the monster-specific messages
-// that occur when tagged animation frames are played.
-//=========================================================
 void CHeadCrab ::HandleAnimEvent( MonsterEvent_t *pEvent )
 {
 	switch ( pEvent->event )
@@ -198,7 +172,7 @@ void CHeadCrab ::HandleAnimEvent( MonsterEvent_t *pEvent )
 	{
 		ClearBits( pev->flags, FL_ONGROUND );
 
-		UTIL_SetOrigin( pev, pev->origin + Vector( 0, 0, 1 ) ); // take him off ground so engine doesn't instantly reset onground
+		UTIL_SetOrigin( pev, pev->origin + Vector( 0, 0, 1 ) );
 		UTIL_MakeVectors( pev->angles );
 
 		Vector vecJumpDir;
@@ -208,21 +182,17 @@ void CHeadCrab ::HandleAnimEvent( MonsterEvent_t *pEvent )
 			if ( gravity <= 1 )
 				gravity = 1;
 
-			// How fast does the headcrab need to travel to reach that height given gravity?
 			float height = ( m_hEnemy->pev->origin.z + m_hEnemy->pev->view_ofs.z - pev->origin.z );
 			if ( height < 16 )
 				height = 16;
 			float speed = sqrt( 2 * gravity * height );
 			float time  = speed / gravity;
 
-			// Scale the sideways velocity to get there at the right time
 			vecJumpDir = ( m_hEnemy->pev->origin + m_hEnemy->pev->view_ofs - pev->origin );
 			vecJumpDir = vecJumpDir * ( 1.0 / time );
 
-			// Speed to offset gravity at the desired height
 			vecJumpDir.z = speed;
 
-			// Don't jump too far/fast
 			float distance = vecJumpDir.Length();
 
 			float flMaxJumpSpeed = gSkillData.headcrabJumpSpeed;
@@ -233,7 +203,6 @@ void CHeadCrab ::HandleAnimEvent( MonsterEvent_t *pEvent )
 		}
 		else
 		{
-			// jump hop, don't care where
 			vecJumpDir = Vector( gpGlobals->v_forward.x, gpGlobals->v_forward.y, gpGlobals->v_up.z ) * 350;
 		}
 
@@ -252,9 +221,6 @@ void CHeadCrab ::HandleAnimEvent( MonsterEvent_t *pEvent )
 	}
 }
 
-//=========================================================
-// Spawn
-//=========================================================
 void CHeadCrab ::Spawn()
 {
 	Precache();
@@ -267,17 +233,14 @@ void CHeadCrab ::Spawn()
 	m_bloodColor    = BLOOD_COLOR_GREEN;
 	pev->effects    = 0;
 	pev->health     = gSkillData.headcrabHealth;
-	pev->view_ofs   = Vector( 0, 0, 20 ); // position of the eyes relative to monster's origin.
-	pev->yaw_speed  = 5;                  //!!! should we put this in the monster's changeanim function since turn rates may vary with state/anim?
-	m_flFieldOfView = 0.5;                // indicates the width of this monster's forward view cone ( as a dotproduct result )
+	pev->view_ofs   = Vector( 0, 0, 20 );
+	pev->yaw_speed  = 5;
+	m_flFieldOfView = 0.5;
 	m_MonsterState  = MONSTERSTATE_NONE;
 
 	MonsterInit();
 }
 
-//=========================================================
-// Precache - precaches all resources this monster needs
-//=========================================================
 void CHeadCrab ::Precache()
 {
 	PRECACHE_SOUND_ARRAY( pIdleSounds );
@@ -290,9 +253,6 @@ void CHeadCrab ::Precache()
 	PRECACHE_MODEL( "models/headcrab.mdl" );
 }
 
-//=========================================================
-// RunTask
-//=========================================================
 void CHeadCrab ::RunTask( Task_t *pTask )
 {
 	switch ( pTask->iTask )
@@ -315,10 +275,6 @@ void CHeadCrab ::RunTask( Task_t *pTask )
 	}
 }
 
-//=========================================================
-// LeapTouch - this is the headcrab's touch function when it
-// is in the air
-//=========================================================
 void CHeadCrab ::LeapTouch( CBaseEntity *pOther )
 {
 	if ( !pOther->pev->takedamage )
@@ -331,7 +287,6 @@ void CHeadCrab ::LeapTouch( CBaseEntity *pOther )
 		return;
 	}
 
-	// Don't hit if back on ground
 	if ( !FBitSet( pev->flags, FL_ONGROUND ) )
 	{
 		EMIT_SOUND_DYN( edict(), CHAN_WEAPON, RANDOM_SOUND_ARRAY( pBiteSounds ), GetSoundVolue(), ATTN_IDLE, 0, GetVoicePitch() );
@@ -342,12 +297,8 @@ void CHeadCrab ::LeapTouch( CBaseEntity *pOther )
 	SetTouch( NULL );
 }
 
-//=========================================================
-// PrescheduleThink
-//=========================================================
 void CHeadCrab ::PrescheduleThink( void )
 {
-	// make the crab coo a little bit in combat state
 	if ( m_MonsterState == MONSTERSTATE_COMBAT && RANDOM_FLOAT( 0, 5 ) < 0.1 )
 	{
 		IdleSound();
@@ -374,9 +325,6 @@ void CHeadCrab ::StartTask( Task_t *pTask )
 	}
 }
 
-//=========================================================
-// CheckRangeAttack1
-//=========================================================
 BOOL CHeadCrab ::CheckRangeAttack1( float flDot, float flDist )
 {
 	if ( FBitSet( pev->flags, FL_ONGROUND ) && flDist <= gSkillData.headcrabAttackRange && flDot >= 0.65 )
@@ -386,9 +334,6 @@ BOOL CHeadCrab ::CheckRangeAttack1( float flDot, float flDist )
 	return FALSE;
 }
 
-//=========================================================
-// CheckRangeAttack2
-//=========================================================
 BOOL CHeadCrab ::CheckRangeAttack2( float flDot, float flDist )
 {
 	return FALSE;
@@ -396,41 +341,28 @@ BOOL CHeadCrab ::CheckRangeAttack2( float flDot, float flDist )
 
 int CHeadCrab ::TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType )
 {
-	// Don't take any acid damage -- BigMomma's mortar is acid
 	if ( bitsDamageType & DMG_ACID )
 		flDamage = 0;
 
 	return CBaseMonster::TakeDamage( pevInflictor, pevAttacker, flDamage, bitsDamageType );
 }
 
-//=========================================================
-// IdleSound
-//=========================================================
 #define CRAB_ATTN_IDLE (float)1.5
 void CHeadCrab ::IdleSound( void )
 {
 	EMIT_SOUND_DYN( edict(), CHAN_VOICE, RANDOM_SOUND_ARRAY( pIdleSounds ), GetSoundVolue(), ATTN_IDLE, 0, GetVoicePitch() );
 }
 
-//=========================================================
-// AlertSound
-//=========================================================
 void CHeadCrab ::AlertSound( void )
 {
 	EMIT_SOUND_DYN( edict(), CHAN_VOICE, RANDOM_SOUND_ARRAY( pAlertSounds ), GetSoundVolue(), ATTN_IDLE, 0, GetVoicePitch() );
 }
 
-//=========================================================
-// AlertSound
-//=========================================================
 void CHeadCrab ::PainSound( void )
 {
 	EMIT_SOUND_DYN( edict(), CHAN_VOICE, RANDOM_SOUND_ARRAY( pPainSounds ), GetSoundVolue(), ATTN_IDLE, 0, GetVoicePitch() );
 }
 
-//=========================================================
-// DeathSound
-//=========================================================
 void CHeadCrab ::DeathSound( void )
 {
 	EMIT_SOUND_DYN( edict(), CHAN_VOICE, RANDOM_SOUND_ARRAY( pDeathSounds ), GetSoundVolue(), ATTN_IDLE, 0, GetVoicePitch() );
@@ -450,9 +382,6 @@ Schedule_t *CHeadCrab ::GetScheduleOfType( int Type )
 	return CBaseMonster::GetScheduleOfType( Type );
 }
 
-//=========================================================
-// CBabyCrab implementation
-//=========================================================
 LINK_ENTITY_TO_CLASS( monster_babycrab, CBabyCrab );
 
 void CBabyCrab ::Spawn( void )
@@ -463,7 +392,7 @@ void CBabyCrab ::Spawn( void )
 	pev->renderamt  = 192;
 	UTIL_SetSize( pev, Vector( -12, -12, 0 ), Vector( 12, 12, 24 ) );
 
-	pev->health = gSkillData.headcrabHealth * 0.25; // less health than full grown
+	pev->health = gSkillData.headcrabHealth * 0.25;
 }
 
 void CBabyCrab ::Precache( void )
@@ -484,7 +413,6 @@ BOOL CBabyCrab ::CheckRangeAttack1( float flDot, float flDist )
 		if ( pev->groundentity && ( pev->groundentity->v.flags & ( FL_CLIENT | FL_MONSTER ) ) )
 			return TRUE;
 
-		// A little less accurate, but jump from closer
 		const float flMaxRange = ( gSkillData.headcrabAttackRange > 0.0f ) ? ( 180.0f * ( gSkillData.headcrabAttackRange / 256.0f ) ) : 180.0f;
 		if ( flDist <= flMaxRange && flDot >= 0.55 )
 			return TRUE;
@@ -497,7 +425,7 @@ Schedule_t *CBabyCrab ::GetScheduleOfType( int Type )
 {
 	switch ( Type )
 	{
-	case SCHED_FAIL: // If you fail, try to jump!
+	case SCHED_FAIL:
 		if ( m_hEnemy != NULL )
 			return slHCRangeAttack1Fast;
 		break;

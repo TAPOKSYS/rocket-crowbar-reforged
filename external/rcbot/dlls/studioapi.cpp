@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// studio.cpp - player model blending interfaces
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -34,27 +31,13 @@
  *
  */
 
-#include <extdll.h>			// always
-// #include <r_studioint.h>	// 
+#include <extdll.h>
 
-#include "studioapi.h"		// me
-#include "metamod.h"		// GameDLL
-#include "osdep.h"			// C_DLLEXPORT, DLSYM
-#include "log_meta.h"		// META_DEBUG
+#include "studioapi.h"
+#include "metamod.h"
+#include "osdep.h"
+#include "log_meta.h"
 
-// Another GET-API routine, another interface version.
-//
-// Added 5/2003 based on information from Leon Hartwig and Alfred Reynolds,
-// in order to address observed problems with hitboxes not matching between
-// client and server, in CS and DOD.
-//
-// Based around code apparently added to the Engine around 1/2002,
-// seemingly to address "the old CS hitbox problem", where "the client was
-// doing custom player model blending and the server had no idea what was
-// going on".
-//
-// http://www.mail-archive.com/hlcoders@list.valvesoftware.com/msg01224.html
-// http://www.mail-archive.com/hlcoders@list.valvesoftware.com/msg02724.html
 
 C_DLLEXPORT int Server_GetBlendingInterface(int version,
 		struct sv_blending_interface_s **ppinterface,
@@ -65,17 +48,6 @@ C_DLLEXPORT int Server_GetBlendingInterface(int version,
 	static GETBLENDAPI_FN getblend=NULL;
 	static int missing=0;
 
-	// Note that we're not checking if
-	// (version==SV_BLENDING_INTERFACE_VERSION) because at this point, we
-	// don't really care, as we're not looking at or using the contents of
-	// the function tables; we're only passing them through to the gamedll,
-	// which presumably will check for version match, since it's the one
-	// that cares and actually uses the function tables.
-	//
-	// Return(0) if the gamedll does not provide this routine, and the
-	// Engine will use its own builtin blending.  The Engine will report
-	// "Couldn't get server .dll studio model blending interface.  Version
-	// mismatch?", but this will only show in "developer" (-dev) mode.
 
 	META_DEBUG(6, ("called: Server_GetBlendingInterface; version=%d", version));
 	if(missing) {

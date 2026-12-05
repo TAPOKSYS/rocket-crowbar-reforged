@@ -1,6 +1,3 @@
-// nav_node.cpp
-// AI Navigation Nodes
-// Author: Michael S. Booth (mike@turtlerockstudios.com), January 2003
 
 #include "extdll.h"
 #include "util.h"
@@ -15,10 +12,8 @@ unsigned int CNavNode::m_listLength = 0;
 
 Extent NodeMapExtent;
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Constructor
- */
+
+
 CNavNode::CNavNode( const Vector *pos, const Vector *normal, CNavNode *parent )
 {
 	m_pos    = *pos;
@@ -42,26 +37,21 @@ CNavNode::CNavNode( const Vector *pos, const Vector *normal, CNavNode *parent )
 
 	m_attributeFlags = 0;
 
-	// CONSOLE_ECHO( "  Created node #%d ( %g, %g, %g )\n", m_id, pos->x, pos->y, pos->z );
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Create a connection FROM this node TO the given node, in the given direction
- */
+
+
 void CNavNode::ConnectTo( CNavNode *node, NavDirType dir )
 {
 	m_to[dir] = node;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return node at given position.
- * Hash table lookup acceleration for spatial nodes
- */
+
+
+
 const CNavNode *CNavNode::GetNode( const Vector *pos )
 {
-	const float tolerance = 0.45f * GenerationStepSize; // 1.0f
+	const float tolerance = 0.45f * GenerationStepSize;
 
 	for ( const CNavNode *node = m_list; node; node = node->m_next )
 	{
@@ -76,11 +66,9 @@ const CNavNode *CNavNode::GetNode( const Vector *pos )
 	return NULL;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return true if this node is bidirectionally linked to
- * another node in the given direction
- */
+
+
+
 BOOL CNavNode::IsBiLinked( NavDirType dir ) const
 {
 	if ( m_to[dir] &&
@@ -90,11 +78,9 @@ BOOL CNavNode::IsBiLinked( NavDirType dir ) const
 	return false;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return true if this node is the NW corner of a quad of nodes
- * that are all bidirectionally linked.
- */
+
+
+
 BOOL CNavNode::IsClosedCell( void ) const
 {
 	if ( IsBiLinked( SOUTH ) &&

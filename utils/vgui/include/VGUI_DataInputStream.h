@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_DATAINPUTSTREAM_H
 #define VGUI_DATAINPUTSTREAM_H
@@ -27,7 +22,6 @@ class VGUIAPI DataInputStream : virtual public InputStream
 	virtual void seekRelative( int count, bool &success );
 	virtual void seekEnd( bool &success );
 	virtual int getAvailable( bool &success );
-	// virtual uchar readUChar(bool& success);
 	virtual void readUChar( uchar *buf, int count, bool &success );
 	virtual void close( bool &success );
 	virtual void close();
@@ -47,6 +41,6 @@ class VGUIAPI DataInputStream : virtual public InputStream
 	virtual void readLine( char *buf, int bufLen, bool &success );
 };
 
-} // namespace vgui
+}
 
 #endif

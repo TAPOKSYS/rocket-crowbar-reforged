@@ -8,7 +8,6 @@
 #define MINIZ_EXPORT
 #endif
 
-/* ------------------- Types and macros */
 typedef unsigned char mz_uint8;
 typedef int16_t mz_int16;
 typedef uint16_t mz_uint16;
@@ -21,7 +20,6 @@ typedef int mz_bool;
 #define MZ_FALSE (0)
 #define MZ_TRUE (1)
 
-/* Works around MSVC's spammy "warning C4127: conditional expression is constant" message. */
 #ifdef _MSC_VER
 #define MZ_MACRO_END while (0, 0)
 #else
@@ -33,7 +31,7 @@ typedef int mz_bool;
 #else
 #include <stdio.h>
 #define MZ_FILE FILE
-#endif /* #ifdef MINIZ_NO_STDIO */
+#endif
 
 #ifdef MINIZ_NO_TIME
 typedef struct mz_dummy_time_t_tag

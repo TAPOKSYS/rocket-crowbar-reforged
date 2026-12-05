@@ -12,7 +12,6 @@
  *   without written permission from Valve LLC.
  *
  ****/
-// cl_entity.h
 #if !defined( CL_ENTITYH )
 #define CL_ENTITYH
 #ifdef _WIN32
@@ -29,9 +28,9 @@ typedef struct efrag_s
 
 typedef struct
 {
-	byte mouthopen; // 0 = mouth closed, 255 = mouth agape
-	byte sndcount;  // counter for running average
-	int sndavg;     // running average
+	byte mouthopen;
+	byte sndcount;
+	int sndavg;
 } mouth_t;
 
 typedef struct
@@ -51,7 +50,6 @@ typedef struct
 
 typedef struct
 {
-	// Time stamp for this movement
 	float animtime;
 
 	vec3_t origin;
@@ -60,7 +58,7 @@ typedef struct
 
 typedef struct cl_entity_s cl_entity_t;
 
-#define HISTORY_MAX 64 // Must be power of 2
+#define HISTORY_MAX 64
 #define HISTORY_MASK ( HISTORY_MAX - 1 )
 
 #if !defined( ENTITY_STATEH )
@@ -73,42 +71,37 @@ typedef struct cl_entity_s cl_entity_t;
 
 struct cl_entity_s
 {
-	int index; // Index into cl_entities ( should match actual slot, but not necessarily )
+	int index;
 
-	qboolean player; // True if this entity is a "player"
+	qboolean player;
 
-	entity_state_t baseline;  // The original state from which to delta during an uncompressed message
-	entity_state_t prevstate; // The state information from the penultimate message received from the server
-	entity_state_t curstate;  // The state information from the last message received from server
+	entity_state_t baseline;
+	entity_state_t prevstate;
+	entity_state_t curstate;
 
-	int current_position;               // Last received history update index
-	position_history_t ph[HISTORY_MAX]; // History of position and angle updates for this player
+	int current_position;
+	position_history_t ph[HISTORY_MAX];
 
-	mouth_t mouth; // For synchronizing mouth movements.
+	mouth_t mouth;
 
-	latchedvars_t latched; // Variables used by studio model rendering routines
+	latchedvars_t latched;
 
-	// Information based on interplocation, extrapolation, prediction, or just copied from last msg received.
-	//
 	float lastmove;
 
-	// Actual render position and angles
 	vec3_t origin;
 	vec3_t angles;
 
-	// Attachment points
 	vec3_t attachment[4];
 
-	// Other entity local information
 	int trivial_accept;
 
-	struct model_s *model;   // cl.model_precache[ curstate.modelindes ];  all visible entities have a model
-	struct efrag_s *efrag;   // linked list of efrags
-	struct mnode_s *topnode; // for bmodels, first world node that splits bmodel, or NULL if not split
+	struct model_s *model;
+	struct efrag_s *efrag;
+	struct mnode_s *topnode;
 
-	float syncbase; // for client-side animations -- used by obsolete alias animation system, remove?
-	int visframe;   // last frame this entity was found in an active leaf
+	float syncbase;
+	int visframe;
 	colorVec cvFloorColor;
 };
 
-#endif // !CL_ENTITYH
+#endif

@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_BUTTONGROUP_H
 #define VGUI_BUTTONGROUP_H
@@ -26,6 +21,6 @@ class VGUIAPI ButtonGroup
 	Dar< Button * > _buttonDar;
 };
 
-} // namespace vgui
+}
 
 #endif

@@ -31,4 +31,4 @@ int Hardware_GetJoystickAxis( int axis );
 bool Hardware_IsJoystickAvailable( void );
 SDL_GameController *Hardware_GetJoystickHandle( void );
 
-#endif // INPUT_HARDWARE_H
+#endif

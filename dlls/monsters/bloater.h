@@ -17,9 +17,6 @@
 
 #include "ai/monsters.h"
 
-//=========================================================
-// Monster's Anim Events Go Here
-//=========================================================
 #define BLOATER_AE_ATTACK_MELEE1 0x01
 
 class CBloater : public CBaseMonster
@@ -36,10 +33,9 @@ class CBloater : public CBaseMonster
 	void IdleSound( void );
 	void AttackSnd( void );
 
-	// No range attacks
 	BOOL CheckRangeAttack1( float flDot, float flDist ) { return FALSE; }
 	BOOL CheckRangeAttack2( float flDot, float flDist ) { return FALSE; }
 	int TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType );
 };
 
-#endif // MONSTERS_BLOATER_H
+#endif

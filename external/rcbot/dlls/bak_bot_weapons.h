@@ -1,18 +1,3 @@
-//////////////////////////////////////////////////
-// RCBOT : Paul Murphy @ {cheeseh@rcbot.net}
-//
-// (http://www.rcbot.net)
-//
-// Based on botman's High Ping Bastard bot
-//
-// (http://planethalflife.com/botman/)
-//
-// bot_client.h
-//
-//////////////////////////////////////////////////
-//
-//
-//
 /****************************************************
  * RCBOT Weapon Classes                             *
  *                                                  *
@@ -33,23 +18,17 @@
 #include "generic_class.h"
 #include "weaponinfo.h"
 
-///////////////////////////////////////
-// WEAPON ID's BELOW...
 
-////////////////////////////////////////
-// NATURAL SELECTION
-// FLYRA (Charlie Cleveland : flayra@overmind.org)
 enum
 {
 	NS_WEAPON_NONE = 0,
 
-	// Alien weapons
 	NS_WEAPON_CLAWS,
 	NS_WEAPON_SPIT,
 	NS_WEAPON_SPORES,
 	NS_WEAPON_SPIKE,
-	NS_WEAPON_BITE,		// Level 1 bite
-	NS_WEAPON_BITE2,	// Level 3 bite
+	NS_WEAPON_BITE,
+	NS_WEAPON_BITE2,
 	NS_WEAPON_SWIPE,
 	NS_WEAPON_WEBSPINNER,
 	NS_WEAPON_METABOLIZE,
@@ -57,7 +36,6 @@ enum
 	NS_WEAPON_BLINK,
 	NS_WEAPON_DIVINEWIND,
 
-	// Adding a new weapon?  Don't forget to add it's weight in AvHGamerules::GetWeightForItemAndAmmo(AvHWeaponID inWeapon, int inNumRounds)
 	NS_WEAPON_KNIFE,
 	NS_WEAPON_PISTOL,
 	NS_WEAPON_MG,
@@ -67,7 +45,6 @@ enum
 	NS_WEAPON_MINE,
 	NS_WEAPON_GRENADE_GUN,
 
-	// Abilities
 	NS_ABILITY_LEAP,
 	NS_ABILITY_CHARGE,
 
@@ -80,16 +57,12 @@ enum
 	NS_WEAPON_STOMP,
 	NS_WEAPON_DEVOUR
 
-	// Can't go over 32 (client.cpp, GetWeaponData())
 
 };
 
-////////////////////
-// HL DEATHMATCH
 
 enum
 {
-// weapon ID values for Valve's Half-Life Deathmatch
  VALVE_WEAPON_CROWBAR=1,
  VALVE_WEAPON_GLOCK,
  VALVE_WEAPON_PYTHON,
@@ -119,7 +92,6 @@ enum
 #define VALVE_HORNET_MAX_CARRY      8
 
 
-// weapon ID values for Valve's Team Fortress Classic & 1.5
 #define TF_WEAPON_UNKNOWN1       1
 #define TF_WEAPON_UNKNOWN2       2
 #define TF_WEAPON_MEDIKIT        3
@@ -145,7 +117,6 @@ enum
 #define TF_WEAPON_KNIFE         23
 
 
-// weapon ID values for Counter-Strike
 #define CS_WEAPON_P228           1
 #define CS_WEAPON_UNKNOWN2       2
 #define CS_WEAPON_SCOUT          3
@@ -178,7 +149,6 @@ enum
 #define CS_WEAPON_P90           30
 
 
-// weapon ID values for Gearbox's OpFor Deathmatch
 #define GEARBOX_WEAPON_CROWBAR       1
 #define GEARBOX_WEAPON_GLOCK         2
 #define GEARBOX_WEAPON_PYTHON        3
@@ -206,7 +176,6 @@ enum
 #define GEARBOX_WEAPON_KNIFE        25
 
 
-// weapon ID values for FrontLineForce
 #define FLF_WEAPON_AK5           10
 #define FLF_WEAPON_UNKNOWN11     11
 #define FLF_WEAPON_UNKNOWN12     12
@@ -238,16 +207,8 @@ enum
 #define DMC_WEAPON_LIGHTNING      8
 
 class CBot;
-/////////////////////////////////
-// WEAPON CLASSES
 
-// weapon classes below can hold information
-// such as ammo left, the weapon's classname
-// for selecting that weapon, etc.
 
-// Weapon preset holds info for the bots
-// e.g. if they can be shot in water
-// fired by primary/secondary and their ranges.
 typedef struct
 {
 	int m_iId;
@@ -321,7 +282,7 @@ public:
 
 	BOOL CanBeUsedUnderWater ( void )
 	{
-		if ( m_pWeaponPreset == NULL ) // no preset
+		if ( m_pWeaponPreset == NULL )
 			return TRUE;
 		
 		return m_pWeaponPreset->m_bCanFireUnderWater;
@@ -334,7 +295,7 @@ public:
 
 	BOOL CanUsePrimary ( void )
 	{
-		if ( m_pWeaponPreset == NULL ) // no preset
+		if ( m_pWeaponPreset == NULL )
 			return TRUE;
 
 		return (m_pWeaponPreset->m_bHasPrimaryFire);
@@ -342,7 +303,7 @@ public:
 
 	BOOL CanUseSecondary ( void )
 	{
-		if ( m_pWeaponPreset == NULL ) // no preset
+		if ( m_pWeaponPreset == NULL )
 			return TRUE;
 
 		return (m_pWeaponPreset->m_bHasSecondaryFire);
@@ -422,7 +383,7 @@ private:
 
 	char *m_szClassname;
 
-	BOOL m_bRegistered; // Registered by the mod.
+	BOOL m_bRegistered;
 
 	int m_iPrimAmmoMax;
 	int m_iSecAmmoMax;
@@ -461,7 +422,6 @@ public:
 	{
 		if (( iId >= 0 ) && ( iId < MAX_WEAPONS ))
 		{
-			//if ( m_Weapons[iId].IsRegistered() )
 				return &m_Weapons[iId];
 		}
 		return NULL;
@@ -732,66 +692,63 @@ private:
 
 	int m_iAmmo[MAX_AMMO_SLOTS];
 };
-/*
-typedef struct
-{
-   char szClassname[64];
-   int  iAmmo1;     // ammo index for primary ammo
-   int  iAmmo1Max;  // max primary ammo
-   int  iAmmo2;     // ammo index for secondary ammo
-   int  iAmmo2Max;  // max secondary ammo
-   int  iSlot;      // HUD slot (0 based)
-   int  iPosition;  // slot position
-   int  iId;        // weapon ID
-   int  iFlags;     // flags???
-} bot_weapon_t;*/
-/*
-class CWeaponPreset
-{
 
-}
 
-class CWeaponPresets
-{
 
-}*/
 
-/*
-class CWeapon
-{
-public:
-	CWeapon()
-	{
-		m_szClassname = NULL;
-		m_iId = 0;
-	}
 
-	CWeapon(char *szClassname, int iId, int iAmmo1Max, int iAmmo2Max, int iSlot, int iPosition, int iFlags );
-	
-	int GetWeaponId ( void ) const
-	{
-		return m_iId;
-	}
 
-	BOOL CanFireUnderWater ( void );
 
-private:
 
-	char *m_szClassname;
-	
-	int m_iId;
-	
-	int  m_iAmmo1Max;  // max primary ammo
-	int  m_iAmmo2Max;  // max secondary ammo
 
-	int  m_iSlot;      // HUD slot (0 based)
-	int  m_iPosition;  // slot position
 
-	int  m_iFlags;     // flags???
 
-	weapon_preset_t *m_pWeaponInfo;
-};
-*/
 
-#endif // BOT_WEAPONS_H
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#endif
 

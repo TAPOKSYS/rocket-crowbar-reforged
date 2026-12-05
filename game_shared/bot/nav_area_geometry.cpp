@@ -1,6 +1,3 @@
-// nav_area_geometry.cpp
-// AI Navigation areas geometry and elevation calculations
-// Author: Michael S. Booth (mike@turtlerockstudios.com), January 2003
 
 #pragma warning( disable : 4530 )
 #pragma warning( disable : 4786 )
@@ -37,10 +34,8 @@
 #include "nav_node.h"
 #include "nav_area.h"
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return true if given position is within 2D extents of this area
- */
+
+
 bool CNavArea::IsOverlapping( const Vector *pos ) const
 {
 	if ( pos->x >= m_extent.lo.x && pos->x <= m_extent.hi.x &&
@@ -50,10 +45,8 @@ bool CNavArea::IsOverlapping( const Vector *pos ) const
 	return false;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return true if 'area' overlaps our 2D extents
- */
+
+
 bool CNavArea::IsOverlapping( const CNavArea *area ) const
 {
 	if ( area->m_extent.lo.x < m_extent.hi.x && area->m_extent.hi.x > m_extent.lo.x &&
@@ -63,10 +56,8 @@ bool CNavArea::IsOverlapping( const CNavArea *area ) const
 	return false;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return true if 'area' overlaps our X extent
- */
+
+
 bool CNavArea::IsOverlappingX( const CNavArea *area ) const
 {
 	if ( area->m_extent.lo.x < m_extent.hi.x && area->m_extent.hi.x > m_extent.lo.x )
@@ -75,10 +66,8 @@ bool CNavArea::IsOverlappingX( const CNavArea *area ) const
 	return false;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return true if 'area' overlaps our Y extent
- */
+
+
 bool CNavArea::IsOverlappingY( const CNavArea *area ) const
 {
 	if ( area->m_extent.lo.y < m_extent.hi.y && area->m_extent.hi.y > m_extent.lo.y )
@@ -87,10 +76,8 @@ bool CNavArea::IsOverlappingY( const CNavArea *area ) const
 	return false;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return true if given point is on or above this area, but no others
- */
+
+
 bool CNavArea::Contains( const Vector *pos ) const
 {
 	if ( !IsOverlapping( pos ) )
@@ -126,10 +113,8 @@ bool CNavArea::Contains( const Vector *pos ) const
 	return true;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return true if this area and given area are approximately co-planar
- */
+
+
 bool CNavArea::IsCoplanar( const CNavArea *area ) const
 {
 	Vector u, v;
@@ -163,11 +148,9 @@ bool CNavArea::IsCoplanar( const CNavArea *area ) const
 	return false;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return Z of area at (x,y) of 'pos'
- * Trilinear interpolation of Z values at quad edges.
- */
+
+
+
 float CNavArea::GetZ( const Vector *pos ) const
 {
 	float dx = m_extent.hi.x - m_extent.lo.x;
@@ -201,10 +184,8 @@ float CNavArea::GetZ( float x, float y ) const
 	return GetZ( &pos );
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return closest point to 'pos' on 'area'.
- */
+
+
 void CNavArea::GetClosestPointOnArea( const Vector *pos, Vector *close ) const
 {
 	const Extent *extent = GetExtent();
@@ -261,10 +242,8 @@ void CNavArea::GetClosestPointOnArea( const Vector *pos, Vector *close ) const
 	close->z = GetZ( close );
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return shortest distance squared between point and this area
- */
+
+
 float CNavArea::GetDistanceSquaredToPoint( const Vector *pos ) const
 {
 	const Extent *extent = GetExtent();
@@ -327,7 +306,6 @@ float CNavArea::GetDistanceSquaredToPoint( const Vector *pos ) const
 	}
 }
 
-//--------------------------------------------------------------------------------------------------------------
 CNavArea *CNavArea::GetRandomAdjacentArea( NavDirType dir ) const
 {
 	int count = m_connect[dir].size();
@@ -346,10 +324,8 @@ CNavArea *CNavArea::GetRandomAdjacentArea( NavDirType dir ) const
 	return NULL;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Compute "portal" between to adjacent areas.
- */
+
+
 void CNavArea::ComputePortal( const CNavArea *to, NavDirType dir, Vector *center, float *halfWidth ) const
 {
 	if ( dir == NORTH || dir == SOUTH )
@@ -400,10 +376,8 @@ void CNavArea::ComputePortal( const CNavArea *to, NavDirType dir, Vector *center
 	}
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Compute closest point within the "portal" between to adjacent areas.
- */
+
+
 void CNavArea::ComputeClosestPointInPortal( const CNavArea *to, NavDirType dir, const Vector *fromPos, Vector *closePos ) const
 {
 	const float margin = GenerationStepSize / 2.0f;
@@ -470,10 +444,8 @@ void CNavArea::ComputeClosestPointInPortal( const CNavArea *to, NavDirType dir, 
 	}
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return the coordinates of the area's corner.
- */
+
+
 const Vector *CNavArea::GetCorner( NavCornerType corner ) const
 {
 	static Vector pos;
@@ -502,10 +474,8 @@ const Vector *CNavArea::GetCorner( NavCornerType corner ) const
 	return NULL;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return the ground height below this point in "height".
- */
+
+
 bool GetGroundHeight( const Vector *pos, float *height, Vector *normal )
 {
 	Vector to;
@@ -579,10 +549,8 @@ bool GetGroundHeight( const Vector *pos, float *height, Vector *normal )
 	return true;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return the "simple" ground height below this point in "height".
- */
+
+
 bool GetSimpleGroundHeight( const Vector *pos, float *height, Vector *normal )
 {
 	Vector to;

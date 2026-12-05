@@ -32,9 +32,6 @@ static std::vector<NormalTriangleDescriptor> &GetNormalStorage()
 	return s_normalRenderers;
 }
 
-// ---------------------------------------------------------------------------
-// Transparent Triangles
-// ---------------------------------------------------------------------------
 
 void TriangleRenderRegistry::RegisterTransparentCallback( TransparentTriangleCallback pfnCallback, int iDrawOrder, const char *pszName )
 {
@@ -193,9 +190,6 @@ void TriangleRenderRegistry::ClearTransparent( void )
 	s_hasTransparentHooks = false;
 }
 
-// ---------------------------------------------------------------------------
-// Normal Triangles
-// ---------------------------------------------------------------------------
 
 void TriangleRenderRegistry::RegisterNormalCallback( NormalTriangleCallback pfnCallback, int iDrawOrder, const char *pszName )
 {
@@ -354,9 +348,6 @@ void TriangleRenderRegistry::ClearNormal( void )
 	s_hasNormalHooks = false;
 }
 
-// ---------------------------------------------------------------------------
-// Clear All
-// ---------------------------------------------------------------------------
 
 void TriangleRenderRegistry::Clear( void )
 {

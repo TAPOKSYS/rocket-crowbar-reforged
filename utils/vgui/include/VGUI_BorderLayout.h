@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_BORDERLAYOUT_H
 #define VGUI_BORDERLAYOUT_H
@@ -39,6 +34,6 @@ class VGUIAPI BorderLayout : public Layout
 	virtual LayoutInfo *createLayoutInfo( Alignment alignment );
 };
 
-} // namespace vgui
+}
 
 #endif

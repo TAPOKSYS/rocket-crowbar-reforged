@@ -12,13 +12,12 @@
  *   without written permission from Valve LLC.
  *
  ****/
-/*
 
-===== util.cpp ========================================================
 
-  Utility code.  Really not optional after all.
 
-*/
+
+
+
 
 #include "core/extdll.h"
 #include "core/util.h"
@@ -45,13 +44,11 @@ float UTIL_WeaponTimeBase( void )
 void UTIL_ParametricRocket( entvars_t *pev, Vector vecOrigin, Vector vecAngles, edict_t *owner )
 {
 	pev->startpos = vecOrigin;
-	// Trace out line to end pos
 	TraceResult tr;
 	UTIL_MakeVectors( vecAngles );
 	UTIL_TraceLine( pev->startpos, pev->startpos + gpGlobals->v_forward * 8192, ignore_monsters, owner, &tr );
 	pev->endpos = tr.vecEndPos;
 
-	// Now compute how long it will take based on current velocity
 	Vector vecTravel = pev->endpos - pev->startpos;
 	float travelTime = 0.0;
 	if ( pev->velocity.Length() > 0 )
@@ -67,12 +64,10 @@ BOOL UTIL_GetNextBestWeapon( CBasePlayer *pPlayer, CBasePlayerItem *pCurrentWeap
 	return g_pGameRules->GetNextBestWeapon( pPlayer, pCurrentWeapon );
 }
 
-//	float UTIL_MoveToOrigin( edict_t *pent, const Vector vecGoal, float flDist, int iMoveType )
 void UTIL_MoveToOrigin( edict_t *pent, const Vector &vecGoal, float flDist, int iMoveType )
 {
 	float rgfl[3];
 	vecGoal.CopyToArray( rgfl );
-	//		return MOVE_TO_ORIGIN ( pent, rgfl, flDist, iMoveType );
 	MOVE_TO_ORIGIN( pent, rgfl, flDist, iMoveType );
 }
 
@@ -151,23 +146,20 @@ static short FixedSigned16( float value, float scale )
 	return (short)output;
 }
 
-// Shake the screen of all clients within radius
-// radius == 0, shake all clients
-// Screen shake falloff and client grounding evaluation
 void UTIL_ScreenShake( const Vector &center, float amplitude, float frequency, float duration, float radius )
 {
 	int i;
 	float localAmplitude;
 	ScreenShake shake;
 
-	shake.duration  = FixedUnsigned16( duration, 1 << 12 ); // 4.12 fixed
-	shake.frequency = FixedUnsigned16( frequency, 1 << 8 ); // 8.8 fixed
+	shake.duration  = FixedUnsigned16( duration, 1 << 12 );
+	shake.frequency = FixedUnsigned16( frequency, 1 << 8 );
 
 	for ( i = 1; i <= gpGlobals->maxClients; i++ )
 	{
 		CBaseEntity *pPlayer = UTIL_PlayerByIndex( i );
 
-		if ( !pPlayer || !( pPlayer->pev->flags & FL_ONGROUND ) ) // Don't shake if not onground
+		if ( !pPlayer || !( pPlayer->pev->flags & FL_ONGROUND ) )
 			continue;
 
 		localAmplitude = 0;
@@ -179,19 +171,18 @@ void UTIL_ScreenShake( const Vector &center, float amplitude, float frequency, f
 			Vector delta   = center - pPlayer->pev->origin;
 			float distance = delta.Length();
 
-			// Had to get rid of this falloff - it didn't work well
 			if ( distance < radius )
-				localAmplitude = amplitude; // radius - distance;
+				localAmplitude = amplitude;
 		}
 		if ( localAmplitude )
 		{
-			shake.amplitude = FixedUnsigned16( localAmplitude, 1 << 12 ); // 4.12 fixed
+			shake.amplitude = FixedUnsigned16( localAmplitude, 1 << 12 );
 
-			MESSAGE_BEGIN( MSG_ONE, gmsgShake, NULL, pPlayer->edict() ); // use the magic #1 for "one client"
+			MESSAGE_BEGIN( MSG_ONE, gmsgShake, NULL, pPlayer->edict() );
 
-			WRITE_SHORT( shake.amplitude ); // shake amount
-			WRITE_SHORT( shake.duration );  // shake lasts this long
-			WRITE_SHORT( shake.frequency ); // shake noise frequency
+			WRITE_SHORT( shake.amplitude );
+			WRITE_SHORT( shake.duration );
+			WRITE_SHORT( shake.frequency );
 
 			MESSAGE_END();
 		}
@@ -205,8 +196,8 @@ void UTIL_ScreenShakeAll( const Vector &center, float amplitude, float frequency
 
 void UTIL_ScreenFadeBuild( ScreenFade &fade, const Vector &color, float fadeTime, float fadeHold, int alpha, int flags )
 {
-	fade.duration  = FixedUnsigned16( fadeTime, 1 << 12 ); // 4.12 fixed
-	fade.holdTime  = FixedUnsigned16( fadeHold, 1 << 12 ); // 4.12 fixed
+	fade.duration  = FixedUnsigned16( fadeTime, 1 << 12 );
+	fade.holdTime  = FixedUnsigned16( fadeHold, 1 << 12 );
 	fade.r         = (int)color.x;
 	fade.g         = (int)color.y;
 	fade.b         = (int)color.z;
@@ -219,15 +210,15 @@ void UTIL_ScreenFadeWrite( const ScreenFade &fade, CBaseEntity *pEntity )
 	if ( !pEntity || !pEntity->IsNetClient() )
 		return;
 
-	MESSAGE_BEGIN( MSG_ONE, gmsgFade, NULL, pEntity->edict() ); // use the magic #1 for "one client"
+	MESSAGE_BEGIN( MSG_ONE, gmsgFade, NULL, pEntity->edict() );
 
-	WRITE_SHORT( fade.duration );  // fade lasts this long
-	WRITE_SHORT( fade.holdTime );  // fade lasts this long
-	WRITE_SHORT( fade.fadeFlags ); // fade type (in / out)
-	WRITE_BYTE( fade.r );          // fade red
-	WRITE_BYTE( fade.g );          // fade green
-	WRITE_BYTE( fade.b );          // fade blue
-	WRITE_BYTE( fade.a );          // fade blue
+	WRITE_SHORT( fade.duration );
+	WRITE_SHORT( fade.holdTime );
+	WRITE_SHORT( fade.fadeFlags );
+	WRITE_BYTE( fade.r );
+	WRITE_BYTE( fade.g );
+	WRITE_BYTE( fade.b );
+	WRITE_BYTE( fade.a );
 
 	MESSAGE_END();
 }
@@ -409,7 +400,6 @@ void UTIL_ShowMessageAll( const char *pString )
 {
 	int i;
 
-	// loop through all players
 
 	for ( i = 1; i <= gpGlobals->maxClients; i++ )
 	{
@@ -472,20 +462,17 @@ int UTIL_IsMasterTriggered( string_t sMaster, CBaseEntity *pActivator )
 		ALERT( at_console, "Master was null or not a master!\n" );
 	}
 
-	// if this isn't a master entity, just say yes.
 	return 1;
 }
 
 BOOL UTIL_TeamsMatch( const char *pTeamName1, const char *pTeamName2 )
 {
-	// Everyone matches unless it's teamplay
 	if ( !g_pGameRules->IsTeamplay() )
 		return TRUE;
 
-	// Both on a team?
 	if ( *pTeamName1 != 0 && *pTeamName2 != 0 )
 	{
-		if ( !stricmp( pTeamName1, pTeamName2 ) ) // Same Team?
+		if ( !stricmp( pTeamName1, pTeamName2 ) )
 			return TRUE;
 	}
 
@@ -501,7 +488,7 @@ void UTIL_StringToVector( float *pVector, const char *pString )
 	tempString[sizeof( tempString ) - 1] = '\0';
 	pstr = pfront = tempString;
 
-	for ( j = 0; j < 3; j++ ) // lifted from pr_edict.c
+	for ( j = 0; j < 3; j++ )
 	{
 		pVector[j] = atof( pfront );
 
@@ -514,10 +501,9 @@ void UTIL_StringToVector( float *pVector, const char *pString )
 	}
 	if ( j < 2 )
 	{
-		/*
-		ALERT( at_error, "Bad field in entity!! %s:%s == \"%s\"\n",
-		    pkvd->szClassName, pkvd->szKeyName, pkvd->szValue );
-		*/
+
+
+
 		for ( j = j + 1; j < 3; j++ )
 			pVector[j] = 0;
 	}
@@ -532,7 +518,7 @@ void UTIL_StringToIntArray( int *pVector, int count, const char *pString )
 	tempString[sizeof( tempString ) - 1] = '\0';
 	pstr = pfront = tempString;
 
-	for ( j = 0; j < count; j++ ) // lifted from pr_edict.c
+	for ( j = 0; j < count; j++ )
 	{
 		pVector[j] = atoi( pfront );
 
@@ -580,7 +566,7 @@ float UTIL_WaterLevel( const Vector &position, float minz, float maxz )
 	return midUp.z;
 }
 
-extern DLL_GLOBAL short g_sModelIndexBubbles; // holds the index for the bubbles model
+extern DLL_GLOBAL short g_sModelIndexBubbles;
 
 void UTIL_Bubbles( Vector mins, Vector maxs, int count )
 {
@@ -591,16 +577,16 @@ void UTIL_Bubbles( Vector mins, Vector maxs, int count )
 
 	MESSAGE_BEGIN( MSG_PAS, SVC_TEMPENTITY, mid );
 	WRITE_BYTE( TE_BUBBLES );
-	WRITE_COORD( mins.x ); // mins
+	WRITE_COORD( mins.x );
 	WRITE_COORD( mins.y );
 	WRITE_COORD( mins.z );
-	WRITE_COORD( maxs.x ); // maxz
+	WRITE_COORD( maxs.x );
 	WRITE_COORD( maxs.y );
 	WRITE_COORD( maxs.z );
-	WRITE_COORD( flHeight ); // height
+	WRITE_COORD( flHeight );
 	WRITE_SHORT( g_sModelIndexBubbles );
-	WRITE_BYTE( count ); // count
-	WRITE_COORD( 8 );    // speed
+	WRITE_BYTE( count );
+	WRITE_COORD( 8 );
 	MESSAGE_END();
 }
 
@@ -616,7 +602,6 @@ void UTIL_BubbleTrail( Vector from, Vector to, int count )
 		if ( flHeight < 8 )
 			return;
 
-		// Ricochet audio playback
 		flHeight = flHeight + to.z - from.z;
 	}
 
@@ -625,16 +610,16 @@ void UTIL_BubbleTrail( Vector from, Vector to, int count )
 
 	MESSAGE_BEGIN( MSG_BROADCAST, SVC_TEMPENTITY );
 	WRITE_BYTE( TE_BUBBLETRAIL );
-	WRITE_COORD( from.x ); // mins
+	WRITE_COORD( from.x );
 	WRITE_COORD( from.y );
 	WRITE_COORD( from.z );
-	WRITE_COORD( to.x ); // maxz
+	WRITE_COORD( to.x );
 	WRITE_COORD( to.y );
 	WRITE_COORD( to.z );
-	WRITE_COORD( flHeight ); // height
+	WRITE_COORD( flHeight );
 	WRITE_SHORT( g_sModelIndexBubbles );
-	WRITE_BYTE( count ); // count
-	WRITE_COORD( 8 );    // speed
+	WRITE_BYTE( count );
+	WRITE_COORD( 8 );
 	MESSAGE_END();
 }
 
@@ -672,9 +657,6 @@ void UTIL_PrecacheOther( const char *szClassname )
 	REMOVE_ENTITY( pent );
 }
 
-//=========================================================
-// UTIL_StripToken - for redundant keynames
-//=========================================================
 void UTIL_StripToken( const char *pKey, char *pDest, int nLen )
 {
 	int i = 0;
@@ -687,11 +669,6 @@ void UTIL_StripToken( const char *pKey, char *pDest, int nLen )
 	pDest[i] = 0;
 }
 
-// --------------------------------------------------------------
-//
-// CSave
-//
-// --------------------------------------------------------------
 
 void UTIL_ForEachEntity( void ( *pfnCallback )( CBaseEntity *pEntity, void *pUserData ), void *pUserData )
 {

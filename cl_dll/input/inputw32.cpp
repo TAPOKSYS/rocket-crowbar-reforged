@@ -1,12 +1,5 @@
 //========= Copyright � 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
-// in_win.c -- windows 95 mouse and joystick code
-// 02/21/97 JCB Added extended DirectInput code to support external controllers.
 
 #include "port.h"
 
@@ -33,7 +26,6 @@
 
 #define MOUSE_BUTTON_COUNT 5
 
-// Set this to 1 to show mouse cursor.  Experimental
 int g_iVisibleMouse = 0;
 
 extern cl_enginefunc_t gEngfuncs;
@@ -62,22 +54,14 @@ extern cvar_t *cl_movespeedkey;
 static bool m_bMouseThread = false;
 extern globalvars_t *gpGlobals;
 
-// mouse variables
 cvar_t *m_filter;
 cvar_t *sensitivity;
 
-// Custom mouse acceleration (0 disable, 1 to enable, 2 enable with separate yaw/pitch rescale)
 static cvar_t *m_customaccel;
-// Formula: mousesensitivity = ( rawmousedelta^m_customaccel_exponent ) * m_customaccel_scale + sensitivity
-//  If mode is 2, then x and y sensitivity are scaled by m_pitch and m_yaw respectively.
-//  Custom mouse acceleration value.
 static cvar_t *m_customaccel_scale;
-// Max mouse move scale factor, 0 for no limit
 static cvar_t *m_customaccel_max;
-// Mouse move is raised to this power before being scaled by scale factor
 static cvar_t *m_customaccel_exponent;
 
-// if threaded mouse is enabled then the time to sleep between polls
 cvar_t *m_mousethread_sleep;
 
 static cvar_t *m_rawinput = nullptr;
@@ -102,11 +86,9 @@ int mouseinitialized;
 static int mouseparmsvalid;
 static int mouseshowtoggle = 1;
 
-// joystick defines and variables
-// where should defines be moved?
-#define JOY_ABSOLUTE_AXIS 0x00000000 // control like a joystick
-#define JOY_RELATIVE_AXIS 0x00000010 // control like a mouse, spinner, trackball
-#define JOY_MAX_AXES 6               // X, Y, Z, R, U, V
+#define JOY_ABSOLUTE_AXIS 0x00000000
+#define JOY_RELATIVE_AXIS 0x00000010
+#define JOY_MAX_AXES 6
 #define JOY_AXIS_X 0
 #define JOY_AXIS_Y 1
 #define JOY_AXIS_Z 2
@@ -133,11 +115,6 @@ DWORD joy_numbuttons;
 
 SDL_GameController *s_pJoystick = NULL;
 
-// none of these cvars are saved over a session
-// this means that advanced controller configuration needs to be executed
-// each time.  this avoids any problems with getting back to a default usage
-// or when changing from one controller to another.  this way at least something
-// works.
 cvar_t *in_joystick;
 cvar_t *joy_name;
 cvar_t *joy_advanced;
@@ -161,11 +138,10 @@ cvar_t *joy_wwhack2;
 
 int joy_avail = 0, joy_advancedinit, joy_haspov;
 
-/*
-===========
-Force_CenterView_f
-===========
-*/
+
+
+
+
 void Force_CenterView_f( void )
 {
 	vec3_t viewangles;
@@ -178,11 +154,10 @@ void Force_CenterView_f( void )
 	}
 }
 
-/*
-===========
-IN_ActivateMouse
-===========
-*/
+
+
+
+
 void CL_DLLEXPORT IN_ActivateMouse( void )
 {
 	if ( mouseinitialized )
@@ -197,11 +172,10 @@ void CL_DLLEXPORT IN_ActivateMouse( void )
 	}
 }
 
-/*
-===========
-IN_DeactivateMouse
-===========
-*/
+
+
+
+
 void CL_DLLEXPORT IN_DeactivateMouse( void )
 {
 	if ( mouseinitialized )
@@ -219,11 +193,10 @@ void CL_DLLEXPORT IN_DeactivateMouse( void )
 	}
 }
 
-/*
-===========
-IN_StartupMouse
-===========
-*/
+
+
+
+
 void IN_StartupMouse( void )
 {
 	if ( gEngfuncs.CheckParm( "-nomouse", NULL ) )
@@ -256,11 +229,10 @@ void IN_StartupMouse( void )
 	mouse_buttons = MOUSE_BUTTON_COUNT;
 }
 
-/*
-===========
-IN_Shutdown
-===========
-*/
+
+
+
+
 void IN_Shutdown( void )
 {
 	IN_DeactivateMouse();
@@ -268,28 +240,25 @@ void IN_Shutdown( void )
 	MouseLog_Shutdown();
 }
 
-/*
-===========
-IN_GetMousePos
 
-Ask for mouse position from engine
-===========
-*/
+
+
+
+
+
 void IN_GetMousePos( int *mx, int *my )
 {
 	gEngfuncs.GetMousePosition( mx, my );
 }
 
-/*
-===========
-IN_GetMouseSensitivity
 
-Get mouse sensitivity with sanitization
-===========
-*/
+
+
+
+
+
 float IN_GetMouseSensitivity()
 {
-	// Absurdly high sensitivity values can cause the game to hang, so clamp
 	if ( sensitivity->value > 10000.0 )
 	{
 		gEngfuncs.Cvar_SetValue( "sensitivity", 10000.0 );
@@ -302,16 +271,14 @@ float IN_GetMouseSensitivity()
 	return sensitivity->value;
 }
 
-/*
-===========
-IN_ResetMouse
 
-Pass input message through to engine
-===========
-*/
+
+
+
+
+
 void IN_ResetMouse( void )
 {
-	// no work to do in SDL
 #ifdef _WIN32
 	if ( !IN_UseRawInput() && mouseactive && gEngfuncs.GetWindowCenterX && gEngfuncs.GetWindowCenterY )
 	{
@@ -321,11 +288,10 @@ void IN_ResetMouse( void )
 #endif
 }
 
-/*
-===========
-IN_ResetRelativeMouseState
-===========
-*/
+
+
+
+
 void IN_ResetRelativeMouseState( void )
 {
 	if ( IN_UseRawInput() )
@@ -334,11 +300,10 @@ void IN_ResetRelativeMouseState( void )
 	}
 }
 
-/*
-===========
-IN_MouseEvent
-===========
-*/
+
+
+
+
 void CL_DLLEXPORT IN_MouseEvent( int mstate )
 {
 	int i;
@@ -348,7 +313,6 @@ void CL_DLLEXPORT IN_MouseEvent( int mstate )
 	if ( iMouseInUse || g_iVisibleMouse )
 		return;
 
-	// perform button actions
 	for ( i = 0; i < mouse_buttons; i++ )
 	{
 		if ( ( mstate & ( 1 << i ) ) &&
@@ -367,21 +331,13 @@ void CL_DLLEXPORT IN_MouseEvent( int mstate )
 	mouse_oldbuttonstate = mstate;
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Allows modulation of mouse scaling/senstivity value and application
-//  of custom algorithms.
-// Input  : *x -
-//			*y -
-//-----------------------------------------------------------------------------
 void IN_ScaleMouse( float *x, float *y )
 {
 	float mx = *x;
 	float my = *y;
 
-	// This is the default sensitivity
 	float mouse_senstivity = ( gHUD.GetSensitivity() != 0 ) ? gHUD.GetSensitivity() : IN_GetMouseSensitivity();
 
-	// Using special accleration values
 	if ( m_customaccel->value != 0 )
 	{
 		float raw_mouse_movement_distance      = sqrt( mx * mx + my * my );
@@ -399,9 +355,6 @@ void IN_ScaleMouse( float *x, float *y )
 		*x *= accelerated_sensitivity;
 		*y *= accelerated_sensitivity;
 
-		// Further re-scale by yaw and pitch magnitude if user requests alternate mode 2
-		// This means that they will need to up their value for m_customaccel_scale greatly (>40x) since m_pitch/yaw default
-		//  to 0.022
 		if ( m_customaccel->value == 2 )
 		{
 			*x *= m_yaw->value;
@@ -410,17 +363,15 @@ void IN_ScaleMouse( float *x, float *y )
 	}
 	else
 	{
-		// Just apply the default
 		*x *= mouse_senstivity;
 		*y *= mouse_senstivity;
 	}
 }
 
-/*
-===========
-IN_MouseMove
-===========
-*/
+
+
+
+
 void IN_MouseMove( float frametime, usercmd_t *cmd )
 {
 	int mx, my;
@@ -433,8 +384,6 @@ void IN_MouseMove( float frametime, usercmd_t *cmd )
 		V_StopPitchDrift();
 	}
 
-	// jjb - this disbles normal mouse control if the user is trying to
-	//       move the camera, or if the mouse cursor is visible or if we're in intermission
 	if ( !iMouseInUse && !gHUD.m_iIntermission && !g_iVisibleMouse )
 	{
 		int deltaX = 0, deltaY = 0;
@@ -461,10 +410,8 @@ void IN_MouseMove( float frametime, usercmd_t *cmd )
 		old_mouse_x = mx;
 		old_mouse_y = my;
 
-		// Apply custom mouse scaling/acceleration
 		IN_ScaleMouse( &mouse_x, &mouse_y );
 
-		// add mouse X/Y movement to cmd
 		if ( ( in_strafe.state & 1 ) || ( lookstrafe->value && ( in_mlook.state & 1 ) ) )
 			cmd->sidemove += m_side->value * mouse_x;
 		else
@@ -490,7 +437,6 @@ void IN_MouseMove( float frametime, usercmd_t *cmd )
 			}
 		}
 
-		// if the mouse has moved, force it to the center, so there's room to move
 		if ( mx || my )
 		{
 			IN_ResetMouse();
@@ -500,11 +446,10 @@ void IN_MouseMove( float frametime, usercmd_t *cmd )
 	gEngfuncs.SetViewAngles( (float *)viewangles );
 }
 
-/*
-===========
-IN_Accumulate
-===========
-*/
+
+
+
+
 void CL_DLLEXPORT IN_Accumulate( void )
 {
 	if ( g_iVisibleMouse && SDL_GetRelativeMouseMode() )
@@ -545,17 +490,15 @@ void CL_DLLEXPORT IN_Accumulate( void )
 			mx_accum += deltaX;
 			my_accum += deltaY;
 
-			// force the mouse to the center, so there's room to move
 			IN_ResetMouse();
 		}
 	}
 }
 
-/*
-===================
-IN_ClearStates
-===================
-*/
+
+
+
+
 void CL_DLLEXPORT IN_ClearStates( void )
 {
 	if ( !mouseactive )
@@ -566,11 +509,10 @@ void CL_DLLEXPORT IN_ClearStates( void )
 	mouse_oldbuttonstate = 0;
 }
 
-/*
-===============
-IN_StartupJoystick
-===============
-*/
+
+
+
+
 void IN_StartupJoystick( void )
 {
 	Hardware_InitJoystick();
@@ -590,20 +532,16 @@ int RawValuePointer( int axis )
 	return Hardware_GetJoystickAxis( axis );
 }
 
-/*
-===========
-Joy_AdvancedUpdate_f
-===========
-*/
+
+
+
+
 void Joy_AdvancedUpdate_f( void )
 {
 
-	// called once by IN_ReadJoystick and by user whenever an update is needed
-	// cvars are now available
 	int i;
 	DWORD dwTemp;
 
-	// initialize all the maps
 	for ( i = 0; i < JOY_MAX_AXES; i++ )
 	{
 		dwAxisMap[i]    = AxisNada;
@@ -613,23 +551,16 @@ void Joy_AdvancedUpdate_f( void )
 
 	if ( joy_advanced->value == 0.0 )
 	{
-		// default joystick initialization
-		// 2 axes only with joystick control
 		dwAxisMap[JOY_AXIS_X] = AxisTurn;
-		// dwControlMap[JOY_AXIS_X] = JOY_ABSOLUTE_AXIS;
 		dwAxisMap[JOY_AXIS_Y] = AxisForward;
-		// dwControlMap[JOY_AXIS_Y] = JOY_ABSOLUTE_AXIS;
 	}
 	else
 	{
 		if ( strcmp( joy_name->string, "joystick" ) != 0 )
 		{
-			// notify user of advanced controller
 			gEngfuncs.Con_Printf( "\n%s configured\n\n", joy_name->string );
 		}
 
-		// advanced initialization here
-		// data supplied by user via joy_axisn cvars
 		dwTemp                   = (DWORD)joy_advaxisx->value;
 		dwAxisMap[JOY_AXIS_X]    = dwTemp & 0x0000000f;
 		dwControlMap[JOY_AXIS_X] = dwTemp & JOY_RELATIVE_AXIS;
@@ -651,11 +582,10 @@ void Joy_AdvancedUpdate_f( void )
 	}
 }
 
-/*
-===========
-IN_Commands
-===========
-*/
+
+
+
+
 void IN_Commands( void )
 {
 	int i, key_index;
@@ -667,8 +597,6 @@ void IN_Commands( void )
 
 	DWORD buttonstate, povstate;
 
-	// loop through the joystick buttons
-	// key a joystick event or auxillary event for higher number buttons for each state change
 	buttonstate = 0;
 	for ( i = 0; i < SDL_CONTROLLER_BUTTON_MAX; i++ )
 	{
@@ -689,25 +617,19 @@ void IN_Commands( void )
 		{
 			key_index = ( i < 4 ) ? K_JOY1 : K_AUX1;
 			gEngfuncs.Key_Event( key_index + i, 1 );
-			// gEngfuncs.Con_Printf ("Button %d pressed\n", i);
 		}
 
 		if ( !( buttonstate & ( 1 << i ) ) && ( joy_oldbuttonstate & ( 1 << i ) ) )
 		{
 			key_index = ( i < 4 ) ? K_JOY1 : K_AUX1;
 			gEngfuncs.Key_Event( key_index + i, 0 );
-			// gEngfuncs.Con_Printf ("Button %d released\n", i);
 		}
 	}
 	joy_oldbuttonstate = buttonstate;
 
 	if ( joy_haspov )
 	{
-		// convert POV information into 4 bits of state information
-		// this avoids any potential problems related to moving from one
-		// direction to another without going through the center position
 		povstate = 0;
-		// determine which bits have changed and key an auxillary event for each change
 		for ( i = 0; i < 4; i++ )
 		{
 			if ( ( povstate & ( 1 << i ) ) && !( joy_oldpovstate & ( 1 << i ) ) )
@@ -724,22 +646,20 @@ void IN_Commands( void )
 	}
 }
 
-/*
-===============
-IN_ReadJoystick
-===============
-*/
+
+
+
+
 int IN_ReadJoystick( void )
 {
 	SDL_JoystickUpdate();
 	return 1;
 }
 
-/*
-===========
-IN_JoyMove
-===========
-*/
+
+
+
+
 void IN_JoyMove( float frametime, usercmd_t *cmd )
 {
 	float speed, aspeed;
@@ -749,24 +669,19 @@ void IN_JoyMove( float frametime, usercmd_t *cmd )
 
 	gEngfuncs.GetViewAngles( (float *)viewangles );
 
-	// complete initialization if first time in
-	// this is needed as cvars are not available at initialization time
 	if ( joy_advancedinit != 1 )
 	{
 		Joy_AdvancedUpdate_f();
 		joy_advancedinit = 1;
 	}
 
-	// re-scan for joystick presence
 	IN_StartupJoystick();
 
-	// verify joystick is available and that the user wants to use it
 	if ( !joy_avail || !in_joystick->value )
 	{
 		return;
 	}
 
-	// collect the joystick data, if possible
 	if ( IN_ReadJoystick() != 1 )
 	{
 		return;
@@ -779,29 +694,21 @@ void IN_JoyMove( float frametime, usercmd_t *cmd )
 
 	aspeed = speed * frametime;
 
-	// loop through the axes
 	for ( i = 0; i < JOY_MAX_AXES; i++ )
 	{
-		// get the floating point zero-centered, potentially-inverted data for the current axis
 		fAxisValue = (float)pdwRawValue[i];
 
 		if ( joy_wwhack2->value != 0.0 )
 		{
 			if ( dwAxisMap[i] == AxisTurn )
 			{
-				// this is a special formula for the Logitech WingMan Warrior
-				// y=ax^b; where a = 300 and b = 1.3
-				// also x values are in increments of 800 (so this is factored out)
-				// then bounds check result to level out excessively high spin rates
 				fTemp = 300.0 * pow( abs( fAxisValue ) / 800.0, 1.3 );
 				if ( fTemp > 14000.0 )
 					fTemp = 14000.0;
-				// restore direction information
 				fAxisValue = ( fAxisValue > 0.0 ) ? fTemp : -fTemp;
 			}
 		}
 
-		// convert range from -32768..32767 to -1..1
 		fAxisValue /= 32768.0;
 
 		switch ( dwAxisMap[i] )
@@ -809,11 +716,8 @@ void IN_JoyMove( float frametime, usercmd_t *cmd )
 		case AxisForward:
 			if ( ( joy_advanced->value == 0.0 ) && ( in_jlook.state & 1 ) )
 			{
-				// user wants forward control to become look control
 				if ( fabs( fAxisValue ) > joy_pitchthreshold->value )
 				{
-					// if mouse invert is on, invert the joystick pitch value
-					// only absolute control support here (joy_advanced is 0)
 					if ( m_pitch->value < 0.0 )
 					{
 						viewangles[PITCH] -= ( fAxisValue * joy_pitchsensitivity->value ) * aspeed * cl_pitchspeed->value;
@@ -826,9 +730,6 @@ void IN_JoyMove( float frametime, usercmd_t *cmd )
 				}
 				else
 				{
-					// no pitch movement
-					// disable pitch return-to-center unless requested by user
-					// Maintain pitch centering according to lookspring configuration
 					if ( lookspring->value == 0.0 )
 					{
 						V_StopPitchDrift();
@@ -837,7 +738,6 @@ void IN_JoyMove( float frametime, usercmd_t *cmd )
 			}
 			else
 			{
-				// user wants forward control to be forward control
 				if ( fabs( fAxisValue ) > joy_forwardthreshold->value )
 				{
 					cmd->forwardmove += ( fAxisValue * joy_forwardsensitivity->value ) * speed * cl_forwardspeed->value;
@@ -855,7 +755,6 @@ void IN_JoyMove( float frametime, usercmd_t *cmd )
 		case AxisTurn:
 			if ( ( in_strafe.state & 1 ) || ( lookstrafe->value && ( in_jlook.state & 1 ) ) )
 			{
-				// user wants turn control to become side control
 				if ( fabs( fAxisValue ) > joy_sidethreshold->value )
 				{
 					cmd->sidemove -= ( fAxisValue * joy_sidesensitivity->value ) * speed * cl_sidespeed->value;
@@ -863,7 +762,6 @@ void IN_JoyMove( float frametime, usercmd_t *cmd )
 			}
 			else
 			{
-				// user wants turn control to be turn control
 				if ( fabs( fAxisValue ) > joy_yawthreshold->value )
 				{
 					if ( dwControlMap[i] == JOY_ABSOLUTE_AXIS )
@@ -883,7 +781,6 @@ void IN_JoyMove( float frametime, usercmd_t *cmd )
 			{
 				if ( fabs( fAxisValue ) > joy_pitchthreshold->value )
 				{
-					// pitch movement detected and pitch movement desired by user
 					if ( dwControlMap[i] == JOY_ABSOLUTE_AXIS )
 					{
 						viewangles[PITCH] += ( fAxisValue * joy_pitchsensitivity->value ) * aspeed * cl_pitchspeed->value;
@@ -896,9 +793,6 @@ void IN_JoyMove( float frametime, usercmd_t *cmd )
 				}
 				else
 				{
-					// no pitch movement
-					// disable pitch return-to-center unless requested by user
-					// Maintain pitch centering according to lookspring configuration
 					if ( lookspring->value == 0.0 )
 					{
 						V_StopPitchDrift();
@@ -912,7 +806,6 @@ void IN_JoyMove( float frametime, usercmd_t *cmd )
 		}
 	}
 
-	// bounds check pitch
 	if ( viewangles[PITCH] > cl_pitchdown->value )
 		viewangles[PITCH] = cl_pitchdown->value;
 	if ( viewangles[PITCH] < -cl_pitchup->value )
@@ -937,15 +830,14 @@ void IN_Move( float frametime, usercmd_t *cmd )
 	IN_JoyMove( frametime, cmd );
 }
 
-/*
-===========
-IN_Init
-===========
-*/
+
+
+
+
 void IN_Init( void )
 {
 	m_filter    = CVAR_CREATE( "m_filter", "0", FCVAR_ARCHIVE );
-	sensitivity = CVAR_CREATE( "sensitivity", "3", FCVAR_ARCHIVE | FCVAR_FILTERSTUFFTEXT ); // user mouse sensitivity setting.
+	sensitivity = CVAR_CREATE( "sensitivity", "3", FCVAR_ARCHIVE | FCVAR_FILTERSTUFFTEXT );
 
 	in_joystick            = CVAR_CREATE( "joystick", "0", FCVAR_ARCHIVE );
 	joy_name               = CVAR_CREATE( "joyname", "joystick", 0 );

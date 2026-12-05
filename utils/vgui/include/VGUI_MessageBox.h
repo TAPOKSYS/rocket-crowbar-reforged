@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_MESSAGEBOX_H
 #define VGUI_MESSAGEBOX_H
@@ -38,6 +33,6 @@ class VGUIAPI MessageBox : public Frame
 	virtual void fireActionSignal();
 };
 
-} // namespace vgui
+}
 
 #endif

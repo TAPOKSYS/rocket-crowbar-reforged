@@ -17,7 +17,7 @@
 #ifdef _WIN32
 #ifndef __MINGW32__
 #pragma once
-#endif /* not __MINGW32__ */
+#endif
 #endif
 
 typedef struct mstudioevent_s
@@ -28,4 +28,4 @@ typedef struct mstudioevent_s
 	char				options[64];
 } mstudioevent_t;
 
-#endif // STUDIO_EVENTH
+#endif

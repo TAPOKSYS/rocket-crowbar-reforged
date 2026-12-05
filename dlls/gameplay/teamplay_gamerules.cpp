@@ -12,9 +12,6 @@
  *   without written permission from Valve LLC.
  *
  ****/
-//
-// teamplay_gamerules.cpp
-//
 #include "core/extdll.h"
 #include "core/util.h"
 #include "core/cbase.h"
@@ -39,10 +36,8 @@ CHalfLifeTeamplay ::CHalfLifeTeamplay()
 	memset( team_scores, 0, sizeof( team_scores ) );
 	num_teams = 0;
 
-	// Copy over the team from the server config
 	m_szTeamList[0] = 0;
 
-	// Cache this because the team code doesn't want to deal with changing this in the middle of a game
 	strncpy( m_szTeamList, teamlist.string, TEAMPLAY_TEAMLISTLENGTH );
 
 	edict_t *pWorld = INDEXENT( 0 );
@@ -57,7 +52,6 @@ CHalfLifeTeamplay ::CHalfLifeTeamplay()
 			}
 		}
 	}
-	// Has the server set teams
 	if ( strlen( m_szTeamList ) )
 		m_teamLimit = TRUE;
 	else
@@ -73,7 +67,6 @@ extern CVoiceGameMgr g_VoiceGameMgr;
 
 void CHalfLifeTeamplay ::Think( void )
 {
-	///// Check game rules /////
 	static int last_frags;
 	static int last_time;
 
@@ -82,7 +75,7 @@ void CHalfLifeTeamplay ::Think( void )
 
 	g_VoiceGameMgr.Update( gpGlobals->frametime );
 
-	if ( g_fGameOver ) // someone else quit the game already
+	if ( g_fGameOver )
 	{
 		CHalfLifeMultiplay::Think();
 		return;
@@ -104,7 +97,6 @@ void CHalfLifeTeamplay ::Think( void )
 		int bestfrags = 9999;
 		int remain;
 
-		// check if any team is over the frag limit
 		for ( int i = 0; i < num_teams; i++ )
 		{
 			if ( team_scores[i] >= flFragLimit )
@@ -122,13 +114,11 @@ void CHalfLifeTeamplay ::Think( void )
 		frags_remaining = bestfrags;
 	}
 
-	// Updates when frags change
 	if ( frags_remaining != last_frags )
 	{
 		g_engfuncs.pfnCvar_DirectSet( &fragsleft, UTIL_VarArgs( "%i", frags_remaining ) );
 	}
 
-	// Updates once per second
 	if ( timeleft.value != last_time )
 	{
 		g_engfuncs.pfnCvar_DirectSet( &timeleft, UTIL_VarArgs( "%i", time_remaining ) );
@@ -138,11 +128,6 @@ void CHalfLifeTeamplay ::Think( void )
 	last_time  = time_remaining;
 }
 
-//=========================================================
-// ClientCommand
-// the user has typed a command which is unrecognized by everything else;
-// this check to see if the gamerules knows anything about the command
-//=========================================================
 BOOL CHalfLifeTeamplay ::ClientCommand( CBasePlayer *pPlayer, const char *pcmd )
 {
 	if ( g_VoiceGameMgr.ClientCommand( pPlayer, pcmd ) )
@@ -155,7 +140,6 @@ BOOL CHalfLifeTeamplay ::ClientCommand( CBasePlayer *pPlayer, const char *pcmd )
 
 		int slot = atoi( CMD_ARGV( 1 ) );
 
-		// select the item from the current menu
 
 		return TRUE;
 	}
@@ -172,19 +156,17 @@ extern int gmsgScoreInfo;
 void CHalfLifeTeamplay ::UpdateGameMode( CBasePlayer *pPlayer )
 {
 	MESSAGE_BEGIN( MSG_ONE, gmsgGameMode, NULL, pPlayer->edict() );
-	WRITE_BYTE( 1 ); // game mode teamplay
+	WRITE_BYTE( 1 );
 	MESSAGE_END();
 }
 
 const char *CHalfLifeTeamplay::SetDefaultPlayerTeam( CBasePlayer *pPlayer )
 {
-	// copy out the team name from the model
 	char *mdls = g_engfuncs.pfnInfoKeyValue( g_engfuncs.pfnGetInfoKeyBuffer( pPlayer->edict() ), "model" );
 	strncpy( pPlayer->m_szTeamName, mdls, TEAM_NAME_LENGTH );
 
 	RecountTeams();
 
-	// update the current player of the team he is joining
 	if ( pPlayer->m_szTeamName[0] == '\0' || !IsValidTeam( pPlayer->m_szTeamName ) || defaultteam.value )
 	{
 		const char *pTeamName = NULL;
@@ -203,9 +185,6 @@ const char *CHalfLifeTeamplay::SetDefaultPlayerTeam( CBasePlayer *pPlayer )
 	return pPlayer->m_szTeamName;
 }
 
-//=========================================================
-// InitHUD
-//=========================================================
 void CHalfLifeTeamplay::InitHUD( CBasePlayer *pPlayer )
 {
 	int i;
@@ -213,7 +192,6 @@ void CHalfLifeTeamplay::InitHUD( CBasePlayer *pPlayer )
 	SetDefaultPlayerTeam( pPlayer );
 	CHalfLifeMultiplay::InitHUD( pPlayer );
 
-	// Send down the team names
 	MESSAGE_BEGIN( MSG_ONE, gmsgTeamNames, NULL, pPlayer->edict() );
 	WRITE_BYTE( num_teams );
 	for ( i = 0; i < num_teams; i++ )
@@ -225,7 +203,6 @@ void CHalfLifeTeamplay::InitHUD( CBasePlayer *pPlayer )
 	RecountTeams();
 
 	char *mdls = g_engfuncs.pfnInfoKeyValue( g_engfuncs.pfnGetInfoKeyBuffer( pPlayer->edict() ), "model" );
-	// update the current player of the team he is joining
 	char text[1024];
 	if ( !strcmp( mdls, pPlayer->m_szTeamName ) )
 	{
@@ -240,8 +217,6 @@ void CHalfLifeTeamplay::InitHUD( CBasePlayer *pPlayer )
 	UTIL_SayText( text, pPlayer );
 	int clientIndex = pPlayer->entindex();
 	RecountTeams();
-	// update this player with all the other players team info
-	// loop through all active players and send their team info to the new client
 	for ( i = 1; i <= gpGlobals->maxClients; i++ )
 	{
 		CBaseEntity *plr = UTIL_PlayerByIndex( i );
@@ -271,7 +246,6 @@ void CHalfLifeTeamplay::ChangePlayerTeam( CBasePlayer *pPlayer, const char *pTea
 
 	if ( bKill )
 	{
-		// kill the player,  remove a death,  and let them start on the new team
 		m_DisableDeathMessages = TRUE;
 		m_DisableDeathPenalty  = TRUE;
 
@@ -282,13 +256,11 @@ void CHalfLifeTeamplay::ChangePlayerTeam( CBasePlayer *pPlayer, const char *pTea
 		m_DisableDeathPenalty  = FALSE;
 	}
 
-	// copy out the team name from the model
 	strncpy( pPlayer->m_szTeamName, pTeamName, TEAM_NAME_LENGTH );
 
 	g_engfuncs.pfnSetClientKeyValue( clientIndex, g_engfuncs.pfnGetInfoKeyBuffer( pPlayer->edict() ), "model", pPlayer->m_szTeamName );
 	g_engfuncs.pfnSetClientKeyValue( clientIndex, g_engfuncs.pfnGetInfoKeyBuffer( pPlayer->edict() ), "team", pPlayer->m_szTeamName );
 
-	// notify everyone's HUD of the team change
 	MESSAGE_BEGIN( MSG_ALL, gmsgTeamInfo );
 	WRITE_BYTE( clientIndex );
 	WRITE_STRING( pPlayer->m_szTeamName );
@@ -303,14 +275,10 @@ void CHalfLifeTeamplay::ChangePlayerTeam( CBasePlayer *pPlayer, const char *pTea
 	MESSAGE_END();
 }
 
-//=========================================================
-// ClientUserInfoChanged
-//=========================================================
 void CHalfLifeTeamplay::ClientUserInfoChanged( CBasePlayer *pPlayer, char *infobuffer )
 {
 	char text[1024];
 
-	// prevent skin/color/model changes
 	char *mdls = g_engfuncs.pfnInfoKeyValue( infobuffer, "model" );
 
 	if ( !stricmp( mdls, pPlayer->m_szTeamName ) )
@@ -338,7 +306,6 @@ void CHalfLifeTeamplay::ClientUserInfoChanged( CBasePlayer *pPlayer, char *infob
 		UTIL_SayText( text, pPlayer );
 		return;
 	}
-	// notify everyone of the team change
 	snprintf( text, sizeof( text ), "* %s has changed to team \'%s\'\n", STRING( pPlayer->pev->netname ), mdls );
 	UTIL_SayTextAll( text, pPlayer );
 
@@ -350,15 +317,11 @@ void CHalfLifeTeamplay::ClientUserInfoChanged( CBasePlayer *pPlayer, char *infob
 	                mdls );
 
 	ChangePlayerTeam( pPlayer, mdls, TRUE, TRUE );
-	// recound stuff
 	RecountTeams( TRUE );
 }
 
 extern int gmsgDeathMsg;
 
-//=========================================================
-// Deathnotice.
-//=========================================================
 void CHalfLifeTeamplay::DeathNotice( CBasePlayer *pVictim, entvars_t *pKiller, entvars_t *pevInflictor )
 {
 	if ( m_DisableDeathMessages )
@@ -373,9 +336,9 @@ void CHalfLifeTeamplay::DeathNotice( CBasePlayer *pVictim, entvars_t *pKiller, e
 			if ( ( pk != pVictim ) && ( PlayerRelationship( pVictim, pk ) == GR_TEAMMATE ) )
 			{
 				MESSAGE_BEGIN( MSG_ALL, gmsgDeathMsg );
-				WRITE_BYTE( ENTINDEX( ENT( pKiller ) ) );   // the killer
-				WRITE_BYTE( ENTINDEX( pVictim->edict() ) ); // the victim
-				WRITE_STRING( "teammate" );                 // flag this as a teammate kill
+				WRITE_BYTE( ENTINDEX( ENT( pKiller ) ) );
+				WRITE_BYTE( ENTINDEX( pVictim->edict() ) );
+				WRITE_STRING( "teammate" );
 				MESSAGE_END();
 				return;
 			}
@@ -385,8 +348,6 @@ void CHalfLifeTeamplay::DeathNotice( CBasePlayer *pVictim, entvars_t *pKiller, e
 	CHalfLifeMultiplay::DeathNotice( pVictim, pKiller, pevInflictor );
 }
 
-//=========================================================
-//=========================================================
 void CHalfLifeTeamplay ::PlayerKilled( CBasePlayer *pVictim, entvars_t *pKiller, entvars_t *pInflictor )
 {
 	if ( !m_DisableDeathPenalty )
@@ -396,9 +357,6 @@ void CHalfLifeTeamplay ::PlayerKilled( CBasePlayer *pVictim, entvars_t *pKiller,
 	}
 }
 
-//=========================================================
-// IsTeamplay
-//=========================================================
 BOOL CHalfLifeTeamplay::IsTeamplay( void )
 {
 	return TRUE;
@@ -408,10 +366,8 @@ BOOL CHalfLifeTeamplay::FPlayerCanTakeDamage( CBasePlayer *pPlayer, CBaseEntity 
 {
 	if ( pAttacker && PlayerRelationship( pPlayer, pAttacker ) == GR_TEAMMATE )
 	{
-		// my teammate hit me.
 		if ( ( friendlyfire.value == 0 ) && ( pAttacker != pPlayer ) )
 		{
-			// friendly fire is off, and this hit came from someone other than myself,  then don't get hurt
 			return FALSE;
 		}
 	}
@@ -419,12 +375,8 @@ BOOL CHalfLifeTeamplay::FPlayerCanTakeDamage( CBasePlayer *pPlayer, CBaseEntity 
 	return CHalfLifeMultiplay::FPlayerCanTakeDamage( pPlayer, pAttacker );
 }
 
-//=========================================================
-//=========================================================
 int CHalfLifeTeamplay::PlayerRelationship( CBaseEntity *pPlayer, CBaseEntity *pTarget )
 {
-	// half life multiplay has a simple concept of Player Relationships.
-	// you are either on another player's team, or you are not.
 	if ( !pPlayer || !pTarget || !pTarget->IsPlayer() )
 		return GR_NOTTEAMMATE;
 
@@ -436,23 +388,18 @@ int CHalfLifeTeamplay::PlayerRelationship( CBaseEntity *pPlayer, CBaseEntity *pT
 	return GR_NOTTEAMMATE;
 }
 
-//=========================================================
-//=========================================================
 BOOL CHalfLifeTeamplay::ShouldAutoAim( CBasePlayer *pPlayer, edict_t *target )
 {
-	// always autoaim, unless target is a teammate
 	CBaseEntity *pTgt = CBaseEntity::Instance( target );
 	if ( pTgt && pTgt->IsPlayer() )
 	{
 		if ( PlayerRelationship( pPlayer, pTgt ) == GR_TEAMMATE )
-			return FALSE; // don't autoaim at teammates
+			return FALSE;
 	}
 
 	return CHalfLifeMultiplay::ShouldAutoAim( pPlayer, target );
 }
 
-//=========================================================
-//=========================================================
 int CHalfLifeTeamplay::IPointsForKill( CBasePlayer *pAttacker, CBasePlayer *pKilled )
 {
 	if ( !pKilled )
@@ -467,14 +414,11 @@ int CHalfLifeTeamplay::IPointsForKill( CBasePlayer *pAttacker, CBasePlayer *pKil
 	return 1;
 }
 
-//=========================================================
-//=========================================================
 const char *CHalfLifeTeamplay::GetTeamID( CBaseEntity *pEntity )
 {
 	if ( pEntity == NULL || pEntity->pev == NULL )
 		return "";
 
-	// return their team name
 	return pEntity->TeamID();
 }
 
@@ -482,7 +426,6 @@ int CHalfLifeTeamplay::GetTeamIndex( const char *pTeamName )
 {
 	if ( pTeamName && *pTeamName != 0 )
 	{
-		// try to find existing team
 		for ( int tm = 0; tm < num_teams; tm++ )
 		{
 			if ( !stricmp( team_names[tm], pTeamName ) )
@@ -490,7 +433,7 @@ int CHalfLifeTeamplay::GetTeamIndex( const char *pTeamName )
 		}
 	}
 
-	return -1; // No match
+	return -1;
 }
 
 const char *CHalfLifeTeamplay::GetIndexedTeamName( int teamIndex )
@@ -503,7 +446,7 @@ const char *CHalfLifeTeamplay::GetIndexedTeamName( int teamIndex )
 
 BOOL CHalfLifeTeamplay::IsValidTeam( const char *pTeamName )
 {
-	if ( !m_teamLimit ) // Any team is valid if the teamlist isn't set
+	if ( !m_teamLimit )
 		return TRUE;
 
 	return ( GetTeamIndex( pTeamName ) != -1 ) ? TRUE : FALSE;
@@ -518,7 +461,6 @@ const char *CHalfLifeTeamplay::TeamWithFewestPlayers( void )
 
 	memset( teamCount, 0, MAX_TEAMS * sizeof( int ) );
 
-	// loop through all clients, count number of players on each team
 	for ( i = 1; i <= gpGlobals->maxClients; i++ )
 	{
 		CBaseEntity *plr = UTIL_PlayerByIndex( i );
@@ -531,7 +473,6 @@ const char *CHalfLifeTeamplay::TeamWithFewestPlayers( void )
 		}
 	}
 
-	// Find team with least players
 	for ( i = 0; i < num_teams; i++ )
 	{
 		if ( teamCount[i] < minPlayers )
@@ -544,18 +485,13 @@ const char *CHalfLifeTeamplay::TeamWithFewestPlayers( void )
 	return pTeamName;
 }
 
-//=========================================================
-//=========================================================
 void CHalfLifeTeamplay::RecountTeams( bool bResendInfo )
 {
 	char *pName;
 	char teamlist[TEAMPLAY_TEAMLISTLENGTH];
 
-	// loop through all teams, recounting everything
 	num_teams = 0;
 
-	// Copy all of the teams from the teamlist
-	// make a copy because strtok is destructive
 	strncpy( teamlist, m_szTeamList, sizeof( teamlist ) - 1 );
 	teamlist[sizeof( teamlist ) - 1] = '\0';
 	pName = teamlist;
@@ -577,10 +513,8 @@ void CHalfLifeTeamplay::RecountTeams( bool bResendInfo )
 		m_teamLimit = FALSE;
 	}
 
-	// Sanity check
 	memset( team_scores, 0, sizeof( team_scores ) );
 
-	// loop through all clients
 	for ( int i = 1; i <= gpGlobals->maxClients; i++ )
 	{
 		CBaseEntity *plr = UTIL_PlayerByIndex( i );
@@ -588,14 +522,12 @@ void CHalfLifeTeamplay::RecountTeams( bool bResendInfo )
 		if ( plr )
 		{
 			const char *pTeamName = plr->TeamID();
-			// try add to existing team
 			int tm = GetTeamIndex( pTeamName );
 
-			if ( tm < 0 ) // no team match found
+			if ( tm < 0 )
 			{
 				if ( !m_teamLimit )
 				{
-					// add to new team
 					tm = num_teams;
 					num_teams++;
 					team_scores[tm] = 0;
@@ -608,7 +540,7 @@ void CHalfLifeTeamplay::RecountTeams( bool bResendInfo )
 				team_scores[tm] += plr->pev->frags;
 			}
 
-			if ( bResendInfo ) // Someone's info changed, let's send the team info again.
+			if ( bResendInfo )
 			{
 				if ( plr && IsValidTeam( plr->TeamID() ) )
 				{

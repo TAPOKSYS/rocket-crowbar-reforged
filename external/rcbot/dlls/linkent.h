@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// linkent.h - export entities from mod "games" back to the HL engine
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -37,24 +34,18 @@
 #ifndef LINK_ENT_H
 #define LINK_ENT_H
 
-#include <extdll.h>		// always
+#include <extdll.h>
 
-#include "osdep.h"		// DLLEXPORT, etc
-#include "metamod.h"	// GameDLL, etc
-#include "mlist.h"		// MPluginList::find_match, etc
-#include "mplugin.h"	// MPlugin::info, etc
-#include "log_meta.h"	// META_DEBUG, etc
+#include "osdep.h"
+#include "metamod.h"
+#include "mlist.h"
+#include "mplugin.h"
+#include "log_meta.h"
 
-// Comments from SDK dlls/util.h:
-//! This is the glue that hooks .MAP entity class names to our CPP classes.
-//! The _declspec forces them to be exported by name so we can do a lookup with GetProcAddress().
-//! The function is used to intialize / allocate the object for the entity.
 
-// Adapted from LINK_ENTITY_TO_FUNC in adminmod linkfunc.cpp.
 
 typedef void (*ENTITY_FN) (entvars_t *);
 
-// Function to perform common code of LINK_ENTITY_TO_GAME.
 void do_link_ent(ENTITY_FN *pfnEntity, int *missing, char *entStr, 
 		entvars_t *pev);
 
@@ -68,19 +59,6 @@ void do_link_ent(ENTITY_FN *pfnEntity, int *missing, char *entStr,
 		do_link_ent(&pfnEntity, &missing, entStr, pev); \
 	}
 
-// For now, we have to explicitly export functions for plugin entities,
-// just as for gamedll entities.  Ideally, this could be generalized in
-// some manner, so that plugins can declare and use their own entities
-// without having them explicitly supported by metamod, but I don't know
-// yet if that is actually possible.
-//
-// LINK_ENTITY_TO_PLUGIN
-//  - if plugin not loaded & running, return
-//  - plugin has to be set loadable=startup only, else log error, return
-//  - (plugin loaded) if func missing, return
-//  - (plugin loaded) if func not found, dlsym
-//  - (plugin loaded) if func still not found, set missing, return
-//  - (plugin loaded, func found) call func
 #define LINK_ENTITY_TO_PLUGIN(entityName, pluginName) \
 	C_DLLEXPORT void entityName(entvars_t *pev); \
 	void entityName(entvars_t *pev) { \
@@ -114,4 +92,4 @@ void do_link_ent(ENTITY_FN *pfnEntity, int *missing, char *entStr,
 		(*pfnEntity)(pev); \
 	}
 
-#endif /* LINK_ENT_H */
+#endif

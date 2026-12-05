@@ -1,20 +1,6 @@
 //=========== (C) Copyright 1999 Valve, L.L.C. All rights reserved. ===========
-//
 // The copyright to the contents herein is the property of Valve, L.L.C.
 // The contents may be used and/or copied only with the written permission of
-// Valve, L.L.C., or in accordance with the terms and conditions stipulated in
-// the agreement/contract under which the contents have been supplied.
-//
-// Purpose: Contains implementation of various VGUI-derived objects
-//
-// $Workfile:     $
-// $Date:         $
-//
-//-----------------------------------------------------------------------------
-// $Log: $
-//
-// $NoKeywords: $
-//=============================================================================
 
 #include "VGUI_Font.h"
 
@@ -37,7 +23,6 @@
 #include "vgui_ServerBrowser.h"
 #include "vgui_loadtga.h"
 
-// Arrow filenames
 char *sArrowFilenames[] =
     {
         "arrowup",
@@ -46,7 +31,6 @@ char *sArrowFilenames[] =
         "arrowrt",
 };
 
-// Get the name of TGA file, without a gamedir
 char *GetTGANameForRes( const char *pszName )
 {
 	int i;
@@ -61,9 +45,6 @@ char *GetTGANameForRes( const char *pszName )
 	return gd;
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Loads a .tga file and returns a pointer to the VGUI tga object
-//-----------------------------------------------------------------------------
 BitmapTGA *LoadTGAForRes( const char *pImageName )
 {
 	BitmapTGA *pTGA;
@@ -75,8 +56,6 @@ BitmapTGA *LoadTGAForRes( const char *pImageName )
 	return pTGA;
 }
 
-//===========================================================
-// All TFC Hud buttons are derived from this one.
 CommandButton::CommandButton( const char *text, int x, int y, int wide, int tall, bool bNoHighlight )
     : Button( "", x, y, wide, tall )
 {
@@ -113,24 +92,16 @@ void CommandButton::Init( void )
 	m_pSubLabel   = NULL;
 	m_pParentMenu = NULL;
 
-	// Set text color to orange
 	setFgColor( Scheme::sc_primary1 );
 
-	// left align
 	setContentAlignment( vgui::Label::a_west );
 
-	// Add the Highlight signal
 	if ( !m_bNoHighlight )
 		addInputSignal( new CHandler_CommandButtonHighlight( this ) );
 
-	// not bound to any button yet
 	m_cBoundKey = 0;
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Prepends the button text with the current bound key
-//			if no bound key, then a clear space ' ' instead
-//-----------------------------------------------------------------------------
 void CommandButton::RecalculateText( void )
 {
 	char szBuf[128];
@@ -150,7 +121,6 @@ void CommandButton::RecalculateText( void )
 	}
 	else
 	{
-		// just draw a space if no key bound
 		snprintf( szBuf, sizeof( szBuf ), "     %s", m_sMainText );
 		szBuf[MAX_BUTTON_SIZE - 1] = 0;
 	}
@@ -181,7 +151,6 @@ void CommandButton::AddSubMenu( CCommandMenu *pNewMenu )
 {
 	m_pSubMenu = pNewMenu;
 
-	// Prevent this button from being pushed
 	setMouseClickEnabled( MOUSE_LEFT, false );
 }
 
@@ -193,7 +162,6 @@ void CommandButton::UpdateSubMenus( int iAdjustment )
 
 void CommandButton::paint()
 {
-	// Make the sub label paint the same as the button
 	if ( m_pSubLabel )
 	{
 		if ( isSelected() )
@@ -202,7 +170,6 @@ void CommandButton::paint()
 			m_pSubLabel->PushUp();
 	}
 
-	// draw armed button text in white
 	if ( isArmed() )
 	{
 		setFgColor( Scheme::sc_secondary2 );
@@ -221,7 +188,6 @@ void CommandButton::paintBackground()
 	{
 		if ( isArmed() )
 		{
-			// Orange Border
 			drawSetColor( Scheme::sc_secondary1 );
 			drawOutlinedRect( 0, 0, _size[0], _size[1] );
 		}
@@ -230,29 +196,22 @@ void CommandButton::paintBackground()
 	{
 		if ( isArmed() )
 		{
-			// Orange highlight background
 			drawSetColor( Scheme::sc_primary2 );
 			drawFilledRect( 0, 0, _size[0], _size[1] );
 		}
 
-		// Orange Border
 		drawSetColor( Scheme::sc_secondary1 );
 		drawOutlinedRect( 0, 0, _size[0], _size[1] );
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Highlights the current button, and all it's parent menus
-//-----------------------------------------------------------------------------
 void CommandButton::cursorEntered( void )
 {
-	// unarm all the other buttons in this menu
 	CCommandMenu *containingMenu = getParentMenu();
 	if ( containingMenu )
 	{
 		containingMenu->ClearButtonsOfArmedState();
 
-		// make all our higher buttons armed
 		CCommandMenu *pCParent = containingMenu->GetParentMenu();
 		if ( pCParent )
 		{
@@ -262,46 +221,29 @@ void CommandButton::cursorEntered( void )
 		}
 	}
 
-	// arm ourselves
 	setArmed( true );
 }
 
-//-----------------------------------------------------------------------------
-// Purpose:
-//-----------------------------------------------------------------------------
 void CommandButton::cursorExited( void )
 {
-	// only clear ourselves if we have do not have a containing menu
-	// only stay armed if we have a sub menu
-	// the buttons only unarm themselves when another button is armed instead
 	if ( !getParentMenu() || !GetSubMenu() )
 	{
 		setArmed( false );
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Returns the command menu that the button is part of, if any
-// Output : CCommandMenu *
-//-----------------------------------------------------------------------------
 CCommandMenu *CommandButton::getParentMenu( void )
 {
 	return m_pParentMenu;
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Sets the menu that contains this button
-// Input  : *pParentMenu -
-//-----------------------------------------------------------------------------
 void CommandButton::setParentMenu( CCommandMenu *pParentMenu )
 {
 	m_pParentMenu = pParentMenu;
 }
 
-//===========================================================
 int ClassButton::IsNotValid()
 {
-	// If this is the main ChangeClass button, remove it if the player's only able to be civilians
 	if ( m_iPlayerClass == -1 )
 	{
 		if ( gViewPort->GetValidClasses( g_iTeamNumber ) == -1 )
@@ -310,17 +252,14 @@ int ClassButton::IsNotValid()
 		return false;
 	}
 
-	// Is it an illegal class?
 #ifdef _TFC
 	if ( ( gViewPort->GetValidClasses( 0 ) & sTFValidClassInts[m_iPlayerClass] ) || ( gViewPort->GetValidClasses( g_iTeamNumber ) & sTFValidClassInts[m_iPlayerClass] ) )
 		return true;
 #endif
 
-	// Only check current class if they've got autokill on
 	bool bAutoKill = CVAR_GET_FLOAT( "hud_classautokill" ) != 0;
 	if ( bAutoKill )
 	{
-		// Is it the player's current class?
 		if (
 #ifdef _TFC
 		    ( gViewPort->IsRandomPC() && m_iPlayerClass == PC_RANDOM ) ||
@@ -332,8 +271,6 @@ int ClassButton::IsNotValid()
 	return false;
 }
 
-//===========================================================
-// Button with Class image beneath it
 CImageLabel::CImageLabel( const char *pImageName, int x, int y )
     : Label( "", x, y )
 {
@@ -350,8 +287,6 @@ CImageLabel::CImageLabel( const char *pImageName, int x, int y, int wide, int ta
 	setImage( m_pTGA );
 }
 
-//===========================================================
-// Image size
 int CImageLabel::getImageWide( void )
 {
 	if ( m_pTGA )
@@ -385,13 +320,10 @@ void CImageLabel::LoadImage( const char *pImageName )
 	if ( m_pTGA )
 		delete m_pTGA;
 
-	// Load the Image
 	m_pTGA = LoadTGAForRes( pImageName );
 
 	if ( m_pTGA == NULL )
 	{
-		// we didn't find a matching image file for this resolution
-		// try to load file resolution independent
 
 		char sz[256];
 		snprintf( sz, sizeof( sz ), "%s/%s", gEngfuncs.pfnGetGameDirectory(), pImageName );
@@ -401,7 +333,7 @@ void CImageLabel::LoadImage( const char *pImageName )
 	}
 
 	if ( m_pTGA == NULL )
-		return; // unable to load image
+		return;
 
 	int w, t;
 
@@ -411,23 +343,15 @@ void CImageLabel::LoadImage( const char *pImageName )
 	setImage( m_pTGA );
 }
 
-//===========================================================
-// Various overloaded paint functions for Custom VGUI objects
 
-//=================================================================================
-// CUSTOM SCROLLPANEL
-//=================================================================================
 CTFScrollButton::CTFScrollButton( int iArrow, const char *text, int x, int y, int wide, int tall )
     : CommandButton( text, x, y, wide, tall )
 {
-	// Set text color to orange
 	setFgColor( Scheme::sc_primary1 );
 
-	// Load in the arrow
 	m_pTGA = LoadTGAForRes( sArrowFilenames[iArrow] );
 	setImage( m_pTGA );
 
-	// Highlight signal
 	InputSignal *pISignal = new CHandler_CommandButtonHighlight( this );
 	addInputSignal( pISignal );
 }
@@ -437,7 +361,6 @@ void CTFScrollButton::paint( void )
 	if ( !m_pTGA )
 		return;
 
-	// draw armed button text in white
 	if ( isArmed() )
 	{
 		m_pTGA->setColor( Color( 255, 255, 255, 0 ) );
@@ -452,18 +375,17 @@ void CTFScrollButton::paint( void )
 
 void CTFScrollButton::paintBackground( void )
 {
-	/*
-	    if ( isArmed() )
-	    {
-	        // Orange highlight background
-	        drawSetColor( Scheme::sc_primary2 );
-	        drawFilledRect(0,0,_size[0],_size[1]);
-	    }
 
-	    // Orange Border
-	    drawSetColor( Scheme::sc_secondary1 );
-	    drawOutlinedRect(0,0,_size[0]-1,_size[1]);
-	*/
+
+
+
+
+
+
+
+
+
+
 }
 
 void CTFSlider::paintBackground( void )
@@ -472,27 +394,22 @@ void CTFSlider::paintBackground( void )
 	getPaintSize( wide, tall );
 	getNobPos( nobx, noby );
 
-	// Border
 	drawSetColor( Scheme::sc_secondary1 );
 	drawOutlinedRect( 0, 0, wide, tall );
 
 	if ( isVertical() )
 	{
-		// Nob Fill
 		drawSetColor( Scheme::sc_primary2 );
 		drawFilledRect( 0, nobx, wide, noby );
 
-		// Nob Outline
 		drawSetColor( Scheme::sc_primary1 );
 		drawOutlinedRect( 0, nobx, wide, noby );
 	}
 	else
 	{
-		// Nob Fill
 		drawSetColor( Scheme::sc_primary2 );
 		drawFilledRect( nobx, 0, noby, tall );
 
-		// Nob Outline
 		drawSetColor( Scheme::sc_primary1 );
 		drawOutlinedRect( nobx, 0, noby, tall );
 	}
@@ -518,9 +435,6 @@ CTFScrollPanel::CTFScrollPanel( int x, int y, int wide, int tall )
 	pScrollBar->setPaintEnabled( false );
 }
 
-//=================================================================================
-// CUSTOM HANDLERS
-//=================================================================================
 void CHandler_MenuButtonOver::cursorEntered( Panel *panel )
 {
 	if ( gViewPort && m_pMenuPanel )

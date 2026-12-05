@@ -38,8 +38,6 @@ void PM_SwapTextures( int i, int j )
 
 void PM_SortTextures( void )
 {
-	// Bubble sort, yuck, but this only occurs at startup and it's only 512 elements...
-	//
 	int i, j;
 
 	for ( i = 0; i < gcTextures; i++ )
@@ -48,8 +46,6 @@ void PM_SortTextures( void )
 		{
 			if ( stricmp( grgszTextureName[i], grgszTextureName[j] ) > 0 )
 			{
-				// Swap
-				//
 				PM_SwapTextures( i, j );
 			}
 		}
@@ -79,10 +75,8 @@ void PM_InitTextureTypes()
 		return;
 
 	filePos = 0;
-	// for each line in the file...
 	while ( pmove->memfgets( pMemFile, fileSize, &filePos, buffer, 511 ) != NULL && ( gcTextures < CTEXTURESMAX ) )
 	{
-		// skip whitespace
 		i = 0;
 		while ( buffer[i] && isspace( buffer[i] ) )
 			i++;
@@ -90,21 +84,17 @@ void PM_InitTextureTypes()
 		if ( !buffer[i] )
 			continue;
 
-		// skip comment lines
 		if ( buffer[i] == '/' || !isalpha( buffer[i] ) )
 			continue;
 
-		// get texture type
 		grgchTextureType[gcTextures] = toupper( buffer[i++] );
 
-		// skip whitespace
 		while ( buffer[i] && isspace( buffer[i] ) )
 			i++;
 
 		if ( !buffer[i] )
 			continue;
 
-		// get sentence name
 		j = i;
 		while ( buffer[j] && !isspace( buffer[j] ) )
 			j++;
@@ -112,7 +102,6 @@ void PM_InitTextureTypes()
 		if ( !buffer[j] )
 			continue;
 
-		// null-terminate name and save in sentences array
 		j         = min( j, CBTEXTURENAMEMAX - 1 + i );
 		buffer[j] = 0;
 		strncpy( &( grgszTextureName[gcTextures][0] ), &( buffer[i] ), CBTEXTURENAMEMAX - 1 );
@@ -120,7 +109,6 @@ void PM_InitTextureTypes()
 		gcTextures++;
 	}
 
-	// Must use engine to free since we are in a .dll
 	pmove->COM_FreeFile( pMemFile );
 
 	PM_SortTextures();
@@ -161,15 +149,15 @@ char PM_FindTextureType( char *name )
 }
 
 static const char *rgszStepSounds[STEP_LADDER + 1][5] = {
-    /* STEP_CONCRETE = 0 */ { "player/pl_step1.wav", "player/pl_step3.wav", "player/pl_step2.wav", "player/pl_step4.wav", NULL },
-    /* STEP_METAL    = 1 */ { "player/pl_metal1.wav", "player/pl_metal3.wav", "player/pl_metal2.wav", "player/pl_metal4.wav", NULL },
-    /* STEP_DIRT     = 2 */ { "player/pl_dirt1.wav", "player/pl_dirt3.wav", "player/pl_dirt2.wav", "player/pl_dirt4.wav", NULL },
-    /* STEP_VENT     = 3 */ { "player/pl_duct1.wav", "player/pl_duct3.wav", "player/pl_duct2.wav", "player/pl_duct4.wav", NULL },
-    /* STEP_GRATE    = 4 */ { "player/pl_grate1.wav", "player/pl_grate3.wav", "player/pl_grate2.wav", "player/pl_grate4.wav", NULL },
-    /* STEP_TILE     = 5 */ { "player/pl_tile1.wav", "player/pl_tile3.wav", "player/pl_tile2.wav", "player/pl_tile4.wav", "player/pl_tile5.wav" },
-    /* STEP_SLOSH    = 6 */ { "player/pl_slosh1.wav", "player/pl_slosh3.wav", "player/pl_slosh2.wav", "player/pl_slosh4.wav", NULL },
-    /* STEP_WADE     = 7 */ { "player/pl_wade1.wav", "player/pl_wade2.wav", "player/pl_wade3.wav", "player/pl_wade4.wav", NULL },
-    /* STEP_LADDER   = 8 */ { "player/pl_ladder1.wav", "player/pl_ladder3.wav", "player/pl_ladder2.wav", "player/pl_ladder4.wav", NULL } };
+     { "player/pl_step1.wav", "player/pl_step3.wav", "player/pl_step2.wav", "player/pl_step4.wav", NULL },
+     { "player/pl_metal1.wav", "player/pl_metal3.wav", "player/pl_metal2.wav", "player/pl_metal4.wav", NULL },
+     { "player/pl_dirt1.wav", "player/pl_dirt3.wav", "player/pl_dirt2.wav", "player/pl_dirt4.wav", NULL },
+     { "player/pl_duct1.wav", "player/pl_duct3.wav", "player/pl_duct2.wav", "player/pl_duct4.wav", NULL },
+     { "player/pl_grate1.wav", "player/pl_grate3.wav", "player/pl_grate2.wav", "player/pl_grate4.wav", NULL },
+     { "player/pl_tile1.wav", "player/pl_tile3.wav", "player/pl_tile2.wav", "player/pl_tile4.wav", "player/pl_tile5.wav" },
+     { "player/pl_slosh1.wav", "player/pl_slosh3.wav", "player/pl_slosh2.wav", "player/pl_slosh4.wav", NULL },
+     { "player/pl_wade1.wav", "player/pl_wade2.wav", "player/pl_wade3.wav", "player/pl_wade4.wav", NULL },
+     { "player/pl_ladder1.wav", "player/pl_ladder3.wav", "player/pl_ladder2.wav", "player/pl_ladder4.wav", NULL } };
 
 void PM_PlayWadeSound( float fvol )
 {
@@ -198,7 +186,6 @@ void PM_PlayStepSound( int step, float fvol )
 
 	irand = pmove->RandomLong( 0, 1 ) + ( pmove->iStepLeft * 2 );
 
-	// Footstep movement audio configuration
 	if ( pmove->multiplayer && !pmove->movevars->footsteps )
 		return;
 
@@ -208,7 +195,6 @@ void PM_PlayStepSound( int step, float fvol )
 	if ( pmove->multiplayer && ( !g_onladder && Length( hvel ) <= 220 ) )
 		return;
 
-	// Clamp to valid range, defaulting to concrete
 	if ( step < 0 || step > STEP_LADDER )
 		step = STEP_CONCRETE;
 
@@ -260,13 +246,12 @@ int PM_MapTextureTypeStepType( char chTextureType )
 	}
 }
 
-/*
-====================
-PM_CatagorizeTextureType
 
-Determine texture info for the texture we are standing on.
-====================
-*/
+
+
+
+
+
 void PM_CatagorizeTextureType( void )
 {
 	vec3_t start, end;
@@ -275,10 +260,8 @@ void PM_CatagorizeTextureType( void )
 	VectorCopy( pmove->origin, start );
 	VectorCopy( pmove->origin, end );
 
-	// Straight down
 	end[2] -= 64;
 
-	// Fill in default values, just in case.
 	pmove->sztexturename[0] = '\0';
 	pmove->chtexturetype    = CHAR_TEX_CONCRETE;
 
@@ -286,18 +269,15 @@ void PM_CatagorizeTextureType( void )
 	if ( !pTextureName )
 		return;
 
-	// strip leading '-0' or '+0~' or '{' or '!'
 	if ( *pTextureName == '-' || *pTextureName == '+' )
 		pTextureName += 2;
 
 	if ( *pTextureName == '{' || *pTextureName == '!' || *pTextureName == '~' || *pTextureName == ' ' )
 		pTextureName++;
-	// '}}'
 
 	strncpy( pmove->sztexturename, pTextureName, CBTEXTURENAMEMAX - 1 );
 	pmove->sztexturename[CBTEXTURENAMEMAX - 1] = 0;
 
-	// get texture type
 	pmove->chtexturetype = PM_FindTextureType( pmove->sztexturename );
 }
 
@@ -326,15 +306,12 @@ void PM_UpdateStepSound( void )
 
 	speed = Length( pmove->velocity );
 
-	// determine if we are on a ladder
-	// The Barnacle Grapple sets the FL_IMMUNE_LAVA flag to indicate that the player is not on a ladder - Solokiller
-	fLadder = ( pmove->movetype == MOVETYPE_FLY ) && !( pmove->flags & FL_IMMUNE_LAVA ); // IsOnLadder();
+	fLadder = ( pmove->movetype == MOVETYPE_FLY ) && !( pmove->flags & FL_IMMUNE_LAVA );
 
-	// Gait locomotion velocity thresholds
 	if ( ( pmove->flags & FL_DUCKING ) || fLadder )
 	{
-		velwalk = 60; // These constants should be based on cl_movespeedkey * cl_forwardspeed somehow
-		velrun  = 80; // Walking gait velocity threshold
+		velwalk = 60;
+		velrun  = 80;
 		flduck  = 100;
 	}
 	else
@@ -344,9 +321,6 @@ void PM_UpdateStepSound( void )
 		flduck  = 0;
 	}
 
-	// If we're on a ladder or on the ground, and we're moving fast enough,
-	//  play step sound.  Also, if pmove->flTimeStepSound is zero, get the new
-	//  sound right away - we just started moving in new level.
 	if ( ( fLadder || ( pmove->onground != -1 ) ) &&
 	     ( Length( pmove->velocity ) > 0.0 ) &&
 	     ( speed >= velwalk || !pmove->flTimeStepSound ) )
@@ -362,7 +336,6 @@ void PM_UpdateStepSound( void )
 		knee[2] = pmove->origin[2] - 0.3 * height;
 		feet[2] = pmove->origin[2] - 0.5 * height;
 
-		// find out what we're stepping in or on...
 		if ( fLadder )
 		{
 			step                   = STEP_LADDER;
@@ -383,8 +356,6 @@ void PM_UpdateStepSound( void )
 		}
 		else
 		{
-			// find texture under player, if different from current texture,
-			// get material type
 			step                   = PM_MapTextureTypeStepType( pmove->chtexturetype );
 			pmove->flTimeStepSound = fWalking ? 400 : 300;
 
@@ -402,10 +373,8 @@ void PM_UpdateStepSound( void )
 			}
 		}
 
-		pmove->flTimeStepSound += flduck; // slower step time if ducking
+		pmove->flTimeStepSound += flduck;
 
-		// play the sound
-		// 35% volume if ducking
 		if ( pmove->flags & FL_DUCKING )
 		{
 			fvol *= 0.35;
@@ -415,15 +384,13 @@ void PM_UpdateStepSound( void )
 	}
 }
 
-/*
-=================
-PM_PlayWaterSounds
 
-=================
-*/
+
+
+
+
 void PM_PlayWaterSounds( void )
 {
-	// Did we enter or leave water?
 	if ( ( pmove->oldwaterlevel == 0 && pmove->waterlevel != 0 ) ||
 	     ( pmove->oldwaterlevel != 0 && pmove->waterlevel == 0 ) )
 	{

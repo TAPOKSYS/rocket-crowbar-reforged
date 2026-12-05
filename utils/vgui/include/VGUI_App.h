@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_APP_H
 #define VGUI_APP_H
@@ -31,8 +26,6 @@ class VGUIAPI App
 
   public:
 	static App *getInstance();
-	// TODO: the public and public bullshit are all messed up, need to organize
-	// TODO: actually all of the access needs to be properly thought out while you are at it
   public:
 	virtual void start();
 	virtual void stop();
@@ -73,10 +66,10 @@ class VGUIAPI App
 	virtual Cursor *getCursorOveride();
 	virtual void setMinimumTickMillisInterval( int interval );
 
-  public: // bullshit public stuff
+  public:
 	virtual void main( int argc, char *argv[] ) = 0;
 	virtual void run();
-	virtual void internalCursorMoved( int x, int y, SurfaceBase *surfaceBase ); // expects input in surface space
+	virtual void internalCursorMoved( int x, int y, SurfaceBase *surfaceBase );
 	virtual void internalMousePressed( MouseCode code, SurfaceBase *surfaceBase );
 	virtual void internalMouseDoublePressed( MouseCode code, SurfaceBase *surfaceBase );
 	virtual void internalMouseReleased( MouseCode code, SurfaceBase *surfaceBase );
@@ -129,6 +122,6 @@ class VGUIAPI App
 	long _minimumTickMillisInterval;
 	friend class SurfaceBase;
 };
-} // namespace vgui
+}
 
 #endif

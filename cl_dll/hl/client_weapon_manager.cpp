@@ -39,13 +39,11 @@
 #include "core/player.h"
 #endif
 
-// Static storage
 static entvars_t s_rgEntVars[MAX_CLIENT_ENTITIES];
 static int s_numEnts = 0;
 static CBasePlayerWeapon *s_rgpWeapons[MAX_WEAPONS];
 
 #ifdef CLIENT_DLL
-// Base Half-Life weapon placeholder entities
 static CGlock s_Glock;
 static CCrowbar s_Crowbar;
 static CLightsaber s_Lightsaber;
@@ -119,11 +117,9 @@ void ClientWeaponManager::Init( CBasePlayer *pPlayer )
 	memset( s_rgpWeapons, 0, sizeof( s_rgpWeapons ) );
 	s_numEnts = 0;
 
-	// Allocate a slot for the local player
 	PrepEntity( (CBaseEntity *)pPlayer, nullptr );
 
 #ifdef CLIENT_DLL
-	// Prep and register all base Half-Life predicted weapons
 	PrepEntity( &s_Glock, pPlayer );
 	PrepEntity( &s_Crowbar, pPlayer );
 	PrepEntity( &s_Lightsaber, pPlayer );
@@ -140,7 +136,6 @@ void ClientWeaponManager::Init( CBasePlayer *pPlayer )
 	PrepEntity( &s_Tripmine, pPlayer );
 	PrepEntity( &s_Snark, pPlayer );
 
-	// Prep any custom mod weapons registered dynamically
 	for ( auto *factory : GetCustomFactories() )
 	{
 		if ( factory )

@@ -35,7 +35,7 @@ enum : std::uint16_t
 	IN_RUN = (1 << 12),
 	IN_RELOAD = (1 << 13),
 	IN_ALT1 = (1 << 14),
-	IN_SCORE = (1 << 15)   // Used by client.dll for when scoreboard is held down
+	IN_SCORE = (1 << 15)
 };
 
-#endif // IN_BUTTONS_H
+#endif

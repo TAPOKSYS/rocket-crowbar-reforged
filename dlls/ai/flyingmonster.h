@@ -12,7 +12,6 @@
  *   use or distribution of this code by or to any unlicensed person is illegal.
  *
  ****/
-// Base class for flying monsters.  This overrides the movement test & execution code from CBaseMonster
 
 #ifndef FLYINGMONSTER_H
 #define FLYINGMONSTER_H
@@ -24,7 +23,7 @@
 class CFlyingMonster : public CBaseMonster
 {
   public:
-	int CheckLocalMove( const Vector &vecStart, const Vector &vecEnd, CBaseEntity *pTarget, float *pflDist ); // check validity of a straight move through space
+	int CheckLocalMove( const Vector &vecStart, const Vector &vecEnd, CBaseEntity *pTarget, float *pflDist );
 	BOOL FTriangulate( const Vector &vecStart, const Vector &vecEnd, float flDist, CBaseEntity *pTargetEnt, Vector *pApex );
 	Activity GetStoppedActivity( void );
 	void Killed( entvars_t *pevAttacker, int iGib );
@@ -42,14 +41,13 @@ class CFlyingMonster : public CBaseMonster
 	float FloorZ( const Vector &position );
 	BOOL ProbeZ( const Vector &position, const Vector &probe, float *pFraction );
 
-	// Flight steering state parameters
   protected:
-	Vector m_vecTravel;  // Current direction
-	float m_flightSpeed; // Current flight speed (decays when not flapping or gliding)
-	float m_stopTime;    // Last time we stopped (to avoid switching states too soon)
-	float m_momentum;    // Weight for desired vs. momentum velocity
+	Vector m_vecTravel;
+	float m_flightSpeed;
+	float m_stopTime;
+	float m_momentum;
 	const char *m_pFlapSound;
-	float m_flLastZYawTime; // Last frame time Z was changed when yaw was changed
+	float m_flLastZYawTime;
 };
 
-#endif // FLYINGMONSTER_H
+#endif

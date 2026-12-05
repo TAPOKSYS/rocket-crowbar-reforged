@@ -1,5 +1,3 @@
-// This is an open source non-commercial project. Dear PVS-Studio, please check it.
-// PVS-Studio Static Code Analyzer for C, C++, C#, and Java: http://www.viva64.com
 /*
  *    This file is part of RCBot.
  *
@@ -30,21 +28,6 @@
  *    version.
  *
  */
- //////////////////////////////////////////////////
- // RCBOT : Paul Murphy @ {cheeseh@rcbot.net}
- //
- // (http://www.rcbot.net)
- //
- // Based on botman's High Ping Bastard bot
- //
- // (http://planethalflife.com/botman/)
- //
- // waypoint.cpp
- //
- //////////////////////////////////////////////////
- //
- // Waypoint handling for navigation
- //
 
 #ifndef __linux__
 #include <io.h>
@@ -77,18 +60,13 @@ extern DLL_FUNCTIONS gFunctionTable;
 CWaypointLocations WaypointLocations;
 CWaypointVisibilityTable WaypointVisibility;
 
-// waypoints with information bits (flags)
-WAYPOINTS waypoints;//[MAX_WAYPOINTS];
+WAYPOINTS waypoints;
 
-//dataUnconstArray<int> g_dynamicTeleporterWaypoints;
 
-// number of waypoints currently in use
 int num_waypoints;
 
-// declare the array of head pointers to the path structures...
 PATH* paths[MAX_WAYPOINTS];
 
-// Global check for checking waypoints to ignore for current bot.
 static unsigned char g_iFailedWaypoints[MAX_WAYPOINTS];
 
 extern CBotGlobals gBotGlobals;
@@ -99,7 +77,6 @@ void CWaypointLocations::getMaxMins(const Vector& vOrigin, int& mini, int& minj,
 	const int jLoc = std::abs(static_cast<int>(vOrigin.y + 4096.0f) / 256);
 	const int kLoc = std::abs(static_cast<int>(vOrigin.z + 4096.0f) / 256);
 
-	// get current area
 	mini = iLoc - 1;
 	maxi = iLoc + 1;
 
@@ -135,8 +112,6 @@ void CWaypointLocations::getMaxMins(const Vector& vOrigin, int& mini, int& minj,
 }\
 }\
 
-///////////////
-// return nearest waypoint that can be used to cover from vCoverFrom vector
 int CWaypointLocations::GetCoverWaypoint(const Vector& vPlayerOrigin, const Vector& vCoverFrom, dataStack<int>* iIgnoreWpts) const
 {
 	const int iWaypoint = this->NearestWaypoint(vCoverFrom, REACHABLE_RANGE, -1, false, true);
@@ -150,41 +125,35 @@ int CWaypointLocations::GetCoverWaypoint(const Vector& vPlayerOrigin, const Vect
 
 	FOR_EACH_WPT_LOC_BUCKET(vPlayerOrigin)
 
-		// check each area around the current area
-		// for closer waypoints
 		FindNearestCoverWaypointInBucket(i, j, k, vPlayerOrigin, &fNearestDist, &iNearestIndex, iIgnoreWpts, iWaypoint);
 
 	END_EACH_WPT_LOC_BUCKET
 
-		/*for ( i = iMinLoci; i <= iMaxLoci; i++ )
-		{
-			for ( j = iMinLocj; j <= iMaxLocj; j++ )
-			{
-				for ( j = iMinLocj; j <= iMaxLocj; j++ )
-				{
-				// check each area around the current area
-				// for closer waypoints
-					FindNearestCoverWaypointInBucket(i,j,k,vPlayerOrigin,&fNearestDist,&iNearestIndex,iIgnoreWpts,iWaypoint);
-				}
-			}
-		}*/
 
-		/*if ( FBitSet(gBotGlobals.m_iDebugLevels,BOT_DEBUG_NAV_LEVEL) )
-		{
-			if ( !IS_DEDICATED_SERVER() && gBotGlobals.m_pListenServerEdict )
-			{
-				if ( iNearestIndex != -1 )
-					WaypointDrawBeam(gBotGlobals.m_pListenServerEdict,vPlayerOrigin,WaypointOrigin(iNearestIndex),16,1,255,255,0,200,10);
-			}
-		}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 		return iNearestIndex;
 }
 
 void CWaypointLocations::AddWptLocation(const int iIndex, const float* fOrigin)
 {
-	// Add a waypoint with index and at origin (for quick insertion in the list)
-	//
 	const int i = std::abs(static_cast<int>(fOrigin[0] + 4096.0f) / 256);
 	const int j = std::abs(static_cast<int>(fOrigin[1] + 4096.0f) / 256);
 	const int k = std::abs(static_cast<int>(fOrigin[2] + 4096.0f) / 256);
@@ -193,8 +162,6 @@ void CWaypointLocations::AddWptLocation(const int iIndex, const float* fOrigin)
 }
 
 void CWaypointLocations::DeleteWptLocation(const int iIndex, const float* fOrigin)
-// Delete the waypoint index at the origin (for finding it quickly in the list)
-//
 {
 	const int i = std::abs(static_cast<int>(fOrigin[0] + 4096.0f) / 256);
 	const int j = std::abs(static_cast<int>(fOrigin[1] + 4096.0f) / 256);
@@ -205,9 +172,6 @@ void CWaypointLocations::DeleteWptLocation(const int iIndex, const float* fOrigi
 
 void CWaypointLocations::FindNearestCoverWaypointInBucket(const int i, const int j, const int k, const Vector& vOrigin,
 	float* pfMinDist, int* piIndex, const dataStack<int>* iIgnoreWpts, const int iCoverFromWpt) const
-	// Search for the nearest waypoint : I.e.
-		// Find the waypoint that is closest to vOrigin from the distance pfMinDist
-		// And set the piIndex to the waypoint index if closer.
 {
 	dataStack <int> tempStack = m_iLocations[i][j][k];
 
@@ -257,9 +221,6 @@ void CWaypointLocations::FindNearestInBucket(const int i, const int j, const int
 	float* pfMinDist, int* piIndex, const int iIgnoreWpt,
 	const bool bGetVisible, const bool bGetUnReachable, const bool bIsBot,
 	const dataStack<int>* iFailedWpts, const bool bNearestAimingOnly) const
-	// Search for the nearest waypoint : I.e.
-		// Find the waypoint that is closest to vOrigin from the distance pfMinDist
-		// And set the piIndex to the waypoint index if closer.
 {
 	dataStack <int> tempStack1 = m_iLocations[i][j][k];
 
@@ -310,8 +271,6 @@ void CWaypointLocations::FindNearestInBucket(const int i, const int j, const int
 		}
 		else
 		{
-			// dont make bot choose certain waypoint types
-			// in case it can't go there/won't be able to make it
 			if (bIsBot)
 			{
 				if (iWptFlags & W_FL_JUMP)
@@ -371,15 +330,12 @@ void CWaypointLocations::FillNearbyWaypoints(const Vector& vOrigin, dataStack<in
 	END_EACH_WPT_LOC_BUCKET
 }
 
-/////////////////////////////
-// get the nearest waypoint INDEX from an origin
 int CWaypointLocations::NearestWaypoint(const Vector& vOrigin, float fNearestDist, const int iIgnoreWpt,
 	const bool bGetVisible, const bool bGetUnReachable, const bool bIsBot,
 	const dataStack<int>* iFailedWpts, const bool bNearestAimingOnly) const
 {
 	int iNearestIndex = -1;
 
-	//	dataStack<int> tempStack;
 
 	FOR_EACH_WPT_LOC_BUCKET(vOrigin)
 
@@ -390,8 +346,6 @@ int CWaypointLocations::NearestWaypoint(const Vector& vOrigin, float fNearestDis
 		return iNearestIndex;
 }
 
-//////////////////////////////////
-// Draw waypoints around a player
 void CWaypointLocations::DrawWaypoints(edict_t* pEntity, const Vector& vOrigin, float fDist) const
 {
 	unsigned char* pvs;
@@ -402,7 +356,6 @@ void CWaypointLocations::DrawWaypoints(edict_t* pEntity, const Vector& vOrigin, 
 	pvs = nullptr;
 	pas = nullptr;
 
-	// Setup visibility, for quick vis checking
 	(*gFunctionTable.pfnSetupVisibility)(nullptr, pEntity, &pvs, &pas);
 
 	FOR_EACH_WPT_LOC_BUCKET(vOrigin)
@@ -411,7 +364,6 @@ void CWaypointLocations::DrawWaypoints(edict_t* pEntity, const Vector& vOrigin, 
 
 	while (!tempStack.IsEmpty())
 	{
-		// Draw each waypoint in distance
 
 		const int iIndex = tempStack.ChooseFromStack();
 
@@ -424,7 +376,6 @@ void CWaypointLocations::DrawWaypoints(edict_t* pEntity, const Vector& vOrigin, 
 			if (!ENGINE_CHECK_VISIBILITY(pEntity, pvs))
 				continue;
 
-			//if ( WaypointDistance(vOrigin,iIndex) < fDist )
 			WaypointDrawIndex(pEntity, iIndex);
 		}
 	}
@@ -436,57 +387,42 @@ constexpr int WPT_CONVERT_FROM_HPBBOT = 1;
 constexpr int WPT_CONVERT_FROM_WHICHBOT = 2;
 constexpr int WPT_CONVERT_FROM_GRAVEBOT = 3;
 
-// GraveBot waypoint struct (larger than RCBot's - has extra item field)
 typedef struct {
 	int    flags;
 	Vector origin;
 	char   item[19];
 } GRAVEBOT_WAYPOINT;
 
-// Convert GraveBot waypoint flags to RCBot waypoint flags
 static int ConvertGraveBotFlags(const int iGraveFlags)
 {
 	int iRCFlags = 0;
 
-	// Bits 0-9: team, team_specific, crouch, ladder, lift, door, health, armor, ammo
-	// These are identical between GraveBot and RCBot
-	iRCFlags |= (iGraveFlags & 0x3FF); // bits 0-9
+	iRCFlags |= (iGraveFlags & 0x3FF);
 
-	// Bit 10: GraveBot W_FL_SNIPER - no direct RCBot equivalent, drop it
 
-	// Bit 11: GraveBot W_FL_FLAG -> RCBot W_FL_IMPORTANT (same bit)
 	if (iGraveFlags & (1 << 11))
 		iRCFlags |= W_FL_IMPORTANT;
 
-	// Bit 12: GraveBot W_FL_FLAG_GOAL -> RCBot W_FL_RESCUE (same bit)
 	if (iGraveFlags & (1 << 12))
 		iRCFlags |= W_FL_RESCUE;
 
-	// Bit 13: GraveBot W_FL_PRONE - no direct RCBot equivalent, drop it
 
-	// Bit 14: W_FL_AIMING - identical
 	if (iGraveFlags & (1 << 14))
 		iRCFlags |= W_FL_AIMING;
 
-	// Bit 17: GraveBot W_FL_WEAPON -> RCBot W_FL_WEAPON (bit 20)
 	if (iGraveFlags & (1 << 17))
 		iRCFlags |= W_FL_WEAPON;
 
-	// Bit 18: GraveBot W_FL_JUMP -> RCBot W_FL_JUMP (bit 19)
 	if (iGraveFlags & (1 << 18))
 		iRCFlags |= W_FL_JUMP;
 
-	// Bit 19: GraveBot W_FL_ITEM - no direct RCBot equivalent, drop it
 
-	// Bit 20: GraveBot W_FL_DUCKJUMP -> RCBot W_FL_CROUCHJUMP (bit 16)
 	if (iGraveFlags & (1 << 20))
 		iRCFlags |= W_FL_CROUCHJUMP;
 
-	// Bit 21: GraveBot W_FL_DEFEND -> RCBot W_FL_DEFEND_ZONE (bit 13)
 	if (iGraveFlags & (1 << 21))
 		iRCFlags |= W_FL_DEFEND_ZONE;
 
-	// Bit 31: W_FL_DELETED - identical
 	if (iGraveFlags & (1 << 31))
 		iRCFlags |= W_FL_DELETED;
 
@@ -519,10 +455,8 @@ bool WaypointLoad(edict_t* pEntity)
 
 	std::FILE* bfp = std::fopen(filename, "rb");
 
-	// If .rcw file doesnt exist
 	if (bfp == nullptr)
 	{
-		// try loading a .wpt file
 		const size_t iLen = std::strlen(filename);
 
 		if (iLen >= 3)
@@ -548,10 +482,8 @@ bool WaypointLoad(edict_t* pEntity)
 		}
 	}
 
-	// If .rcw and .wpt not found, try loading a GraveBot .gbw file
 	if (bfp == nullptr)
 	{
-		// GraveBot stores waypoints in <moddir>/maps/<mapname>.gbw
 #ifdef __linux__
 		snprintf(filename, sizeof(filename), "%s/maps/%s.gbw", gBotGlobals.m_szModFolder, STRING(gpGlobals->mapname));
 #else
@@ -564,7 +496,6 @@ bool WaypointLoad(edict_t* pEntity)
 			iConvertFrom = WPT_CONVERT_FROM_GRAVEBOT;
 	}
 
-	// if file exists, read the waypoint structure from it
 	if (bfp != nullptr)
 	{
 		std::fread(&header, sizeof header, 1, bfp);
@@ -591,11 +522,10 @@ bool WaypointLoad(edict_t* pEntity)
 			if (std::strcmp(header.mapname, STRING(gpGlobals->mapname)) == 0)
 			{
 				int i;
-				WaypointInit();  // remove any existing waypoints
+				WaypointInit();
 
 				if (bIsGraveBot)
 				{
-					// GraveBot uses a larger waypoint struct with an extra item[19] field
 					BotMessage(pEntity, 0, "Converting GraveBot waypoints to RCBot format...");
 
 					for (i = 0; i < header.number_of_waypoints; i++)
@@ -646,10 +576,8 @@ bool WaypointLoad(edict_t* pEntity)
 					}
 				}
 
-				// read and add waypoint paths...
 				for (int index = 0; index < num_waypoints; index++)
 				{
-					// read the number of paths from this node...
 					std::fread(&num, sizeof num, 1, bfp);
 
 					for (i = 0; i < num; i++)
@@ -660,7 +588,7 @@ bool WaypointLoad(edict_t* pEntity)
 					}
 				}
 
-				gBotGlobals.m_bWaypointsHavePaths = true;  // keep track so path can be freed
+				gBotGlobals.m_bWaypointsHavePaths = true;
 
 				if (bIsGraveBot)
 					BotMessage(pEntity, 0, "GraveBot waypoints converted and loaded successfully (%d waypoints)", num_waypoints);
@@ -694,7 +622,7 @@ bool WaypointLoad(edict_t* pEntity)
 		{
 			bWorkOutVisibility = !WaypointVisibility.ReadFromFile();
 
-			if (!bWorkOutVisibility) // read file okay
+			if (!bWorkOutVisibility)
 				BotMessage(nullptr, 0, "Read Waypoint Visibility File Successfully");
 			else
 				BotMessage(nullptr, 0, "No Waypoint Visibility File found");
@@ -725,7 +653,6 @@ bool WaypointLoad(edict_t* pEntity)
 			BotMessage(pEntity, 0, "Waypoint file %s does not exist!\n", filename);
 		}
 
-		//AutoWaypoint();
 		NavLoadBot();
 		return false;
 	}
@@ -735,48 +662,46 @@ bool WaypointLoad(edict_t* pEntity)
 	return true;
 }
 
-//TODO: This may cause WaypointFindPath server crashes in awkward designed maps [APG]RoboCop[CL]
-/*
-void AutoWaypoint()
-{
-	//if ( gBotGlobals.IsMod(MOD_SVENCOOP) )
-	//{
-	edict_t* pNode = nullptr;
 
-		TraceResult tr;
 
-	BotMessage(nullptr, 0, "Autowaypointing using info_nodes...");
 
-	while ((pNode = UTIL_FindEntityByClassname(pNode, "info_node")) != nullptr)
-		{
-		Vector vOrigin = pNode->v.origin;
 
-			// hit the floor
-		UTIL_TraceLine(vOrigin, Vector(0, 0, -4096.0f), ignore_monsters, dont_ignore_glass, nullptr, &tr);
 
-		Vector min = tr.vecEndPos;
 
-			// hit the ceiling
-		UTIL_TraceLine(vOrigin, Vector(0, 0, 4096.0f), ignore_monsters, dont_ignore_glass, nullptr, &tr);
 
-		const Vector max = tr.vecEndPos;
 
-			// small area ? might need to be a crouch waypoint
-		const float fHeight = max.z - min.z;
 
-		if (fHeight < 72)
-			{
-			WaypointAddOrigin(min + Vector(0, 0, 18), W_FL_CROUCH, nullptr);
-			}
-			else
-			WaypointAddOrigin(min + Vector(0, 0, 36), 0, nullptr);
 
-		BotMessage(nullptr, 0, "Added waypoint at node.");
-		}
-	//}
-	}
-}
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 std::FILE* CWaypointConversion::openWaypoint() const
 {
@@ -787,12 +712,10 @@ std::FILE* CWaypointConversion::openWaypoint() const
 #else
 	snprintf(szFilename, sizeof(szFilename), "%s/%s/%s.%s", gBotGlobals.m_szModFolder, getFolder(), STRING(gpGlobals->mapname), getExtension());
 #endif
-	szFilename[sizeof(szFilename) - 1] = '\0'; // Ensure null-termination [APG]RoboCop[CL]
+	szFilename[sizeof(szFilename) - 1] = '\0';
 	return std::fopen(szFilename, "wb");
 }
 
-/////////////////////////////
-// Saves the waypoints, bVisiblilityMade will be true when a visibility file has been made OK
 bool WaypointSave(const bool bVisibilityMade, const CWaypointConversion* theConverter)
 {
 	WAYPOINT_HDR header;
@@ -839,7 +762,7 @@ bool WaypointSave(const bool bVisibilityMade, const CWaypointConversion* theConv
 #endif
 		UTIL_BuildFileName(filename, file);
 
-		bfp = std::fopen(filename, "wb"); // wb = write binary
+		bfp = std::fopen(filename, "wb");
 	}
 
 	if (bfp == nullptr)
@@ -872,17 +795,15 @@ bool WaypointSave(const bool bVisibilityMade, const CWaypointConversion* theConv
 		return false;
 	}
 
-	/*bfp = std::fopen(filename, "wb");
 
-	if ( bfp == NULL )
-	{
-		return false;
-	}*/
 
-	// write the waypoint header to the file...
+
+
+
+
 	std::fwrite(&header, sizeof header, 1, bfp);
 
-	if (theConverter != nullptr) // write converted waypoints
+	if (theConverter != nullptr)
 	{
 		WAYPOINT convertedWpt;
 
@@ -895,7 +816,6 @@ bool WaypointSave(const bool bVisibilityMade, const CWaypointConversion* theConv
 	}
 	else
 	{
-		// write the waypoint data to the file...
 		for (index = 0; index < num_waypoints; index++)
 		{
 			if (!NavIsBotPoint(index))
@@ -903,10 +823,8 @@ bool WaypointSave(const bool bVisibilityMade, const CWaypointConversion* theConv
 		}
 	}
 
-	// save the waypoint paths...
 	for (index = 0; index < num_waypoints; index++)
 	{
-		// count the number of paths from this node...
 
 		if (theConverter == nullptr && NavIsBotPoint(index))
 			continue;
@@ -921,17 +839,16 @@ bool WaypointSave(const bool bVisibilityMade, const CWaypointConversion* theConv
 			while (i < MAX_PATH_INDEX)
 			{
 				if (p->index[i] != -1 && (theConverter != nullptr || NavIsHumanLink(index, p->index[i])))
-					num++;  // count path node if it's used
+					num++;
 
 				i++;
 			}
 
-			p = p->next;  // go to next node in linked list
+			p = p->next;
 		}
 
-		std::fwrite(&num, sizeof num, 1, bfp);  // write the count
+		std::fwrite(&num, sizeof num, 1, bfp);
 
-		// now write out each path index...
 
 		p = paths[index];
 
@@ -941,7 +858,7 @@ bool WaypointSave(const bool bVisibilityMade, const CWaypointConversion* theConv
 
 			while (i < MAX_PATH_INDEX)
 			{
-				if (p->index[i] != -1 && (theConverter != nullptr || NavIsHumanLink(index, p->index[i])))  // save path node if it's used
+				if (p->index[i] != -1 && (theConverter != nullptr || NavIsHumanLink(index, p->index[i])))
 				{
 					const short to = theConverter != nullptr ? p->index[i] : static_cast<short>(NavHumanIndex(p->index[i]));
 					std::fwrite(&to, sizeof to, 1, bfp);
@@ -950,7 +867,7 @@ bool WaypointSave(const bool bVisibilityMade, const CWaypointConversion* theConv
 				i++;
 			}
 
-			p = p->next;  // go to next node in linked list
+			p = p->next;
 		}
 	}
 
@@ -965,21 +882,17 @@ bool WaypointSave(const bool bVisibilityMade, const CWaypointConversion* theConv
 	return true;
 }
 
-//static std::FILE* fp;
 
 void WaypointDebug()
 {
-	// Define a custom deleter for FILE*
 	auto fileDeleter = [](FILE* fp) {
 		if (fp) {
 			std::fclose(fp);
 		}
 	};
 
-	// Use std::unique_ptr with the custom deleter
 	const std::unique_ptr<FILE, decltype(fileDeleter)> fp(std::fopen("bot.txt", "a"), fileDeleter);
 	if (!fp) {
-		// Handle file opening error
 		std::fprintf(stderr, "Failed to open file: bot.txt\n");
 		return;
 	}
@@ -987,7 +900,6 @@ void WaypointDebug()
 	std::fprintf(fp.get(), "WaypointDebug: LINKED LIST ERROR!!!\n");
 }
 
-// free the linked list of waypoint path nodes...
 void WaypointFree()
 {
 #ifdef _DEBUG
@@ -999,7 +911,7 @@ void WaypointFree()
 		{
 			const PATH* p = i;
 
-			while (p)  // free the linked list
+			while (p)
 			{
 				const PATH* p_next = p->next;
 				delete p;
@@ -1014,32 +926,29 @@ void WaypointFree()
 	}
 }
 
-// initialize the waypoint structures...
 void WaypointInit()
 {
-	// have any waypoint path nodes been allocated yet?
 	if (gBotGlobals.m_bWaypointsHavePaths)
-		WaypointFree();  // must free previously allocated path memory
+		WaypointFree();
 
 	for (int i = 0; i < MAX_WAYPOINTS; i++)
 	{
 		waypoints[i].flags = 0;
 		waypoints[i].origin = Vector(0, 0, 0);
 
-		paths[i] = nullptr;  // no paths allocated yet
+		paths[i] = nullptr;
 	}
 
 	num_waypoints = 0;
 
-	WaypointLocations.Clear(); // free all memory
-	WaypointLocations.Init(); // nullify list incase
+	WaypointLocations.Clear();
+	WaypointLocations.Init();
 
 	WaypointVisibility.ClearVisibilityTable();
 
 	NavReset();
 }
 
-// add a path from one waypoint (add_index) to another (path_index)...
 void WaypointAddPath(const short add_index, const short path_index)
 {
 	PATH* p = paths[add_index];
@@ -1049,7 +958,6 @@ void WaypointAddPath(const short add_index, const short path_index)
 	int count = 0;
 #endif
 
-	// find an empty slot for new path_index...
 	while (p != nullptr)
 	{
 		int i = 0;
@@ -1066,8 +974,8 @@ void WaypointAddPath(const short add_index, const short path_index)
 			i++;
 		}
 
-		prev = p;     // save the previous node in linked list
-		p = p->next;  // go to next node in linked list
+		prev = p;
+		p = p->next;
 
 #ifdef _DEBUG
 		count++;
@@ -1090,16 +998,14 @@ void WaypointAddPath(const short add_index, const short path_index)
 	p->next = nullptr;
 
 	if (prev != nullptr)
-		prev->next = p;  // link new node into existing list
+		prev->next = p;
 
 	if (paths[add_index] == nullptr)
-		paths[add_index] = p;  // save head point if necessary
+		paths[add_index] = p;
 }
 
-// delete all paths to this waypoint index...
 void WaypointDeletePath(const short del_index)
 {
-	// search all paths for this index...
 	for (int index = 0; index < num_waypoints; index++)
 	{
 		PATH* p = paths[index];
@@ -1108,7 +1014,6 @@ void WaypointDeletePath(const short del_index)
 		int count = 0;
 #endif
 
-		// search linked list for del_index...
 		while (p != nullptr)
 		{
 			int i = 0;
@@ -1117,13 +1022,13 @@ void WaypointDeletePath(const short del_index)
 			{
 				if (p->index[i] == del_index)
 				{
-					p->index[i] = -1;  // unassign this path
+					p->index[i] = -1;
 				}
 
 				i++;
 			}
 
-			p = p->next;  // go to next node in linked list
+			p = p->next;
 
 #ifdef _DEBUG
 			count++;
@@ -1133,8 +1038,6 @@ void WaypointDeletePath(const short del_index)
 	}
 }
 
-// delete a path from a waypoint (path_index) to another waypoint
-// (del_index)...
 void WaypointDeletePath(const short path_index, const short del_index)
 {
 	PATH* p = paths[path_index];
@@ -1143,7 +1046,6 @@ void WaypointDeletePath(const short path_index, const short del_index)
 	int count = 0;
 #endif
 
-	// search linked list for del_index...
 	while (p != nullptr)
 	{
 		int i = 0;
@@ -1152,13 +1054,13 @@ void WaypointDeletePath(const short path_index, const short del_index)
 		{
 			if (p->index[i] == del_index)
 			{
-				p->index[i] = -1;  // unassign this path
+				p->index[i] = -1;
 			}
 
 			i++;
 		}
 
-		p = p->next;  // go to next node in linked list
+		p = p->next;
 
 #ifdef _DEBUG
 		count++;
@@ -1167,13 +1069,10 @@ void WaypointDeletePath(const short path_index, const short del_index)
 	}
 }
 
-// find a path from the current waypoint. (pPath MUST be NULL on the
-// initial call. subsequent calls will return other paths if they exist.)
 int WaypointFindPath(PATH** pPath, int* path_index, const int waypoint_index, const int team)
 {
-	if (pPath == nullptr || path_index == nullptr) //Required to reduce crashes? [APG]RoboCop[CL]
+	if (pPath == nullptr || path_index == nullptr)
 	{
-		// Handle error
 		return -1;
 	}
 
@@ -1186,7 +1085,6 @@ int WaypointFindPath(PATH** pPath, int* path_index, const int waypoint_index, co
 		}
 		else
 		{
-			// Handle error
 			return -1;
 		}
 	}
@@ -1201,10 +1099,8 @@ int WaypointFindPath(PATH** pPath, int* path_index, const int waypoint_index, co
 		{
 			if ((*pPath)->index[*path_index] != -1 && (*pPath)->index[*path_index] < num_waypoints)
 			{
-				// save the return value
 				if (const int index = (*pPath)->index[*path_index]; index >= 0 && index < MAX_WAYPOINTS)
 				{
-					// skip this path if next waypoint is team specific and NOT this team
 					if (team != -1 && (waypoints[index].flags & W_FL_TEAM_SPECIFIC) &&
 						(waypoints[index].flags & W_FL_TEAM) != team)
 					{
@@ -1212,12 +1108,10 @@ int WaypointFindPath(PATH** pPath, int* path_index, const int waypoint_index, co
 						continue;
 					}
 
-					// set up stuff for subsequent calls...
 					(*path_index)++;
 
 					return index;
 				}
-				// Handle error
 				return -1;
 			}
 
@@ -1247,8 +1141,6 @@ int WaypointFindPath(PATH** pPath, int* path_index, const int waypoint_index, co
 	return -1;
 }
 
-// find the nearest waypoint to the player and return the index
-// (-1 if not found)...
 int WaypointFindNearest(const edict_t* pEntity, const float range, const int team)
 {
 	TraceResult tr;
@@ -1256,7 +1148,6 @@ int WaypointFindNearest(const edict_t* pEntity, const float range, const int tea
 	if (num_waypoints < 1)
 		return -1;
 
-	// find the nearest waypoint...
 
 	int min_index = -1;
 	float min_distance = 9999.0f;
@@ -1264,12 +1155,11 @@ int WaypointFindNearest(const edict_t* pEntity, const float range, const int tea
 	for (int i = 0; i < num_waypoints; i++)
 	{
 		if (waypoints[i].flags & W_FL_DELETED)
-			continue;  // skip any deleted waypoints
+			continue;
 
 		if (waypoints[i].flags & W_FL_AIMING)
-			continue;  // skip any aiming waypoints
+			continue;
 
-		// skip this waypoint if it's team specific and teams don't match...
 		if (team != -1 && waypoints[i].flags & W_FL_TEAM_SPECIFIC &&
 			(waypoints[i].flags & W_FL_TEAM) != team)
 			continue;
@@ -1278,7 +1168,6 @@ int WaypointFindNearest(const edict_t* pEntity, const float range, const int tea
 
 		if (distance < min_distance && distance < range)
 		{
-			// if waypoint is visible from current position (even behind head)...
 			UTIL_TraceLine(pEntity->v.origin + pEntity->v.view_ofs, waypoints[i].origin,
 				ignore_monsters, pEntity->v.pContainingEntity, &tr);
 
@@ -1293,8 +1182,6 @@ int WaypointFindNearest(const edict_t* pEntity, const float range, const int tea
 	return min_index;
 }
 
-// find the nearest waypoint to the source postition and return the index
-// of that waypoint...
 int WaypointFindNearest(const Vector& v_src, const edict_t* pEntity, const float range, const int team)
 {
 	TraceResult tr;
@@ -1302,7 +1189,6 @@ int WaypointFindNearest(const Vector& v_src, const edict_t* pEntity, const float
 	if (num_waypoints < 1)
 		return -1;
 
-	// find the nearest waypoint...
 
 	int min_index = -1;
 	float min_distance = 9999.0f;
@@ -1310,12 +1196,11 @@ int WaypointFindNearest(const Vector& v_src, const edict_t* pEntity, const float
 	for (int index = 0; index < num_waypoints; index++)
 	{
 		if (waypoints[index].flags & W_FL_DELETED)
-			continue;  // skip any deleted waypoints
+			continue;
 
 		if (waypoints[index].flags & W_FL_AIMING)
-			continue;  // skip any aiming waypoints
+			continue;
 
-		// skip this waypoint if it's team specific and teams don't match...
 		if (team != -1 && waypoints[index].flags & W_FL_TEAM_SPECIFIC &&
 			(waypoints[index].flags & W_FL_TEAM) != team)
 			continue;
@@ -1324,7 +1209,6 @@ int WaypointFindNearest(const Vector& v_src, const edict_t* pEntity, const float
 
 		if (distance < min_distance && distance < range)
 		{
-			// if waypoint is visible from source position...
 			UTIL_TraceLine(v_src, waypoints[index].origin, ignore_monsters,
 				pEntity->v.pContainingEntity, &tr);
 
@@ -1339,22 +1223,17 @@ int WaypointFindNearest(const Vector& v_src, const edict_t* pEntity, const float
 	return min_index;
 }
 
-// find the goal nearest to the source position (v_src) matching the "flags"
-// bits and return the index of that waypoint...
 int WaypointFindNearestGoal(const Vector& v_src, edict_t* pEntity, const float range, const int team, const int flags,
 	const dataStack<int>* iIgnoreWpts)
 {
-	//TraceResult tr;
 
 	if (num_waypoints < 1)
 		return -1;
 
-	// find the nearest waypoint with the matching flags...
 
 	int min_index = -1;
 	float min_distance = 99999.0f;
 
-	// use bytes 0 or 1
 	std::memset(g_iFailedWaypoints, 0, sizeof(unsigned char) * MAX_WAYPOINTS);
 
 	if (iIgnoreWpts)
@@ -1379,38 +1258,31 @@ int WaypointFindNearestGoal(const Vector& v_src, edict_t* pEntity, const float r
 		const int wpt_flags = waypoint->flags;
 
 		if (wpt_flags & W_FL_DELETED)
-			continue;  // skip any deleted waypoints
+			continue;
 
 		if (wpt_flags & W_FL_AIMING)
-			continue;  // skip any aiming waypoints
+			continue;
 
-		// skip this waypoint if it's team specific and teams don't match...
 		if (team != -1 && wpt_flags & W_FL_TEAM_SPECIFIC &&
 			(wpt_flags & W_FL_TEAM) != team)
 			continue;
 
 		if ((wpt_flags & flags) != flags)
-			continue;  // skip this waypoint if the flags don't match
+			continue;
 
 		const float distance = (waypoint->origin - v_src).Length();
 
 		if (distance < range && distance < min_distance)
 		{
-			//UTIL_TraceLine(v_src,waypoint->origin,ignore_monsters,pEntity,&tr);
 
-			//if ( tr.flFraction >= 1.0f )
-			//{
 			min_index = index;
 			min_distance = distance;
-			//}
 		}
 	}
 
 	return min_index;
 }
 
-// find a random goal matching the "flags" bits and return the index of
-// that waypoint...
 int WaypointFindRandomGoal(edict_t* pEntity, const int team, const int flags, const dataStack<int>* iIgnoreWpts)
 {
 	int index;
@@ -1434,7 +1306,6 @@ int WaypointFindRandomGoal(edict_t* pEntity, const int team, const int flags, co
 		}
 	}
 
-	// find all the waypoints with the matching flags...
 
 	for (index = 0; index < num_waypoints; index++)
 	{
@@ -1444,32 +1315,29 @@ int WaypointFindRandomGoal(edict_t* pEntity, const int team, const int flags, co
 		const WAYPOINT* waypoint = &waypoints[index];
 
 		if (waypoint->flags & W_FL_DELETED)
-			continue;  // skip any deleted waypoints
+			continue;
 
 		if (waypoint->flags & W_FL_AIMING)
-			continue;  // skip any aiming waypoints
+			continue;
 
-		// skip this waypoint if it's team specific and teams don't match...
 		if (team != -1 && waypoint->flags & W_FL_TEAM_SPECIFIC &&
 			(waypoint->flags & W_FL_TEAM) != team)
 			continue;
 
 		if ((waypoint->flags & flags) != flags)
-			continue;  // skip this waypoint if the flags don't match
+			continue;
 
 		count++;
 		if (RANDOM_LONG(1, count) == 1)
 			chosen = index;
 	}
 
-	if (count == 0)  // no matching waypoints found
+	if (count == 0)
 		return -1;
 
 	return chosen;
 }
 
-// find a random goal matching the "flags" bits and return the index of
-// that waypoint...
 int WaypointFindRandomGoal(edict_t* pEntity, const int team, const dataStack<int>* iIgnoreWpts)
 {
 	int index;
@@ -1493,7 +1361,6 @@ int WaypointFindRandomGoal(edict_t* pEntity, const int team, const dataStack<int
 		}
 	}
 
-	// find all the waypoints with the matching flags...
 
 	for (index = 0; index < num_waypoints; index++)
 	{
@@ -1502,17 +1369,15 @@ int WaypointFindRandomGoal(edict_t* pEntity, const int team, const dataStack<int
 		const WAYPOINT* waypoint = &waypoints[index];
 
 		if (waypoint->flags & W_FL_DELETED)
-			continue;  // skip any deleted waypoints
+			continue;
 
 		if (waypoint->flags & W_FL_AIMING)
-			continue;  // skip any aiming waypoints
+			continue;
 
-		// skip this waypoint if it's team specific and teams don't match...
 		if (team != -1 && waypoint->flags & W_FL_TEAM_SPECIFIC &&
 			(waypoint->flags & W_FL_TEAM) != team)
 			continue;
 
-		// goal number two: weapons, ammo, health and armour come before empty places
 		int weight = 1;
 		if (waypoint->flags & (W_FL_WEAPON | W_FL_AMMO | W_FL_ARMOR | W_FL_HEALTH))
 			weight = 6;
@@ -1524,14 +1389,12 @@ int WaypointFindRandomGoal(edict_t* pEntity, const int team, const dataStack<int
 			chosen = index;
 	}
 
-	if (count == 0)  // no matching waypoints found
+	if (count == 0)
 		return -1;
 
 	return chosen;
 }
 
-// find a random goal within a range of a position (v_src) matching the
-// "flags" bits and return the index of that waypoint...
 int WaypointFindRandomGoal(const Vector& v_src, edict_t* pEntity, const float range, const int team, const int flags,
 	const dataStack<int>* iIgnoreWpts)
 {
@@ -1542,7 +1405,6 @@ int WaypointFindRandomGoal(const Vector& v_src, edict_t* pEntity, const float ra
 	if (num_waypoints < 1)
 		return -1;
 
-	// find all the waypoints with the matching flags...
 
 	std::memset(g_iFailedWaypoints, 0, sizeof(unsigned char) * MAX_WAYPOINTS);
 
@@ -1566,18 +1428,17 @@ int WaypointFindRandomGoal(const Vector& v_src, edict_t* pEntity, const float ra
 		const WAYPOINT* waypoint = &waypoints[index];
 
 		if (waypoint->flags & W_FL_DELETED)
-			continue;  // skip any deleted waypoints
+			continue;
 
 		if (waypoint->flags & W_FL_AIMING)
-			continue;  // skip any aiming waypoints
+			continue;
 
-		// skip this waypoint if it's team specific and teams don't match...
 		if (team != -1 && waypoint->flags & W_FL_TEAM_SPECIFIC &&
 			(waypoint->flags & W_FL_TEAM) != team)
 			continue;
 
 		if ((waypoint->flags & flags) != flags)
-			continue;  // skip this waypoint if the flags don't match
+			continue;
 
 		const float distance = (waypoint->origin - v_src).Length();
 
@@ -1589,7 +1450,7 @@ int WaypointFindRandomGoal(const Vector& v_src, edict_t* pEntity, const float ra
 		}
 	}
 
-	if (count == 0)  // no matching waypoints found
+	if (count == 0)
 		return -1;
 
 	index = RANDOM_LONG(0, count - 1);
@@ -1597,7 +1458,6 @@ int WaypointFindRandomGoal(const Vector& v_src, edict_t* pEntity, const float ra
 	return indexes[index];
 }
 
-// find the nearest "special" aiming waypoint (for sniper aiming)...
 int WaypointFindNearestAiming(const Vector& v_origin)
 {
 	int min_index = -1;
@@ -1606,14 +1466,13 @@ int WaypointFindNearestAiming(const Vector& v_origin)
 	if (num_waypoints < 1)
 		return -1;
 
-	// search for nearby aiming waypoint...
 	for (int index = 0; index < num_waypoints; index++)
 	{
 		if (waypoints[index].flags & W_FL_DELETED)
-			continue;  // skip any deleted waypoints
+			continue;
 
 		if ((waypoints[index].flags & W_FL_AIMING) == 0)
-			continue;  // skip any NON aiming waypoints
+			continue;
 
 		if (const float distance = (v_origin - waypoints[index].origin).Length(); distance < min_distance && distance < 40)
 		{
@@ -1628,8 +1487,6 @@ int WaypointFindNearestAiming(const Vector& v_origin)
 void WaypointDrawBeam(edict_t* pEntity, const Vector& start, const Vector& end, const int width,
 	const int noise, const int red, const int green, const int blue, const int brightness, const int speed)
 {
-	// PM - Use MSG_ONE_UNRELIABLE
-	//    - no overflows!
 	MESSAGE_BEGIN(MSG_ONE_UNRELIABLE, SVC_TEMPENTITY, nullptr, pEntity);
 	WRITE_BYTE(TE_BEAMPOINTS);
 	WRITE_COORD(start.x);
@@ -1639,18 +1496,18 @@ void WaypointDrawBeam(edict_t* pEntity, const Vector& start, const Vector& end, 
 	WRITE_COORD(end.y);
 	WRITE_COORD(end.z);
 	WRITE_SHORT(gBotGlobals.m_iWaypointTexture);
-	WRITE_BYTE(1); // framestart
-	WRITE_BYTE(10); // framerate
-	WRITE_BYTE(10); // life in 0.1's
-	WRITE_BYTE(width); // width
-	WRITE_BYTE(noise);  // noise
+	WRITE_BYTE(1);
+	WRITE_BYTE(10);
+	WRITE_BYTE(10);
+	WRITE_BYTE(width);
+	WRITE_BYTE(noise);
 
-	WRITE_BYTE(red);   // r, g, b
-	WRITE_BYTE(green);   // r, g, b
-	WRITE_BYTE(blue);   // r, g, b
+	WRITE_BYTE(red);
+	WRITE_BYTE(green);
+	WRITE_BYTE(blue);
 
-	WRITE_BYTE(brightness);   // brightness
-	WRITE_BYTE(speed);    // speed
+	WRITE_BYTE(brightness);
+	WRITE_BYTE(speed);
 	MESSAGE_END();
 }
 
@@ -1661,7 +1518,6 @@ int WaypointAddOrigin(const Vector& vOrigin, const int iFlags, edict_t* pEntity,
 
 	int index = 0;
 
-	// find the next available slot for the new waypoint...
 	while (index < num_waypoints)
 	{
 		if (waypoints[index].flags & W_FL_DELETED)
@@ -1681,22 +1537,18 @@ int WaypointAddOrigin(const Vector& vOrigin, const int iFlags, edict_t* pEntity,
 
 	NavOnPointAdded(index);
 
-	// store the origin (location) of this waypoint (use entity origin)
 	new_waypoint->flags = iFlags;
 	new_waypoint->origin = vOrigin;
 
 	if (pEntity && bAutoSetFlagsForPlayer)
 	{
 		if (pEntity->v.flags & FL_DUCKING)
-			new_waypoint->flags |= W_FL_CROUCH;  // crouching waypoint
+			new_waypoint->flags |= W_FL_CROUCH;
 
 		if (pEntity->v.movetype == MOVETYPE_FLY)
-			new_waypoint->flags |= W_FL_LADDER;  // waypoint on a ladder
+			new_waypoint->flags |= W_FL_LADDER;
 	}
 
-	//********************************************************
-	// look for lift, ammo, flag, health, armor, etc.
-	//********************************************************
 	edict_t* pEnt = nullptr;
 
 	while ((pEnt = UTIL_FindEntityInSphere(pEnt, vOrigin, 72.0f)) != nullptr)
@@ -1709,12 +1561,12 @@ int WaypointAddOrigin(const Vector& vOrigin, const int iFlags, edict_t* pEntity,
 		UTIL_TraceLine(vOrigin, vEntOrigin, ignore_monsters, pEntity, &tr);
 
 		if (tr.flFraction < 1.0f && tr.pHit != pEnt)
-			continue; // Entity not visible, skip
+			continue;
 
 		const char* szClassname = STRING(pEnt->v.classname);
 
 		if (!szClassname || !szClassname[0])
-			continue; // Skip invalid classnames, don't abort
+			continue;
 
 		if (std::strncmp(szClassname, "ammo_", 5) == 0)
 			new_waypoint->flags |= W_FL_AMMO;
@@ -1730,7 +1582,6 @@ int WaypointAddOrigin(const Vector& vOrigin, const int iFlags, edict_t* pEntity,
 			new_waypoint->flags |= W_FL_ARMOR;
 	}
 
-	// increment total number of waypoints if adding at end of array...
 	if (index == num_waypoints)
 		num_waypoints++;
 
@@ -1739,16 +1590,15 @@ int WaypointAddOrigin(const Vector& vOrigin, const int iFlags, edict_t* pEntity,
 
 	if (gBotGlobals.m_bAutoPathWaypoint)
 	{
-		// calculate all the paths to this new waypoint
 		for (int i = 0; i < num_waypoints; i++)
 		{
 			if (i == index)
-				continue;  // skip the waypoint that was just added
+				continue;
 
 			const WAYPOINT* temp_waypoint = &waypoints[i];
 
 			if (temp_waypoint->flags & W_FL_AIMING)
-				continue;  // skip any aiming waypoints
+				continue;
 
 			UTIL_TraceLine(vOrigin, temp_waypoint->origin, ignore_monsters, ignore_glass, nullptr, &tr);
 
@@ -1756,11 +1606,9 @@ int WaypointAddOrigin(const Vector& vOrigin, const int iFlags, edict_t* pEntity,
 			WaypointVisibility.SetVisibilityFromTo(index, i, bVisible);
 			WaypointVisibility.SetVisibilityFromTo(i, index, bVisible);
 
-			// check if the waypoint is reachable from the new one (one-way)
 			if (WaypointReachable(vOrigin, temp_waypoint->origin))
 				WaypointAddPath(static_cast<short>(index), static_cast<short>(i));
 
-			// check if the new one is reachable from the waypoint (other way)
 			if (WaypointReachable(temp_waypoint->origin, vOrigin))
 				WaypointAddPath(static_cast<short>(i), static_cast<short>(index));
 		}
@@ -1791,14 +1639,12 @@ void WaypointAdd(const CClient* pClient)
 
 void WaypointAddAiming(edict_t* pEntity)
 {
-	//   edict_t *pent = NULL;
 
 	if (num_waypoints >= MAX_WAYPOINTS)
 		return;
 
 	int index = 0;
 
-	// find the next available slot for the new waypoint...
 	while (index < num_waypoints)
 	{
 		if (waypoints[index].flags & W_FL_DELETED)
@@ -1807,22 +1653,19 @@ void WaypointAddAiming(edict_t* pEntity)
 		index++;
 	}
 
-	waypoints[index].flags = W_FL_AIMING;  // aiming waypoint
+	waypoints[index].flags = W_FL_AIMING;
 
 	Vector v_angle = pEntity->v.v_angle;
 
-	v_angle.x = 0;  // reset pitch to horizontal
-	v_angle.z = 0;  // reset roll to level
+	v_angle.x = 0;
+	v_angle.z = 0;
 
 	UTIL_MakeVectors(v_angle);
 
-	// store the origin (location) of this waypoint (use entity origin)
 	waypoints[index].origin = pEntity->v.origin + gpGlobals->v_forward * 25;
 
-	// set the time that this waypoint was originally displayed...
 	WaypointDrawIndex(pEntity, index);
 
-	// increment total number of waypoints if adding at end of array...
 	if (index == num_waypoints)
 		num_waypoints++;
 }
@@ -1844,43 +1687,40 @@ void WaypointDelete(CClient* pClient)
 
 		return;
 	}
-	/*
-	if (waypoints[index].flags & W_FL_CAMP)
-	{
-	   int i;
-	   int min_index = -1;
-	   int min_distance = 9999.0f;
-	   float distance;
 
-	   // search for nearby aiming waypoint and delete it also...
-	   for (i=0; i < num_waypoints; i++)
-	   {
-		  if (waypoints[i].flags & W_FL_DELETED)
-			 continue;  // skip any deleted waypoints
 
-		  if ((waypoints[i].flags & W_FL_AIMING) == 0)
-			 continue;  // skip any NON aiming waypoints
 
-		  distance = (waypoints[i].origin - waypoints[index].origin).Length();
 
-		  if ((distance < min_distance) && (distance < 40))
-		  {
-			 min_index = i;
-			 min_distance = distance;
-		  }
-	   }
 
-	   if (min_index != -1)
-	   {
-		  waypoints[min_index].flags = W_FL_DELETED;  // not being used
-		  waypoints[min_index].origin = Vector(0,0,0);
-	   }
-	}*/
 
-	// delete any paths that lead to this index...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	WaypointDeletePath(static_cast<short>(index));
 
-	// free the path for this index...
 
 	if (paths[index] != nullptr)
 	{
@@ -1890,10 +1730,10 @@ void WaypointDelete(CClient* pClient)
 		int count = 0;
 #endif
 
-		while (p)  // free the linked list
+		while (p)
 		{
-			PATH* p_next = p->next;  // save the link to next
-			delete p;  // allocated with new in WaypointAddPath() - [APG]RoboCop[CL]
+			PATH* p_next = p->next;
+			delete p;
 			p = p_next;
 
 #ifdef _DEBUG
@@ -1905,7 +1745,7 @@ void WaypointDelete(CClient* pClient)
 		paths[index] = nullptr;
 	}
 
-	waypoints[index].flags = W_FL_DELETED;  // not being used
+	waypoints[index].flags = W_FL_DELETED;
 	waypoints[index].origin = Vector(0, 0, 0);
 
 	WaypointLocations.DeleteWptLocation(index, reinterpret_cast<float*>(&waypoints[index].origin));
@@ -1913,7 +1753,6 @@ void WaypointDelete(CClient* pClient)
 	UTIL_PlaySound(pEntity, "weapons/mine_activate.wav");
 }
 
-// allow player to manually create a path from one waypoint to another
 void WaypointCreatePath(CClient* pClient, const int cmd)
 {
 	if (pClient == nullptr)
@@ -1924,25 +1763,23 @@ void WaypointCreatePath(CClient* pClient, const int cmd)
 	if (pEdict == nullptr)
 		return;
 
-	if (cmd == 1)  // assign source of path
+	if (cmd == 1)
 	{
 		pClient->m_iPathWaypointCreateIndex = WaypointLocations.NearestWaypoint(pEdict->v.origin, 50.0f, -1);
 
 		if (pClient->m_iPathWaypointCreateIndex == -1)
 		{
-			// play "cancelled" sound...
 			UTIL_PlaySound(pEdict, "common/wpn_moveselect.wav");
 
 			return;
 		}
 
-		// play "start" sound...
 		UTIL_PlaySound(pEdict, "common/wpn_hudoff.wav");
 
 		return;
 	}
 
-	if (cmd == 2)  // assign dest of path and make path
+	if (cmd == 2)
 	{
 		const int waypoint1 = pClient->m_iPathWaypointCreateIndex;
 		const int waypoint2 = WaypointLocations.NearestWaypoint(pEdict->v.origin, 50.0f, -1);
@@ -1951,7 +1788,6 @@ void WaypointCreatePath(CClient* pClient, const int cmd)
 
 		if (waypoint1 == waypoint2)
 		{
-			// cant add path to same waypoint
 			BotMessage(pEdict, 0, "Error: Waypoint is the same waypoint");
 			bError = true;
 		}
@@ -1968,7 +1804,6 @@ void WaypointCreatePath(CClient* pClient, const int cmd)
 
 		if (bError)
 		{
-			// play "error" sound...
 			UTIL_PlaySound(pEdict, "common/wpn_denyselect.wav");
 
 			return;
@@ -1976,12 +1811,10 @@ void WaypointCreatePath(CClient* pClient, const int cmd)
 
 		WaypointAddPath(static_cast<short>(pClient->m_iPathWaypointCreateIndex), static_cast<short>(waypoint2));
 
-		// play "done" sound...
 		UTIL_PlaySound(pEdict, "common/wpn_hudon.wav");
 	}
 }
 
-// allow player to manually remove a path from one waypoint to another
 void WaypointRemovePath(CClient* pClient, const int cmd)
 {
 	if (pClient == nullptr)
@@ -1992,31 +1825,28 @@ void WaypointRemovePath(CClient* pClient, const int cmd)
 	if (pEdict == nullptr)
 		return;
 
-	if (cmd == 1)  // assign source of path
+	if (cmd == 1)
 	{
 		pClient->m_iPathWaypointRemoveIndex = WaypointLocations.NearestWaypoint(pEdict->v.origin, 50.0f, -1);
 
 		if (pClient->m_iPathWaypointRemoveIndex == -1)
 		{
-			// play "cancelled" sound...
 			UTIL_PlaySound(pEdict, "common/wpn_moveselect.wav");
 
 			return;
 		}
 
-		// play "start" sound...
 		UTIL_PlaySound(pEdict, "common/wpn_hudoff.wav");
 
 		return;
 	}
 
-	if (cmd == 2)  // assign dest of path and make path
+	if (cmd == 2)
 	{
 		const int waypoint2 = WaypointLocations.NearestWaypoint(pEdict->v.origin, 50.0f, -1);
 
 		if (pClient->m_iPathWaypointRemoveIndex == -1 || waypoint2 == -1)
 		{
-			// play "error" sound...
 			UTIL_PlaySound(pEdict, "common/wpn_denyselect.wav");
 
 			return;
@@ -2024,7 +1854,6 @@ void WaypointRemovePath(CClient* pClient, const int cmd)
 
 		WaypointDeletePath(static_cast<short>(pClient->m_iPathWaypointRemoveIndex), static_cast<short>(waypoint2));
 
-		// play "done" sound...
 		UTIL_PlaySound(pEdict, "common/wpn_hudon.wav");
 	}
 }
@@ -2035,84 +1864,71 @@ bool WaypointReachable(Vector v_src, Vector v_dest, const bool bDistCheck)
 
 	float distance = (v_dest - v_src).Length();
 
-	// is the destination close enough?
 	if (!bDistCheck || distance < REACHABLE_RANGE)
 	{
-		// check if this waypoint is "visible"...
 
 		UTIL_TraceLine(v_src, v_dest, ignore_monsters,
 			nullptr, &tr);
 
-		// if waypoint is visible from current position (even behind head)...
 		if (tr.flFraction >= 1.0f)
 		{
-			// check for special case of both waypoints being underwater...
 			if (POINT_CONTENTS(v_src) == CONTENTS_WATER &&
 				POINT_CONTENTS(v_dest) == CONTENTS_WATER)
 			{
 				return true;
 			}
 
-			// check for special case of waypoint being suspended in mid-air...
 
-			// is dest waypoint higher than src? (45 is max jump height)
 			if (v_dest.z > v_src.z + MAX_JUMP_HEIGHT)
 			{
 				const Vector& v_new_src = v_dest;
 				Vector v_new_dest = v_dest;
 
-				v_new_dest.z = v_new_dest.z - 50;  // straight down 50 units
+				v_new_dest.z = v_new_dest.z - 50;
 
 				UTIL_TraceLine(v_new_src, v_new_dest, dont_ignore_monsters,
 					nullptr, &tr);
 
-				// check if we didn't hit anything, if not then it's in mid-air
 				if (tr.flFraction >= 1.0f)
 				{
-					return false;  // can't reach this one
+					return false;
 				}
 			}
 
-			// check if distance to ground increases more than jump height
-			// at points between source and destination...
 
-			const Vector v_direction = (v_dest - v_src).Normalize();  // 1 unit long
+			const Vector v_direction = (v_dest - v_src).Normalize();
 			Vector v_check = v_src;
 			Vector v_down = v_src;
 
-			v_down.z = v_down.z - 1000.0f;  // straight down 1000 units
+			v_down.z = v_down.z - 1000.0f;
 
 			UTIL_TraceLine(v_check, v_down, ignore_monsters,
 				nullptr, &tr);
 
-			float last_height = tr.flFraction * 1000.0f;  // height from ground
+			float last_height = tr.flFraction * 1000.0f;
 
-			distance = (v_dest - v_check).Length();  // distance from goal
+			distance = (v_dest - v_check).Length();
 
 			while (distance > 10.0f)
 			{
-				// move 10 units closer to the goal...
 				v_check = v_check + v_direction * 10.0f;
 
 				v_down = v_check;
-				v_down.z = v_down.z - 1000.0f;  // straight down 1000 units
+				v_down.z = v_down.z - 1000.0f;
 
 				UTIL_TraceLine(v_check, v_down, ignore_monsters,
 					nullptr, &tr);
 
-				const float curr_height = tr.flFraction * 1000.0f;  // height from ground
+				const float curr_height = tr.flFraction * 1000.0f;
 
-				// is the difference in the last height and the current height
-				// higher that the jump height?
 				if (last_height - curr_height > MAX_JUMP_HEIGHT)
 				{
-					// can't get there from here...
 					return false;
 				}
 
 				last_height = curr_height;
 
-				distance = (v_dest - v_check).Length();  // distance from goal
+				distance = (v_dest - v_check).Length();
 			}
 
 			return true;
@@ -2122,25 +1938,22 @@ bool WaypointReachable(Vector v_src, Vector v_dest, const bool bDistCheck)
 	return false;
 }
 
-// find the nearest reachable waypoint
 int WaypointFindReachable(const edict_t* pEntity, const float range, const int team)
 {
 	int min_index = -1;
 	TraceResult tr;
 
-	// find the nearest waypoint...
 
 	float min_distance = 9999.0f;
 
 	for (int i = 0; i < num_waypoints; i++)
 	{
 		if (waypoints[i].flags & W_FL_DELETED)
-			continue;  // skip any deleted waypoints
+			continue;
 
 		if (waypoints[i].flags & W_FL_AIMING)
-			continue;  // skip any aiming waypoints
+			continue;
 
-		// skip this waypoint if it's team specific and teams don't match...
 		if (team != -1 && waypoints[i].flags & W_FL_TEAM_SPECIFIC &&
 			(waypoints[i].flags & W_FL_TEAM) != team)
 			continue;
@@ -2149,7 +1962,6 @@ int WaypointFindReachable(const edict_t* pEntity, const float range, const int t
 
 		if (distance < min_distance)
 		{
-			// if waypoint is visible from current position (even behind head)...
 			UTIL_TraceLine(pEntity->v.origin + pEntity->v.view_ofs, waypoints[i].origin,
 				ignore_monsters, pEntity->v.pContainingEntity, &tr);
 
@@ -2164,7 +1976,6 @@ int WaypointFindReachable(const edict_t* pEntity, const float range, const int t
 		}
 	}
 
-	// if not close enough to a waypoint then just return
 	if (min_distance > range)
 		return -1;
 
@@ -2175,10 +1986,8 @@ void WaypointPrintInfo(edict_t* pEntity)
 {
 	char msg[80];
 
-	// find the nearest waypoint...
 	const int index = WaypointLocations.NearestWaypoint(pEntity->v.origin, 50.0f, -1, false, true, false, nullptr);
 
-	//bool visible = WaypointVisibility.GetVisibilityFromTo(1,4);
 
 	if (index == -1)
 		return;
@@ -2224,39 +2033,32 @@ void WaypointPrintInfo(edict_t* pEntity)
 		ClientPrint(pEntity, HUD_PRINTNOTIFY, "This waypoint is at a DEFEND point\n");
 	if (flags & W_FL_SCIENTIST_POINT)
 		ClientPrint(pEntity, HUD_PRINTNOTIFY, "This waypoint is at a SCIENTIST goto point\n");
-	//if (flags & W_FL_TFC_FLAG_POINT)
-	//	ClientPrint(pEntity, HUD_PRINTNOTIFY, "This waypoint is at a FLAG point\n");
-	//if (flags & W_FL_TFC_CAPTURE_POINT)
-	//	ClientPrint(pEntity, HUD_PRINTNOTIFY, "This waypoint is at a CAPTURE point\n");
 	if (flags & W_FL_BARNEY_POINT)
 		ClientPrint(pEntity, HUD_PRINTNOTIFY, "This waypoint is at a BARNEY goto point\n");
 	if (flags & W_FL_RESCUE)
 		ClientPrint(pEntity, HUD_PRINTNOTIFY, "This waypoint is near the RESCUE area\n");
 	if (flags & W_FL_PUSHABLE)
 		ClientPrint(pEntity, HUD_PRINTNOTIFY, "Bot will put a PUSHABLE object here\n");
-	//if (flags & W_FL_TFC_SENTRY)
-	//	ClientPrint(pEntity, HUD_PRINTNOTIFY, "Bot will build a SENTRY here\n");
 
-	/*if (gBotGlobals.IsMod(MOD_TFC))
-	{
-			#define W_FL_GREN_THROW     (1<<30)
-			#define W_FL_TFC_SNIPER     (1<<30)
-			#define W_FL_TFC_DETPACK    (1<<30)
 
-		if (flags & W_FL_GREN_THROW)
-		{
-			ClientPrint(pEntity, HUD_PRINTNOTIFY, "Bot will snipe here\n");
-		}
-		else if (flags & W_FL_TFC_DETPACK)
-		{
-			ClientPrint(pEntity, HUD_PRINTNOTIFY, "Bot will place detpack here\n");
-		}
-	}
-	else
-	{
-		if (flags & W_FL_GREN_THROW)
-			ClientPrint(pEntity, HUD_PRINTNOTIFY, "Bot will throw a grenade here\n");
-	}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 	if (flags & W_FL_CROUCHJUMP)
 		ClientPrint(pEntity, HUD_PRINTNOTIFY, "Bot will do a LONG JUMP/CROUCH JUMP here\n");
@@ -2283,7 +2085,6 @@ void WaypointPrintInfo(edict_t* pEntity)
 }
 
 void WaypointDrawIndex(edict_t* pEntity, int index)
-// display a particular waypoint index
 {
 	Vector colour;
 	Vector start;
@@ -2316,7 +2117,6 @@ void WaypointDrawIndex(edict_t* pEntity, int index)
 		colour = Vector(0.0f, 255.0f, 255.0f);
 	else if (waypoint_flags & W_FL_LADDER)
 	{
-		// find next ladder waypoint
 
 		PATH* pPath = nullptr;
 		int pathindex = 0;
@@ -2383,86 +2183,84 @@ void WaypointDrawIndex(edict_t* pEntity, int index)
 	else if (waypoint_flags & W_FL_ARMOR)
 		colour = Vector(220.0f, 180.0f, 180.0f);
 	else if (waypoint_flags & W_FL_CHECK_LIFT)
-		colour = Vector(213.0f, 234.0f, 129.0f); // blah
+		colour = Vector(213.0f, 234.0f, 129.0f);
 
 	WaypointDrawBeam(pEntity, start, end, 16, 2, static_cast<int>(colour.x), static_cast<int>(colour.y), static_cast<int>(colour.z), 200, 10);
 }
 
-// Now done in CClient :: Think ()
-/*
-void WaypointThink ( void )
-// shows waypoints and stuff
-{
-	int i = 0;
-	int n;
 
-	int iCurrentWaypoint;
 
-	CClient *cCurClient;
-	edict_t *pPlayer;
 
-	Vector vOrigin;
 
-	for ( i = 0; i < MAX_PLAYERS; i ++ )
-	{
-		cCurClient = gBotGlobals.m_Clients.GetClientByIndex(i);
 
-		if ( !cCurClient->m_bWaypointOn )// only display the waypoints if turned on...
-			continue;
 
-		if ( cCurClient->m_fWaypointDisplayTime > gpGlobals->time )
-			continue;
 
-		/////////////////////////////////////////////////////////////////
-		// GET ALL INFO NEEDED...
-		cCurClient->m_fWaypointDisplayTime = gpGlobals->time + 1.0f;
 
-		pPlayer = cCurClient->GetPlayer();
-		vOrigin = pPlayer->v.origin;
 
-		iCurrentWaypoint = cCurClient->m_iCurrentWaypoint;
-		/////////////////////////////////////////////////////////////////
-		// DRAW WAYPOINTS
-		WaypointLocations.DrawWaypoints(pPlayer,vOrigin,600);
-		/////////////////////////////////////////////////////////////////
 
-		if ( cCurClient->m_bWaypointPathsOn )
-		{
-			iCurrentWaypoint = WaypointLocations.NearestWaypoint(vOrigin,BOT_WAYPOINT_TOUCH_DIST,-1);
 
-			if ( iCurrentWaypoint != -1 )
-				cCurClient->m_iCurrentWaypoint;
 
-			if ( iCurrentWaypoint != -1 )
-			{
-				// check if path waypointing is on...
 
-				PATH *p;
 
-				p = paths[iCurrentWaypoint];
 
-				while (p != NULL)
-				{
-					n = 0;
 
-					while (n < MAX_PATH_INDEX)
-					{
-						if (p->index[n] != -1)
-						{
-							// draw a white line to this index's waypoint
-							WaypointDrawBeam(pPlayer, waypoints[iCurrentWaypoint].origin, waypoints[p->index[n]].origin, 10, 2, 250, 250, 250, 200, 10);
-						}
 
-						n++;
-					}
 
-					p = p->next;  // go to next node in linked list
-				}
-			}
-		}
-	}
-}
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 float WaypointDistance(const Vector& vOrigin, const int iWaypointIndex)
 {
 	assert(iWaypointIndex >= 0);
@@ -2493,7 +2291,6 @@ int WaypointFlags(const int iWaypointIndex)
 {
 	if (iWaypointIndex < 0 || iWaypointIndex >= MAX_WAYPOINTS)
 	{
-		//BotMessage(NULL,0,"Caution: WaypointFlags() received invalid waypoint index!");
 		return 0;
 	}
 
@@ -2512,12 +2309,12 @@ int NearestWaypointToOrigin(const Vector& vOrigin, const int iIgnoreWpt, dataSta
 
 WAYPOINT& WAYPOINTS :: operator [] (const int index)
 {
-	if (index >= 0 && index < MAX_WAYPOINTS) // Inside array bounds?
-		return m_Waypoints[index];  // Return index
+	if (index >= 0 && index < MAX_WAYPOINTS)
+		return m_Waypoints[index];
 	else
 	{
 		BugMessage(nullptr, "Waypoint Error : Index Value Doesn't Exist");
-		return m_Waypoints[0]; // Return the last waypoint?
+		return m_Waypoints[0];
 	}
 }
 
@@ -2527,7 +2324,6 @@ void CWaypointVisibilityTable::WorkOutVisibilityTable(const int iNumWaypoints) c
 
 	ClearVisibilityTable();
 
-	// loop through all waypoint possibilities.
 	for (int i = 0; i < iNumWaypoints; i++)
 	{
 		const WAYPOINT* Waypoint1 = &waypoints[i];
@@ -2588,7 +2384,6 @@ bool CWaypointVisibilityTable::ReadFromFile() const
 	char filename[512];
 	char file[256];
 
-	// get the folder right.
 #ifdef __linux__
 	snprintf(file, sizeof(file), "visibility/%s/%s.rcv", gBotGlobals.m_szModFolder, STRING(gpGlobals->mapname));
 #else
@@ -2601,10 +2396,8 @@ bool CWaypointVisibilityTable::ReadFromFile() const
 
 	const int iDesiredSize = Ceiling(static_cast<float>(num_waypoints * num_waypoints) / 8);
 
-	// clear table
 	std::memset(m_VisTable, 0, g_iMaxVisibilityByte);
 
-	// Try reading as compressed file first
 	if (RCZ_IsCompressedFile(filename))
 	{
 		if (RCZ_DecompressFromFile(filename, m_VisTable, static_cast<uint32_t>(iDesiredSize)))
@@ -2618,7 +2411,6 @@ bool CWaypointVisibilityTable::ReadFromFile() const
 		return false;
 	}
 
-	// Fall back to reading uncompressed file for backward compatibility
 	std::FILE* bfp = std::fopen(filename, "rb");
 
 	if (bfp == nullptr)
@@ -2630,7 +2422,6 @@ bool CWaypointVisibilityTable::ReadFromFile() const
 	std::fseek(bfp, 0, SEEK_END);
 	const int iSize = std::ftell(bfp);
 
-	// size not right, return false to re workout table
 	if (iSize != iDesiredSize)
 	{
 		std::fclose(bfp);
@@ -2648,11 +2439,9 @@ bool CWaypointVisibilityTable::ReadFromFile() const
 
 bool WaypointFlagsOnLadderOrFly(const int iWaypointFlags)
 {
-	// return true if waypoint index is on a ladder or a fly waypoint.
 	return (iWaypointFlags & (W_FL_FLY | W_FL_LADDER)) > 0;
 }
 
-// return player edict pointer nearby origin within range.
 edict_t* PlayerNearVector(const Vector& vOrigin, float fRange)
 {
 	edict_t* pNearest = nullptr;
@@ -2682,7 +2471,6 @@ edict_t* PlayerNearVector(const Vector& vOrigin, float fRange)
 
 	return pNearest;
 }
-// Read-only access to the live bot graph for the satchel's roaming creature.
 extern "C" int rcbot_roam_point(const float* pos, int current, int previous, float* out, int* flags)
 {
 	int chosen = -1;
@@ -2709,7 +2497,7 @@ extern "C" int rcbot_roam_point(const float* pos, int current, int previous, flo
 		for (int i = 0; i < num_waypoints; ++i)
 		{
 			if (i == previous)
-				continue; // a recently failed point must not be reacquired immediately
+				continue;
 			if (waypoints[i].flags & (W_FL_DELETED | W_FL_AIMING | W_FL_UNREACHABLE))
 				continue;
 			const float dist = (waypoints[i].origin - from).Length();

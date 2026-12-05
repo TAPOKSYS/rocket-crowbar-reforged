@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_BORDERPAIR_H
 #define VGUI_BORDERPAIR_H
@@ -31,6 +26,6 @@ class VGUIAPI BorderPair : public Border
 	Border *_border[2];
 };
 
-} // namespace vgui
+}
 
 #endif

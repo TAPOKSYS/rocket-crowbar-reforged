@@ -22,7 +22,6 @@
 #include <VGUI_ScrollBar.h>
 #include <VGUI_Slider.h>
 
-// custom scheme handling
 #include "vgui_SchemeManager.h"
 
 #define TF_DEFS_ONLY
@@ -69,7 +68,6 @@ extern int iTeamColors[5][3];
 extern int iNumberOfTeamColors;
 extern TeamFortressViewport *gViewPort;
 
-// Command Menu positions
 #define MAX_MENUS 80
 #define MAX_BUTTONS 100
 
@@ -81,13 +79,10 @@ extern TeamFortressViewport *gViewPort;
 
 #define CMENU_TOP ( BUTTON_SIZE_Y * 4 )
 
-// #define MAX_TEAMNAME_SIZE		64
 #define MAX_BUTTON_SIZE 32
 
-// Map Briefing Window
 #define MAPBRIEF_INDENT 30
 
-// Team Menu
 #define TMENU_INDENT_X ( 30 * ( (float)ScreenHeight / 640 ) )
 #define TMENU_HEADER 100
 #define TMENU_SIZE_X ( ScreenWidth - ( TMENU_INDENT_X * 2 ) )
@@ -95,7 +90,6 @@ extern TeamFortressViewport *gViewPort;
 #define TMENU_PLAYER_INDENT ( ( (float)TMENU_SIZE_X / 3 ) * 2 )
 #define TMENU_INDENT_Y ( ( (float)ScreenHeight - TMENU_SIZE_Y ) / 2 )
 
-// Class Menu
 #define CLMENU_INDENT_X ( 30 * ( (float)ScreenHeight / 640 ) )
 #define CLMENU_HEADER 100
 #define CLMENU_SIZE_X ( ScreenWidth - ( CLMENU_INDENT_X * 2 ) )
@@ -103,7 +97,6 @@ extern TeamFortressViewport *gViewPort;
 #define CLMENU_PLAYER_INDENT ( ( (float)CLMENU_SIZE_X / 3 ) * 2 )
 #define CLMENU_INDENT_Y ( ( (float)ScreenHeight - CLMENU_SIZE_Y ) / 2 )
 
-// Arrows
 enum
 {
 	ARROW_UP,
@@ -112,10 +105,6 @@ enum
 	ARROW_RIGHT,
 };
 
-//==============================================================================
-// VIEWPORT PIECES
-//============================================================
-// Wrapper for an Image Label without a background
 class CImageLabel : public Label
 {
   public:
@@ -131,12 +120,9 @@ class CImageLabel : public Label
 
 	virtual void paintBackground()
 	{
-		// Do nothing, so the background's left transparent.
 	}
 };
 
-// Command Label
-// Overridden label so we can darken it when submenus open
 class CommandLabel : public Label
 {
   private:
@@ -162,15 +148,12 @@ class CommandLabel : public Label
 	}
 };
 
-//============================================================
-// Command Buttons
 class CommandButton : public Button
 {
   private:
 	int m_iPlayerClass;
 	bool m_bFlat;
 
-	// Submenus under this button
 	CCommandMenu *m_pSubMenu;
 	CCommandMenu *m_pParentMenu;
 	CommandLabel *m_pSubLabel;
@@ -187,13 +170,11 @@ class CommandButton : public Button
 
   public:
 	CommandButton( const char *text, int x, int y, int wide, int tall, bool bNoHighlight, bool bFlat );
-	// Constructors
 	CommandButton( const char *text, int x, int y, int wide, int tall, bool bNoHighlight = false );
 	CommandButton( int iPlayerClass, const char *text, int x, int y, int wide, int tall, bool bFlat );
 
 	void Init( void );
 
-	// Menu Handling
 	void AddSubMenu( CCommandMenu *pNewMenu );
 	void AddSubLabel( CommandLabel *pSubLabel )
 	{
@@ -212,7 +193,6 @@ class CommandButton : public Button
 	CCommandMenu *getParentMenu( void );
 	void setParentMenu( CCommandMenu *pParentMenu );
 
-	// Overloaded vgui functions
 	virtual void paint();
 	virtual void setText( const char *text );
 	virtual void paintBackground();
@@ -250,11 +230,9 @@ class ColorButton : public CommandButton
 
 		if ( isArmed() )
 		{
-			// Highlight background
-			/*	getBgColor(bgcolor);
-			    bgcolor.getColor(r, g, b, a);
-			    drawSetColor( r,g,b,a );
-			    drawFilledRect(0,0,_size[0],_size[1]);*/
+
+
+
 
 			if ( ArmedBorderColor )
 			{
@@ -357,12 +335,8 @@ class SpectButton : public CommandButton
 		Button::paint();
 	}
 };
-//============================================================
-// Command Menus
 class CCommandMenu;
 
-//==============================================================================
-// Command menu root button (drop down box style)
 
 class DropDownButton : public ColorButton
 {
@@ -373,15 +347,13 @@ class DropDownButton : public ColorButton
 	DropDownButton( const char *text, int x, int y, int wide, int tall, bool bNoHighlight, bool bFlat )
 	    : ColorButton( text, x, y, wide, tall, bNoHighlight, bFlat )
 	{
-		// Put a > to show it's a submenu
 		m_pOpenButton = new CImageLabel( "arrowup", XRES( CMENU_SIZE_X - 2 ), YRES( BUTTON_SIZE_Y - 2 ) );
 		m_pOpenButton->setParent( this );
 
 		int textwide, texttall;
 		getSize( textwide, texttall );
 
-		// Reposition
-		m_pOpenButton->setPos( textwide - ( m_pOpenButton->getImageWide() + 6 ), -2 /*(tall - m_pOpenButton->getImageTall()*2) / 2*/ );
+		m_pOpenButton->setPos( textwide - ( m_pOpenButton->getImageWide() + 6 ), -2  );
 		m_pOpenButton->setVisible( true );
 	}
 
@@ -392,8 +364,6 @@ class DropDownButton : public ColorButton
 	}
 };
 
-//==============================================================================
-// Button with image instead of text
 
 class CImageButton : public ColorButton
 {
@@ -407,9 +377,6 @@ class CImageButton : public ColorButton
 		m_pOpenButton = new CImageLabel( text, 1, 1, wide - 2, tall - 2 );
 		m_pOpenButton->setParent( this );
 
-		// Reposition
-		//	m_pOpenButton->setPos( x+1,y+1 );
-		//	m_pOpenButton->setSize(wide-2,tall-2);
 
 		m_pOpenButton->setVisible( true );
 	}
@@ -421,7 +388,6 @@ class CImageButton : public ColorButton
 	}
 };
 
-//==============================================================================
 class CTeamMenuPanel;
 class CClassMenuPanel;
 class CCommandMenu;
@@ -446,32 +412,26 @@ class TeamFortressViewport : public Panel
 	int m_iUser2;
 	int m_iUser3;
 
-	// VGUI Menus
 	void CreateTeamMenu( void );
 	CMenuPanel *ShowTeamMenu( void );
 	void CreateClassMenu( void );
 	CMenuPanel *ShowClassMenu( void );
 	void CreateSpectatorMenu( void );
 
-	// Scheme handler
 	CSchemeManager m_SchemeManager;
 
-	// MOTD
 	int m_iGotAllMOTD;
 	char m_szMOTD[MAX_MOTD_LENGTH];
 
-	//  Command Menu Team buttons
 	CommandButton *m_pTeamButtons[6];
 	CommandButton *m_pDisguiseButtons[5];
 	BuildButton *m_pBuildButtons[3];
 	BuildButton *m_pBuildActiveButtons[3];
 
-	// Server Browser
 	ServerBrowser *m_pServerBrowser;
 
 	int m_iAllowSpectators;
 
-	// Data for specific sections of the Command Menu
 	int m_iValidClasses[5];
 	int m_iIsFeigning;
 	int m_iIsSettingDetpack;
@@ -480,12 +440,10 @@ class TeamFortressViewport : public Panel
 	int m_iRandomPC;
 	char m_sTeamNames[5][MAX_TEAMNAME_SIZE];
 
-	// Localisation strings
 	char m_sDetpackStrings[3][MAX_BUTTON_SIZE];
 
 	char m_sMapName[64];
 
-	// helper function to update the player menu entries
 	void UpdatePlayerMenu( int menuIndex );
 
   public:
@@ -531,7 +489,6 @@ class TeamFortressViewport : public Panel
 
 	CCommandMenu *CreateSubMenu( CommandButton *pButton, CCommandMenu *pParentMenu, int iYOffset, int iXOffset = 0 );
 
-	// Data Handlers
 	int GetValidClasses( int iTeam ) { return m_iValidClasses[iTeam]; };
 	int GetNumberOfTeams() { return m_iNumberOfTeams; };
 	int GetIsFeigning() { return m_iIsFeigning; };
@@ -541,7 +498,6 @@ class TeamFortressViewport : public Panel
 	char *GetTeamName( int iTeam ) { return m_sTeamNames[iTeam]; };
 	int GetAllowSpectators() { return m_iAllowSpectators; };
 
-	// Message Handlers
 	int MsgFunc_ValClass( const char *pszName, int iSize, void *pbuf );
 	int MsgFunc_TeamNames( const char *pszName, int iSize, void *pbuf );
 	int MsgFunc_Feign( const char *pszName, int iSize, void *pbuf );
@@ -559,7 +515,6 @@ class TeamFortressViewport : public Panel
 	int MsgFunc_SpecFade( const char *pszName, int iSize, void *pbuf );
 	int MsgFunc_ResetFade( const char *pszName, int iSize, void *pbuf );
 
-	// Input
 	bool SlotInput( int iSlot );
 
 	virtual void paintBackground();
@@ -570,28 +525,21 @@ class TeamFortressViewport : public Panel
 	void *operator new( size_t stAllocateBlock );
 
   public:
-	// VGUI Menus
 	CMenuPanel *m_pCurrentMenu;
 	CTeamMenuPanel *m_pTeamMenu;
-	int m_StandardMenu; // indexs in m_pCommandMenus
+	int m_StandardMenu;
 	int m_SpectatorOptionsMenu;
 	int m_SpectatorCameraMenu;
-	int m_PlayerMenu; // a list of current player
+	int m_PlayerMenu;
 	CClassMenuPanel *m_pClassMenu;
 	ScorePanel *m_pScoreBoard;
 	SpectatorPanel *m_pSpectatorPanel;
 	char m_szServerName[MAX_SERVERNAME_LENGTH];
 };
 
-//============================================================
-// Command Menu Button Handlers
 #define MAX_COMMAND_SIZE 256
 
-// This works the same as CMenuHandler_StringCommand, except it watches the string command
-// for specific commands, and modifies client vars based upon them.
 
-// Used instead of CMenuHandler_StringCommand for Class Selection buttons.
-// Checks the state of hud_classautokill and kills the player if set
 
 class CDragNDropHandler : public InputSignal
 {
@@ -679,9 +627,6 @@ class CHandler_ButtonHighlight : public InputSignal
 	virtual void keyFocusTicked( Panel *panel ) {};
 };
 
-//-----------------------------------------------------------------------------
-// Purpose: Special handler for highlighting of command menu buttons
-//-----------------------------------------------------------------------------
 class CHandler_CommandButtonHighlight : public CHandler_ButtonHighlight
 {
   private:
@@ -705,8 +650,6 @@ class CHandler_CommandButtonHighlight : public CHandler_ButtonHighlight
 	}
 };
 
-//================================================================
-// Overidden Command Buttons for special visibilities
 class ClassButton : public CommandButton
 {
   protected:
@@ -737,11 +680,9 @@ class TeamButton : public CommandButton
 	virtual int IsNotValid()
 	{
 		int iTeams = gViewPort->GetNumberOfTeams();
-		// Never valid if there's only 1 team
 		if ( iTeams == 1 )
 			return true;
 
-		// Auto Team's always visible
 		if ( m_iTeamNumber == 5 )
 			return false;
 
@@ -766,7 +707,6 @@ class FeignButton : public CommandButton
 
 	virtual int IsNotValid()
 	{
-		// Only visible for spies
 #ifdef _TFC
 		if ( g_iPlayerClass != PC_SPY )
 			return true;
@@ -788,7 +728,6 @@ class SpectateButton : public CommandButton
 
 	virtual int IsNotValid()
 	{
-		// Only visible if the server allows it
 		if ( gViewPort->GetAllowSpectators() != 0 )
 			return false;
 
@@ -817,16 +756,13 @@ class DisguiseButton : public CommandButton
 	virtual int IsNotValid()
 	{
 #ifdef _TFC
-		// Only visible for spies
 		if ( g_iPlayerClass != PC_SPY )
 			return true;
 #endif
 
-		// if it's not tied to a specific team, then always show (for spies)
 		if ( !m_iValidTeamsBits )
 			return false;
 
-		// if we're tied to a team make sure we can change to that team
 		int iTmp = 1 << ( gViewPort->GetNumberOfTeams() - 1 );
 		if ( m_iValidTeamsBits & iTmp )
 			return false;
@@ -849,7 +785,6 @@ class DetpackButton : public CommandButton
 	virtual int IsNotValid()
 	{
 #ifdef _TFC
-		// Only visible for demomen
 		if ( g_iPlayerClass != PC_DEMOMAN )
 			return true;
 #endif
@@ -862,10 +797,10 @@ class DetpackButton : public CommandButton
 };
 
 extern int iBuildingCosts[];
-#define BUILDSTATE_HASBUILDING ( 1 << 0 ) // Data is building ID (1 = Dispenser, 2 = Sentry, 3 = Entry Teleporter, 4 = Exit Teleporter)
+#define BUILDSTATE_HASBUILDING ( 1 << 0 )
 #define BUILDSTATE_BUILDING ( 1 << 1 )
 #define BUILDSTATE_BASE ( 1 << 2 )
-#define BUILDSTATE_CANBUILD ( 1 << 3 ) // Data is building ID (1 = Dispenser, 2 = Sentry, 3 = Entry Teleporter, 4 = Exit Teleporter)
+#define BUILDSTATE_CANBUILD ( 1 << 3 )
 
 class BuildButton : public CommandButton
 {
@@ -892,34 +827,28 @@ class BuildButton : public CommandButton
 	virtual int IsNotValid()
 	{
 #ifdef _TFC
-		// Only visible for engineers
 		if ( g_iPlayerClass != PC_ENGINEER )
 			return true;
 
-		// If this isn't set, it's only active when they're not building
 		if ( m_iBuildState & BUILDSTATE_BUILDING )
 		{
-			// Make sure the player's building
 			if ( !( gViewPort->GetBuildState() & BS_BUILDING ) )
 				return true;
 		}
 		else
 		{
-			// Make sure the player's not building
 			if ( gViewPort->GetBuildState() & BS_BUILDING )
 				return true;
 		}
 
 		if ( m_iBuildState & BUILDSTATE_BASE )
 		{
-			// Only appear if we've got enough metal to build something, or something already built
 			if ( gViewPort->GetBuildState() & ( BS_HAS_SENTRYGUN | BS_HAS_DISPENSER | BS_CANB_SENTRYGUN | BS_CANB_DISPENSER | BS_HAS_ENTRY_TELEPORTER | BS_HAS_EXIT_TELEPORTER | BS_CANB_ENTRY_TELEPORTER | BS_CANB_EXIT_TELEPORTER ) )
 				return false;
 
 			return true;
 		}
 
-		// Must have a building
 		if ( m_iBuildState & BUILDSTATE_HASBUILDING )
 		{
 			if ( m_iBuildData == BuildButton::DISPENSER && !( gViewPort->GetBuildState() & BS_HAS_DISPENSER ) )
@@ -932,10 +861,8 @@ class BuildButton : public CommandButton
 				return true;
 		}
 
-		// Can build something
 		if ( m_iBuildState & BUILDSTATE_CANBUILD )
 		{
-			// Make sure they've got the ammo and don't have one already
 			if ( m_iBuildData == BuildButton::DISPENSER && ( gViewPort->GetBuildState() & BS_CANB_DISPENSER ) )
 				return false;
 			if ( m_iBuildData == BuildButton::SENTRYGUN && ( gViewPort->GetBuildState() & BS_CANB_SENTRYGUN ) )
@@ -972,7 +899,6 @@ class MapButton : public CommandButton
 		if ( !level )
 			return true;
 
-		// Does it match the current map name?
 		if ( strcmp( m_szMapName, level ) )
 			return true;
 
@@ -980,9 +906,6 @@ class MapButton : public CommandButton
 	}
 };
 
-//-----------------------------------------------------------------------------
-// Purpose: CommandButton which is only displayed if the player is on team X
-//-----------------------------------------------------------------------------
 class TeamOnlyCommandButton : public CommandButton
 {
   private:
@@ -1001,9 +924,6 @@ class TeamOnlyCommandButton : public CommandButton
 	}
 };
 
-//-----------------------------------------------------------------------------
-// Purpose: CommandButton which is only displayed if the player is on team X
-//-----------------------------------------------------------------------------
 class ToggleCommandButton : public CommandButton, public InputSignal
 {
   private:
@@ -1017,7 +937,6 @@ class ToggleCommandButton : public CommandButton, public InputSignal
 	{
 		m_cvar = gEngfuncs.pfnGetCvarPointer( cvarname );
 
-		// Put a > to show it's a submenu
 		pLabelOn = new CImageLabel( "checked", 0, 0 );
 		pLabelOn->setParent( this );
 		pLabelOn->addInputSignal( this );
@@ -1030,12 +949,10 @@ class ToggleCommandButton : public CommandButton, public InputSignal
 		int textwide, texttall;
 		getTextSize( textwide, texttall );
 
-		// Reposition
 		pLabelOn->setPos( textwide, ( tall - pLabelOn->getTall() ) / 2 );
 
 		pLabelOff->setPos( textwide, ( tall - pLabelOff->getTall() ) / 2 );
 
-		// Set text color to orange
 		setFgColor( Scheme::sc_primary1 );
 	}
 
@@ -1097,7 +1014,6 @@ class SpectToggleButton : public CommandButton, public InputSignal
 	{
 		m_cvar = gEngfuncs.pfnGetCvarPointer( cvarname );
 
-		// Put a > to show it's a submenu
 		pLabelOn = new CImageLabel( "checked", 0, 0 );
 		pLabelOn->setParent( this );
 		pLabelOn->addInputSignal( this );
@@ -1105,7 +1021,6 @@ class SpectToggleButton : public CommandButton, public InputSignal
 		int textwide, texttall;
 		getTextSize( textwide, texttall );
 
-		// Reposition
 		pLabelOn->setPos( textwide, ( tall - pLabelOn->getTall() ) / 2 );
 	}
 
@@ -1171,8 +1086,6 @@ class SpectToggleButton : public CommandButton, public InputSignal
 	}
 };
 
-//============================================================
-// Panel that can be dragged around
 class DragNDropPanel : public Panel
 {
   private:
@@ -1185,10 +1098,8 @@ class DragNDropPanel : public Panel
 	{
 		m_bBeingDragged = false;
 
-		// Create the Drag Handler
 		addInputSignal( new CDragNDropHandler( this ) );
 
-		// Create the border (for dragging)
 		m_pBorder = new LineBorder();
 	}
 
@@ -1203,8 +1114,6 @@ class DragNDropPanel : public Panel
 	}
 };
 
-//================================================================
-// Panel that draws itself with a transparent black background
 class CTransparentPanel : public Panel
 {
   private:
@@ -1221,15 +1130,12 @@ class CTransparentPanel : public Panel
 	{
 		if ( m_iTransparency )
 		{
-			// Transparent black background
 			drawSetColor( 0, 0, 0, m_iTransparency );
 			drawFilledRect( 0, 0, _size[0], _size[1] );
 		}
 	}
 };
 
-//================================================================
-// Menu Panel that supports buffering of menus
 class CMenuPanel : public CTransparentPanel
 {
   private:
@@ -1283,7 +1189,6 @@ class CMenuPanel : public CTransparentPanel
 	{
 		setVisible( true );
 
-		// Note the open time, so we can delay input for a bit
 		m_flOpenTime = gHUD.m_flTime;
 	}
 
@@ -1295,7 +1200,6 @@ class CMenuPanel : public CTransparentPanel
 		if ( m_iRemoveMe )
 			gViewPort->removeChild( this );
 
-		// This MenuPanel has now been deleted. Don't append code here.
 	}
 
 	int ShouldBeRemoved() { return m_iRemoveMe; };
@@ -1304,13 +1208,10 @@ class CMenuPanel : public CTransparentPanel
 	int IsActive() { return m_iIsActive; };
 	float GetOpenTime() { return m_flOpenTime; };
 
-	// Numeric input
 	virtual bool SlotInput( int iSlot ) { return false; };
 	virtual void SetActiveInfo( int iInput ) {};
 };
 
-//================================================================
-// Custom drawn scroll bars
 class CTFScrollButton : public CommandButton
 {
   private:
@@ -1323,7 +1224,6 @@ class CTFScrollButton : public CommandButton
 	virtual void paintBackground( void );
 };
 
-// Custom drawn slider bar
 class CTFSlider : public Slider
 {
   public:
@@ -1333,15 +1233,12 @@ class CTFSlider : public Slider
 	virtual void paintBackground( void );
 };
 
-// Custom drawn scrollpanel
 class CTFScrollPanel : public ScrollPanel
 {
   public:
 	CTFScrollPanel( int x, int y, int wide, int tall );
 };
 
-//=========================================================
-// Specific Menus to handle old HUD sections
 class CHealthPanel : public DragNDropPanel
 {
   private:
@@ -1352,22 +1249,16 @@ class CHealthPanel : public DragNDropPanel
 	CHealthPanel( int x, int y, int wide, int tall )
 	    : DragNDropPanel( x, y, wide, tall )
 	{
-		// Load the Health icon
 		FileInputStream *fis = new FileInputStream( GetVGUITGAName( "%d_hud_health" ), false );
 		m_pHealthTGA         = new BitmapTGA( fis, true );
 		fis->close();
 
-		// Create the Health Label
 		int iXSize, iYSize;
 		m_pHealthTGA->getSize( iXSize, iYSize );
 		m_pHealthLabel = new Label( "", 0, 0, iXSize, iYSize );
 		m_pHealthLabel->setImage( m_pHealthTGA );
 		m_pHealthLabel->setParent( this );
 
-		// Set panel dimension
-		// Shouldn't be needed once Billy's fized setImage not recalculating the size
-		// setSize( iXSize + 100, gHUD.m_iFontHeight + 10 );
-		// m_pHealthLabel->setPos( 10, (getTall() - iYSize) / 2 );
 	}
 
 	virtual void paintBackground()
@@ -1376,9 +1267,7 @@ class CHealthPanel : public DragNDropPanel
 
 	void paint()
 	{
-		// Get the paint color
 		int r, g, b, a;
-		// Has health changed? Flash the health #
 		if ( gHUD.m_Health.m_fFade )
 		{
 			gHUD.m_Health.m_fFade -= ( gHUD.m_flTimeDelta * 20 );
@@ -1388,7 +1277,6 @@ class CHealthPanel : public DragNDropPanel
 				gHUD.m_Health.m_fFade = 0;
 			}
 
-			// Fade the health number back to dim
 			a = MIN_ALPHA + ( gHUD.m_Health.m_fFade / FADE_TIME ) * 128;
 		}
 		else
@@ -1397,7 +1285,6 @@ class CHealthPanel : public DragNDropPanel
 		gHUD.m_Health.GetPainColor( r, g, b );
 		ScaleColors( r, g, b, a );
 
-		// If health is getting low, make it bright red
 		if ( gHUD.m_Health.m_iHealth <= 15 )
 			a = 255;
 
@@ -1405,10 +1292,8 @@ class CHealthPanel : public DragNDropPanel
 		m_pHealthTGA->getSize( iXSize, iYSize );
 		m_pHealthTGA->getPos( iXPos, iYPos );
 
-		// Paint the player's health
 		int x = gHUD.DrawHudNumber( iXPos + iXSize + 5, iYPos + 5, DHN_3DIGITS | DHN_DRAWZERO, gHUD.m_Health.m_iHealth, r, g, b );
 
-		// Draw the vertical line
 		int HealthWidth = gHUD.GetSpriteRect( gHUD.m_HUD_number_0 ).right - gHUD.GetSpriteRect( gHUD.m_HUD_number_0 ).left;
 		x += HealthWidth / 2;
 		FillRGBA( x, iYPos + 5, HealthWidth / 10, gHUD.m_iFontHeight, 255, 191, 0, a );

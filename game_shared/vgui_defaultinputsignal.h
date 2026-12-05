@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_DEFAULTINPUTSIGNAL_H
 #define VGUI_DEFAULTINPUTSIGNAL_H
@@ -15,7 +10,6 @@
 
 namespace vgui
 {
-// This class derives from vgui::InputSignal and implements empty defaults for all of its functions.
 class CDefaultInputSignal : public vgui::InputSignal
 {
   public:
@@ -31,6 +25,6 @@ class CDefaultInputSignal : public vgui::InputSignal
 	virtual void keyReleased( KeyCode code, Panel *panel ) {}
 	virtual void keyFocusTicked( Panel *panel ) {}
 };
-} // namespace vgui
+}
 
-#endif // VGUI_DEFAULTINPUTSIGNAL_H
+#endif

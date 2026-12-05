@@ -26,7 +26,6 @@
 int g_groupmask = 0;
 int g_groupop   = 0;
 
-// Normal overrides
 void UTIL_SetGroupTrace( int groupmask, int op )
 {
 	g_groupmask = groupmask;
@@ -43,7 +42,6 @@ void UTIL_UnsetGroupTrace( void )
 	ENGINE_SETGROUPMASK( 0, 0 );
 }
 
-// Smart version, it'll clean itself up when it pops off stack
 UTIL_GroupTrace::UTIL_GroupTrace( int groupmask, int op )
 {
 	m_oldgroupmask = g_groupmask;
@@ -76,10 +74,10 @@ int UTIL_EntitiesInBox( CBaseEntity **pList, int listMax, const Vector &mins, co
 
 	for ( int i = 1; i < gpGlobals->maxEntities; i++, pEdict++ )
 	{
-		if ( pEdict->free ) // Not in use
+		if ( pEdict->free )
 			continue;
 
-		if ( flagMask && !( pEdict->v.flags & flagMask ) ) // Does it meet the criteria?
+		if ( flagMask && !( pEdict->v.flags & flagMask ) )
 			continue;
 
 		if ( mins.x > pEdict->v.absmax.x ||
@@ -119,30 +117,26 @@ int UTIL_MonstersInSphere( CBaseEntity **pList, int listMax, const Vector &cente
 
 	for ( int i = 1; i < gpGlobals->maxEntities; i++, pEdict++ )
 	{
-		if ( pEdict->free ) // Not in use
+		if ( pEdict->free )
 			continue;
 
-		if ( !( pEdict->v.flags & ( FL_CLIENT | FL_MONSTER ) ) ) // Not a client/monster ?
+		if ( !( pEdict->v.flags & ( FL_CLIENT | FL_MONSTER ) ) )
 			continue;
 
-		// Use origin for X & Y since they are centered for all monsters
-		// Now X
-		delta = center.x - pEdict->v.origin.x; //(pEdict->v.absmin.x + pEdict->v.absmax.x)*0.5;
+		delta = center.x - pEdict->v.origin.x;
 		delta *= delta;
 
 		if ( delta > radiusSquared )
 			continue;
 		distance = delta;
 
-		// Now Y
-		delta = center.y - pEdict->v.origin.y; //(pEdict->v.absmin.y + pEdict->v.absmax.y)*0.5;
+		delta = center.y - pEdict->v.origin.y;
 		delta *= delta;
 
 		distance += delta;
 		if ( distance > radiusSquared )
 			continue;
 
-		// Now Z
 		delta = center.z - ( pEdict->v.absmin.z + pEdict->v.absmax.z ) * 0.5;
 		delta *= delta;
 
@@ -229,9 +223,6 @@ CBaseEntity *UTIL_FindEntityGeneric( const char *szWhatever, Vector &vecSrc, flo
 	return pEntity;
 }
 
-// returns a CBaseEntity pointer to a player by index.  Only returns if the player is spawned and connected
-// otherwise returns NULL
-// Index is 1 based
 CBaseEntity *UTIL_PlayerByIndex( int playerIndex )
 {
 	CBaseEntity *pPlayer = NULL;
@@ -248,7 +239,6 @@ CBaseEntity *UTIL_PlayerByIndex( int playerIndex )
 	return pPlayer;
 }
 
-// Overloaded to add IGNORE_GLASS
 void UTIL_TraceLine( const Vector &vecStart, const Vector &vecEnd, IGNORE_MONSTERS igmon, IGNORE_GLASS ignoreGlass, edict_t *pentIgnore, TraceResult *ptr )
 {
 	TRACE_LINE( vecStart, vecEnd, ( igmon == ignore_monsters ? TRUE : FALSE ) | ( ignoreGlass ? 0x100 : 0 ), pentIgnore, ptr );

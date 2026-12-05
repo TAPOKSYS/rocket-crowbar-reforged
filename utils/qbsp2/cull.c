@@ -8,21 +8,18 @@
  *
  ****/
 
-// cull.c
 
 #include "bsp5.h"
 
-/*
 
-  removes unused planes and nodes
 
-*/
 
-/*
-=============
-CullStuff
-=============
-*/
+
+
+
+
+
+
 void CullStuff( void )
 {
 }

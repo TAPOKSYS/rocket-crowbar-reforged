@@ -31,7 +31,6 @@
 
 #pragma once
 
- //#include "ga.h"
 #include "gannconst.h"
 #include <vector>
 #include <memory>
@@ -53,32 +52,31 @@ public:
 	ga_value transfer(ga_value netInput) override;
 };
 
-class CPerceptron //: public IIndividual
+class CPerceptron
 {
 public:
 
-	static ga_value m_fDefaultLearnRate;// = 0.5f;
-	static ga_value m_fDefaultBias;// = 1.0f;
-	/*
-		void load ( FILE *bfp, int req_size ) = 0;
-		//void save ( FILE *bfp ) = 0;
+	static ga_value m_fDefaultLearnRate;
+	static ga_value m_fDefaultBias;
 
-		// crossover with other individual
-		virtual void crossOver ( IIndividual *other )
-		{
-			std::memset(other,this,sizeof(CPerceptron));
-			other->clear();
-		}
 
-		// mutate some values
-		virtual void mutate () = 0;
 
-		virtual void clear () = 0;
 
-		// get new copy of this
-		// sub classes return their class with own values
-		virtual IIndividual *copy () = 0;
-	*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 	CPerceptron(int iInputs, ITransfer* transferFunction = nullptr, float fLearnRate = 0.0f);
 

@@ -26,11 +26,10 @@ void pw( winding_t *w )
 		printf( "(%5.1f, %5.1f, %5.1f)\n", w->p[i][0], w->p[i][1], w->p[i][2] );
 }
 
-/*
-=============
-AllocWinding
-=============
-*/
+
+
+
+
 winding_t *AllocWinding( int points )
 {
 	winding_t *w;
@@ -42,7 +41,7 @@ winding_t *AllocWinding( int points )
 	if ( c_active_windings > c_peak_windings )
 		c_peak_windings = c_active_windings;
 	s = sizeof( vec_t ) * 3 * points + sizeof( int );
-	s += sizeof( vec_t ) - sizeof( w->numpoints ); // padding
+	s += sizeof( vec_t ) - sizeof( w->numpoints );
 
 	w = malloc( s );
 	memset( w, 0, s );
@@ -56,11 +55,10 @@ void FreeWinding( winding_t *w )
 	free( w );
 }
 
-/*
-============
-RemoveColinearPoints
-============
-*/
+
+
+
+
 int c_removed;
 
 void RemoveColinearPoints( winding_t *w )
@@ -110,11 +108,10 @@ void WindingPlane( winding_t *w, vec3_t normal, vec_t *dist )
 	*dist = DotProduct( w->p[0], normal );
 }
 
-/*
-=============
-WindingArea
-=============
-*/
+
+
+
+
 vec_t WindingArea( winding_t *w )
 {
 	int i;
@@ -153,11 +150,10 @@ void WindingBounds( winding_t *w, vec3_t mins, vec3_t maxs )
 	}
 }
 
-/*
-=============
-WindingCenter
-=============
-*/
+
+
+
+
 void WindingCenter( winding_t *w, vec3_t center )
 {
 	int i;
@@ -172,11 +168,10 @@ void WindingCenter( winding_t *w, vec3_t center )
 	VectorScale( center, scale, center );
 }
 
-/*
-=================
-BaseWindingForPlane
-=================
-*/
+
+
+
+
 winding_t *BaseWindingForPlane( vec3_t normal, float dist )
 {
 	int i, x;
@@ -184,7 +179,6 @@ winding_t *BaseWindingForPlane( vec3_t normal, float dist )
 	vec3_t org, vright, vup;
 	winding_t *w;
 
-	// find the major axis
 
 	max = -BOGUS_RANGE;
 	x   = -1;
@@ -223,7 +217,6 @@ winding_t *BaseWindingForPlane( vec3_t normal, float dist )
 	VectorScale( vup, 9000, vup );
 	VectorScale( vright, 9000, vright );
 
-	// project a really big	axis aligned box onto the plane
 	w = AllocWinding( 4 );
 
 	VectorSubtract( org, vright, w->p[0] );
@@ -243,11 +236,10 @@ winding_t *BaseWindingForPlane( vec3_t normal, float dist )
 	return w;
 }
 
-/*
-==================
-CopyWinding
-==================
-*/
+
+
+
+
 winding_t *CopyWinding( winding_t *w )
 {
 	int size;
@@ -259,11 +251,10 @@ winding_t *CopyWinding( winding_t *w )
 	return c;
 }
 
-/*
-=============
-ClipWinding
-=============
-*/
+
+
+
+
 void ClipWinding( winding_t *in, vec3_t normal, vec_t dist,
                   winding_t **front, winding_t **back )
 {
@@ -279,7 +270,6 @@ void ClipWinding( winding_t *in, vec3_t normal, vec_t dist,
 
 	counts[0] = counts[1] = counts[2] = 0;
 
-	// determine sides for each point
 	for ( i = 0; i < in->numpoints; i++ )
 	{
 		dot = DotProduct( in->p[i], normal );
@@ -311,8 +301,7 @@ void ClipWinding( winding_t *in, vec3_t normal, vec_t dist,
 		return;
 	}
 
-	maxpts = in->numpoints + 4; // can't use counts[0]+2 because
-	                            // of fp grouping errors
+	maxpts = in->numpoints + 4;
 
 	*front = f = AllocWinding( maxpts );
 	*back = b = AllocWinding( maxpts );
@@ -344,12 +333,11 @@ void ClipWinding( winding_t *in, vec3_t normal, vec_t dist,
 		if ( sides[i + 1] == SIDE_ON || sides[i + 1] == sides[i] )
 			continue;
 
-		// generate a split point
 		p2 = in->p[( i + 1 ) % in->numpoints];
 
 		dot = dists[i] / ( dists[i] - dists[i + 1] );
 		for ( j = 0; j < 3; j++ )
-		{ // avoid round off error when possible
+		{
 			if ( normal[j] == 1 )
 				mid[j] = dist;
 			else if ( normal[j] == -1 )
@@ -370,11 +358,10 @@ void ClipWinding( winding_t *in, vec3_t normal, vec_t dist,
 		Error( "ClipWinding: MAX_POINTS_ON_WINDING" );
 }
 
-/*
-=============
-ClipWindingNoCopy
-=============
-*/
+
+
+
+
 void ClipWindingNoCopy( winding_t *in, vec3_t normal, vec_t dist,
                         winding_t **front, winding_t **back )
 {
@@ -390,7 +377,6 @@ void ClipWindingNoCopy( winding_t *in, vec3_t normal, vec_t dist,
 
 	counts[0] = counts[1] = counts[2] = 0;
 
-	// determine sides for each point
 	for ( i = 0; i < in->numpoints; i++ )
 	{
 		dot = DotProduct( in->p[i], normal );
@@ -422,8 +408,7 @@ void ClipWindingNoCopy( winding_t *in, vec3_t normal, vec_t dist,
 		return;
 	}
 
-	maxpts = in->numpoints + 4; // can't use counts[0]+2 because
-	                            // of fp grouping errors
+	maxpts = in->numpoints + 4;
 
 	*front = f = AllocWinding( maxpts );
 	*back = b = AllocWinding( maxpts );
@@ -455,12 +440,11 @@ void ClipWindingNoCopy( winding_t *in, vec3_t normal, vec_t dist,
 		if ( sides[i + 1] == SIDE_ON || sides[i + 1] == sides[i] )
 			continue;
 
-		// generate a split point
 		p2 = in->p[( i + 1 ) % in->numpoints];
 
 		dot = dists[i] / ( dists[i] - dists[i + 1] );
 		for ( j = 0; j < 3; j++ )
-		{ // avoid round off error when possible
+		{
 			if ( normal[j] == 1 )
 				mid[j] = dist;
 			else if ( normal[j] == -1 )
@@ -481,11 +465,10 @@ void ClipWindingNoCopy( winding_t *in, vec3_t normal, vec_t dist,
 		Error( "ClipWinding: MAX_POINTS_ON_WINDING" );
 }
 
-/*
-=============
-ChopWindingNoFree
-=============
-*/
+
+
+
+
 winding_t *ChopWindingNoFree( winding_t *in, vec3_t normal, vec_t dist )
 {
 	vec_t dists[MAX_POINTS_ON_WINDING + 4];
@@ -500,7 +483,6 @@ winding_t *ChopWindingNoFree( winding_t *in, vec3_t normal, vec_t dist )
 
 	counts[0] = counts[1] = counts[2] = 0;
 
-	// determine sides for each point
 	for ( i = 0; i < in->numpoints; i++ )
 	{
 		dot = DotProduct( in->p[i], normal );
@@ -524,8 +506,7 @@ winding_t *ChopWindingNoFree( winding_t *in, vec3_t normal, vec_t dist )
 	if ( !counts[1] )
 		return in;
 
-	maxpts = in->numpoints + 4; // can't use counts[0]+2 because
-	                            // of fp grouping errors
+	maxpts = in->numpoints + 4;
 
 	f = AllocWinding( maxpts );
 
@@ -549,12 +530,11 @@ winding_t *ChopWindingNoFree( winding_t *in, vec3_t normal, vec_t dist )
 		if ( sides[i + 1] == SIDE_ON || sides[i + 1] == sides[i] )
 			continue;
 
-		// generate a split point
 		p2 = in->p[( i + 1 ) % in->numpoints];
 
 		dot = dists[i] / ( dists[i] - dists[i + 1] );
 		for ( j = 0; j < 3; j++ )
-		{ // avoid round off error when possible
+		{
 			if ( normal[j] == 1 )
 				mid[j] = dist;
 			else if ( normal[j] == -1 )
@@ -575,14 +555,13 @@ winding_t *ChopWindingNoFree( winding_t *in, vec3_t normal, vec_t dist )
 	return f;
 }
 
-/*
-=================
-ChopWinding
 
-Returns the fragment of in that is on the front side
-of the cliping plane.  The original is freed.
-=================
-*/
+
+
+
+
+
+
 winding_t *ChopWinding( winding_t *in, vec3_t normal, vec_t dist )
 {
 	winding_t *f, *b;
@@ -594,12 +573,11 @@ winding_t *ChopWinding( winding_t *in, vec3_t normal, vec_t dist )
 	return f;
 }
 
-/*
-=================
-CheckWinding
 
-=================
-*/
+
+
+
+
 void CheckWinding( winding_t *w )
 {
 	int i, j;
@@ -628,12 +606,10 @@ void CheckWinding( winding_t *w )
 
 		j = i + 1 == w->numpoints ? 0 : i + 1;
 
-		// check the point is on the face plane
 		d = DotProduct( p1, facenormal ) - facedist;
 		if ( d < -ON_EPSILON || d > ON_EPSILON )
 			Error( "CheckWinding: point off plane" );
 
-		// check the edge isn't degenerate
 		p2 = w->p[j];
 		VectorSubtract( p2, p1, dir );
 
@@ -645,7 +621,6 @@ void CheckWinding( winding_t *w )
 		edgedist = DotProduct( p1, edgenormal );
 		edgedist += ON_EPSILON;
 
-		// all other points must be on front side
 		for ( j = 0; j < w->numpoints; j++ )
 		{
 			if ( j == i )
@@ -657,11 +632,10 @@ void CheckWinding( winding_t *w )
 	}
 }
 
-/*
-============
-WindingOnPlaneSide
-============
-*/
+
+
+
+
 int WindingOnPlaneSide( winding_t *w, vec3_t normal, vec_t dist )
 {
 	qboolean front, back;

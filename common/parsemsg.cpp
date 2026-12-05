@@ -12,10 +12,6 @@
  *   without written permission from Valve LLC.
  *
  ****/
-//
-//  parsemsg.cpp
-//
-//--------------------------------------------------------------------------------------------------------------
 #include "parsemsg.h"
 #include <port.h>
 
@@ -126,7 +122,6 @@ float READ_FLOAT( void )
 	dat.b[3] = gpBuf[giRead + 3];
 	giRead += 4;
 
-	//	dat.l = LittleLong (dat.l);
 
 	return dat.f;
 }
@@ -142,7 +137,7 @@ char *READ_STRING( void )
 	do
 	{
 		if ( giRead + 1 > giSize )
-			break; // no more characters
+			break;
 
 		c = READ_CHAR();
 		if ( c == -1 || c == 0 )
@@ -171,19 +166,16 @@ float READ_HIRESANGLE( void )
 	return (float)( READ_SHORT() * ( 360.0 / 65536 ) );
 }
 
-//--------------------------------------------------------------------------------------------------------------
 BufferWriter::BufferWriter()
 {
 	Init( NULL, 0 );
 }
 
-//--------------------------------------------------------------------------------------------------------------
 BufferWriter::BufferWriter( unsigned char *buffer, int bufferLen )
 {
 	Init( buffer, bufferLen );
 }
 
-//--------------------------------------------------------------------------------------------------------------
 void BufferWriter::Init( unsigned char *buffer, int bufferLen )
 {
 	m_overflow      = false;
@@ -192,7 +184,6 @@ void BufferWriter::Init( unsigned char *buffer, int bufferLen )
 	m_overallLength = bufferLen;
 }
 
-//--------------------------------------------------------------------------------------------------------------
 void BufferWriter::WriteByte( unsigned char data )
 {
 	if ( !m_buffer || !m_remaining )
@@ -206,7 +197,6 @@ void BufferWriter::WriteByte( unsigned char data )
 	--m_remaining;
 }
 
-//--------------------------------------------------------------------------------------------------------------
 void BufferWriter::WriteLong( int data )
 {
 	if ( !m_buffer || m_remaining < 4 )
@@ -223,7 +213,6 @@ void BufferWriter::WriteLong( int data )
 	m_remaining -= 4;
 }
 
-//--------------------------------------------------------------------------------------------------------------
 void BufferWriter::WriteString( const char *str )
 {
 	if ( !m_buffer || !m_remaining )
@@ -249,10 +238,8 @@ void BufferWriter::WriteString( const char *str )
 	m_buffer += len;
 }
 
-//--------------------------------------------------------------------------------------------------------------
 int BufferWriter::GetSpaceUsed()
 {
 	return m_overallLength - m_remaining;
 }
 
-//--------------------------------------------------------------------------------------------------------------

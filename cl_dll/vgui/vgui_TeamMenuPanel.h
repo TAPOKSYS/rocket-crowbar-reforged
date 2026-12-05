@@ -5,7 +5,7 @@
 #pragma once
 #endif
 
-#include "vgui_TeamFortressViewport.h" // For CMenuPanel and VGUI headers
+#include "vgui_TeamFortressViewport.h"
 
 class CTeamMenuPanel : public CMenuPanel
 {
@@ -40,4 +40,4 @@ class CTeamMenuPanel : public CMenuPanel
 	}
 };
 
-#endif // VGUI_TEAMMENUPANEL_H
+#endif

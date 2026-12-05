@@ -19,27 +19,25 @@
 #include <unordered_map>
 #include <vector>
 
-// Forward declarations
 class CBaseEntity;
 
-// Ensure relationship constants are available
 #ifndef R_AL
-#define R_AL -2 // (ALLY) pals
+#define R_AL -2
 #endif
 #ifndef R_FR
-#define R_FR -1 // (FEAR) will run
+#define R_FR -1
 #endif
 #ifndef R_NO
-#define R_NO 0  // (NO RELATIONSHIP) disregard
+#define R_NO 0
 #endif
 #ifndef R_DL
-#define R_DL 1  // (DISLIKE) will attack
+#define R_DL 1
 #endif
 #ifndef R_HT
-#define R_HT 2  // (HATE) will attack this character instead of any visible DISLIKEd characters
+#define R_HT 2
 #endif
 #ifndef R_NM
-#define R_NM 3  // (NEMESIS) monster will ALWAYS attack its nemesis
+#define R_NM 3
 #endif
 
 class MonsterRelationshipManager
@@ -47,34 +45,26 @@ class MonsterRelationshipManager
   public:
 	static constexpr int NUM_DEFAULT_CLASSES = 14;
 
-	// Singleton instance access
 	static MonsterRelationshipManager &GetInstance();
 
-	// Query relationship between two monster classes with bounds checking
 	int GetRelationship( int iClassFrom, int iClassTo ) const;
 
-	// Query relationship between two entity instances (with pointer validation and entity overrides)
 	int GetRelationship( CBaseEntity *pActor, CBaseEntity *pTarget ) const;
 
-	// Class-to-class runtime relationship overrides
 	void SetRelationship( int iClassFrom, int iClassTo, int iRelationship );
 	void RemoveRelationship( int iClassFrom, int iClassTo );
 	bool HasRelationshipOverride( int iClassFrom, int iClassTo ) const;
 
-	// Entity-specific runtime relationship overrides
 	void SetEntityRelationship( CBaseEntity *pActor, CBaseEntity *pTarget, int iRelationship );
 	void SetEntityClassRelationship( CBaseEntity *pActor, int iTargetClass, int iRelationship );
 	void ClearEntityRelationships( CBaseEntity *pActor );
 	void ClearAllEntityRelationships();
 
-	// Clear all overrides and restore default matrix
 	void ClearOverrides();
 	void ResetToDefaults();
 
-	// Class validation
 	static bool IsValidClass( int iClass );
 
-	// Static facade convenience methods
 	static int QueryRelationship( int iClassFrom, int iClassTo );
 	static int QueryRelationship( CBaseEntity *pActor, CBaseEntity *pTarget );
 	static void OverrideRelationship( int iClassFrom, int iClassTo, int iRelationship );
@@ -102,13 +92,10 @@ class MonsterRelationshipManager
 		       static_cast<uint32_t>( iTargetClass );
 	}
 
-	// Canonical 14x14 baseline relationship matrix
 	int m_defaultTable[NUM_DEFAULT_CLASSES][NUM_DEFAULT_CLASSES];
 
-	// Dynamic class-level relationship overrides
 	std::unordered_map<uint64_t, int> m_classOverrides;
 
-	// Dynamic entity-level relationship overrides
 	std::unordered_map<uint64_t, int> m_entityOverrides;
 	std::unordered_map<uint64_t, int> m_entityClassOverrides;
 };

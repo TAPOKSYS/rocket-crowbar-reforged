@@ -8,7 +8,6 @@
  *
  ****/
 
-// divide.h
 
 #include "bsp5.h"
 int TexelDelta( face_t *f, dplane_t *plane );
@@ -16,23 +15,21 @@ int TexelSize( face_t *f );
 
 surface_t newcopy_t;
 
-/*
-a surface has all of the faces that could be drawn on a given plane
 
-the outside filling stage can remove some of them so a better bsp can be generated
 
-*/
+
+
+
 
 int subdivides;
 
-/*
-===============
-SubdivideFace
 
-If the face is >256 in either texture direction, carve a valid sized
-piece off and insert the remainder in the next link
-===============
-*/
+
+
+
+
+
+
 void SubdivideFace( face_t *f, face_t **prevptr )
 {
 	float mins, maxs;
@@ -43,7 +40,6 @@ void SubdivideFace( face_t *f, face_t **prevptr )
 	texinfo_t *tex;
 	vec3_t temp;
 
-	// special (non-surface cached) faces don't need subdivision
 
 	tex = &texinfo[f->texturenum];
 
@@ -69,7 +65,6 @@ void SubdivideFace( face_t *f, face_t **prevptr )
 			if ( maxs - mins <= subdivide_size )
 				break;
 
-			// split it
 			subdivides++;
 
 			VectorCopy( tex->vecs[axis], temp );
@@ -81,7 +76,6 @@ void SubdivideFace( face_t *f, face_t **prevptr )
 			SplitFace( f, &plane, &front, &back );
 			if ( !front || !back )
 			{
-				// PrintMemory();
 				printf( "SubdivideFace: didn't split the %d-sided polygon @(%.0f,%.0f,%.0f)",
 				        f->numpoints,
 				        f->pts[0][0],
@@ -102,22 +96,19 @@ int TexelDelta( face_t *f, dplane_t *plane )
 	int current, delta;
 
 	current = delta = 0;
-	// Does the plane split the face?
 	if ( FaceSide( f, plane ) == SIDE_ON )
 	{
 		face_t *front, *back;
 
-		// Compute the change in texture cache from splitting the face
 		current = TexelSize( f );
 
-		// Speculatively split the face
 		SplitFaceTmp( f, plane, &front, &back );
-		if ( !front || !back ) // Didn't actually split the face
+		if ( !front || !back )
 			delta = 0;
 		else
 		{
-			delta = 0;         // TexelSize( front ) + TexelSize( back ) - current;		// Change in texel size
-			FreeFace( front ); // Free new faces
+			delta = 0;
+			FreeFace( front );
 			FreeFace( back );
 		}
 	}
@@ -135,7 +126,6 @@ int TexelSize( face_t *f )
 	texinfo_t *tex;
 	vec3_t temp;
 
-	// special (non-surface cached) faces don't need subdivision
 	if ( f->texturenum > numtexinfo )
 	{
 		printf( "Error on face\n" );
@@ -175,19 +165,17 @@ int TexelSize( face_t *f )
 	return smax * tmax;
 }
 
-//===========================================================================
 
 typedef struct hashvert_s
 {
 	struct hashvert_s *next;
 	vec3_t point;
 	int num;
-	int numplanes; // for corner determination
+	int numplanes;
 	int planenums[2];
 	int numedges;
 } hashvert_t;
 
-// #define	POINT_EPSILON	0.01
 #define POINT_EPSILON ON_EPSILON
 
 int c_cornerverts;
@@ -199,7 +187,6 @@ face_t *edgefaces[MAX_MAP_EDGES][2];
 int firstmodeledge = 1;
 int firstmodelface;
 
-//============================================================================
 
 #define NUM_HASH 4096
 
@@ -247,11 +234,10 @@ static unsigned HashVec( vec3_t vec )
 	return h;
 }
 
-/*
-=============
-GetVertex
-=============
-*/
+
+
+
+
 int GetVertex( vec3_t in, int planenum )
 {
 	int h;
@@ -275,10 +261,10 @@ int GetVertex( vec3_t in, int planenum )
 		{
 			hv->numedges++;
 			if ( hv->numplanes == 3 )
-				return hv->num; // allready known to be a corner
+				return hv->num;
 			for ( i = 0; i < hv->numplanes; i++ )
 				if ( hv->planenums[i] == planenum )
-					return hv->num; // allready know this plane
+					return hv->num;
 			if ( hv->numplanes == 2 )
 				c_cornerverts++;
 			else
@@ -300,7 +286,6 @@ int GetVertex( vec3_t in, int planenum )
 		Error( "GetVertex: MAX_MAP_VERTS" );
 	hvert_p++;
 
-	// emit a vertex
 	if ( numvertexes == MAX_MAP_VERTS )
 		Error( "numvertexes == MAX_MAP_VERTS" );
 
@@ -312,15 +297,13 @@ int GetVertex( vec3_t in, int planenum )
 	return hv->num;
 }
 
-//===========================================================================
 
-/*
-==================
-GetEdge
 
-Don't allow four way edges
-==================
-*/
+
+
+
+
+
 int c_tryedges;
 
 int GetEdge( vec3_t p1, vec3_t p2, face_t *f )
@@ -345,7 +328,6 @@ int GetEdge( vec3_t p1, vec3_t p2, face_t *f )
 		}
 	}
 
-	// emit an edge
 	if ( numedges >= MAX_MAP_EDGES )
 		Error( "numedges == MAX_MAP_EDGES" );
 	edge = &dedges[numedges];
@@ -357,12 +339,11 @@ int GetEdge( vec3_t p1, vec3_t p2, face_t *f )
 	return i;
 }
 
-/*
-=============
-CheckVertexes
-// debugging
-=============
-*/
+
+
+
+
+
 void CheckVertexes( void )
 {
 	int cb, c0, c1, c2, c3;
@@ -390,12 +371,11 @@ void CheckVertexes( void )
 	qprintf( "%5i 6+ edge points\n", c3 );
 }
 
-/*
-=============
-CheckEdges
-// debugging
-=============
-*/
+
+
+
+
+
 void CheckEdges( void )
 {
 	dedge_t *edge;
@@ -407,7 +387,6 @@ void CheckEdges( void )
 
 	c_nonconvex = c_multitexture = 0;
 
-	//	CheckVertexes ();
 
 	for ( i = 1; i < numedges; i++ )
 	{
@@ -425,7 +404,6 @@ void CheckEdges( void )
 			if ( f1->planenum != f2->planenum )
 				continue;
 
-			// on the same plane, might be discardable
 			if ( f1->texturenum == f2->texturenum )
 			{
 				hvertex[edge->v[0]].numedges -= 2;
@@ -437,18 +415,13 @@ void CheckEdges( void )
 		}
 	}
 
-	//	qprintf ("%5i edges\n", i);
-	//	qprintf ("%5i c_nonconvex\n", c_nonconvex);
-	//	qprintf ("%5i c_multitexture\n", c_multitexture);
 
-	//	CheckVertexes ();
 }
 
-/*
-================
-MakeFaceEdges
-================
-*/
+
+
+
+
 void MakeFaceEdges( node_t *headnode )
 {
 	InitHash();

@@ -12,9 +12,6 @@
  *   use or distribution of this code by or to any unlicensed person is illegal.
  *
  ****/
-//=========================================================
-// rat - environmental monster
-//=========================================================
 
 #include "core/extdll.h"
 #include "core/util.h"
@@ -22,27 +19,16 @@
 #include "ai/monsters.h"
 #include "ai/schedule.h"
 
-//=========================================================
-// Monster's Anim Events Go Here
-//=========================================================
 
 #include "monsters/rat.h"
 
 LINK_ENTITY_TO_CLASS( monster_rat, CRat );
 
-//=========================================================
-// Classify - indicates this monster's place in the
-// relationship table.
-//=========================================================
 int CRat ::Classify( void )
 {
 	return CLASS_INSECT;
 }
 
-//=========================================================
-// SetYawSpeed - allows each sequence to have a different
-// turn rate associated with it.
-//=========================================================
 void CRat ::SetYawSpeed( void )
 {
 	int ys;
@@ -58,9 +44,6 @@ void CRat ::SetYawSpeed( void )
 	pev->yaw_speed = ys;
 }
 
-//=========================================================
-// Spawn
-//=========================================================
 void CRat ::Spawn()
 {
 	Precache();
@@ -72,21 +55,15 @@ void CRat ::Spawn()
 	pev->movetype   = MOVETYPE_STEP;
 	m_bloodColor    = BLOOD_COLOR_RED;
 	pev->health     = 8;
-	pev->view_ofs   = Vector( 0, 0, 6 ); // position of the eyes relative to monster's origin.
-	m_flFieldOfView = 0.5;               // indicates the width of this monster's forward view cone ( as a dotproduct result )
+	pev->view_ofs   = Vector( 0, 0, 6 );
+	m_flFieldOfView = 0.5;
 	m_MonsterState  = MONSTERSTATE_NONE;
 
 	MonsterInit();
 }
 
-//=========================================================
-// Precache - precaches all resources this monster needs
-//=========================================================
 void CRat ::Precache()
 {
 	PRECACHE_MODEL( "models/bigrat.mdl" );
 }
 
-//=========================================================
-// AI Schedules Specific to this monster
-//=========================================================

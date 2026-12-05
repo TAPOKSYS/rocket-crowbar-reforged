@@ -28,29 +28,13 @@
  *    version.
  *
  */
- //////////////////////////////////////////////////
- // RCBOT : Paul Murphy @ {cheeseh@rcbot.net}
- //
- // (http://www.rcbot.net)
- //
- // Based on botman's High Ping Bastard bot
- //
- // (http://planethalflife.com/botman/)
- //
- // bot.h
- //
- //////////////////////////////////////////////////
- //
- // Bot definitions header
- //
- /*
- * All CLASSES have been made
- *
- *
- *
- *
- *
- */
+
+
+
+
+
+
+
 #ifndef __BOT_H__
 #define __BOT_H__
 
@@ -73,7 +57,6 @@
 
 #ifndef RCBOT_META_BUILD
 
- // stuff for Win32 vs. Linux builds
 
 #ifndef linux
 typedef int (FAR* GETENTITYAPI)(DLL_FUNCTIONS*, int);
@@ -94,34 +77,25 @@ typedef void (*LINK_ENTITY_FUNC)(entvars_t*);
 
 #endif
 
-#endif // RCBOT META BUILD
+#endif
 
 class AvHBaseBuildable;
 
 typedef void (*CONSTRUCT_USE)(AvHBaseBuildable*, CBaseEntity*, int);
 
-/////////////////////
-// my Safe-free function.. wonder if it works :o
 void safefree(void** p);
-//////////////////////////////
-// CLIENT FUNCTIONS
 int GetMessageID(const char* szMsg);
 
 #ifdef RCBOT_META_BUILD
-void GetGameDirectory(char* szDir); //TODO: Not implemented yet [APG]RoboCop[CL]
+void GetGameDirectory(char* szDir);
 #endif
 
-//void DebugMessage(int iDebugLevel, edict_t* pEntity, int errorlevel, const char* fmt, ...);
-//void BotMessage(edict_t* pEntity, int errorlevel, const char* fmt, ...);
-//void BugMessage(edict_t* pEntity, const char* fmt, ...);
 
 int GetPlayerRepId(const char* szPlayerName);
 int GetPlayerEdictRepId(edict_t* pEdict);
 
-//////////////////////////////
-// BOT_H DEFINED FUNCTIONS
 void BotFunc_ChangeAngles(float* fSpeed, const float* fIdeal, float* fCurrent, float* fUpdate);
-bool UTIL_FriendlyHatesPlayer(edict_t* pEntity, edict_t* pPlayer); //TODO: Not implemented yet [APG]RoboCop[CL]
+bool UTIL_FriendlyHatesPlayer(edict_t* pEntity, edict_t* pPlayer);
 edict_t* UTIL_getEntityInFront(edict_t* pEntity);
 void ExplosionCreate(const Vector& center, const Vector& angles, edict_t* pOwner, float magnitude, bool doDamage);
 Vector UTIL_GetGroundVector(edict_t* pEdict);
@@ -141,7 +115,6 @@ edict_t* UTIL_GetCommander();
 int UTIL_CountEntities(const char* classname);
 edict_t* BotFunc_FindRandomEntity(const char* szClassname);
 bool UTIL_IsGrenadeRocket(const edict_t* pEntity);
-//void BotFunc_StringCopy(char *, const char *);
 bool BotFunc_IsLongRangeWeapon(int iId);
 bool BotFunc_IncreaseRep(int iRep, float fInfo = 0.0f, float fSkill = 0.0f);
 bool BotFunc_DecreaseRep(int iRep, float fInfo = 0.0f, float fSkill = 0.0f);
@@ -167,20 +140,15 @@ bool	EntityIsAlienStruct(const edict_t* pEdict);
 edict_t* BotFunc_NS_MarineBuild(int iUser3, const char* szClassname, Vector vOrigin, edict_t* pEntityUser = nullptr, bool bBuilt = false);
 edict_t* BotFunc_NS_CommanderBuild(int iUser3, const char* szClassname, const Vector& vOrigin);
 bool UTIL_IsResourceFountainUsed(const edict_t* pFountain);
-//////////////////////////////
-// UTIL FUNCTIONS
 
 #ifndef RCBOT_META_BUILD
 unsigned short FixedUnsigned16(float value, float scale);
 short FixedSigned16(float value, float scale);
 #endif
-//int LookupActivity( void *pmodel, entvars_t *pev, int activity );
 Vector AbsOrigin(const edict_t* pEdict);
 bool UTIL_TankUsed(const edict_t* pTank);
 void UTIL_BotHudMessageAll(const hudtextparms_t& textparms, const char* pMessage);
 void UTIL_BotHudMessage(edict_t* pEntity, const hudtextparms_t& textparms, const char* pMessage);
-//unsigned short FixedUnsigned16( float value, float scale );
-//short FixedSigned16( float value, float scale );
 void UTIL_BotToolTip(edict_t* pEntity, eLanguage iLang, eToolTip iTooltip);
 
 int strpos(char* pos, char* start);
@@ -206,7 +174,6 @@ float UTIL_EntityDistance2D(const entvars_t* pev, const Vector& vOrigin);
 float UTIL_GetBestPushableDistance(const edict_t* pPushable);
 Vector UTIL_GetDesiredPushableVector(const Vector& vOrigin, const edict_t* pPushable);
 
-//edict_t* UTIL_TFC_PlayerHasFlag(edict_t* pPlayer);
 
 void UTIL_PlaySoundToAll(const char* szSound);
 void UTIL_PlaySound(edict_t* pPlayer, const char* szSound);
@@ -234,7 +201,7 @@ void     UTIL_FixAngles(Vector* vAngles);
 void     UTIL_FixFloatAngle(float* fAngle);
 bool		UTIL_CanBuildHive(const entvars_t* pev);
 
-float UTIL_EntityAnglesToVector2D(const entvars_t* pev, const Vector* pOrigin); // For 2d Movement
+float UTIL_EntityAnglesToVector2D(const entvars_t* pev, const Vector* pOrigin);
 float UTIL_EntityAnglesToVector3D(const entvars_t* pev, const Vector* pOrigin);
 edict_t* UTIL_FindNearestEntity(char** szClassnames, int iNames, const Vector& vOrigin, float fRange, bool bVisible, edict_t* pIgnore = nullptr);
 
@@ -251,7 +218,6 @@ edict_t* UTIL_CheckTeleExit(const Vector& vOrigin, edict_t* pOwner, edict_t* pEn
 
 Vector UTIL_AngleBetweenOrigin(const entvars_t* pev, const Vector& vOrigin);
 bool UTIL_OnGround(const entvars_t* pev);
-//int     UTIL_TFC_getMaxArmor(edict_t* pEdict);
 void	ClientPrint(edict_t* pEdict, int msg_dest, const char* msg_name);
 float   UTIL_YawAngleBetweenOrigin(const entvars_t* pev, const Vector& vOrigin);
 bool	UTIL_IsFacingEntity(const entvars_t* pev, const entvars_t* pevEntity);
@@ -259,9 +225,7 @@ float   UTIL_AngleBetweenVectors(const Vector& vec1, const Vector& vec2);
 float	UTIL_AnglesBetweenEdictOrigin(const edict_t* pEdict, const Vector& origin);
 
 int		UTIL_PlayersOnTeam(int iTeam);
-//int		UTIL_EvolveInto(edict_t* m_pEdict, int iSpecies);
 int		UTIL_SpeciesOnTeam(int iSpecies, bool bIgnoreEmbryos = false);
-//int		UTIL_EvolvedSpeciesOnTeam(int iSpecies, int iTeam, bool bIgnoreEmbryos = false);
 int		UTIL_GetNumHives();
 int		UTIL_CountBuiltEntities(const char* classname);
 edict_t* UTIL_GetRandomUnbuiltHive();
@@ -273,41 +237,33 @@ void strhigh(char* str);
 void UTIL_CountBuildingsInRange(const Vector& vOrigin, float fRange, int* iDefs, int* iOffs, int* iSens, int* iMovs);
 float BotFunc_DistanceBetweenEdicts(const edict_t* pEdict1, const edict_t* pEdict2);
 
-//float UTIL_AngleDiff(float destAngle, float srcAngle);
 
 void BotPrintTalkMessage(const char* fmt, ...);
 
 int BotFunc_GetBitSetOf(int iId);
 void BotFile_Write(const char* string);
 
-//////////////////////////////////////////////////////////////////////////////////
-// END : FUNCTION PROTOTYPES
 
-//TODO: To use `typedef struct sel_ammo` to reload properly? [APG]RoboCop[CL]
-/*
-typedef struct
-{
-   int  iId;     // weapon ID
-   int  iClip;   // amount of ammo in the clip
-   int  iAmmo1;  // amount of ammo in primary reserve
-   int  iAmmo2;  // amount of ammo in secondary reserve
-} bot_current_weapon_t;*/
-/*
-class CBotExp
-{
-public:
-private:
-};*/
+
+
+
+
+
+
+
+
+
+
+
+
 
 typedef struct
 {
-	unsigned short	amplitude;		// FIXED 4.12 amount of shake
-	unsigned short 	duration;		// FIXED 4.12 seconds duration
-	unsigned short	frequency;		// FIXED 8.8 noise frequency (low frequency is a jerk,high frequency is a rumble)
+	unsigned short	amplitude;
+	unsigned short 	duration;
+	unsigned short	frequency;
 } ScreenShake;
 
-/////////////////////////////////////////////
-// REPUTATION  STORAGE  CLASSES
 
 class CBotReputation
 {
@@ -387,8 +343,6 @@ public:
 	void AddLoadRep(int iBotProfile, int iPlayerRepId);
 
 	void NewRep(const int iPlayerRepId)
-		// Create a NEW Reputation value for player name szPlayerName
-		// With a default Rep of a Mid way rep.
 	{
 		AddRep(iPlayerRepId, BOT_MID_REP);
 	}
@@ -410,7 +364,6 @@ public:
 			if (!pRep)
 				continue;
 
-			// bug fixed... didn't add :-P
 			iTotal += pRep->CurrentRep();
 			iNum++;
 		}
@@ -422,11 +375,10 @@ public:
 	}
 
 	void AddRep(const int iPlayerRepId, const int iRep)
-		// Add a NEW Reputation WITH a reputation value
 	{
 		const CBotReputation* l_Rep = GetRep(iPlayerRepId);
 
-		if (l_Rep == nullptr) // Don't want to add a duplicate
+		if (l_Rep == nullptr)
 			m_RepList.Push(CBotReputation(iPlayerRepId, iRep));
 	}
 
@@ -443,7 +395,6 @@ public:
 
 			if (l_Rep->IsForPlayer(iPlayerRepId))
 			{
-				// Fool pointer, dont free memory
 				tempStack.Init();
 
 				return l_Rep;
@@ -468,7 +419,6 @@ public:
 
 			if (l_Rep->IsForPlayer(iPlayerRepId))
 			{
-				// Fool pointer, dont free memory
 				tempStack.Init();
 
 				return l_Rep;
@@ -496,7 +446,6 @@ public:
 		}
 		else
 		{
-			// oh crap wth?
 
 			BugMessage(nullptr, "bad rep data... (try deleting all botprofiles/*.rcr files :-( )");
 		}
@@ -518,7 +467,6 @@ public:
 		}
 		else
 		{
-			// oh crap wth?
 
 			BugMessage(nullptr, "bad rep data... (try deleting all botprofiles/*.rcr files :-( )");
 		}
@@ -533,153 +481,146 @@ private:
 
 	dataStack<CBotReputation> m_RepList;
 };
-/*
 
-// LOCATIONS : NOT REQUIRED IN NS 2.0 + :D
-(Use say command and it'll tell the location)
 
-class CLocation
-{
-public:
-	~CLocation()
-	{
-		//this->Free();
-	}
 
-	CLocation()
-	{
-		this->Init();
-	}
 
-	void Init ( void )
-	{
-		m_szLocationName = NULL;
-		m_pEntity = NULL;
-	}
 
-	CLocation(const char *szLocationName,edict_t *pEntity);
 
-	void Free ( void )
-	{
-		if ( m_szLocationName)
-		{
-			std::free(m_szLocationName);
-		}
 
-		this->Init();
-	}
 
-	edict_t *GetEntity ( void )
-	{
-		return m_pEntity;
-	}
 
-	bool HasEntity ( edict_t *pEntity )
-	{
-		return m_pEntity == pEntity;
-	}
 
-	const char *GetLocationName()
-	{
-		return (const char*)m_szLocationName;
-	}
 
-	void GiveName ( const char *szLocationName );
 
-private:
-	char *m_szLocationName;
-	edict_t *m_pEntity;
-};
-*/
 
-//#define MAX_LOCATION_HASHES 10
-/*
-class CLocations
-{
-public:
-	CLocations()
-	{
-		this->Init();
-	}
 
-	~CLocations()
-	{
-		this->Destroy();
-	}
 
-	void Init ( void )
-	{
-		int i;
 
-		for ( i = 0; i < MAX_LOCATION_HASHES; i ++ )
-		{
-			m_Locations[i].Init();
-		}
-	}
 
-	void Destroy ()
-	{
-		int i;
-		dataStack<CLocation> tempStack;
-		CLocation *pLocation;
 
-		for ( i = 0; i < MAX_LOCATION_HASHES; i ++ )
-		{
-			tempStack = m_Locations[i];
 
-			while ( !tempStack.IsEmpty() )
-			{
-				pLocation = tempStack.ChoosePointerFromStack();
 
-				pLocation->Free();
-			}
 
-			m_Locations[i].Destroy();
-			m_Locations[i].Init();
-		}
-	}
 
-	void AddLocation ( char *szLocationName, edict_t *pLocation )
-	{
-		int i = ((int)(pLocation)) % MAX_LOCATION_HASHES;
 
-		m_Locations[i].Push(CLocation(szLocationName,pLocation));
-	}
 
-	CLocation *GetLocation ( edict_t *pentLocation )
-	{
-		int i;
-		CLocation *pLocation;
-		dataStack<CLocation> tempStack;
 
-		i = ((int)(pentLocation)) % MAX_LOCATION_HASHES;
 
-		tempStack = m_Locations[i];
 
-		while ( !tempStack.IsEmpty() )
-		{
-			pLocation = tempStack.ChoosePointerFromStack();
 
-			if ( pLocation->HasEntity(pentLocation) )
-			{
-				tempStack.Init();
-				return pLocation;
-			}
-		}
 
-		return NULL;
-	}
 
-private:
-	dataStack<CLocation> m_Locations[MAX_LOCATION_HASHES];
-};
-*/
 
-//////////////////////////////////////////////////////////////////
-// BOT TASKS
 
-// use MyEHandle for storing edicts in tasks
-// incase edict changes when the task eventually gets to work.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 class MyEHandle
 {
 private:
@@ -737,11 +678,8 @@ public:
 	}
 
 	CBotTask(const eBotTask iTask, const int iScheduleId = 0, edict_t* pInfo = nullptr, const int iInfo = 0, const float fInfo = 0.0f,
-		const Vector& vInfo = Vector(0, 0, 0), const float fTimeToComplete = -1.0f) : m_vInfo(vInfo)/*, CBotTask *GoalTask = NULL */
+		const Vector& vInfo = Vector(0, 0, 0), const float fTimeToComplete = -1.0f) : m_vInfo(vInfo)
 	{
-		// cheap way of adding schedules.. ;)
-		// means if this task fails we can fail every other task with the same
-		// schedule id
 		m_iScheduleId = iScheduleId;
 
 		m_Task = iTask;
@@ -756,7 +694,6 @@ public:
 			m_fTimeToComplete = -1.0f;
 		else
 			m_fTimeToComplete = gpGlobals->time + fTimeToComplete;
-		//m_pGoalTask = GoalTask;
 	}
 
 	bool TimedOut() const
@@ -851,7 +788,6 @@ public:
 
 	void SetTimeToComplete(const float fTime)
 	{
-		//////// BIGGG Problem fixed (must add gpGlobals time, duuhhhh!!)
 		m_fTimeToComplete = gpGlobals->time + fTime;
 	}
 
@@ -868,7 +804,7 @@ public:
 		{
 		case BOT_TASK_NONE:
 			return "BOT_TASK_NONE";
-		case BOT_TASK_USE_TANK:				// currently using a turret
+		case BOT_TASK_USE_TANK:
 			return "BOT_TASK_USE_TANK";
 		case BOT_TASK_WAIT_FOR_LIFT:
 			return "BOT_TASK_WAIT_FOR_LIFT";
@@ -930,13 +866,13 @@ public:
 			return "BOT_TASK_WAIT_AND_FACE_VECTOR";
 		case BOT_TASK_AVOID_OBJECT:
 			return "BOT_TASK_AVOID_OBJECT";
-		case BOT_TASK_BUILD:				// Might be same as USE: but requires the bot to wait until it is built.
+		case BOT_TASK_BUILD:
 			return "BOT_TASK_BUILD";
-		case BOT_TASK_USE:				// USE object
+		case BOT_TASK_USE:
 			return "BOT_TASK_USE";
-		case BOT_TASK_DEFEND:			// DEFEND object
+		case BOT_TASK_DEFEND:
 			return "BOT_TASK_DEFEND";
-		case BOT_TASK_WAIT:				// WAIT at object (for team mates for example)
+		case BOT_TASK_WAIT:
 			return "BOT_TASK_WAIT";
 		case BOT_TASK_DEPLOY_MINES:
 			return "BOT_TASK_DEPLOY_MINES";
@@ -980,40 +916,39 @@ public:
 			return "BOT_COMMAND_TASK_SELECT_AREA";
 		case BOT_COMMAND_TASK_ISSUE_COMMAND:
 			return "BOT_COMMAND_TASK_ISSUE_COMMAND";
-			/*/case BOT_TASK_TFC_BUILD_SENTRY:
-				return "BOT_TASK_TFC_BUILD_SENTRY";
-			case BOT_TASK_TFC_REPAIR_BUILDABLE:
-				return "BOT_TASK_TFC_REPAIR_BUILDABLE";
-			case BOT_TASK_TFC_BUILD_TELEPORT_ENTRANCE:
-				return "BOT_TASK_TFC_BUILD_TELEPORT_ENTRANCE";
-			case BOT_TASK_TFC_BUILD_TELEPORT_EXIT:
-				return "BOT_TASK_TFC_BUILD_TELEPORT_EXIT";
-			case BOT_TASK_TFC_BUILD_DISPENSER:
-				return "BOT_TASK_TFC_BUILD_DISPENSER";
-			case BOT_TASK_TFC_DETONATE_DISPENSER:
-				return "BOT_TASK_TFC_DETONATE_DISPENSER";
-			case BOT_TASK_TFC_FEIGN_DEATH:
-				return "BOT_TASK_TFC_FEIGN_DEATH";
-			case BOT_TASK_TFC_SNIPE:
-				return "BOT_TASK_TFC_SNIPE";
-			case BOT_TASK_TFC_PLACE_DETPACK:
-				return "BOT_TASK_TFC_PLACE_DETPACK";
-			case BOT_TASK_TFC_CONC_JUMP:
-				return "BOT_TASK_TFC_CONC_JUMP";
-			case BOT_TASK_TFC_ROCKET_JUMP:
-				return "BOT_TASK_TFC_ROCKET_JUMP";
-			case BOT_TASK_TFC_PLACE_PIPES:
-				return "BOT_TASK_TFC_PLACE_PIPES";
-			case BOT_TASK_TFC_DETONATE_PIPES:
-				return "BOT_TASK_TFC_DETONATE_PIPES";
-			case BOT_TASK_TFC_DISGUISE:
-				return "BOT_TASK_TFC_DISGUISE";
-			case BOT_TASK_TFC_DETONATE_ENTRY_TELEPORT:
-				return "BOT_TASK_TFC_DETONATE_ENTRY_TELEPORT";
-			case BOT_TASK_TFC_DETONATE_EXIT_TELEPORT:
-				return "BOT_TASK_TFC_DETONATE_EXIT_TELEPORT";
-			case BOT_TASK_TFC_ROTATE_SENTRY:
-				return "BOT_TASK_TFC_ROTATE_SENTRY";*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 		case BOT_TASK_FIND_COVER_POS:
 			return "BOT_TASK_FIND_COVER_POS";
 		case BOT_TASK_USE_TELEPORT:
@@ -1092,34 +1027,18 @@ public:
 	}
 
 private:
-	// Current Task ID
 	eBotTask	m_Task;
 
-	//////////////////////
-	// task variables
-	//
 	int			m_iInfo;
 	float		m_fInfo;
 	Vector		m_vInfo;
 	MyEHandle	m_pInfo;
-	//
-	//////////////////////
 
-	/////////////////////////////////////
-	// tasks schedule info
 	int			m_iScheduleId;
 	eScheduleDesc m_iScheduleDescription;
-	//
-	/////////////////////////////////////
 
-	/////////////////////////////////////
-	// Path to task has been determined?
 	bool        m_bFoundPath;
-	//
-	/////////////////////////////////////
 
-	//////////////////////////////
-	// Incase task takes too long
 	float       m_fTimeToComplete;
 };
 
@@ -1147,8 +1066,6 @@ public:
 		}
 	}
 
-	// add a schedule (a list of tasks) of certain schedule type
-	// this was added quite recently so ins't used a lot, even though it's quite neat.
 	void AddNewSchedule(eScheduleDesc iScheduleDescription, CBotTask* pTasks, const int iNumTasks)
 	{
 		const int iNewScheduleId = GetNewScheduleId();
@@ -1186,10 +1103,8 @@ public:
 			{
 				if (iFailSchedule != iSchedIgnore)
 				{
-					// returns true if schedule was definitly removed.
 					if (FinishSchedule(tempTask->GetScheduleId()))
 					{
-						// structure changed, update
 						tempStack = m_Tasks;
 					}
 				}
@@ -1215,12 +1130,7 @@ public:
 		}
 	}
 
-	//
-	// Check if some tasks are part of the schedule input
-	// into this function.
 
-	// This function is useful to make sure we dont add lots
-	// of the same tasks.
 	bool HasSchedule(eScheduleDesc iSchedDesc) const
 	{
 		dataQueue<CBotTask> tempStack = m_Tasks;
@@ -1242,37 +1152,36 @@ public:
 		return false;
 	}
 
-	/*	void RemoveSchedule ( eScheduleDesc iSched )
-		{
-			dataQueue<CBotTask> tempStack = m_Tasks;
 
-			CBotTask *pTask;
 
-			int iScheduleId = 0;
 
-			while ( !tempStack.IsEmpty() )
-			{
-				pTask = tempStack.ChoosePointerFrom();
 
-				if ( pTask->IsOfSchedule(iSched) )
-				{
-					tempStack.Init();
 
-					iScheduleId = pTask->GetScheduleId();
 
-					m_Tasks.RemoveByPointer(pTask);
 
-					if ( iScheduleId )
-					{
-						FinishSchedule(iScheduleId);
-					}
 
-					// structure changed, restart
-					tempStack = m_Tasks;
-				}
-			}
-		}
-	*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	void RemoveSameTask(const CBotTask& Task)
 	{
 		dataQueue<CBotTask> tempStack = m_Tasks;
@@ -1299,7 +1208,6 @@ public:
 						FinishSchedule(iScheduleId);
 					}
 
-					// structure changed, restart
 					tempStack = m_Tasks;
 				}
 			}
@@ -1334,15 +1242,13 @@ public:
 					FinishSchedule(iScheduleId);
 				}
 
-				// structure changed, restart
 				tempStack = m_Tasks;
 			}
 		}
 	}
-	/*void RemoveTask ( const eBotTask iTask )
-	{
-		tempStack =
-	}*/
+
+
+
 
 	void FlushTasks()
 	{
@@ -1371,7 +1277,6 @@ public:
 		return false;
 	}
 
-	// get a actual task  from a task type
 	void GetTask(eBotTask iTask, CBotTask* GotTask) const
 	{
 		dataQueue<CBotTask> tempStack = m_Tasks;
@@ -1396,7 +1301,7 @@ public:
 
 	bool HasTask(const CBotTask& Task)
 	{
-		return m_Tasks.IsMember(Task);//changed
+		return m_Tasks.IsMember(Task);
 	}
 
 	CBotTask* CurrentTask()
@@ -1406,30 +1311,23 @@ public:
 
 	void AddTaskToEnd(const CBotTask& Task)
 	{
-		// Remove any task that is the same first
-		//RemoveSameTask(Task);
 
 		m_Tasks.Add(Task);
 	}
 
 	void AddTaskToFront(const CBotTask& Task)
 	{
-		// Problems occur while using a Task queue/stack...
-		// There may be one already the same in the queue,
-		// Remove any task that is the same first, so it's effectively moved
 		RemoveSameTask(Task);
 
 		m_Tasks.AddFront(Task);
 	}
 
 	int GetNewScheduleId() const
-		// Return an unused Schedule Id...
 	{
 		int iScheduleId = 1;
 
 		dataQueue<CBotTask> tempStack = m_Tasks;
 
-		// search through list to find a unique Id.
 		while (!tempStack.IsEmpty())
 		{
 			const CBotTask* pTask = tempStack.ChoosePointerFrom();
@@ -1447,10 +1345,7 @@ public:
 		return iScheduleId;
 	}
 
-	//
-	// Removes all tasks from a schedule id number
 	bool FinishSchedule(const int iScheduleId)
-		// Finish all tasks with ScheduleId as its schedule
 	{
 		dataQueue<CBotTask> tempStack = m_Tasks;
 		bool bRemoved = false;
@@ -1473,8 +1368,6 @@ public:
 		return bRemoved;
 	}
 
-	//
-	// Removes all tasks from a schedule description
 	bool FinishSchedule(eScheduleDesc iSchedDesc)
 	{
 		dataQueue<CBotTask> tempStack = m_Tasks;
@@ -1509,8 +1402,6 @@ public:
 		const bool bPathInfo = pTask->HasPath();
 		const int iScheduleId = pTask->GetScheduleId();
 
-		// Current task will be at the top of
-		// the queue, so remove the first node.
 		m_Tasks.RemoveFront();
 
 		if (bFailed && iScheduleId)
@@ -1536,11 +1427,9 @@ public:
 
 	void RemovePaths() const
 	{
-		// Altered bot's path info
 
 		dataQueue<CBotTask> tempStack = m_Tasks;
 
-		// will increment head, we've already set that to bPathFound
 		if (tempStack.IsEmpty())
 			return;
 
@@ -1550,7 +1439,6 @@ public:
 			{
 				if (CBotTask* pPrevTask = tempStack.ChoosePointerFrom())
 				{
-					// Changed path info to false for these tasks
 					pPrevTask->SetPathInfo(false);
 				}
 			}
@@ -1561,18 +1449,11 @@ private:
 	dataQueue<CBotTask> m_Tasks;
 };
 
-// define the structure for waypoint paths (paths are connections between
-// two waypoint nodes that indicates the bot can get from point A to point B.
-// note that paths DON'T have to be two-way.  sometimes they are just one-way
-// connections between two points.  There is an array called "paths" that
-// contains head pointers to these structures for each waypoint index.
 typedef struct path {
-	short index[MAX_PATH_INDEX];  // indexes of waypoints (index -1 means not used)
-	path* next;   // link to next structure
+	short index[MAX_PATH_INDEX];
+	path* next;
 } PATH;
 
-////////////////////////////
-// Bot Profile Info
 typedef struct bot_profile_s
 {
 	int m_iProfileId = 0;
@@ -1585,8 +1466,6 @@ typedef struct bot_profile_s
 	const char* m_szSpray = nullptr;
 	const char* m_szBotName = nullptr;
 
-	//////////////////////
-	// NS STUFF
 
 	int m_GorgePercent = 0;
 	int m_LerkPercent = 0;
@@ -1602,12 +1481,9 @@ typedef struct bot_profile_s
 	float m_fAimSkill = 0.0f;
 	float m_fAimTime = 0.0f;
 
-	/////////////////////////////////////
-	// now made Individual for each bot
 	int m_iPathRevs = 0;
 	int m_iVisionRevs = 0;
 	float m_fVisionTime = 0.0f;
-	/////////////////////////////////////
 
 	char* m_szHAL_PreTrainFile = nullptr;
 	char* m_szHAL_AuxFile = nullptr;
@@ -1629,10 +1505,7 @@ public:
 
 	CBotFailedPath()
 	{
-		// nothing added
 		m_pPath = nullptr;
-		// in case this is added remove it later
-		// by showing that its violated
 		m_bViolated = true;
 	}
 
@@ -1658,8 +1531,8 @@ public:
 	}
 
 private:
-	PATH* m_pPath; // the actual path
-	bool m_bViolated; // the path is going to be removed if true
+	PATH* m_pPath;
+	bool m_bViolated;
 };
 
 class CBotFailedPaths
@@ -1667,7 +1540,6 @@ class CBotFailedPaths
 public:
 
 	bool Violate(PATH* pPath) const
-		// violate path, make it unavailable.
 	{
 		dataStack<CBotFailedPath> tempStack = m_FailedPaths;
 
@@ -1682,7 +1554,6 @@ public:
 			{
 				pFailedPath->Violate();
 
-				// MUST reset temporary stack to a NULL Head!!!
 				tempStack.Init();
 
 				return true;
@@ -1693,7 +1564,6 @@ public:
 	}
 
 	bool ClearViolatedPaths()
-		// Clear paths that have been checked and dealt with in path finding
 	{
 		dataStack<CBotFailedPath> tempStack = m_FailedPaths;
 
@@ -1711,9 +1581,7 @@ public:
 				m_FailedPaths.RemoveByPointer(pFailedPath);
 
 				bRemoved = true;
-				// keep checking for more
 
-				// structure changed
 				tempStack = m_FailedPaths;
 			}
 		}
@@ -1721,7 +1589,6 @@ public:
 		return bRemoved;
 	}
 
-	// adds a new path which can't be traversed
 	void AddFailedPath(PATH* pPath)
 	{
 		dataStack<CBotFailedPath> tempStack = m_FailedPaths;
@@ -1736,7 +1603,6 @@ public:
 			if (pFailedPath->IsForPath(pPath))
 			{
 				tempStack.Init();
-				// can't add , already in
 				return;
 			}
 		}
@@ -1753,8 +1619,6 @@ private:
 	dataStack<CBotFailedPath> m_FailedPaths;
 };
 
-// Store a vector as short integers and return as
-// normal floats for less space usage.
 template <class T>
 class CTypeVector
 {
@@ -1837,7 +1701,7 @@ public:
 	}
 
 	CRememberPosition(const Vector& vOrigin, edict_t* pEntity)
-		: m_vOrigin(vOrigin), m_iFlags(0) // initialize m_iFlags to 0
+		: m_vOrigin(vOrigin), m_iFlags(0)
 	{
 		setEntity(pEntity);
 	}
@@ -1910,87 +1774,84 @@ public:
 	{
 		std::memset(this, 0, sizeof(CRememberedPositions));
 
-		//		m_iOldest = -1;
-			//	m_iNewest = -1;
 	}
 
-	/*	void addPosition ( Vector vOrigin, edict_t *pEntity )
-		{
-			if ( m_iOldestPosition >= m_iPositions )
-				m_iOldestPosition = 0;
 
-			m_Positions[m_iOldestPosition] = new CRememberPosition(vOrigin,pEntity);
 
-			m_iOldestPosition ++;
 
-			if ( m_iPositions < MAX_REMEMBER_POSITIONS )
-				m_iPositions++;
-		}
 
-		void fallDown ( int iLocation )
-		{
-			int i;
 
-			i = iLocation;
 
-			while ( i < (MAX_REMEMBER_POSITIONS-1) )
-				m_Positions[i] = m_Positions[i++];
 
-			if ( (m_iOldestPosition != 0) && (m_iOldestPosition > i) )
-				m_iOldestPosition = i - 1;
-		}
 
-		bool gotPosition ()
-		{
-			return (m_iPositions > 0);
-		}
 
-		Vector getNewest ()
-		{
-			return m_Positions[getNewestLocation()].getVector();
-		}
 
-		Vector getPosition ()
-		{
-			return m_Positions[0].getVector();
-		}
 
-		void removeNewest ()
-		{
-			fallDown(getNewestLocation());
-		}
 
-		int getNewestLocation ()
-		{
-			int iNew = (m_iOldestPosition + 1);
 
-			if ( iNew > m_iPositions )
-				iNew = 0;
 
-			return iNew;
-		}
 
-		void removePosition ( edict_t *pEntity )
-		{
-			int i;
 
-			i = 0;
 
-			while ( i < m_iPositions )
-			{
-				if ( m_Positions[i].isEntity(pEntity) )
-				{
-					fallDown(i);
 
-					// restart search
-					i = 0;
 
-					continue;
-				}
 
-				i++;
-			}
-		}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 	void addPosition(const Vector& vOrigin, edict_t* pEntity, const int flags, const Vector& vVisibleOrigin)
 	{
@@ -2007,59 +1868,58 @@ public:
 
 		m_Positions.Add(newPosition);
 
-		/*
-		int iExist = -1;
 
-		// check if entity already remembered
-		for ( int i = 0; i < m_iPositions; i ++ )
-		{
-			if ( pEntity && (m_Positions[i].getEntity()) && (m_Positions[i].getEntity() == pEntity) )
-			{
-				iExist = i;
-				break;
-			}
-		}
 
-		CRememberPosition newPosition = CRememberPosition(vOrigin,pEntity);
 
-		newPosition.setFlags(flags);
-		newPosition.setVisibleOrigin(vVisibleOrigin);
 
-		if ( iExist != -1 )
-		{
-			// overwrite existing entity position
-			m_Positions[iExist] = newPosition;
-			m_iNewest = iExist;
-		}
-		else if ( m_iPositions == MAX_REMEMBER_POSITIONS )
-		{
-			// need to over-write a current position
-			m_Positions[m_iOldest] = newPosition;
-			m_iNewest = m_iOldest;
-			// newly overwritten
-			m_iCurrent = m_iOldest;
 
-			// next newest
-			m_iOldest++;
 
-			// wrap around 0 to MAX_REMEMBER_POSITIONS
-			if ( m_iOldest == MAX_REMEMBER_POSITIONS )
-				m_iOldest = 0;
-		}
-		else
-		{
-			// over-write a non used position
-			if ( m_iOldest == -1 )
-				m_iOldest = m_iPositions;
 
-			m_iCurrent = m_iPositions;
 
-			m_Positions[m_iPositions] = newPosition;
-			m_iNewest = m_iPositions;
-			m_iCurrent = m_iPositions;
 
-			m_iPositions ++;
-		}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	}
 
 	CRememberPosition* getLatestWFlags(const int flags)
@@ -2075,29 +1935,27 @@ public:
 
 	void removePosition(edict_t* pEntity)
 	{
-		//		int j;
 
 		for (int i = 0; i < m_Positions.Size(); i++)
 		{
-			if (m_Positions[i].isEntity(pEntity))//|| (m_Positions[i].getVector() == vOrigin))
+			if (m_Positions[i].isEntity(pEntity))
 			{
 				m_Positions.Remove(m_Positions[i]);
-				/*
-				for ( j = i; j < (MAX_REMEMBER_POSITIONS-1); j ++ )
-				{
-					m_Positions[j] = m_Positions[j+1];
-				}
 
-				m_iPositions--;
 
-				if ( m_iNewest == i )
-				{
-					if ( i > 0 )
-						m_iNewest = (i-1);
-					else
-						m_iNewest = 0;
-				}
-				*/
+
+
+
+
+
+
+
+
+
+
+
+
+
 				return;
 			}
 		}
@@ -2121,7 +1979,7 @@ public:
 
 	CRememberPosition* getNewest()
 	{
-		return &m_Positions[m_Positions.Size() - 1];//[m_iNewest]);//.getVector();
+		return &m_Positions[m_Positions.Size() - 1];
 	}
 
 	CRememberPosition* positionNearest(const Vector& vOrigin, const Vector& vFrom)
@@ -2144,73 +2002,68 @@ public:
 	}
 
 private:
-	dataUnconstArray<CRememberPosition> m_Positions;//[MAX_REMEMBER_POSITIONS];
-	/*
-	int m_iCurrent;
-	int m_iNewest;
-	int m_iOldest;
-	int m_iPositions;*/
+	dataUnconstArray<CRememberPosition> m_Positions;
+
+
+
+
 };
 
-/*
 
-#define BOT_RES_FLAG_VISITED (1<<0)
-#define BOT_RES_FLAG_HOSTILE (1<<1)
-#define BOT_RES_FLAG_NOGOAL  (1<<2)
 
-class CVisitedFuncResource
-{
-public:
 
-	CVisitedFuncResource ( edict_t *pEdict )
-	{
-		m_pFuncResource = pEdict;
-		m_iFlags = 0;
-	}
 
-	edict_t *GetFuncResource ( void ) const
-	{
-		return m_pFuncResource;
-	}
 
-	bool HasVisited ( void )
-	{
-		return ((m_iFlags & BOT_RES_FLAG_VISITED)==BOT_RES_FLAG_VISITED);
-	}
 
-	bool IsHostile ( void )
-	{
-		return ((m_iFlags & BOT_RES_FLAG_HOSTILE)==BOT_RES_FLAG_HOSTILE);
-	}
 
-	bool HasFailedGoal ( void )
-	{
-		return ((m_iFlags & BOT_RES_FLAG_NOGOAL)==BOT_RES_FLAG_NOGOAL);
-	}
-private:
-	edict_t *m_pFuncResource;
-	unsigned char m_iFlags;
-	float m_fVisitTime;
-};
 
-class CVisitedFuncResources
-{
-public:
 
-	CVisitedFuncResources ( )
-	{
-		m_FuncResources.Init();
-	}
 
-	edict_t *GetBestResource
 
-private:
-	dataUnconstArray<CVisitedFuncResource> m_FuncResources;
-};*/
-/////////////////////////////////////////////////////
-// BOT CLASS
-// TODO: need to be initialised for Bot Class to work? [APG]RoboCop[CL]
-#define SQUAD_DEFAULT_SPREAD 50.0f// say 50 units between each member...?
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#define SQUAD_DEFAULT_SPREAD 50.0f
 
 enum eSquadForm : std::uint8_t
 {
@@ -2253,7 +2106,7 @@ public:
 	{
 		edict_t* pLeader;
 
-		m_theDesiredFormation = SQUAD_FORM_WEDGE; // default wedge formation
+		m_theDesiredFormation = SQUAD_FORM_WEDGE;
 		m_fDesiredSpread = SQUAD_DEFAULT_SPREAD;
 
 		m_CombatType = COMBAT_COMBAT;
@@ -2312,7 +2165,7 @@ public:
 
 		m_CombatType = iCombatType;
 
-		if (!pLeader /*|| (pLeader->v.flags & FL_FAKECLIENT)*/)
+		if (!pLeader )
 			return;
 
 		char szCombatType[16];
@@ -2353,7 +2206,7 @@ public:
 				SetLeader(nullptr);
 			else
 			{
-				Init(); // new squad init
+				Init();
 			}
 		}
 	}
@@ -2461,7 +2314,6 @@ public:
 
 			if (pEdict == tempStack.ChooseFromStack().Get())
 			{
-				/// !! musssst init
 				tempStack.Init();
 				return iPosition;
 			}
@@ -2483,8 +2335,6 @@ public:
 	}
 
 private:
-	// use 'EHandles' for squads
-	// as players might leave and stuff...
 	MyEHandle m_pLeader;
 	dataStack<MyEHandle> m_theSquad;
 
@@ -2497,162 +2347,161 @@ private:
 	Vector m_vLeaderAngle;
 };
 
-/*class CTFCBackpack
-{
-public:
-	CTFCBackpack()
-	{
-		std::memset(this, 0, sizeof(CTFCBackpack));
-	}
 
-	CTFCBackpack(edict_t* pEdict)
-	{
-		std::memset(this, 0, sizeof(CTFCBackpack));
 
-		m_pEdict = pEdict;
-	}
 
-	bool givesHealth(int val)
-	{
-		return m_iHealth >= val;
-	}
 
-	bool givesAmmo(int val)
-	{
-		return m_iAmmo >= val;
-	}
 
-	bool givesArmor(int val)
-	{
-		return m_iArmor >= val;
-	}
 
-	bool givesCells(int val)
-	{
-		return m_iCells >= val;
-	}
 
-	edict_t* getEdict()
-	{
-		return m_pEdict;
-	}
 
-	bool isEdict(edict_t* pEdict)
-	{
-		return m_pEdict == pEdict;
-	}
 
-	void setHealth(int val)
-	{
-		m_iHealth = val;
-	}
 
-	void setAmmo(int val)
-	{
-		m_iAmmo = val;
-	}
 
-	void setArmor(int val)
-	{
-		m_iArmor = val;
-	}
 
-	void setCells(int val)
-	{
-		m_iCells = val;
-	}
 
-	bool isForTeam(int team)
-	{
-		if (m_iTeam == 0)
-			return true; // any team
 
-		return m_iTeam == team;
-	}
 
-	void setTeam(int team)
-	{
-		m_iTeam = team;
-	}
 
-	float distanceFrom(Vector vec)
-	{
-		return (vec - m_pEdict->v.origin).Length();
-	}
 
-private:
-	int m_iHealth;
-	int m_iAmmo;
-	int m_iArmor;
 
-	int m_iCells;
-	int m_iTeam;
 
-	edict_t* m_pEdict;
-};
 
-class CTFCBackpacks
-{
-public:
-	// makes new back pack & returns pointer
-	CTFCBackpack* addBackpack(CTFCBackpack const backpack)
-	{
-		m_Backpacks.Push(backpack);
 
-		return m_Backpacks.GetHeadInfoPointer();
-	}
 
-	void removePrevBackpack()
-	{
-		m_Backpacks.Pop();
-	}
 
-	edict_t* findBackpack(Vector const location, int team, int min_health, int min_cells, int min_armor, int min_ammo)
-	{
-		float fDist;
-		float fNearestDist;
-		edict_t* pNearest;
-		CTFCBackpack* pack;
-		edict_t* pent;
 
-		dataStack<CTFCBackpack> tempStack = m_Backpacks;
 
-		pNearest = nullptr;
-		fNearestDist = 4096.0f;
 
-		while (!tempStack.IsEmpty())
-		{
-			pack = tempStack.ChoosePointerFromStack();
 
-			if (pack->isForTeam(team) &&
-				pack->givesHealth(min_health) && pack->givesCells(min_cells) &&
-				pack->givesArmor(min_armor) && pack->givesAmmo(min_ammo))
-			{
-				if ((fDist = pack->distanceFrom(location)) < fNearestDist)
-				{
-					pent = pack->getEdict();
 
-					if (pent->v.effects & EF_NODRAW)
-						continue;
 
-					fNearestDist = fDist;
-					pNearest = pent;
-				}
-			}
-		}
 
-		return pNearest;
-	}
 
-	void FreeMemory()
-	{
-		m_Backpacks.Destroy();
-		m_Backpacks.Init();
-	}
 
-private:
-	dataStack<CTFCBackpack> m_Backpacks;
-};*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 constexpr int LEARNED_FILE_VER = 1;
 
@@ -2684,7 +2533,6 @@ public:
 		{
 			const CBotSquad* pSquad = tempStack.ChooseFromStack();
 
-			//			if (pSquad)
 			delete pSquad;
 			pSquad = nullptr;
 		}
@@ -2702,13 +2550,6 @@ public:
 		}
 	}
 
-	// AddSquadMember can have many effects
-	// 1. scenario: squad leader exists as squad leader
-	//              assign bot to squad
-	// 2. scenario: 'squad leader' exists as squad member in another squad
-	//              assign bot to 'squad leaders' squad
-	// 3. scenario: no squad has 'squad leader'
-	//              make a new squad
 	CBotSquad* AddSquadMember(edict_t* pLeader, edict_t* pMember);
 
 	CBotSquad* FindSquadByLeader(edict_t* pLeader) const
@@ -2748,7 +2589,6 @@ public:
 
 			catch (...)
 			{
-				// Arghhhhh
 
 				m_theSquads.Remove(pSquad);
 				tempStack = m_theSquads;
@@ -2798,21 +2638,19 @@ private:
 	Vector m_vOrigin;
 	char* m_szName;
 };
-/*
-class CCompareTSObjective
-{
-public:
-	bool operator () ( TSObjective a, TSObjective b )
-	{
-		return (a.getID()>b.getID());
-	}
-};*/
+
+
+
+
+
+
+
+
 
 class CBot
 {
 private:
 
-	//float timeToPositionCrossHair ( Vector vTarget );
 
 	CBotVisibles* m_pVisibles;
 
@@ -2826,32 +2664,25 @@ private:
 
 	float m_fRespawnTime = 0.0f;
 
-	//CPerceptron *dec_useBlink;
-	//CPerceptron *dec_pressBlinkButton;
 	bool m_bFlappedWings;
 	bool m_bZoom;
-	//	CPerceptron *dec_feign;
 
 	float m_fNextShootButton;
 
-	////////////////////////////////////
 	CPerceptron* dec_jump;
 	CPerceptron* dec_duck;
 	CPerceptron* dec_strafe;
-	//CPerceptron *dec_stop_shoot;
-	//CPerceptron *dec_firepercent;
 
 	NNGATrained* m_pAiming;
-	/*
-	NN *m_pAiming; // in composite vector to middle of aiming object
-	// out aiming vector x and y (pitch & yaw)
-	CGA *m_pAimingGA;
-	CBotGAValues *m_pAimingGAVals;
-	float m_fAimLearnTime;
-	Vector vPrevAimOrigin;
-	bool bSetPrevAimOrigin;
-	bool bAimStopMoving;
-	//*/
+
+
+
+
+
+
+
+
+
 
 	CBotGAValues* m_pTSWeaponSelect;
 
@@ -2863,12 +2694,10 @@ private:
 
 	float m_fPrevFlyHeight;
 	float m_fStartFlyHeight;
-	/////////////////////////////////////
 
 	float m_fLastPlaceDetpack;
-	/////////////////////////////////////
 public:
-	dataUnconstArray<int> iDetPackWaypoints; // for TFC Demoman
+	dataUnconstArray<int> iDetPackWaypoints;
 	float m_fPrevHealth;
 	int m_iCombatTeam;
 	float m_fCombatFitness;
@@ -2884,15 +2713,14 @@ private:
 	float m_fLaserPressTime = 0.0f;
 
 	bool m_bUsedMelee;
-	CBotWeapon m_weapon; // The bot's weapon
+	CBotWeapon m_weapon;
 
-	unsigned char m_iBoredom; // negative if really bored
+	unsigned char m_iBoredom;
 
 	CTypeVector<short> m_seenFlagPos;
 
 	void decideJumpDuckStrafe(float fEnemyDist, const Vector& vEnemyOrigin);
 
-	//float utility ( CBotTask eTask );
 
 	void SawSpy(edict_t* pPlayer)
 	{
@@ -2901,7 +2729,6 @@ private:
 	}
 
 	CBotGAValues* m_GASurvival;
-	//	CBotGAValues *m_GATFCSpy;
 	float m_fLowestEnemyCost;
 	Vector m_vLowestEnemyCostVec;
 
@@ -2916,115 +2743,79 @@ private:
 	bool m_bPlacedPipes;
 	Vector m_vPipeLocation;
 
-	// so that the bot knows if hes seen a spy that he knows is the enemy
 	edict_t* m_pSpySpotted;
-	// time allowed before bot gives up looking for spy
 	float m_fSeeSpyTime;
 
-	// so that spys disguise mostly only as classes it has seen recently
-	//CRememberedPositions m_ClassesSeen;
 
-	edict_t* m_pTank; // CFuncTank
+	edict_t* m_pTank;
 	float m_fGrenadePrimeTime;
 	int m_iGrenadeHolding;
 
 	float m_fUpdateFlagTime;
-	bool m_bHasFlag; // has a flag or the only flag?
-	edict_t* m_pFlag; // holding this flag
+	bool m_bHasFlag;
+	edict_t* m_pFlag;
 
 	bool m_bCommInit;
-	// svencoop
 	float m_fNextUseScientist;
 	float m_fNextUseBarney;
 
 	float m_fNextGetEnemyTime;
 	float m_fUpgradeTime;
 
-	// the list of visible entities
-	// dataStack<edict_t*>	m_stBotVisibles;
 
-	// Bitmask of conditions the bot has
 	int m_ibBotConditions;
 
-	// time of last updating the conditions
 	float m_fLastUpdateConditions;
 
-	// amount of entities to update vision of per frame
 	int m_iVisUpdateRevs;
 
-	// next time to use a tank in case bot is stuck
 	float m_fNextUseTank;
 
-	// Current bot task, pointer to a task in the stack
 	CBotTask* m_CurrentTask;
 
-	// temporary chat message storage
 	char m_szChatString[BOT_CHAT_MESSAGE_LENGTH];
 
-	//MyEHandle m_pSentry;
-	//Vector m_vSentry;
 
-	// -----------HL Rally-------------
 
-	// if bot has selected a car at the start of game
 	bool m_bSelectedCar;
 
-	//bool m_bSelectedGun; // TS
 
-	// current gear
 	int m_iGear;
 
-	/////////////////////////////////
-	// evloutionary fitness
 	float m_fSurvivalTime;
 	float m_fSpawnTime;
 	int m_iNumFragsSinceDeath;
 
-	// --------------------------------
 
 	void loadLearnedData() const;
 
-	// current time for reacting to situations
 	float m_fReactionTime;
 
-	// period for bot to work without thinking
 	float m_fThinkTime;
 
-	// needed to test if bot evolved successfully
 	int m_iLastSpecies;
 
-	// last time bot investigated an area of sound somewhere on the map
 	float m_fInvestigateSoundTime;
 
-	// last time bot called its think function
 	float m_fLastThinkTime;
 
-	// last time bot tried to build something
 	float m_fNextBuildTime;
 
-	// last time bot updated it's waypoint
 	float m_fUpdateWaypointTime;
 
-	// last time bot listened to a sound
 	float m_fListenToSoundTime;
 
-	// last time bot used a button
 	float m_fUseButtonTime;
 
-	// last time bot tried to evolve in NS as alien
 	float m_fAttemptEvolveTime;
 
-	// last time bot looked for his squad
 	float m_fLookForSquadTime;
 
-	// last time the bot changed its ladder angles incase
-	// it might be falling off the ladder
 	float m_fUpdateLadderAngleTime;
 
 	bool m_bStartedGame;
 	bool m_bChoseClass;
 
-	//int m_iSentryLevel;
 
 	bool m_bHasLongJump;
 
@@ -3039,8 +2830,6 @@ private:
 	float m_fNextUseVGUI;
 
 	CTypeVector<short>  m_vLastSeeEnemyPosition;
-	// use short ints, only need from -4096 to + 4096,
-	// dont need to bother with much precision so use ints for less memory!
 
 	float m_fNextUseSayMessage;
 	float m_fNextCheckCover;
@@ -3057,13 +2846,9 @@ private:
 
 	short m_iWeaponsNeeded[MAX_WEAPONS];
 
-	//unsigned char m_iEnemyPositions;
-	//unsigned char m_iLastUsedEnemyPosition;
 
-	//CTypeVector<short> m_vEnemyPositions[MAX_REMEMBER_POSITIONS];
 	CRememberedPositions m_vRememberedPositions;
 
-	// Store the last 5 visited resource fountains
 	edict_t* m_pVisitedFuncResources[MAX_REMEMBER_POSITIONS];
 	unsigned char m_iVisitedFuncResources;
 
@@ -3071,12 +2856,11 @@ private:
 	Vector m_vLadderAngles;
 
 	float m_fLastNoMove;
-	/*
-		/////////////////////////
-		// TFC private stuff
 
-		CTypeVector<short> m_fFeignPosition;
-	*/
+
+
+
+
 	float m_fHoldAttackTime;
 
 	void FlapWings();
@@ -3084,15 +2868,11 @@ private:
 	bool m_bBuiltDispenser;
 	bool m_bIsDisguised;
 
-	// teleport/phase gate
 	float m_fUseTeleporterTime;
 
-	//bool m_bBuiltTeleportEntrance;
-	//bool m_bBuiltTeleportExit;
 
 	bool SentryNeedsRepaired() const;
 
-	//void RepairSentry(int iNewScheduleId);
 
 	bool m_bLookForNewTasks;
 
@@ -3105,7 +2885,6 @@ private:
 
 	void CheckStuck();
 
-	//void workButtons ();
 
 	dataUnconstArray<edict_t*> m_pTeleportersUsed;
 
@@ -3181,11 +2960,8 @@ public:
 	}
 
 	void setupDataStructures();
-	// seeds m_pFlyGAVals with its 6 starting values (lerk hold/flap tuning)
 	void SeedFlyGAValues() const;
-	// seeds m_pTSWeaponSelect with its 8 starting values (TS weapon choice + stunt)
 	void SeedTSWeaponSelectValues() const;
-	//void freeDataStructures ();
 
 	CPerceptron* dec_attackElectrified;
 	CPerceptron* dec_stunt;
@@ -3212,7 +2988,6 @@ public:
 
 	void havingFun()
 	{
-		// keep boredom within 0 and 255.
 		if (m_iBoredom < 255)
 			m_iBoredom++;
 	}
@@ -3234,59 +3009,53 @@ public:
 	}
 
 	void LookForNewTasks();
-	/*
-		bool CanHealPlayer ( edict_t *pPlayer )
-		{
-			bool bCanHeal = false;
 
-			if ( gBotGlobals.IsNS() )
-			{
-				//if ( pPlayer->v.health < pPlayer->v.max_health )
-				//	return
-				bCanHeal = IsGorge() && HasWeapon(NS_WEAPON_HEALINGSPRAY);
-			}
-			else if ( gBotGlobals.IsMod(MOD_SVENCOOP) )
-			{
-				bCanHeal = HasWeapon(SVEN_WEAPON_MEDKIT);
-			}
-			else if ( gBotGlobals.IsMod(MOD_TFC) )
-			{
-				if ( ( pev->playerclass == TFC_CLASS_MEDIC ) && HasWeapon(TF_WEAPON_MEDIKIT) )
-					bCanHeal = true;
-				else if ( ( pev->playerclass == TFC_CLASS_ENGINEER ) && HasWeapon(TF_WEAPON_SPANNER) )
-					bCanHeal = true;
-			}
-		}*/
 
-		//bool ThinkSpyOnTeam(edict_t* pSpy);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 	void ThrowGrenade(const edict_t* pEnemy, int preference = 0, bool bDontPrime = false);
 
 	bool ThrowingGrenade() const;
 
-	// No longer required for TFC [APG]RoboCop[CL]
-	/*void LostDisguise()
-	{
-		m_bIsDisguised = false;
-	}
 
-	void Disguised()
-	{
-		m_bIsDisguised = true;
-	}
 
-	void DispenserBuilt()
-	{
-		m_bBuiltDispenser = true;
-	}
 
-	void DispenserDestroyed()
-	{
-		m_bBuiltDispenser = false;
-	}*/
 
-	//void NeedMetal(bool flush = true, bool priority = false, int iSched = 0);
-	//void FindBackPack(int health = 0, int cells = 0, int armour = 0, int ammo = 0, bool flush = true, bool priority = false, int iSched = 0);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 	void CantBuildHere()
 	{
@@ -3298,12 +3067,11 @@ public:
 		UpdateCondition(BOT_CONDITION_STOPPED_BUILDING);
 	}
 
-	/*bool HasBuiltSentry();
 
-	void setSentry ( edict_t *pEdict )
-	{
-		m_pSentry.Set(pEdict);
-	}*/
+
+
+
+
 
 	bool builtTeleporterEntrance() const;
 
@@ -3311,33 +3079,27 @@ public:
 
 	edict_t* getTeleporterExit() const;
 
-	/*void TeleportEntranceDestroyed ()
-	{
-		m_bBuiltTeleportEntrance = false;
-	}
 
-	void TeleportExitDestroyed ()
-	{
-		m_bBuiltTeleportExit = false;
-		//m_pTeleExit = NULL;
-	}
 
-	void SentryDestroyed ()
-	{
-		m_iSentryLevel = 0;
-		m_pSentry.Set(NULL);
-	}*/
 
-	//void UpgradedSentry ()
-	//{
-	//	m_iSentryLevel ++;
-	//}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 	edict_t* m_pSentryToKill;
 
-	//void TFC_UpdateFlagInfo();
 
-	bool m_bAcceptHealth; // if true bot will wait for health when he gets it.
+	bool m_bAcceptHealth;
 
 	Vector m_vAvoidMoveTo;
 	float m_fAvoidTime;
@@ -3360,7 +3122,6 @@ public:
 	{
 		if (m_fNextUseTank > gpGlobals->time)
 			return false;
-		// already using one
 		if (IsUsingTank())
 			return false;
 		if (UTIL_TankUsed(pTank))
@@ -3368,10 +3129,8 @@ public:
 		return true;
 	}
 
-	// Toggle weapon laser (Eagle in OP4, RPG in other mods) - [APG]RoboCop[CL]
 	void UseWeaponLaser();
 
-	// Process laser toggle - call this in Think()
 	void ProcessLaserToggle();
 
 	bool IsSquadLeader() const
@@ -3379,48 +3138,37 @@ public:
 		return !m_pSquadLeader && m_stSquad;
 	}
 
-	//bool IsHoldingMiniGun();
 
-	// temporary storage to later pick up weapons needed
 	void SetWeaponsNeeded(short* iArray)
 	{
 		std::memcpy(m_iWeaponsNeeded, iArray, sizeof(short) * MAX_WEAPONS);
 	}
 
-	// returns player standing on the bot
 	edict_t* PlayerStandingOnMe() const;
 
-	// returns player bot is standing on
 	edict_t* StandingOnPlayer() const;
 
-	// store buttons while on ladder in case of think time clearing buttons
 	void SetLadderMovement(const int iButtons)
 	{
 		m_iLadderButtons = iButtons;
 	}
 
-	// leave squad/clear it completely
 	bool RemoveMySquad();
 
-	// add another player to bots squad
 	void AddToSquad(edict_t* pLeader);
 
-	// available to add to a squad?
 	bool CanAddToSquad(edict_t* pLeader);
 
-	// is used in the game?
 	bool IsUsed() const
 	{
 		return m_bIsUsed && m_pEdict;
 	}
 
-	// is in the squad "theSquad"?
 	bool InSquad(CBotSquad* theSquad) const
 	{
 		return theSquad == m_stSquad;
 	}
 
-	// remove squad from bot
 	void ClearSquad()
 	{
 		m_stSquad = nullptr;
@@ -3451,62 +3199,37 @@ public:
 			m_iCombatInfo &= ~iCombatItem;
 	}
 
-	// shortcut pointer to bots pEdict pointer, set up on bot create
-	// nullified on initialise, bot functions assume this is not NULL.
 	entvars_s* pev;
 
-	// Returns true when already visited resource tower
-	// (already added to list of those visited)
 	bool HasVisitedResourceTower(const edict_t* pEdict) const;
 
-	// add resource tower to a list of those visited so
-	// gorge doesn't go back to ones we've been to already
 	void AddVisitedResourceTower(edict_t* pEdict);
 
-	// Make bot remember this vector position, bot will return to it at some point
 	void RememberPosition(const Vector& vOrigin, edict_t* pEntity, int flags = 0);
 
-	// Add a task to the end of the task stack
 	void AddTask(const CBotTask& Task);
 
-	// Add a task to the fron of the task stack
 	void AddPriorityTask(const CBotTask& Task);
 
-	// stop bot from moving
 	void StopMoving();
 
-	// change vector bot wants to move to
 	void SetMoveVector(const Vector& vOrigin);
 
-	// The bot's task it needs to carry out when reaching its goal
-	// in NS when given an order by the commander
 	CBotTask m_OrderTask;
 
-	// Goal origin, a somewhat nearby vector to
-	// where the bot wants to go
 	CTypeVector<short> m_vGoalOrigin;
 
-	// using crappy non-waypointed navigation?
 	bool m_bNotFollowingWaypoint;
 
-	// Bots weapons
 	CBotWeapons m_Weapons;
-	// the pointer to the current drawn weapon
 	CBotWeapon* m_pCurrentWeapon;
 
-	/////////////////////////////////////////
-	// Navigation
 
-	// open list of waypoints for A*
-	dataUnconstArray<AStarNode*> sOpenList;//dataStack<int>
-	// A* nodes
+	dataUnconstArray<AStarNode*> sOpenList;
 	AStarNode aPathsFound[MAX_WAYPOINTS];
 
-	/////////////////////////////////////////
-	// Nearest buidlable object in NS
 	edict_t* m_pNearestBuildable;
 
-	// Bit mask of players bot has greeted.
 	unsigned m_iSaidGreetingsTo;
 
 	float m_fKickTime;
@@ -3516,64 +3239,38 @@ public:
 	edict_t* m_pPickupEntity;
 	float m_fPickupItemTime;
 
-	// bitmask of weapons holding.
 	int	m_iBotWeapons;
 
-	// is bot being used?
 	bool m_bIsUsed;
 
-	// the bots actaul name in the game
 	char* m_szBotName;
 
-	// the bots "bot profile" info
 	bot_profile_t m_Profile;
 
-	// bots current team
 	int m_iTeam;
 
-	// If kill is true, bot will kill itself
 	bool m_bKill;
-	// if kick is true, bot will be kicked from the game
 	bool m_bKick;
 
-	// If last attack failed
-	//bool m_bShotFailed;
 
-	// does bot want to use an ammo dispenser
-	// to get more ammo?
 	bool m_bCanUseAmmoDispenser;
 
-	// has bot has already gestated in NS aliens?
 	bool m_bHasGestated;
 
-	//////////////////////////
-	// for LOOK_TASKS
 
 	Vector m_vCurrentLookDir;
 	float m_fLastLookTime;
 
-	////////////////////////////
 
-	////////////////////////////
-	// for Moving
 
-	Vector m_vMoveToVector;		// Is the vector that the bot wants to move to.
-	bool m_bMoveToIsValid;		// Is false When bot has no waypoint.
+	Vector m_vMoveToVector;
+	bool m_bMoveToIsValid;
 
-	/////////////////////////////
-	//
 
-	int m_iRespawnState;		// Is set to RESPAWN_NEED_TO_RESPAWN upon level
-	// change so we know to rejoin the bot.
-	//float m_fNextCheckWptVis;
-	//bool m_bWaypointVis;
+	int m_iRespawnState;
 
-	/////////////////////////////
-	// NAVIGATION RELATED
 
 	int GetNextWaypoint() const
-		// get waypoint AFTER current waypoint,
-			// return current if no next one.
 	{
 		dataStack<int> tempStack = m_stBotPaths;
 		int iNextWaypoint = m_iCurrentWaypointIndex;
@@ -3583,53 +3280,41 @@ public:
 			iNextWaypoint = tempStack.ChooseFromStack();
 		}
 
-		// INIT TEMP STRUCTURE AFTER USING!!!
 		tempStack.Init();
 
 		return iNextWaypoint;
 	}
 
-	// keep bot facing one certain angle
-	// when climbing ladder so bot doesn't
-	// jerk around like crazy
 	void SetLadderAngles(const Vector& vAngles)
 	{
 		m_vLadderAngles = vAngles;
 		m_bLadderAnglesSet = true;
 	}
 
-	// clear the angles
 	void UnSetLadderAngleAndMovement()
 	{
 		m_bLadderAnglesSet = false;
 		m_iLadderButtons = 0;
 	}
 
-	// get the angles....
 	Vector GetLadderAngles()
 	{
 		return m_vLadderAngles;
 	}
 
-	// if we have set ladder angles?
 	bool LadderAnglesSet() const
 	{
 		return m_bLadderAnglesSet;
 	}
 
-	// >?
 	bool LadderMovementSet() const
 	{
 		return m_iLadderButtons != 0;
 	}
 
-	//////////////////////////
-	// DMC functions
 
-	// Useful so bot doesn't run away and always follows enemies etc.
 	int m_iQuakeItems;
 
-	// returns true if bot picked up invulnerabilty
 	bool DMC_HasInvulnerability() const
 	{
 		return (m_iQuakeItems & 1 << static_cast<int>(DMCWeapon::INVULNERABILITY)) > 0;
@@ -3639,63 +3324,38 @@ public:
 		return (m_iQuakeItems & 1 << static_cast<int>(DMCWeapon::INVISIBILITY)) > 0;
 	}
 
-	///////////////////////////
-	// NS COMBAT
 	int m_iExperience;
 	int m_iLevel;
 
-	///////////////////////////
-	//
 
-	// Failed goals are cleared every so often so
-	// bots can retry them again
 	float m_fNextClearFailedGoals;
 
-	// Going up or down ?
 	short m_siLadderDir;
 
-	// Bots current waypoint goal INDEX
 	int m_iWaypointGoalIndex;
 
-	// the waypoint the bot is currently at
 	int m_iCurrentWaypointIndex;
 
-	// the waypoint bot was at before going
-	// onto the current waypoint
 	int m_iPrevWaypointIndex;
 
-	// the flags for the current waypoint (e.g. Jump? / crouch? )
 	int m_iCurrentWaypointFlags;
 
-	// Distance from current waypoint last time
-	// in case we flew by the waypoint really fast
 	float m_fPrevWaypointDist;
 
-	// Time we last saw the current waypoint
 	float m_fLastSeeWaypoint;
 
-	// bots entity it wants to avoid
 	edict_t* m_pAvoidEntity;
 
-	// time for bot being stuck
 	float m_fStuckTime;
 
-	// Bots Current Move Speed
 	float m_fMoveSpeed;
-	// Max speed the bot can move at
 	float m_fMaxSpeed;
-	// Speed bot wants to move at
 	float m_fIdealMoveSpeed;
 
-	// Moving up/down? this is the speed
 	float m_fUpSpeed;
-	// Time for it being set
 	float m_fUpTime;
 
-	// moving left/right strafe
 	float m_fStrafeSpeed;
-	// time for it being set so we don't
-	// set it by mistake, overwriting our current value.
 	float m_fStrafeTime;
 
 	float m_fTurnSpeed;
@@ -3706,8 +3366,6 @@ public:
 	float m_fStartDuckTime;
 	float m_fEndDuckTime;
 
-	// wait a while before searching again
-	// for another path
 	float m_fFindPathTime;
 
 	float m_fWallAtLeftTime;
@@ -3717,59 +3375,39 @@ public:
 
 	float m_fLookForBuildableTime;
 
-	// used for working out MSEC
 	float m_fLastCallRunPlayerMove;
 	unsigned char m_iMsecVal;
-	//unsigned char m_iMsecNum;
 	float m_fMsecDel;
 	float m_fSecDelTime;
 
-	////////////////////////////
-	// NATURAL SELECTION RELATED
 
 	short m_iResources;
-	//		short m_siLastGestationState;
-	//		short m_siCurrentUpgrades;
 
-	////////////////////////////
-	// CHAT RELATED
 
 	edict_t* m_pLaughEdict;
-	//float    m_fLaughEdictTime;
 	edict_t* m_pKilledEdict;
 	edict_t* m_pKillerEdict;
 	edict_t* m_pHurtEdict;
-	Vector m_vHurtOrigin;   // where the last damage came from
-	float m_fHurtTime;      // when it landed
+	Vector m_vHurtOrigin;
+	float m_fHurtTime;
 
 	bool m_bSaidGreetings;
 
-	///////////////////////////
-	// TASK RELATED
 
-	//bool m_bGotEnemyPath;
 
 	eBotTask m_iLastBotTask;
-	eBotTask m_iLastFailedTask; // make sure we dont try that last failed task for a while
+	eBotTask m_iLastFailedTask;
 	eScheduleDesc m_iLastFailedSchedule;
 
-	////////////////////////////
-	// What to do when a bot completes an order in NS
 	bool m_bHasOrder;
-	// e.g. Wait, assemble squad, find a new task etc...
-	//CBotTask m_OrderCompleteTask;
 
 	AvHOrderType m_iOrderType;
 
 	bool m_bHasAskedForOrder;
 
-	float m_fFailedTaskTime; // Try not to re-do last failed task depending on this time
+	float m_fFailedTaskTime;
 
-	////////////////////////////
-	// ENEMY RELATED
 
-	//float m_fMaxDangerFactor;
-	//float m_fMinDangerFactor;
 
 	edict_t* m_pEnemy;
 
@@ -3785,11 +3423,8 @@ public:
 	int m_iPrimaryWeaponId;
 	int m_iSecondaryWeaponId;
 
-	////////////////////////////
-	// MISCELLANEOUS
 
 	int m_iCombatInfo;
-	//short m_iCombatUpgrades;
 
 	edict_t* m_pSquadLeader;
 	float    m_fFollowSquadTime;
@@ -3804,22 +3439,17 @@ public:
 
 	int      m_iNumGamesOnServer;
 
-	float m_fLeaveTime; // time to actually leave, say goodbye first!!!
+	float m_fLeaveTime;
 
-	CBotTasks m_Tasks;//dataQueue<CBotTask>	m_quBotTaskStack;
+	CBotTasks m_Tasks;
 
 	eBotLookTask m_CurrentLookTask;
 
-	// a stack of waypoint PATHS that the bot has failed to reach.
-	// This can hold up to as many paths as required. Typically some are removed
-	// when the bot wants to find a new path.
 
 	CBotFailedPaths m_stFailedPaths;
 	int m_iLastFailedWaypoint;
 	dataStack<int> m_FailedGoals;
-	//int m_iLastFailedGoalWaypoint;
 
-	// the list of waypoint indexes, the bots path.
 	dataStack<int>   m_stBotPaths;
 
 	CBot()
@@ -3840,21 +3470,15 @@ public:
 
 	void Init();
 
-	/////////////////////////
-	// VIEWING ANGLES AND MOVEMENT
 
 	void WorkViewAngles();
 	void WorkMoveDirection();
 	void SetViewAngles(const Vector& pOrigin);
 
-	////////////////////////
 
 	void EnemyDown(edict_t* pEnemy);
 	bool IsEnemy(edict_t* pEntity);
 
-	// FREE LOCAL MEMORY
-	// free memory of structures inside the bot
-	// do NOT call within bot functions
 	void FreeLocalMemory();
 
 	int GetLadderDir(bool bCheckWaypoint = false) const;
@@ -3882,7 +3506,6 @@ public:
 
 	void ClearTasks()
 	{
-		//m_WptObjectiveTask = CBotTask(BOT_TASK_NONE);
 
 		m_OrderTask = CBotTask(BOT_TASK_NONE);
 
@@ -3890,22 +3513,18 @@ public:
 
 		m_Tasks.FlushTasks();
 
-		//m_GoalTasks.Destroy();
 	}
 
 	void BotCommand();
 
 	void UpdateMsec();
 
-	//void MapInit(); //Duplicate? [APG]RoboCop[CL]
 
 	void FaceLadderWall() const;
 	void BotOnLadder();
 
 	void UseTank(edict_t* pTank);
 
-	/////////////////////////////////////
-	// VISIBLES
 	bool IsInVisibleList(edict_t* pEntity) const;
 
 	bool HasUpgraded(int iUpgrade) const;
@@ -3936,8 +3555,6 @@ public:
 			return false;
 		return m_pCurrentWeapon->GetID() == iId;
 	}
-	// ----------------------------------------------------------
-	// Flashlight functions for putting a flashlight on or off
 
 	bool     FlashlightIsOn() const
 	{
@@ -3946,7 +3563,7 @@ public:
 
 	void     FlashlightTurnOn() const
 	{
-		if (!FlashlightIsOn())  // If flashlight is already on, we dont want to turn it off!
+		if (!FlashlightIsOn())
 		{
 			pev->impulse = 100;
 		}
@@ -3959,11 +3576,7 @@ public:
 			pev->impulse = 100;
 		}
 	}
-	// ----------------------------------------------------------
-	//
 
-	// Returns true if pEntity isn't an entity
-	// that the bot doesn't want to avoid.
 	bool CanAvoid(edict_t* pEntity, float fDistanceToEntity, float fAvoidDistance) const;
 
 	static void ChangeAngles(float* fSpeed, const float* fIdeal, float* fCurrent, float* fUpdate);
@@ -3978,19 +3591,15 @@ public:
 		pev->button |= IN_JUMP;
 	}
 
-	// if bot can fly, this will return true
 	bool CanFly() const;
-	/*{
-		return IsMarine() && HasJetPack() || IsLerk();
-	}*/
 
-	// set crouch button
+
+
 	void     Duck() const
 	{
 		pev->button |= IN_DUCK;
 	}
 
-	// returns bots ideal climb situation (e.g. flying, climbing, wall-sticking)
 	eClimbType GetClimbType() const;
 
 	bool     PrimaryAttack() const;
@@ -3999,7 +3608,6 @@ public:
 	{
 		pev->button |= IN_ATTACK2;
 
-		// Can't shoot while reloading
 		if (pev->button & IN_RELOAD)
 			return false;
 
@@ -4021,9 +3629,6 @@ public:
 		pev->button |= IN_RELOAD;
 	}
 
-	// -------------------------------------------------------
-	// Bot Conditions
-	// Functions for setting, checking and removing conditions
 
 	void     UpdateCondition(const int iCondition)
 	{
@@ -4040,58 +3645,39 @@ public:
 		m_ibBotConditions &= ~iCondition;
 	}
 
-	// updates some conditions
 	void     UpdateConditions();
 
-	// -------------------------------------------------------
 
-	//int		BotDanger				( void );
 
-	// does bot want to pursue the enemy or stop and do his own thing?
 	bool     WantToFollowEnemy(const edict_t* pEnemy) const;
 
-	// returns true when bot is facing the ideal aim position
 	bool	 FacingIdeal() const;
 
-	// returns true if bot can pickup the entity pPickup
 	bool     CanPickup(const edict_t* pPickup) const;
 
-	// bot hears a sound type from a specific origin vector
 	void     HearSound(eSoundType iSound, const Vector& vOrigin, edict_t* pEdict);
 
-	// when the bot wants to think this function is called
 	void     Think();
 
-	// when an entity touches the bot this is called
 	bool     Touch(edict_t* pentTouched);
 
-	// when an entity blocks the bot, this is called
 	void     Blocked(const edict_t* pentBlocked);
 
-	// returns bot team
 	int      GetTeam() const;
 
-	// a special event
 	void     BotEvent(eBotEvent iEvent, edict_t* pInfo = nullptr, edict_t* pExtInfo = nullptr, float* pFloatInfo = nullptr);
 
-	// initialize after dying
 	void     SpawnInit(bool bInit);
 
-	// look for a new enemy
 	edict_t* FindEnemy();
 
-	//void	 EnemyLost				 ( edict_t *pEnemy );
 
-	// does stuff when the bot finds an enemy
 	void     EnemyFound(edict_t* pEnemy);
 
-	// returns true if bot knows where the enemy went
 	bool     HasSeenEnemy(const edict_t* pEnemy) const;
 
-	// get bots vector to aim at for shooting the enemy
 	Vector   GetAimVector(const edict_t* pBotEnemy);
 
-	// get the distance from vector vec
 	float    DistanceFrom(const Vector& vOrigin, bool twoD = false) const;
 
 	void     BotEvent_Leaving();
@@ -4105,23 +3691,18 @@ public:
 	void     BotEvent_Kill(edict_t* pInfo);
 	void     BotEvent_Died(edict_t* pInfo);
 
-	// set up tasks so bot runs from the origin
 	void	 RunForCover(const Vector& vOrigin, bool bDoItNow = false, int iScheduleId = 0);
 
-	/*bool     IsReloading ()
-	{
-		void *pmodel = GET_MODEL_PTR( m_pEdict );
-		int iReloadAnim = LookupActivity(pmodel,pev,ACT_RELOAD);
 
-		return ( pev->sequence == iReloadAnim );
-	}*/
+
+
+
+
+
 
 	void     Impulse(const int impulse) const { pev->impulse = impulse; }
-	// BUTTONS - END
 
-	//bool		EvolveInto(int iSpecies) const;
 	int		SpeciesOnTeam(int iSpecies) const;
-	//int		EvolvedSpeciesOnTeam(int iSpecies) const;
 
 	void	 BotChat(eBotChatType iChatType, edict_t* pChatEdict = nullptr, bool bSayNow = false);
 
@@ -4129,10 +3710,7 @@ public:
 	edict_t* BotCheckForWeldables();
 	float    DistanceFromEdict(const edict_t* pEntity) const;
 
-	//edict_t *NearestStructure		( int structure_type );
 
-	//////////////////
-	// NS Stuff
 
 	bool     IsInReadyRoom() const;
 
@@ -4151,31 +3729,20 @@ public:
 	bool     IsLerk() const;
 	bool     IsFade() const;
 	bool     IsOnos() const;
-	/////////////////
-	// location stuff
-	//void     GetLocation             ( void );
-	//bool     GotLocation             ( void );
 
-	//////////////////////////////////////////////////
 
-	//edict_t* NearestUsableDoor         ( void );
-	//edict_t* NearestVisibleEdict       ( const char *classname ); // returns the nearest edict with classname which is visible to the bot.
-	//edict_t* NearestVisibleEdict       ( void ); // returns any nearest edict that is visible
 
 	bool     UpdateVisibles();
 
-	bool     BotCanTalk();	//TODO: Not implemented yet [APG]RoboCop[CL]
-	//void     BotSayBuild               ( const char *msg );
-	void     BotSay(const char* msg);//, const char *arg1, int team_only );
+	bool     BotCanTalk();
+	void     BotSay(const char* msg);
 
-	// returns true when a bot is skulk and is sticking to a wall in NS mod.
 	bool     IsWallSticking() const { return (pev->iuser4 & MASK_WALLSTICKING) == MASK_WALLSTICKING && (pev->flags & FL_ONGROUND) == 0 && pev->waterlevel < 2; }
 
 	bool hasWeb() const;
 	bool hasBlink() const;
 
-	// returns true when bot thinks it is low on ammunition on its current weapon.
-	bool LowOnAmmo() const //TODO: Required for TS and Op4CTF? [APG]RoboCop[CL]
+	bool LowOnAmmo() const
 	{
 		return m_weapon.LowOnAmmo();
 	}
@@ -4183,53 +3750,35 @@ public:
 	bool     HasJetPack() const { return IsMarine() && (pev->iuser4 & MASK_UPGRADE_7) == MASK_UPGRADE_7; }
 	bool     HasUser4Mask(const int iBits) const { return (pev->iuser4 & iBits) == iBits; }
 
-	/* Commander stuff */
 
-	//void     BotCommander              ( void );
-	//void     BotCommanderLogOut        ( void );
-	//void     BotCommanderLogIn         ( void );
-	//int      BotGetCommand             ( void );
-	//bool     BotGiveCommand            ( void );
-	//bool     BotBuild                  ( void );
-	//bool     SelectPlayersForOrder     ( edict_t *pent );
 
-	// returns true when bot can follow the player pEdict
-	/*bool CanFollow(const edict_t* pEdict) //TODO: Experimental [APG]RoboCop[CL]
-	{
-		//if ( pEdict == m_pEdict )
-		//	return false;
 
-		if (pEdict->v.flags & FL_FAKECLIENT)
-			return false;
 
-		if (pEdict->v.team != GetTeam())
-			return false;
 
-		return true;
-	}*/
 
-	// Checks bots weapon bitmask
+
+
+
+
+
+
+
+
+
 	bool     HasWeapon(int iWeapon) const;
 
-	// Does bot have ANY weapons?
 	bool     HasWeapons() const
 	{
 		return m_iBotWeapons != 0;
 	}
 
-	//edict_t *m_pTeleExit;
 
-	/////////////////////////////////////////
-	// Science and Industry per-bot state
-	int m_iSICarryType;    // what the bot is carrying (SI_CARRY_NONE, SI_CARRY_SCI, SI_CARRY_RSRC)
-	int m_iSIMaxArmor;     // max armor this bot can have (from Battery message)
+	int m_iSICarryType;
+	int m_iSIMaxArmor;
 };
 
 constexpr int HUD_TEXT_LENGTH = 256;
 
-//	0 : "Fade In/Out"
-//	1 : "Credits"
-//	2 : "Scan Out"
 enum : std::uint8_t
 {
 	HUD_EFFECT_FADE_IN_OUT = 0,
@@ -4237,8 +3786,6 @@ enum : std::uint8_t
 	HUD_EFFECT_FADE_SCAN_OUT = 2
 };
 
-// HUD Text class
-// allow easy sending of hud messages
 class HudText
 {
 public:
@@ -4248,8 +3795,7 @@ public:
 		Initialise();
 	}
 
-	// setup hud text class for tool tip properties
-	HudText(const bool tooltip) : m_textParms() // Use default constructor of m_textParms
+	HudText(const bool tooltip) : m_textParms()
 	{
 		Initialise();
 
@@ -4269,8 +3815,6 @@ public:
 
 	void SetPosition(const float x, const float y)
 	{
-		// x(string) : "X (0 - 1.0 = left to right) (-1 centers)" : "-1"
-		// y(string) : "Y (0 - 1.0 = top to bottom) (-1 centers)" : "-1"
 
 		m_textParms.x = x;
 		m_textParms.y = y;
@@ -4278,9 +3822,6 @@ public:
 
 	void SetEffect(const int effect)
 	{
-		//	0 : "Fade In/Out"
-		//	1 : "Credits"
-		//	2 : "Scan Out"
 
 		m_textParms.effect = effect;
 	}
@@ -4330,12 +3871,9 @@ private:
 	char m_sMessage[HUD_TEXT_LENGTH];
 };
 
-///////////////////////////////////////////////////////////
-// STRING STORAGE
 
 constexpr int STRING_HASHES = 26;
 
-// class of strings
 class CStoredStrings
 {
 public:
@@ -4367,8 +3905,6 @@ public:
 
 	char* GetString(const char* szString)
 	{
-		// hash on the first character, unsigned so that the index can never go
-		// negative (negating CHAR_MIN does not fit back into a char)
 		const unsigned char iHashNum = static_cast<unsigned char>(szString[0]);
 
 		const int iHashValue = iHashNum % STRING_HASHES;
@@ -4383,22 +3919,16 @@ public:
 
 			if (strcmpi(l_RetString, szString) == 0)
 			{
-				// Fool the pointer in the tempstack so it doesn't free
-				// memory we still want to use.
 				s_tempStack.Init();
 
 				return l_RetString;
 			}
 		}
 
-		// Not found in list of strings
-		// Create a new string
 
-		//BotFunc_StringCopy(szNewString,szString);
 
 		char* szNewString = static_cast<char*>(std::malloc(sizeof(char) * std::strlen(szString) + 1));
 		if (szNewString == nullptr) {
-			// handle error, for example throw an exception or return [APG]RoboCop[CL]
 			throw std::bad_alloc();
 		}
 		std::strcpy(szNewString, szString);
@@ -4411,8 +3941,6 @@ private:
 	dataStack<char*> szStringsHead[STRING_HASHES];
 };
 
-///////////////////////////////////////////////////////
-// CLIENTS
 
 class CPendingToolTips
 {
@@ -4521,7 +4049,6 @@ public:
 
 	bool HasPlayerName(const char* szPlayerName) const
 	{
-		// Pointers the same somehow?? Well thats the same :)
 		if (szPlayerName == const_cast<char*>(STRING(m_pPlayer->v.netname)))
 			return true;
 
@@ -4540,7 +4067,6 @@ public:
 		m_iPlayerId = iId;
 	}
 
-	// add new tooltip to the queue
 	void AddNewToolTip(eToolTip iToolTip);
 
 	int GetPlayerRepId() const
@@ -4600,12 +4126,10 @@ public:
 
 	bool m_bRecheckAuth;
 
-	// the bot the player is debugging
 	int m_iDebugBot;
 	edict_t* m_pDebugEnt;
 	float m_fDebugEntTime;
 
-	// player sets password for access
 	void SetPass(const char* szPass)
 	{
 		std::strncpy(m_szPass, szPass, BOT_MAX_PASSWORD_LEN - 1);
@@ -4614,19 +4138,16 @@ public:
 		m_bRecheckAuth = true;
 	}
 
-	// check if player has already had this tool-tip sent to them
 	bool HasToolTipSent(eToolTip iToolTip) const
 	{
 		return (m_iToolTipsSent & 1 << static_cast<int>(iToolTip)) != 0;
 	}
 
-	// sets that the tool tip has been sent
 	void ToolTipSent(eToolTip iToolTip)
 	{
 		m_iToolTipsSent |= 1 << static_cast<int>(iToolTip);
 	}
 
-	// sets auto waypoint on/off or toggle
 	void AutoWaypoint(const int state = -1)
 	{
 		m_bDebugAutoWaypoint = false;
@@ -4705,26 +4226,18 @@ public:
 private:
 
 	int m_iCmd;
-	// bit mask of tool tips already sent to the player
 	int m_iToolTipsSent;
 
-	// players entered password
 	char m_szPass[BOT_MAX_PASSWORD_LEN];
 
-	// players WON ID
 	unsigned m_iWonId;
 
-	// players bit mask of access to bot commands
 	int m_iAccessLevel;
 
-	// used as an id for player rep
 	int m_iPlayerId;
 
-	// players set_teleport position
 	Vector* m_vTeleportVector;
-	//********************
 
-		// autowaypointing stuff
 	bool m_bAutoWaypoint;
 
 	CAutoWaypointCheck m_vLastAutoWaypointCheckPos[MAX_STORED_AUTOWAYPOINT];
@@ -4746,7 +4259,6 @@ private:
 
 	int m_iJoinLadderWaypointIndex;
 
-	// time for debug info to show
 	float m_fDebugBotTime;
 
 	MyEHandle m_pTFCTeleExit;
@@ -4769,9 +4281,6 @@ public:
 	{
 		for (CClient& m_Client : m_Clients)
 			m_Client = CClient();
-		// or, if CClient has a Reset() method:
-		// for (int i = 0; i < MAX_PLAYERS; ++i)
-		//     m_Clients[i].Reset();
 	}
 
 	edict_t* FindClient(const char* szPlayerName) const
@@ -4826,19 +4335,18 @@ public:
 
 		return nullptr;
 
-		/*
-		int i = 0;
 
-		if ( pPlayer == NULL )
-			return NULL;
 
-		for ( i = 0; i < MAX_PLAYERS; i ++ )
-		{
-			if ( m_Clients[i].IsPlayer(pPlayer) )
-				return &m_Clients[i];
-		}
 
-		return NULL;*/
+
+
+
+
+
+
+
+
+
 	}
 
 	void FreeGlobalMemory()
@@ -4849,19 +4357,14 @@ public:
 		}
 	}
 
-	//AddClient(
 private:
 	CClient m_Clients[MAX_PLAYERS];
 };
 
-/////////////////////////
-// Allowed Users
-// users in bot_users.ini allowed to access bot commands
 class CAllowedPlayer
 {
 public:
 
-	// initializer
 	CAllowedPlayer()
 	{
 		std::memset(this, 0, sizeof(CAllowedPlayer));
@@ -4884,8 +4387,7 @@ public:
 
 	bool IsForSteamID(const char* steamID) const
 	{
-		// gotta take care if no steam id is mentioned, could be WON we are playing
-		if (steamID && *steamID && *m_szSteamId) //m_szSteamId always true [APG]RoboCop[CL]
+		if (steamID && *steamID && *m_szSteamId)
 			return std::strcmp(m_szSteamId, steamID) == 0;
 
 		return false;
@@ -4893,7 +4395,6 @@ public:
 
 	bool operator == (const CAllowedPlayer& player) const
 	{
-		// = Steam ID , or = name + password
 		return (player.IsForName(m_szName) && player.IsForPass(m_szPass)) || player.IsForSteamID(m_szSteamId);
 	}
 
@@ -4902,9 +4403,9 @@ public:
 		return std::strcmp(szName, m_szName) == 0;
 	}
 
-	bool IsForPass(const char* szPass /*const unsigned iWonId*/) const
+	bool IsForPass(const char* szPass ) const
 	{
-		return FStrEq(m_szPass, szPass);//((unsigned)m_iWonid == (unsigned)iWonId);
+		return FStrEq(m_szPass, szPass);
 	}
 
 	bool IsForClient(CClient* pClient) const;
@@ -4919,10 +4420,6 @@ public:
 		BotMessage(pEntity, 0, R"(name="%s", pass="%s", accesslevel=%d, steamID="%s")", m_szName, m_szPass, m_iAccessLevel, m_szSteamId);
 	}
 
-	//	unsigned GetWonId ( void )
-	//	{
-	//		return m_iWonid;
-	//	}
 
 	const char* GetName() const
 	{
@@ -4936,7 +4433,6 @@ private:
 	char m_szSteamId[STEAM_ID_LEN];
 };
 
-// list of bot users
 class CAllowedPlayers
 {
 public:
@@ -4965,10 +4461,8 @@ public:
 	{
 		const CAllowedPlayer PlayerToAdd = CAllowedPlayer(szName, szPass, iAccessLevel, szSteamId);
 
-		// remove old one if it exists
 		m_AllowedPlayers.Remove(PlayerToAdd);
 
-		// add new
 		m_AllowedPlayers.Push(PlayerToAdd);
 	}
 
@@ -5001,18 +4495,13 @@ public:
 
 	void Destroy()
 	{
-		//this->WriteToFile();
 		m_AllowedPlayers.Destroy();
 	}
 private:
 	dataStack<CAllowedPlayer> m_AllowedPlayers;
 };
 
-////////////////////////////////////
-// COMMANDS
 
-// A bot command
-// each bot command is a subclass of this in bot_commands.h
 class CBotCvar
 {
 public:
@@ -5053,16 +4542,14 @@ public:
 	bool IsCvar(const char* szCvarName) const
 	{
 		if (szCvarName == m_szCvarName)
-			return true; // Same pointers, same string
+			return true;
 
-		// other wise do a string compare
 		return std::strcmp(szCvarName, m_szCvarName) == 0;
 	}
 
 	virtual void showHelp(edict_t* pEntity)
 	{
 		BotMessage(pEntity, 0, "There is no help for this command");
-		//return;
 	}
 
 private:
@@ -5092,15 +4579,14 @@ public:
 
 	void AddCvar(CBotCvar* theCommand);
 
-	/*eBotCvarState CallCvarFunction ( const char *szCvarName, int iAccessLevel, CClient *curClient, const char *arg1,const char *arg2,const char *arg3,const char *arg4 )
-	{
-		CBotCvar *tempCvar = GetCvar(szCvarName);
 
-		if ( tempCvar )
-			return tempCvar->callCommand(curClient,arg1,arg2,arg3,arg4,iAccessLevel);
 
-		return BOT_CVAR_NOTEXIST;
-	}*/
+
+
+
+
+
+
 
 	CBotCvar* GetCvar(const char* szCvarName) const
 	{
@@ -5142,19 +4628,15 @@ private:
 
 struct SBotChatMessages
 {
-	/////////////////////////////////
-	// REPUTATION CHAT
-	dataUnconstArray<char*> m_Laugh[3];		// "hehehe!"
-	dataUnconstArray<char*> m_Thanks[3];	// says thanks
-	dataUnconstArray<char*> m_Greetings[3]; // welcomes
-	dataUnconstArray<char*> m_Killed[3];	// gets killed
-	dataUnconstArray<char*> m_Kills[3];		// kills someone
-	dataUnconstArray<char*> m_LeaveGame[3]; // leaving game
+	dataUnconstArray<char*> m_Laugh[3];
+	dataUnconstArray<char*> m_Thanks[3];
+	dataUnconstArray<char*> m_Greetings[3];
+	dataUnconstArray<char*> m_Killed[3];
+	dataUnconstArray<char*> m_Kills[3];
+	dataUnconstArray<char*> m_LeaveGame[3];
 
-	/////////////////////////////////
-	// NON-REPUTATION CHAT
-	dataUnconstArray<char*> m_Idle;			// chit chat
-	dataUnconstArray<char*> m_Help;			// asking for help
+	dataUnconstArray<char*> m_Idle;
+	dataUnconstArray<char*> m_Help;
 };
 
 class CModInfo
@@ -5196,20 +4678,11 @@ private:
 class CModInfos
 {
 public:
-	//
-	// Add a supported Modification
-	//
-	// need to specifiy the Mod's folder
-	// and the dll file name to hook
-	// and the mod id to set after successfully hooking the dll file.
-	//
 	void AddMod(const char* szModFolder, const char* szDllFile, const int iModId)
 	{
 		m_Mods.Push(CModInfo(szModFolder, szDllFile, iModId));
 	}
 
-	// return the CModInfo structure
-	// of the given mod folder
 	CModInfo* GetModInfo(const char* szModFolder) const
 	{
 		dataStack<CModInfo> tempStack = m_Mods;
@@ -5232,7 +4705,6 @@ public:
 		return nullptr;
 	}
 
-	// at the end, free memory
 	void DestroyInfo()
 	{
 		m_Mods.Destroy();
@@ -5241,7 +4713,6 @@ private:
 	dataStack<CModInfo> m_Mods;
 };
 
-// ------------ NS HIVE INFO --------------
 
 typedef struct
 {
@@ -5262,11 +4733,6 @@ typedef struct
 
 constexpr int BOT_MAX_HIVES = 3;
 
-///////////////////////////
-// MASTER STUFF
-//
-// made this myself to get the state of doors that use masters
-//
 typedef enum : std::uint8_t { MASTER_NONE, MASTER_NOT_TRIGGERED, MASTER_TRIGGERED, MASTER_FAULT } eMasterType;
 
 class CMasterEntity
@@ -5300,7 +4766,6 @@ private:
 	edict_t* m_pEntity;
 };
 
-// list of all entities that use masters
 class CMasterEntities
 {
 public:
@@ -5364,13 +4829,6 @@ private:
 	dataStack<CMasterEntity*> m_Masters;
 };
 
-//////////////////////////
-// NS STRUCTURE STUFF
-//////////////////////////
-//
-// Use this for emualting the hivemind to check if alien
-// structures are under attack.
-//
 class CStructure
 {
 public:
@@ -5396,7 +4854,6 @@ public:
 
 	void UnderAttack()
 	{
-		// set under attack for 1 second
 		m_fEndAttack = gpGlobals->time + 1.0f;
 	}
 
@@ -5404,8 +4861,6 @@ public:
 	{
 		if (m_pEntity && !FNullEnt(m_pEntity))
 		{
-			// see if its underattack and update previouse health
-			// to see if the health has changed next time.
 			if (m_fPrevHealth > m_pEntity->v.health)
 				UnderAttack();
 			m_fPrevHealth = m_pEntity->v.health;
@@ -5442,12 +4897,6 @@ private:
 	edict_t* m_pEntity;
 };
 
-//
-// use a hash table of stacks
-// to store hive mind entities
-// for quick additions and member
-// checks
-//
 constexpr int ALIEN_STRUCT_HASH_MAX = 10;
 
 class CStructures
@@ -5468,7 +4917,6 @@ public:
 			m_Structure.Destroy();
 	}
 
-	// keep checking hurt structures
 	edict_t* Tick(int* iBestPriority)
 	{
 		int iPriority;
@@ -5494,11 +4942,8 @@ public:
 					{
 						switch (pStructure->GetStructureType())
 						{
-							// Different priorities for different structures under attack
-							// this will determine how many aliens will rush to the structure
-							// to defend it.
 						case AVH_USER3_HIVE:
-							iPriority = 6; // maximum for hive.
+							iPriority = 6;
 							break;
 						case AVH_USER3_DEFENSE_CHAMBER:
 							iPriority = 4;
@@ -5516,7 +4961,7 @@ public:
 							iPriority = 5;
 							break;
 						case AVH_USER3_COMMANDER_STATION:
-							iPriority = 10; // max for command console
+							iPriority = 10;
 							break;
 						case AVH_USER3_TURRET_FACTORY:
 							iPriority = 7;
@@ -5541,10 +4986,8 @@ public:
 				}
 				else
 				{
-					// Remove this
 					m_Structure.RemoveByPointer(pStructure);
 
-					// structure changed, restart
 					tempStack = m_Structure;
 				}
 			}
@@ -5562,14 +5005,6 @@ private:
 	dataStack<CStructure> m_Structures[ALIEN_STRUCT_HASH_MAX];
 };
 
-////////////////////////
-// NS GORGE STUFF
-////////////////////////
-//
-// stuff for the gorge
-// stores what it needs to build and how many
-// it can build etc.
-//
 class CStructToBuild
 {
 public:
@@ -5657,7 +5092,6 @@ typedef enum : std::uint8_t
 	BOTCAM_FP
 }eCamLookState;
 
-// one bot cam, other players can tune into it
 class CBotCam
 {
 public:
@@ -5698,13 +5132,10 @@ private:
 	float m_fNextChangeBotTime;
 	float m_fNextChangeState;
 	bool m_bTriedToSpawn;
-	//float m_fThinkTime;
 	TraceResult tr;
 	int m_iPositionSet;
 	Vector vBotOrigin;
 
-	//HudText m_Hudtext;
-	//bool m_TunedIn[MAX_PLAYERS];
 };
 
 class CTFCGoal
@@ -5789,76 +5220,75 @@ private:
 	int m_iGroup;
 };
 
-/*class CTFCFlag : public CTFCGoal
-{
-public:
-	void init ()
-	{
-		std::memset(this,0,sizeof(CTFCFlag));
-	}
 
-	CTFCFlag()
-	{
-		init();
-	}
 
-	CTFCFlag ( edict_t *pEntity )
-	{
-		init();
-		m_pEntity = pEntity;
-	}
 
-	inline bool isEdict ( edict_t *pEdict )
-	{
-		return (m_pEntity == pEdict);
-	}
 
-	inline void setTeam ( int team )
-	{
-		m_iTeam = team;
-	}
 
-	inline bool isForTeam ( int team )
-	{
-		return m_iTeam == team;
-	}
 
-	inline void setGoal ( int goal )
-	{
-		m_iGoal = goal;
-	}
 
-	inline bool isGroup ( int group )
-	{
-		return m_iGroup == group;
-	}
 
-	inline void setGroup ( int group )
-	{
-		m_iGroup = group;
-	}
 
-	inline int getGroup()
-	{
-		return m_iGroup;
-	}
 
-	inline int getTeam()
-	{
-		return m_iTeam;
-	}
 
-	inline int getGoal()
-	{
-		return m_iGoal;
-	}
 
-private:
-	edict_t *m_pEntity;
-	int m_iTeam;
-	int m_iGoal;
-	int m_iGroup;
-};*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 class CTFCFlags
 {
@@ -5902,7 +5332,7 @@ public:
 			{
 				bool bValid;
 
-				if (bEnemyFlag) // for demoman, e.g., to pipe enemy flags
+				if (bEnemyFlag)
 					bValid = pGotFlag->getTeam() && !pGotFlag->isForTeam(team);
 				else
 					bValid = pGotFlag->isForTeam(0) || pGotFlag->isForTeam(team);
@@ -5995,77 +5425,76 @@ private:
 	dataStack<CTFCGoal> m_Flags;
 };
 
-/*class CTFCCapturePoint : public CTFCGoal
-{
-public:
 
-	void init ()
-	{
-		std::memset(this,0,sizeof(CTFCCapturePoint));
-	}
 
-	CTFCCapturePoint()
-	{
-		init();
-	}
 
-	CTFCCapturePoint(edict_t *pEntity)
-	{
-		init();
-		m_pEntity = pEntity;
-	}
 
-	inline void setGoal ( int goal )
-	{
-		m_iGoal = goal;
-	}
 
-	inline int getGoal ()
-	{
-		return m_iGoal;
-	}
 
-	inline void setTeam ( int team )
-	{
-		m_iTeam = team;
-	}
 
-	inline bool isForTeam ( int team )
-	{
-		return (m_iTeam == team);
-	}
 
-	inline bool isEdict ( edict_t *pEdict )
-	{
-		return (m_pEntity == pEdict);
-	}
 
-	inline bool isForGroup ( int iGroup )
-	{
-		return m_iGroup == iGroup;
-	}
 
-	inline void setGroup ( int group )
-	{
-		m_iGroup = group;
-	}
 
-	inline bool isForGoal ( int goal )
-	{
-		return m_iGoal == goal;
-	}
 
-	inline edict_t *edict ()
-	{
-		return m_pEntity;
-	}
 
-private:
-	int m_iGoal;
-	int m_iGroup;
-	edict_t *m_pEntity;
-	int m_iTeam;
-};*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 class CTFCCapturePoints
 {
@@ -6089,27 +5518,26 @@ public:
 		m_CapPoints.Pop();
 	}
 
-	edict_t* getCapturePoint(int group, int goal, int team, bool noInfo = false); //TODO: Not implemented yet [APG]RoboCop[CL]
+	edict_t* getCapturePoint(int group, int goal, int team, bool noInfo = false);
 
 private:
 	dataStack<CTFCGoal> m_CapPoints;
 };
-/*
-class CTFCSpawn
-{
-public:
 
-private:
-	int team;
-	int active;
-};
 
-class CTFCSpawns
-{
-public:
 
-private:
-};*/
+
+
+
+
+
+
+
+
+
+
+
+
 
 class CBotNSTech
 {
@@ -6203,10 +5631,6 @@ private:
 	dataUnconstArray<CBotNSTech> m_Techs;
 };
 
-//
-// GLOBALS
-// store all bots etc in here
-//
 class CBotGlobals
 {
 public:
@@ -6256,14 +5680,11 @@ public:
 	void ReadThingsToBuild() const;
 
 	bool IsConfigSettingOn(const int iConfigSetting) const
-		// returns a True value if the config setting iConfigSetting
-		// is On, False if Off..
 	{
 		return (m_iConfigSettings & iConfigSetting) > 0;
 	}
 
 	void ChangeConfigSetting(const int iConfigSetting, const int State)
-		// Put the config setting iConfigSetting on or off depending on iState
 	{
 		if (State == 0)
 			m_iConfigSettings &= ~iConfigSetting;
@@ -6276,16 +5697,12 @@ public:
 
 	void ReadConfig();
 
-	// Free stuff after game is finished / DLL is detached
 	void FreeGlobalMemory();
 
-	// Free stuff after map changes
 	void FreeLocalMemory();
 
-	// initializing on map change
 	void MapInit();
 
-	//quicker "is NS" test
 	bool IsNS() const
 	{
 		return m_bIsNS;
@@ -6293,7 +5710,6 @@ public:
 
 	bool m_bIsNS;
 
-	//Science and Industry
 	int m_iTeamCash;
 	int m_iSciCount;
 
@@ -6313,8 +5729,6 @@ public:
 	int m_iVoteTeam;
 	int m_iVoteClass;
 
-	// get number of clients trying to join
-	// can sometimes be buggy because of HL's clientDisconnect
 	int GetNumJoiningClients() const
 	{
 		int iNum = 0;
@@ -6341,88 +5755,63 @@ public:
 	}
 
 	void Init()
-		// init, happens very first thing. nearly.
 	{
 		std::memset(&m_Squads, 0, sizeof(CBotSquads));
 		std::memset(m_iJoiningClients, 0, sizeof(int) * MAX_PLAYERS);
 
 		std::memset(m_iTeamScores, 0, sizeof(int) * MAX_TEAMS);
-		//m_szWelcomeMessage = nullptr;
-		//m_bIsNs3final = true;
 
 		setDefaults();
 
-		/////////////////////////////////////////////////
-		// ADD AVAILABLE MODS HERE
-		/////////////////////////////////////////////////
 #ifndef __linux__
-		// WIN32
-		// Add mod folders and their .dll filenames.
-		//
 		m_Mods.AddMod("ios", "ios", MOD_IOS);
 		m_Mods.AddMod("ns", "ns", MOD_NS);
-		// steam ns 3 beta 1
 		m_Mods.AddMod("nsp", "ns", MOD_NS);
 		m_Mods.AddMod("ts", "mp", MOD_TS);
 		m_Mods.AddMod("BumperCars", "hl", MOD_BUMPERCARS);
 		m_Mods.AddMod("dmc", "dmc", MOD_DMC);
 		m_Mods.AddMod("rc2", "rc2", MOD_RC2);
 		m_Mods.AddMod("RockCrowbar", "rc", MOD_RC);
-		//m_Mods.AddMod("SvenCoop", "hl", MOD_SVENCOOP);
 		m_Mods.AddMod("valve", "hl", MOD_HL_DM);
 		m_Mods.AddMod("rcreforged", "hl", MOD_HL_DM);
 		m_Mods.AddMod("hlrally", "hlrally", MOD_HL_RALLY);
-		//m_Mods.AddMod("cstrike", "mp", MOD_COUNTERSTRIKE);
-		//m_Mods.AddMod("tfc", "tfc", MOD_TFC);
-		m_Mods.AddMod("rspecies", "hl", MOD_RS); // rival species meh..
-		m_Mods.AddMod("gearbox", "opfor", MOD_GEARBOX); // Support for OP4CTF [APG]RoboCop[CL]
-		m_Mods.AddMod("wizardwars_beta", "wizardwars", MOD_WW); // Support for Wiz Wars v1.3.0 [APG]RoboCop[CL]
-		m_Mods.AddMod("wizwars", "hl", MOD_WW); // Support for Wiz Wars v1.2.9 [APG]RoboCop[CL]
-		m_Mods.AddMod("wizardwars", "wizardwars", MOD_WW); // Support for Wiz Wars v1.2.7 [APG]RoboCop[CL]
-		m_Mods.AddMod("si", "si", MOD_SI); // Support for Science and Industry [APG]RoboCop[CL]
-		m_Mods.AddMod("frontline", "frontline", MOD_FLF); // Support for Front Line Force [APG]RoboCop[CL]
-		m_Mods.AddMod("arena", "hl", MOD_GEARBOX); // Support for HL: Arena [APG]RoboCop[CL]
-		m_Mods.AddMod("hlc", "foundation", MOD_HL_DM); // Support for HL: Legacy [APG]RoboCop[CL]
-		m_Mods.AddMod("action", "ahl", MOD_AHL); // Support for Action Half-Life [APG]RoboCop[CL]
+		m_Mods.AddMod("rspecies", "hl", MOD_RS);
+		m_Mods.AddMod("gearbox", "opfor", MOD_GEARBOX);
+		m_Mods.AddMod("wizardwars_beta", "wizardwars", MOD_WW);
+		m_Mods.AddMod("wizwars", "hl", MOD_WW);
+		m_Mods.AddMod("wizardwars", "wizardwars", MOD_WW);
+		m_Mods.AddMod("si", "si", MOD_SI);
+		m_Mods.AddMod("frontline", "frontline", MOD_FLF);
+		m_Mods.AddMod("arena", "hl", MOD_GEARBOX);
+		m_Mods.AddMod("hlc", "foundation", MOD_HL_DM);
+		m_Mods.AddMod("action", "ahl", MOD_AHL);
 
 #else
-		// LINUX
-		// Add mod folders and their name before the _i386 postfix of the so files.
-		//
 		m_Mods.AddMod("ios", "ios", MOD_IOS);
-		// ns 2
-		// .e.g in linux the ns dll is ns_i386.so and win32 it is ns.dll
 		m_Mods.AddMod("ns", "ns", MOD_NS);
-		// steam ns 3 beta 1
 		m_Mods.AddMod("nsp", "ns", MOD_NS);
 		m_Mods.AddMod("ts", "ts", MOD_TS);
 		m_Mods.AddMod("BumperCars", "hl", MOD_BUMPERCARS);
 		m_Mods.AddMod("dmc", "dmc", MOD_DMC);
 		m_Mods.AddMod("rc2", "rc2", MOD_RC2);
 		m_Mods.AddMod("RockCrowbar", "rc", MOD_RC);
-		//m_Mods.AddMod("SvenCoop", "hl", MOD_SVENCOOP);
 		m_Mods.AddMod("valve", "hl", MOD_HL_DM);
 		m_Mods.AddMod("rcreforged", "hl", MOD_HL_DM);
 		m_Mods.AddMod("hlrally", "hlr", MOD_HL_RALLY);
-		//m_Mods.AddMod("cstrike", "mp", MOD_COUNTERSTRIKE);
-		//m_Mods.AddMod("tfc", "tfc", MOD_TFC);
 		m_Mods.AddMod("rspecies", "hl", MOD_RS);
-		m_Mods.AddMod("gearbox", "opfor", MOD_GEARBOX); // Support for OP4CTF [APG]RoboCop[CL]
-		m_Mods.AddMod("wizardwars_beta", "wizardwars", MOD_WW); // Support for Wiz Wars v1.3.0 [APG]RoboCop[CL]
-		m_Mods.AddMod("wizwars", "mp", MOD_WW); // Support for Wiz Wars v1.2.9 [APG]RoboCop[CL]
-		m_Mods.AddMod("wizardwars", "wizardwars", MOD_WW); // Support for Wiz Wars v1.2.7 [APG]RoboCop[CL]
-		m_Mods.AddMod("si", "si", MOD_SI); // Support for Science and Industry [APG]RoboCop[CL]
-		m_Mods.AddMod("frontline", "front", MOD_FLF); // Support for Front Line Force [APG]RoboCop[CL]
-		m_Mods.AddMod("arena", "hl", MOD_GEARBOX); // Support for HL: Arena [APG]RoboCop[CL]
-		m_Mods.AddMod("hlc", "foundation", MOD_HL_DM); // Support for HL: Legacy [APG]RoboCop[CL]
-		m_Mods.AddMod("action", "ahl", MOD_AHL); // Support for Action Half-Life [APG]RoboCop[CL]
+		m_Mods.AddMod("gearbox", "opfor", MOD_GEARBOX);
+		m_Mods.AddMod("wizardwars_beta", "wizardwars", MOD_WW);
+		m_Mods.AddMod("wizwars", "mp", MOD_WW);
+		m_Mods.AddMod("wizardwars", "wizardwars", MOD_WW);
+		m_Mods.AddMod("si", "si", MOD_SI);
+		m_Mods.AddMod("frontline", "front", MOD_FLF);
+		m_Mods.AddMod("arena", "hl", MOD_GEARBOX);
+		m_Mods.AddMod("hlc", "foundation", MOD_HL_DM);
+		m_Mods.AddMod("action", "ahl", MOD_AHL);
 
 #endif
-		// same for linux & windows
 		m_Mods.AddMod("bg", "bg", MOD_BG);
 
-		// game init stuff
-		//GameInit();
 	}
 
 	void setDefaults()
@@ -6435,12 +5824,8 @@ public:
 		m_iLanguage = BOT_LANG_ENGLISH;
 		m_bIsNS = false;
 
-		//m_pTFCGroup = NULL;
-		//m_pTFCDetect = NULL;
-		//m_pTFCGoal = NULL;
 		m_bCombatMap = false;
 		m_pMarineStart = nullptr;
-		//m_iJoiningClients = 0;
 		m_fBotStuckSpeed = 7.0f;
 		m_iMaxVisUpdateRevs = 200;
 		m_fReadConfigTime = 0.0f;
@@ -6471,10 +5856,7 @@ public:
 		m_iBotChatPercent = DEFAULT_BOT_CHAT_PERCENT;
 		m_iBotChatReplyPercent = 33;
 
-		// Set the bots array to 32 (max bots)
-		//m_Bots.SetSize(32);
 
-		//m_iNumClients = 0;
 
 		m_fMapInitTime = 0.0f;
 		m_fBotRejoinTime = 5.0f;
@@ -6493,7 +5875,6 @@ public:
 
 		m_sModelIndexFireball = 0;
 
-		//		m_EntityMasters.Init();
 
 		m_pCommander.Set(nullptr);
 
@@ -6509,7 +5890,6 @@ public:
 		m_bCanUpgradeMov = false;
 
 		std::memset(m_Hives, 0, sizeof(hive_info_t) * BOT_MAX_HIVES);
-		//m_iNumHivesAdded = 0;
 
 		m_fClientUpdateTime = 0.0f;
 		m_bBotCanRejoin = false;
@@ -6618,7 +5998,6 @@ public:
 		prevBackPackInvalid = false;
 		prevCapturePointInvalid = false;
 		prevFlagInvalid = false;
-		//m_currBackPack = nullptr;
 		m_currCapPoint = nullptr;
 		m_currFlag = nullptr;
 	}
@@ -6644,29 +6023,28 @@ public:
 
 	void KeyValue(edict_t* pentKeyvalue, const KeyValueData* pkvd);
 
-	/*bool TFC_IsAvailableFlag(edict_t* pFlag, int team, bool bEnemyFlag = false);
 
-	bool TFC_teamsAreAllies(int team1, int team2)
-	{
-		return team_allies[team1] & 1 << team2 - 1;
-	}
 
-	bool TFC_playerHasFlag(edict_t* pPlayer);
-	bool TFC_getCaptureLocationForFlag(Vector* vec, edict_t* pFlag);
 
-	int TFC_getTeamViaColorMap(edict_t* pEdict);
-	int TFC_getBestClass(int prefclass, int iTeam);
-	bool TFC_canGoClass(int iClass, int iTeam);
-	int TFC_getBestTeam(int team);
-	char* TFC_getClassName(int iClass);
 
-	//short m_iNumHivesAdded;
 
-	//dataStack<entity_master_t> m_EntityMasters;
-	//dataStack<entity_master_t> m_MultiManagers;
 
-	CTypeVector<short> TFCGoals[MAX_TEAMS];
-	*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	CBotSquads m_Squads;
 
 	short m_sModelIndexFireball;
@@ -6694,7 +6072,6 @@ public:
 	bool m_bAutoBuilt;
 
 	CStructures m_HiveMind;
-	// hack for marines
 	CStructure m_CommConsole;
 
 	bool m_bHasDefTech;
@@ -6706,8 +6083,6 @@ public:
 	int m_iJoiningClients[MAX_PLAYERS];
 
 	int m_iTeamScores[MAX_TEAMS];
-	//int m_iJoiningClients;
-	//int m_iNumClients;
 
 	bool m_bNetMessageStarted;
 
@@ -6746,26 +6121,19 @@ public:
 
 	short m_iBotChatPercent;
 	short m_iBotChatReplyPercent;
-	/////////////////////////////////
-	// NET MESSAGES
 
 	short m_iBotMsgIndex;
-	// State Machines
 	short m_iCurrentMessageState;
-	// May require another, for some messages (inside loops)
 	short m_iCurrentMessageState2;
 
 	int m_iMaxPathRevs;
 
-	// LOCATIONS NOT REQUIRED IN NS 2.0
-//	CLocations m_Locations; // locations available in map
 
 	edict_t* m_pMessageEntity;
 	CBotNetMessages m_NetEntityMessages;
 	CBotNetMessages m_NetAllMessages;
 	CAllowedPlayers m_BotUsers;
 
-	// Natural selection, things to build .. (for aliens only so far)
 	CThingsToBuild* m_ThingsToBuild;
 
 	CBotNetMessage* m_CurrentMessage;
@@ -6773,11 +6141,9 @@ public:
 
 	SBotChatMessages m_BotChat;
 
-	CWeapons m_Weapons; // weapons available in game/mod
+	CWeapons m_Weapons;
 	CWeaponPresets m_WeaponPresets;
 
-	////////////////////////////////
-	// CVARS & COMMANDS
 
 	CBotCvar* m_CurrentHandledCvar;
 	CBotCvarList m_BotCvars;
@@ -6793,33 +6159,20 @@ public:
 
 	CBotCam m_BotCam;
 
-	// Need to know who is running a listen server
-	// so they have access to all commands
 	edict_t* m_pListenServerEdict;
 
-	////////////////////////////////////
-	// STORED STRINGS
 
-	// Stores a list of strings being used in a hash table so we can
-	// point to them using pointers for, in the long run, less memory
 	CStoredStrings m_Strings;
 
-	///////////////////////////////////
-	// USED TEMPLATES
 
-	// Bots are global
 	CBot m_Bots[MAX_PLAYERS];
 
-	// Clients in the game (Real Players in metamod)
-	//                     (Holds all players in non-metamod version)
 	CClients m_Clients;
 
 	int m_iWaypointTexture;
 
 	bool m_bGameRules;
 
-	//////////////////////////////////
-	// OTHER
 
 	float m_fClientUpdateTime;
 	bool m_bBotCanRejoin;
@@ -6840,12 +6193,10 @@ public:
 	CGA m_TSWeaponChoices;
 	CGA m_pCombatGA[2];
 
-	//CGA m_combatGAForTeam[MAX_TEAMS];
 	CGA m_enemyCostGAsForTeam[MAX_TEAMS];
-	/*	CGA m_TFCspiesForTeam[MAX_TEAMS];
 
-	edict_t* m_pTFCDetect;
-	edict_t* m_pTFCGoal;*/
+
+
 
 	void setMapType(eMapType theMapType)
 	{
@@ -6862,45 +6213,42 @@ public:
 		return theMapType == m_MapType;
 	}
 
-	//TODO: Wizard Wars may require this code [APG]RoboCop[CL]
-	/*edict_t* findBackpack(Vector const location, int team, int min_health, int min_cells, int min_armor, int min_ammo)
-	{
-		return m_Backpacks.findBackpack(location, team, min_health, min_cells, min_armor, min_ammo);
-	}
 
-	void TFC_setOnlyGoal(int goal, int team)
-	{
-		m_iValidGoals[team - 1].Clear();
-		m_iValidGoals[team - 1].Add(goal);
-	}
 
-	void TFC_addGoal(int goal, int team)
-	{
-		m_iValidGoals[team - 1].Add(goal);
-	}
 
-	bool TFC_isValidGoal(int goal, int team)
-	{
-		int i = 0;
 
-		if (m_iValidGoals[team - 1].IsEmpty())
-			return true; // no goals stored as valid, just return true (for normal maps e.g.)
 
-		for (i = 0; i < m_iValidGoals[i].Size(); i++)
-		{
-			if (m_iValidGoals[team - 1].ReturnValueFromIndex(i) == goal)
-				return true;
-		}
 
-		return false;
-	}*/
 
-	/*void changeWelcomeMessage ( char *message )
-	{
-			if ( m_szWelcomeMessage )
-			std::free(m_szWelcomeMessage);
-		m_szWelcomeMessage = strdup(message);
-		}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 	void buildFileName(const char* in_filename, char* out_filename, const size_t out_filename_size)
 	{
@@ -6912,7 +6260,6 @@ public:
 		return m_szBotFolder;
 	}
 
-	//edict_t* randomHeldFlagOnTeam(int team);
 	float m_fTurnSpeed;
 private:
 
@@ -6920,16 +6267,11 @@ private:
 
 	void GameInit();
 
-	///////////
-	// NS
 	bool m_bCombatMap;
 	MyEHandle m_pCommander;
 
-	///////////
-	// TFC
 	eMapType m_MapType;
 
-	//TODO: To be used for WizWars
 	int max_team_players[MAX_TEAMS];
 	int team_class_limits[MAX_TEAMS];
 	int team_allies[MAX_TEAMS];
@@ -6938,8 +6280,6 @@ private:
 	bool prevCapturePointInvalid;
 	bool prevFlagInvalid;
 
-	//CTFCBackpacks m_Backpacks;
-	//CTFCBackpack* m_currBackPack;
 
 	CTFCCapturePoints m_CapPoints;
 	CTFCGoal* m_currCapPoint;
@@ -6949,32 +6289,27 @@ private:
 
 	dataUnconstArray<int> m_iValidGoals[MAX_TEAMS];
 
-	//char *m_szWelcomeMessage;
 };
 
-/*
-#define EMPTY_STRING ""
-#define LANG_STRING_ERROR "<lang-error>"
 
-class CLanguage
-{
-	char *m_szName;
-}
 
-class CLanguages
-{
-public:
-	AddMessage(
-private:
-	dataStack<char*> m_Messages[26];
-}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 const char* GetArg(const char* command, unsigned arg_number);
 void FakeClientCommand(edict_t* pFakeClient, const char* fmt, ...);
 
-///////////////////////////////////////////////////////////////////
-// POST BOT DEFINED FUNCTIONS
-// (depend on structures defined above)
 
 void BotFunc_InitProfile(bot_profile_t* bpBotProfile);
 void BotFunc_ReadProfile(std::FILE* fp, bot_profile_t* bpBotProfile);
@@ -6984,19 +6319,15 @@ CBot* UTIL_GetBotPointer(const edict_t* pEdict);
 bool BotFunc_EntityIsMoving(const entvars_t* pev);
 edict_t* BotFunc_FindNearestButton(const Vector& vOrigin, const entvars_t* pDoor, Vector* vFoundOrigin = nullptr);
 
-////////////////////////////////////////////////////
-// NAVIGATION
 
 void BotTurnAtWall(const CBot* pBot, const TraceResult* tr);
 bool BotCantMoveForward(const CBot* pBot, TraceResult* tr);
-bool BotCanJumpUp(const CBot* pBot); // BotCanJumpUp : By : Botman
+bool BotCanJumpUp(const CBot* pBot);
 bool BotCanDuckUnder(const CBot* pBot);
 bool BotCheckWallOnLeft(CBot* pBot);
 bool BotCheckWallOnRight(CBot* pBot);
 const char* BotFunc_GetRandomPlayerName(CBot* pBot, int iState);
 
-////////////////////////////////////////////////////
-// ENGINE FUNCTIONS
 
 void GameDLLInit();
 int DispatchSpawn(edict_t* pent);
@@ -7049,7 +6380,7 @@ void CreateInstancedBaselines();
 int InconsistentFile(const edict_t* player, const char* filename, char* disconnect_message);
 int AllowLagCompensation();
 void RCBot_ServerCommand();
-int GetModId(); //TODO: Not implemented yet [APG]RoboCop[CL]
+int GetModId();
 float UTIL_GetAvoidAngle(const edict_t* pEdict, const Vector& origin);
 void ReadBotUsersConfig();
 void BotFunc_MakeSquad(CClient* pClient);
@@ -7058,12 +6389,10 @@ int UTIL_GetBuildWaypoint(const Vector& vSpawn, dataStack<int>* iFailedGoals = n
 int BotFunc_GetStructureForGorgeBuild(const entvars_t* pGorge, entvars_t* pEntitypev);
 void BotFunc_KickBotFromTeam(int iTeam);
 bool BotFunc_BreakableIsEnemy(const edict_t* pBreakable, const edict_t* pEdict);
-///////////////////////////////////////////////////////
-// NAVIGATION
 int BotNavigate_AStarAlgo(CBot* pBot, int iFrom, int iTo, bool bContinue);
 int BotNavigate_FindNextWaypoint(CBot* pBot);
 bool BotNavigate_UpdateWaypoint(CBot* pBot);
 PATH* BotNavigate_FindPathFromTo(int iFrom, int iTo, int iTeam);
 
 bool UTIL_makeTSweapon(edict_t* pOwner, TSWeapon weaponid);
-#endif // BOT_H
+#endif

@@ -17,12 +17,8 @@
 
 #include "ai/monsters.h"
 
-// For holograms, make them not solid so the player can walk through them
 #define SF_GENERICMONSTER_NOTSOLID 4
 
-//=========================================================
-// CGenericMonster
-//=========================================================
 class CGenericMonster : public CBaseMonster
 {
   public:
@@ -34,4 +30,4 @@ class CGenericMonster : public CBaseMonster
 	int ISoundMask( void );
 };
 
-#endif // MONSTERS_GENERICMONSTER_H
+#endif

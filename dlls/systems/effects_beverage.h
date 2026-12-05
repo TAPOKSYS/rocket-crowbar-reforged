@@ -17,7 +17,6 @@
 
 #include "core/cbase.h"
 
-// Beverage dispenser
 class CEnvBeverage : public CBaseDelay
 {
   public:
@@ -26,7 +25,6 @@ class CEnvBeverage : public CBaseDelay
 	void Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
 };
 
-// Soda can dispensed from machine
 class CItemSoda : public CBaseEntity
 {
   public:
@@ -36,4 +34,4 @@ class CItemSoda : public CBaseEntity
 	void EXPORT CanTouch( CBaseEntity *pOther );
 };
 
-#endif // EFFECTS_BEVERAGE_H
+#endif

@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// conf_meta.cpp - configfile reading routines
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -34,15 +31,15 @@
  *
  */
 
-#include <stdio.h>			// FILE,
-#include <stdlib.h>			// atoi
-#include <ctype.h>			// isdigit
+#include <stdio.h>
+#include <stdlib.h>
+#include <ctype.h>
 
-#include <extdll.h>			// always
+#include <extdll.h>
 
-#include "conf_meta.h"		// me
-#include "support_meta.h"	// strmatch
-#include "osdep.h"			// strtok,
+#include "conf_meta.h"
+#include "support_meta.h"
+#include "osdep.h"
 
 MConfig::MConfig(void)
 	: list(NULL), filename(NULL), debuglevel(0), gamedll(NULL),
@@ -50,8 +47,6 @@ MConfig::MConfig(void)
 {
 }
 
-// Initialize default values from the stored options struct.  Has to happen
-// _after_ constructor, so that all the fields are allocated (d'oh).
 void MConfig::init(option_t *global_options) {
 	option_t *optp;
 	list=global_options;
@@ -82,8 +77,6 @@ mBOOL MConfig::set(option_t *setp, char *setstr) {
 	char pathbuf[PATH_MAX];
 	int *optval = (int *) setp->dest;
 	char **optstr = (char **) setp->dest;
-	// cvar_t *optcvar = (cvar_t *) setp->dest;
-	// SETOPT_FN optcmd = (SETOPT_FN) setp->dest;
 
 	if(!setstr)
 		return(mTRUE);
@@ -158,8 +151,6 @@ mBOOL MConfig::load(char *fn) {
 	option_t *optp;
 	int ln;
 
-	// Make full pathname (from gamedir if relative, collapse "..",
-	// backslashes, etc).
 	full_gamedir_path(fn, loadfile);
 
 	fp=fopen(loadfile, "r");
@@ -211,8 +202,6 @@ void MConfig::show(void) {
 	for(optp=list; optp->name; optp++) {
 		int *optval = (int *) optp->dest;
 		char **optstr = (char **) optp->dest;
-		// cvar_t *optcvar = (cvar_t *) optp->dest;
-		// SETOPT_FN optcmd = (SETOPT_FN) optp->dest;
 		switch(optp->type) {
 			case CF_INT:
 				printf("   %-20s\t%d\n", optp->name, *optval);

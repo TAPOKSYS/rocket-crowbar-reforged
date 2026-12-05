@@ -54,36 +54,22 @@ int TrainSpeed( int iSpeed, int iMax )
 	return iRet;
 }
 
-//=========================================================
 BOOL CBasePlayer ::FBecomeProne( void )
 {
 	m_afPhysicsFlags |= PFLAG_ONBARNACLE;
 	return TRUE;
 }
 
-//=========================================================
-// BarnacleVictimBitten - bad name for a function that is called
-// by Barnacle victims when the barnacle pulls their head
-// into its mouth. For the player, just die.
-//=========================================================
 void CBasePlayer ::BarnacleVictimBitten( entvars_t *pevBarnacle )
 {
 	TakeDamage( pevBarnacle, pevBarnacle, pev->health + pev->armorvalue, DMG_SLASH | DMG_ALWAYSGIB );
 }
 
-//=========================================================
-// BarnacleVictimReleased - overridden for player who has
-// physics flags concerns.
-//=========================================================
 void CBasePlayer ::BarnacleVictimReleased( void )
 {
 	m_afPhysicsFlags &= ~PFLAG_ONBARNACLE;
 }
 
-//=========================================================
-// Illumination
-// return player light level plus virtual muzzle flash
-//=========================================================
 int CBasePlayer ::Illumination( void )
 {
 	int iIllum = CBaseEntity::Illumination();
@@ -116,6 +102,3 @@ void CBasePlayer ::EnableControl( BOOL fControl )
 #define DOT_20DEGREE 0.9396926207859
 #define DOT_25DEGREE 0.9063077870367
 
-//=========================================================
-// Autoaim
-// set crosshair position to point to enemey

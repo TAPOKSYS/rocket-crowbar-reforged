@@ -1,8 +1,4 @@
 //========= Copyright ? 1996-2001, Valve LLC, All rights reserved. ============
-//
-// Purpose: Spectator HUD subsystem (lifecycle, director, overview, and UI controls).
-//
-//=============================================================================
 
 #include "hud.h"
 #include "cl_util.h"
@@ -422,7 +418,6 @@ static int UTIL_FindEntityInMap( const char *name, float *origin, float *angle )
 
 void CHudSpectator::SetSpectatorStartPosition()
 {
-	// search for info_player start
 	if ( UTIL_FindEntityInMap( "trigger_camera", m_cameraOrigin, m_cameraAngles ) )
 		iJumpSpectator = 1;
 
@@ -436,7 +431,6 @@ void CHudSpectator::SetSpectatorStartPosition()
 		iJumpSpectator = 1;
 	else
 	{
-		// jump to 0,0,0 if no better position was found
 		VectorCopy( vec3_origin, m_cameraOrigin );
 		VectorCopy( vec3_origin, m_cameraAngles );
 	}
@@ -444,7 +438,7 @@ void CHudSpectator::SetSpectatorStartPosition()
 	VectorCopy( m_cameraOrigin, vJumpOrigin );
 	VectorCopy( m_cameraAngles, vJumpAngles );
 
-	iJumpSpectator = 1; // jump anyway
+	iJumpSpectator = 1;
 }
 
 void CHudSpectator::SetCameraView( vec3_t pos, vec3_t angle, float fov )
@@ -453,14 +447,13 @@ void CHudSpectator::SetCameraView( vec3_t pos, vec3_t angle, float fov )
 	VectorCopy( pos, vJumpOrigin );
 	VectorCopy( angle, vJumpAngles );
 	gEngfuncs.SetViewAngles( vJumpAngles );
-	iJumpSpectator = 1; // jump anyway
+	iJumpSpectator = 1;
 }
 
 void CHudSpectator::AddWaypoint( float time, vec3_t pos, vec3_t angle, float fov, int flags )
 {
 	if ( !flags == 0 && time == 0.0f )
 	{
-		// switch instantly to this camera view
 		SetCameraView( pos, angle, fov );
 		return;
 	}
@@ -526,15 +519,15 @@ bool CHudSpectator::GetDirectorCamera( vec3_t &position, vec3_t &angle )
 			{
 				if ( ent->curstate.solid == SOLID_NOT )
 				{
-					vt[2] += -8; // PM_DEAD_VIEWHEIGHT
+					vt[2] += -8;
 				}
 				else if ( ent->curstate.usehull == 1 )
 				{
-					vt[2] += 12; // VEC_DUCK_VIEW;
+					vt[2] += 12;
 				}
 				else
 				{
-					vt[2] += 28; // DEFAULT_VIEWHEIGHT
+					vt[2] += 28;
 				}
 			}
 
@@ -563,13 +556,12 @@ bool CHudSpectator::GetDirectorCamera( vec3_t &position, vec3_t &angle )
 
 	while ( now > wp2->time )
 	{
-		// go to next waypoint, if possible
 		m_WayPoint++;
 
 		if ( m_WayPoint >= ( m_NumWayPoints - 1 ) )
 		{
 			m_IsInterpolating = false;
-			return false; // there is no following waypoint
+			return false;
 		}
 
 		wp1 = wp2;
@@ -577,11 +569,9 @@ bool CHudSpectator::GetDirectorCamera( vec3_t &position, vec3_t &angle )
 
 		if ( m_WayPoint > 0 )
 		{
-			// we have a predecessor
 
 			if ( m_WayPoint < ( m_NumWayPoints - 1 ) )
 			{
-				// we have also a successor
 				SetWayInterpolation( &m_CamPath[m_WayPoint - 1], wp1, wp2, &m_CamPath[m_WayPoint + 2] );
 			}
 			else
@@ -591,12 +581,10 @@ bool CHudSpectator::GetDirectorCamera( vec3_t &position, vec3_t &angle )
 		}
 		else if ( m_WayPoint < ( m_NumWayPoints - 1 ) )
 		{
-			// we only have a successor
 			SetWayInterpolation( NULL, wp1, wp2, &m_CamPath[m_WayPoint + 2] );
 		}
 		else
 		{
-			// we have only two waypoints
 			SetWayInterpolation( NULL, wp1, wp2, NULL );
 		}
 	}
@@ -634,20 +622,18 @@ void CHudSpectator::DirectorMessage( int iSize, void *pbuf )
 
 	int cmd = READ_BYTE();
 
-	switch ( cmd ) // director command byte
+	switch ( cmd )
 	{
 	case DRC_CMD_START:
-		// now we have to do some things clientside, since the proxy doesn't know our mod
 		g_iPlayerClass = 0;
 		g_iTeamNumber  = 0;
 
-		// fake a InitHUD & ResetHUD message
 		gHUD.MsgFunc_InitHUD( NULL, 0, NULL );
 		gHUD.MsgFunc_ResetHUD( NULL, 0, NULL );
 
 		break;
 
-	case DRC_CMD_EVENT: // old director style message
+	case DRC_CMD_EVENT:
 		m_lastPrimaryObject   = READ_WORD();
 		m_lastSecondaryObject = READ_WORD();
 		m_iObserverFlags      = READ_LONG();
@@ -671,15 +657,15 @@ void CHudSpectator::DirectorMessage( int iSize, void *pbuf )
 		break;
 
 	case DRC_CMD_CAMERA:
-		v1[0] = READ_COORD(); // position
+		v1[0] = READ_COORD();
 		v1[1] = READ_COORD();
-		v1[2] = READ_COORD(); // vJumpOrigin
+		v1[2] = READ_COORD();
 
-		v2[0] = READ_COORD(); // view angle
-		v2[1] = READ_COORD(); // vJumpAngles
+		v2[0] = READ_COORD();
+		v2[1] = READ_COORD();
 		v2[2] = READ_COORD();
-		f1    = READ_BYTE(); // fov
-		i1    = READ_WORD(); // target
+		f1    = READ_BYTE();
+		i1    = READ_WORD();
 
 		if ( m_autoDirector->value )
 		{
@@ -693,24 +679,24 @@ void CHudSpectator::DirectorMessage( int iSize, void *pbuf )
 	{
 		client_textmessage_t *msg = &m_HUDMessages[m_lastHudMessage];
 
-		msg->effect = READ_BYTE(); // effect
+		msg->effect = READ_BYTE();
 
-		UnpackRGB( (int &)msg->r1, (int &)msg->g1, (int &)msg->b1, READ_LONG() ); // color
+		UnpackRGB( (int &)msg->r1, (int &)msg->g1, (int &)msg->b1, READ_LONG() );
 		msg->r2 = msg->r1;
 		msg->g2 = msg->g1;
 		msg->b2 = msg->b1;
-		msg->a2 = msg->a1 = 0xFF; // not transparent
+		msg->a2 = msg->a1 = 0xFF;
 
-		msg->x = READ_FLOAT(); // x pos
-		msg->y = READ_FLOAT(); // y pos
+		msg->x = READ_FLOAT();
+		msg->y = READ_FLOAT();
 
-		msg->fadein   = READ_FLOAT(); // fadein
-		msg->fadeout  = READ_FLOAT(); // fadeout
-		msg->holdtime = READ_FLOAT(); // holdtime
-		msg->fxtime   = READ_FLOAT(); // fxtime;
+		msg->fadein   = READ_FLOAT();
+		msg->fadeout  = READ_FLOAT();
+		msg->holdtime = READ_FLOAT();
+		msg->fxtime   = READ_FLOAT();
 
 		strncpy( m_HUDMessageText[m_lastHudMessage], READ_STRING(), 128 );
-		m_HUDMessageText[m_lastHudMessage][127] = 0; // text
+		m_HUDMessageText[m_lastHudMessage][127] = 0;
 
 		msg->pMessage = m_HUDMessageText[m_lastHudMessage];
 		msg->pName    = "HUD_MESSAGE";
@@ -732,13 +718,13 @@ void CHudSpectator::DirectorMessage( int iSize, void *pbuf )
 		break;
 
 	case DRC_CMD_TIMESCALE:
-		f1 = READ_FLOAT(); // ignore this command (maybe show slowmo sign)
+		f1 = READ_FLOAT();
 		break;
 
 	case DRC_CMD_STATUS:
-		READ_LONG();                      // total number of spectator slots
-		m_iSpectatorNumber = READ_LONG(); // total number of spectator
-		READ_WORD();                      // total number of relay proxies
+		READ_LONG();
+		m_iSpectatorNumber = READ_LONG();
+		READ_WORD();
 
 		if ( gViewPort )
 			gViewPort->UpdateSpectatorPanel();
@@ -760,15 +746,15 @@ void CHudSpectator::DirectorMessage( int iSize, void *pbuf )
 		break;
 
 	case DRC_CMD_CAMPATH:
-		v1[0] = READ_COORD(); // position
+		v1[0] = READ_COORD();
 		v1[1] = READ_COORD();
-		v1[2] = READ_COORD(); // vJumpOrigin
+		v1[2] = READ_COORD();
 
-		v2[0] = READ_COORD(); // view angle
-		v2[1] = READ_COORD(); // vJumpAngles
+		v2[0] = READ_COORD();
+		v2[1] = READ_COORD();
 		v2[2] = READ_COORD();
-		f1    = READ_BYTE(); // FOV
-		i1    = READ_BYTE(); // flags
+		f1    = READ_BYTE();
+		i1    = READ_BYTE();
 
 		if ( m_autoDirector->value )
 		{
@@ -785,22 +771,21 @@ void CHudSpectator::DirectorMessage( int iSize, void *pbuf )
 		{
 			f1 = gHUD.m_flTime + (float)( READ_SHORT() ) / 100.0f;
 
-			v1[0] = READ_COORD(); // position
+			v1[0] = READ_COORD();
 			v1[1] = READ_COORD();
-			v1[2] = READ_COORD(); // vJumpOrigin
+			v1[2] = READ_COORD();
 
-			v2[0] = READ_COORD(); // view angle
-			v2[1] = READ_COORD(); // vJumpAngles
+			v2[0] = READ_COORD();
+			v2[1] = READ_COORD();
 			v2[2] = READ_COORD();
-			f2    = READ_BYTE(); // fov
-			i3    = READ_BYTE(); // flags
+			f2    = READ_BYTE();
+			i3    = READ_BYTE();
 
 			AddWaypoint( f1, v1, v2, f2, i3 );
 		}
 
 		if ( !m_autoDirector->value )
 		{
-			// ignore waypoints
 			m_NumWayPoints = 0;
 			break;
 		}
@@ -835,8 +820,7 @@ bool CHudSpectator::ParseOverviewFile()
 
 	memset( &m_OverviewData, 0, sizeof( m_OverviewData ) );
 
-	// fill in standrd values
-	m_OverviewData.insetWindowX      = 4; // upper left corner
+	m_OverviewData.insetWindowX      = 4;
 	m_OverviewData.insetWindowY      = 4;
 	m_OverviewData.insetWindowHeight = 180;
 	m_OverviewData.insetWindowWidth  = 240;
@@ -850,7 +834,7 @@ bool CHudSpectator::ParseOverviewFile()
 	m_OverviewData.map[sizeof( m_OverviewData.map ) - 1] = '\0';
 
 	if ( strlen( m_OverviewData.map ) == 0 )
-		return false; // not active yet
+		return false;
 
 	strncpy( levelname, m_OverviewData.map + 5, sizeof( levelname ) - 1 );
 	levelname[sizeof( levelname ) - 1] = '\0';
@@ -875,7 +859,6 @@ bool CHudSpectator::ParseOverviewFile()
 
 		if ( !stricmp( token, "global" ) )
 		{
-			// parse the global data
 			pfile = gEngfuncs.COM_ParseFile( pfile, token );
 			if ( stricmp( token, "{" ) )
 			{
@@ -923,12 +906,11 @@ bool CHudSpectator::ParseOverviewFile()
 					return false;
 				}
 
-				pfile = gEngfuncs.COM_ParseFile( pfile, token ); // parse next token
+				pfile = gEngfuncs.COM_ParseFile( pfile, token );
 			}
 		}
 		else if ( !stricmp( token, "layer" ) )
 		{
-			// parse a layer data
 
 			if ( m_OverviewData.layers == OVERVIEW_MAX_LAYERS )
 			{
@@ -966,7 +948,7 @@ bool CHudSpectator::ParseOverviewFile()
 					return false;
 				}
 
-				pfile = gEngfuncs.COM_ParseFile( pfile, token ); // parse next token
+				pfile = gEngfuncs.COM_ParseFile( pfile, token );
 			}
 
 			m_OverviewData.layers++;
@@ -1093,7 +1075,7 @@ void CHudSpectator::DrawOverviewEntities()
 	vec3_t origin, angles, point, forward, right, up, left, offset, screen;
 	float x, y, z, r, g, b, sizeScale = 1.0;
 	cl_entity_t *ent;
-	float rmatrix[3][4]; // rotation matrix
+	float rmatrix[3][4];
 
 	float zScale = ( 90.0f - v_angles[0] ) / 90.0f;
 
@@ -1363,11 +1345,9 @@ bool CHudSpectator::AddOverviewEntityToList( HSPRITE sprite, cl_entity_t *ent, d
 
 void CHudSpectator::FindNextPlayer( bool bReverse )
 {
-	// if we are NOT in HLTV mode, spectator targets are set on server
 	if ( !gEngfuncs.IsSpectateOnly() )
 	{
 		char cmdstring[32];
-		// forward command to server
 		snprintf( cmdstring, sizeof( cmdstring ), "follownext %i", bReverse ? 1 : 0 );
 		gEngfuncs.pfnServerCmd( cmdstring );
 		return;
@@ -1384,7 +1364,6 @@ void CHudSpectator::FindNextPlayer( bool bReverse )
 
 	cl_entity_t *pEnt = NULL;
 
-	// make sure we have player info
 	if ( gViewPort )
 		gViewPort->GetAllPlayersInfo();
 
@@ -1392,7 +1371,6 @@ void CHudSpectator::FindNextPlayer( bool bReverse )
 	{
 		iCurrent += iDir;
 
-		// Loop through the clients
 		if ( iCurrent > MAX_PLAYERS )
 			iCurrent = 1;
 		if ( iCurrent < 1 )
@@ -1408,17 +1386,14 @@ void CHudSpectator::FindNextPlayer( bool bReverse )
 
 	} while ( iCurrent != iStart );
 
-	// Did we find a target?
 	if ( !g_iUser2 )
 	{
 		gEngfuncs.Con_DPrintf( "No observer targets.\n" );
-		// take save camera position
 		VectorCopy( m_cameraOrigin, vJumpOrigin );
 		VectorCopy( m_cameraAngles, vJumpAngles );
 	}
 	else
 	{
-		// use new entity position for roaming
 		VectorCopy( pEnt->origin, vJumpOrigin );
 		VectorCopy( pEnt->angles, vJumpAngles );
 	}
@@ -1430,11 +1405,9 @@ void CHudSpectator::FindNextPlayer( bool bReverse )
 
 void CHudSpectator::FindPlayer( const char *name )
 {
-	// if we are NOT in HLTV mode, spectator targets are set on server
 	if ( !gEngfuncs.IsSpectateOnly() )
 	{
 		char cmdstring[32];
-		// forward command to server
 		snprintf( cmdstring, sizeof( cmdstring ), "follow %s", name );
 		gEngfuncs.pfnServerCmd( cmdstring );
 		return;
@@ -1442,7 +1415,6 @@ void CHudSpectator::FindPlayer( const char *name )
 
 	g_iUser2 = 0;
 
-	// make sure we have player info
 	if ( gViewPort )
 		gViewPort->GetAllPlayersInfo();
 
@@ -1462,17 +1434,14 @@ void CHudSpectator::FindPlayer( const char *name )
 		}
 	}
 
-	// Did we find a target?
 	if ( !g_iUser2 )
 	{
 		gEngfuncs.Con_DPrintf( "No observer targets.\n" );
-		// take save camera position
 		VectorCopy( m_cameraOrigin, vJumpOrigin );
 		VectorCopy( m_cameraAngles, vJumpAngles );
 	}
 	else
 	{
-		// use new entity position for roaming
 		VectorCopy( pEnt->origin, vJumpOrigin );
 		VectorCopy( pEnt->angles, vJumpAngles );
 	}
@@ -1492,39 +1461,31 @@ void CHudSpectator::HandleButtonsDown( int ButtonPressed )
 	if ( !gViewPort )
 		return;
 
-	// Not in intermission.
 	if ( gHUD.m_iIntermission )
 		return;
 
 	if ( !g_iUser1 )
-		return; // dont do anything if not in spectator mode
+		return;
 
-	// don't handle buttons during normal demo playback
 	if ( gEngfuncs.pDemoAPI->IsPlayingback() && !gEngfuncs.IsSpectateOnly() )
 		return;
-	// Slow down mouse clicks.
 	if ( m_flNextObserverInput > time )
 		return;
 
-	// enable spectator screen
 	if ( ButtonPressed & IN_DUCK )
 	{
 		if ( gViewPort && gViewPort->m_pSpectatorPanel )
 			gViewPort->m_pSpectatorPanel->ShowMenu( !gViewPort->m_pSpectatorPanel->m_menuVisible );
 	}
 
-	//  'Use' changes inset window mode
 	if ( ButtonPressed & IN_USE )
 	{
 		newInsetMode = ToggleInset( true );
 	}
 
-	// if not in HLTV mode, buttons are handled server side
 	if ( gEngfuncs.IsSpectateOnly() )
 	{
-		// changing target or chase mode not in overviewmode without inset window
 
-		// Jump changes main window modes
 		if ( ButtonPressed & IN_JUMP )
 		{
 			if ( g_iUser1 == OBS_CHASE_LOCKED )
@@ -1546,7 +1507,6 @@ void CHudSpectator::HandleButtonsDown( int ButtonPressed )
 				newMainMode = OBS_CHASE_FREE;
 		}
 
-		// Attack moves to the next player
 		if ( ButtonPressed & ( IN_ATTACK | IN_ATTACK2 ) )
 		{
 			FindNextPlayer( ( ButtonPressed & IN_ATTACK2 ) ? true : false );
@@ -1556,7 +1516,6 @@ void CHudSpectator::HandleButtonsDown( int ButtonPressed )
 				gEngfuncs.SetViewAngles( vJumpAngles );
 				iJumpSpectator = 1;
 			}
-			// release directed mode if player wants to see another player
 			m_autoDirector->value = 0.0f;
 		}
 	}
@@ -1598,14 +1557,12 @@ void CHudSpectator::HandleButtonsUp( int ButtonPressed )
 
 void CHudSpectator::SetModes( int iNewMainMode, int iNewInsetMode )
 {
-	// if value == -1 keep old value
 	if ( iNewMainMode == -1 )
 		iNewMainMode = g_iUser1;
 
 	if ( iNewInsetMode == -1 )
 		iNewInsetMode = m_pip->value;
 
-	// inset mode is handled only clients side
 	m_pip->value = iNewInsetMode;
 
 	if ( iNewMainMode < OBS_CHASE_LOCKED || iNewMainMode > OBS_MAP_CHASE )
@@ -1617,14 +1574,11 @@ void CHudSpectator::SetModes( int iNewMainMode, int iNewInsetMode )
 	m_IsInterpolating = false;
 	m_ChaseEntity     = 0;
 
-	// main mode settings will override inset window settings
 	if ( iNewMainMode != g_iUser1 )
 	{
-		// if we are NOT in HLTV mode, main spectator mode is set on server
 		if ( !gEngfuncs.IsSpectateOnly() )
 		{
 			char cmdstring[32];
-			// forward command to server
 			snprintf( cmdstring, sizeof( cmdstring ), "specmode %i", iNewMainMode );
 			gEngfuncs.pfnServerCmd( cmdstring );
 			return;
@@ -1632,7 +1586,6 @@ void CHudSpectator::SetModes( int iNewMainMode, int iNewInsetMode )
 
 		if ( !g_iUser2 && ( iNewMainMode != OBS_ROAMING ) )
 		{
-			// choose last Director object if still available
 			if ( IsActivePlayer( gEngfuncs.GetEntityByIndex( m_lastPrimaryObject ) ) )
 			{
 				g_iUser2 = m_lastPrimaryObject;

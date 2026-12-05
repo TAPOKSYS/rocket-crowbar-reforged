@@ -1,8 +1,4 @@
 //=========== (C) Copyright 1999 Valve, L.L.C. All rights reserved. ===========
-//
-// Purpose: Client DLL VGUI Viewport Modular Subsystems
-//
-//=============================================================================
 
 #include <VGUI_Cursor.h>
 #include <VGUI_Frame.h>
@@ -71,7 +67,6 @@ int TeamFortressViewport::MsgFunc_ValClass( const char *pszName, int iSize, void
 	for ( int i = 0; i < 5; i++ )
 		m_iValidClasses[i] = READ_SHORT();
 
-	// Force the menu to update
 	UpdateCommandMenu( m_StandardMenu );
 
 	return 1;
@@ -89,20 +84,16 @@ int TeamFortressViewport::MsgFunc_TeamNames( const char *pszName, int iSize, voi
 
 		gHUD.m_TextMessage.LocaliseTextString( READ_STRING(), m_sTeamNames[teamNum], MAX_TEAMNAME_SIZE );
 
-		// Set the team name buttons
 		if ( m_pTeamButtons[i] )
 			m_pTeamButtons[i]->setText( m_sTeamNames[teamNum] );
 
-		// range check this value...m_pDisguiseButtons[5];
 		if ( teamNum < 5 )
 		{
-			// Set the disguise buttons
 			if ( m_pDisguiseButtons[teamNum] )
 				m_pDisguiseButtons[teamNum]->setText( m_sTeamNames[teamNum] );
 		}
 	}
 
-	// Update the Team Menu
 	if ( m_pTeamMenu )
 		m_pTeamMenu->Update();
 
@@ -115,7 +106,6 @@ int TeamFortressViewport::MsgFunc_Feign( const char *pszName, int iSize, void *p
 
 	m_iIsFeigning = READ_BYTE();
 
-	// Force the menu to update
 	UpdateCommandMenu( m_StandardMenu );
 
 	return 1;
@@ -127,7 +117,6 @@ int TeamFortressViewport::MsgFunc_Detpack( const char *pszName, int iSize, void 
 
 	m_iIsSettingDetpack = READ_BYTE();
 
-	// Force the menu to update
 	UpdateCommandMenu( m_StandardMenu );
 
 	return 1;
@@ -139,14 +128,12 @@ int TeamFortressViewport::MsgFunc_VGUIMenu( const char *pszName, int iSize, void
 
 	int iMenu = READ_BYTE();
 
-	// Map briefing includes the name of the map (because it's sent down before the client knows what map it is)
 	if ( iMenu == MENU_MAPBRIEFING )
 	{
 		strncpy( m_sMapName, READ_STRING(), sizeof( m_sMapName ) );
 		m_sMapName[sizeof( m_sMapName ) - 1] = '\0';
 	}
 
-	// Bring up the menu6
 	ShowVGUIMenu( iMenu );
 
 	return 1;
@@ -166,7 +153,6 @@ int TeamFortressViewport::MsgFunc_MOTD( const char *pszName, int iSize, void *pb
 	strncat( m_szMOTD, READ_STRING(), roomInArray >= 0 ? roomInArray : 0 );
 	m_szMOTD[sizeof( m_szMOTD ) - 1] = '\0';
 
-	// don't show MOTD for HLTV spectators
 	if ( m_iGotAllMOTD && !gEngfuncs.IsSpectateOnly() )
 	{
 		ShowVGUIMenu( MENU_INTRO );
@@ -181,7 +167,6 @@ int TeamFortressViewport::MsgFunc_BuildSt( const char *pszName, int iSize, void 
 
 	m_iBuildState = READ_SHORT();
 
-	// Force the menu to update
 	UpdateCommandMenu( m_StandardMenu );
 
 	return 1;
@@ -222,7 +207,6 @@ int TeamFortressViewport::MsgFunc_ScoreInfo( const char *pszName, int iSize, voi
 		g_PlayerExtraInfo[cl].playerclass = playerclass;
 		g_PlayerExtraInfo[cl].teamnumber  = teamnumber;
 
-		// Dont go bellow 0!
 		if ( g_PlayerExtraInfo[cl].teamnumber < 0 )
 			g_PlayerExtraInfo[cl].teamnumber = 0;
 
@@ -232,18 +216,11 @@ int TeamFortressViewport::MsgFunc_ScoreInfo( const char *pszName, int iSize, voi
 	return 1;
 }
 
-// Message handler for TeamScore message
-// accepts three values:
-//		string: team name
-//		short: teams kills
-//		short: teams deaths
-// if this message is never received, then scores will simply be the combined totals of the players.
 int TeamFortressViewport::MsgFunc_TeamScore( const char *pszName, int iSize, void *pbuf )
 {
 	BEGIN_READ( pbuf, iSize );
 	char *TeamName = READ_STRING();
 
-	// find the team matching the name
 	int i;
 	for ( i = 1; i <= m_pScoreBoard->m_iNumTeams; i++ )
 	{
@@ -254,7 +231,6 @@ int TeamFortressViewport::MsgFunc_TeamScore( const char *pszName, int iSize, voi
 	if ( i > m_pScoreBoard->m_iNumTeams )
 		return 1;
 
-	// use this new score data instead of combined player scoresw
 	g_TeamInfo[i].scores_overriden = TRUE;
 	g_TeamInfo[i].frags            = READ_SHORT();
 	g_TeamInfo[i].deaths           = READ_SHORT();
@@ -262,10 +238,6 @@ int TeamFortressViewport::MsgFunc_TeamScore( const char *pszName, int iSize, voi
 	return 1;
 }
 
-// Message handler for TeamInfo message
-// accepts two values:
-//		byte: client number
-//		string: client team name
 int TeamFortressViewport::MsgFunc_TeamInfo( const char *pszName, int iSize, void *pbuf )
 {
 	if ( !m_pScoreBoard )
@@ -276,11 +248,9 @@ int TeamFortressViewport::MsgFunc_TeamInfo( const char *pszName, int iSize, void
 
 	if ( cl > 0 && cl <= MAX_PLAYERS )
 	{
-		// set the players team
 		strncpy( g_PlayerExtraInfo[cl].teamname, READ_STRING(), MAX_TEAM_NAME );
 	}
 
-	// rebuild the list of teams
 	m_pScoreBoard->RebuildTeams();
 
 	return 1;
@@ -310,10 +280,8 @@ int TeamFortressViewport::MsgFunc_AllowSpec( const char *pszName, int iSize, voi
 
 	m_iAllowSpectators = READ_BYTE();
 
-	// Force the menu to update
 	UpdateCommandMenu( m_StandardMenu );
 
-	// If the team menu is up, update it too
 	if ( m_pTeamMenu )
 		m_pTeamMenu->Update();
 
@@ -325,7 +293,6 @@ const Vector &GetTeamColor( int team_no );
 extern globalvars_t *gpGlobals;
 #endif
 
-// used to reset the player's screen immediately
 int TeamFortressViewport::MsgFunc_ResetFade( const char *pszName, int iSize, void *pbuf )
 {
 #if defined( _TFC )
@@ -355,7 +322,6 @@ int TeamFortressViewport::MsgFunc_ResetFade( const char *pszName, int iSize, voi
 	return 1;
 }
 
-// used to fade a player's screen out/in when they're spectating someone who is teleported
 int TeamFortressViewport::MsgFunc_SpecFade( const char *pszName, int iSize, void *pbuf )
 {
 #if defined( _TFC )
@@ -363,10 +329,8 @@ int TeamFortressViewport::MsgFunc_SpecFade( const char *pszName, int iSize, void
 
 	int iIndex = READ_BYTE();
 
-	// we're in first-person spectator mode (...not first-person in the PIP)
 	if ( g_iUser1 == OBS_IN_EYE )
 	{
-		// this is the person we're watching
 		if ( g_iUser2 == iIndex )
 		{
 			int iFade    = READ_BYTE();

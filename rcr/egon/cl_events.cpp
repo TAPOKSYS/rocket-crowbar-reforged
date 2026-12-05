@@ -1,10 +1,4 @@
-// egon: the effects of the shots on the client.
 //========= Copyright ? 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose: Energy weapon events (Gauss / Tau cannon, Egon / Gluon gun, Hornet gun).
-//
-// $NoKeywords: $
-//=============================================================================
 
 #include "hud/hud.h"
 #include "cl_util.h"

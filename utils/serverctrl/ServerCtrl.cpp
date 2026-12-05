@@ -1,5 +1,3 @@
-// ServerCtrl.cpp : Defines the class behaviors for the application.
-//
 
 #include "stdafx.h"
 #include "ServerCtrl.h"
@@ -11,38 +9,27 @@
 static char THIS_FILE[] = __FILE__;
 #endif
 
-/////////////////////////////////////////////////////////////////////////////
-// CServerCtrlApp
 
 BEGIN_MESSAGE_MAP( CServerCtrlApp, CWinApp )
-//{{AFX_MSG_MAP(CServerCtrlApp)
-//}}AFX_MSG
 ON_COMMAND( ID_HELP, CWinApp::OnHelp )
 END_MESSAGE_MAP()
 
-/////////////////////////////////////////////////////////////////////////////
-// CServerCtrlApp construction
 
 CServerCtrlApp::CServerCtrlApp()
 {
 }
 
-/////////////////////////////////////////////////////////////////////////////
-// The one and only CServerCtrlApp object
 
 CServerCtrlApp theApp;
 
-/////////////////////////////////////////////////////////////////////////////
-// CServerCtrlApp initialization
 
 BOOL CServerCtrlApp::InitInstance()
 {
-	// Standard initialization
 
 #ifdef _AFXDLL
-	Enable3dControls(); // Call this when using MFC in a shared DLL
+	Enable3dControls();
 #else
-	Enable3dControlsStatic(); // Call this when linking to MFC statically
+	Enable3dControlsStatic();
 #endif
 
 	CServerCtrlDlg dlg;
@@ -55,7 +42,5 @@ BOOL CServerCtrlApp::InitInstance()
 	{
 	}
 
-	// Since the dialog has been closed, return FALSE so that we exit the
-	//  application, rather than start the application's message pump.
 	return FALSE;
 }

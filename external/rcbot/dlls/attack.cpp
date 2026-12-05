@@ -1,9 +1,3 @@
-// hlrefactor: the bots' attacks come from the text file rcbot/attacks.txt, so that they are
-// changed there and not in the code. The file is read again when it changes. A weapon with
-// no line for the bot's state (with or without the PowerUp) is used as before.
-//
-// When the bot wants to shoot, he gets one of the attacks that fit: its button instead of
-// the one the bot has pressed, or no button when none fits.
 
 #include "extdll.h"
 #include "util.h"
@@ -23,8 +17,8 @@
 
 namespace
 {
-	constexpr float CHECK_PERIOD = 2.0f;  // of the file for changes
-	constexpr float CHOICE_TIME = 1.0f;   // an attack is kept this long while it fits
+	constexpr float CHECK_PERIOD = 2.0f;
+	constexpr float CHOICE_TIME = 1.0f;
 
 	struct Attack
 	{
@@ -33,7 +27,7 @@ namespace
 		bool power;
 		float min, max;
 		bool indoor;
-		float hold; // the button stays down this long once pressed
+		float hold;
 	};
 
 	const struct { const char* name; int id; } WEAPON[] = {
@@ -51,7 +45,7 @@ namespace
 
 	struct State
 	{
-		int choice = -1; // in s_attacks
+		int choice = -1;
 		float choiceEnd = 0, holdEnd = 0;
 	};
 	State s_state[33];
@@ -75,7 +69,7 @@ namespace
 	void Refresh()
 	{
 		const float now = gpGlobals->time;
-		if (now < s_nextCheck && s_nextCheck - now <= CHECK_PERIOD) // the time restarts with a new map
+		if (now < s_nextCheck && s_nextCheck - now <= CHECK_PERIOD)
 			return;
 		s_nextCheck = now + CHECK_PERIOD;
 
@@ -167,7 +161,7 @@ void AttackFrame(CBot* pBot)
 		return;
 	}
 	const float now = gpGlobals->time;
-	if (s.holdEnd - now > 10.0f || s.choiceEnd - now > CHOICE_TIME) // left from the last map
+	if (s.holdEnd - now > 10.0f || s.choiceEnd - now > CHOICE_TIME)
 		s = State();
 	const bool power = NavHasPowerUp(pBot->m_pEdict);
 	const bool held = s.choice >= 0 && now < s.holdEnd && Listed(s_attacks[s.choice], weapon, power);
@@ -180,7 +174,7 @@ void AttackFrame(CBot* pBot)
 	}
 	if (s.holdEnd > 0)
 	{
-		s = State(); // one frame with the button up lets the weapon go off
+		s = State();
 		return;
 	}
 	if (!wants)

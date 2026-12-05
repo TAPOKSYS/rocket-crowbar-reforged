@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_SLIDER_H
 #define VGUI_SLIDER_H
@@ -54,7 +49,7 @@ class VGUIAPI Slider : public Panel
 	virtual void recomputeNobPosFromValue();
 	virtual void recomputeValueFromNobPos();
 
-  public: // bullshit public
+  public:
 	virtual void privateCursorMoved( int x, int y, Panel *panel );
 	virtual void privateMousePressed( MouseCode code, Panel *panel );
 	virtual void privateMouseReleased( MouseCode code, Panel *panel );
@@ -64,6 +59,6 @@ class VGUIAPI Slider : public Panel
 	virtual void paintBackground();
 };
 
-} // namespace vgui
+}
 
 #endif

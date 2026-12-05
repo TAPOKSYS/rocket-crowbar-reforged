@@ -81,7 +81,6 @@ float SkillManager::Query( const char *pszBaseCvarName, float flDefault )
 		return flDefault;
 	}
 
-	// 1. Check direct runtime overrides
 	auto &overrides = GetOverridesStorage();
 	auto itOverride = overrides.find( pszBaseCvarName );
 	if ( itOverride != overrides.end() )
@@ -89,7 +88,6 @@ float SkillManager::Query( const char *pszBaseCvarName, float flDefault )
 		return itOverride->second;
 	}
 
-	// 2. Check query cache
 	auto &cache  = GetCacheStorage();
 	auto itCache = cache.find( pszBaseCvarName );
 	if ( itCache != cache.end() )
@@ -104,7 +102,6 @@ float SkillManager::Query( const char *pszBaseCvarName, float flDefault )
 	char szBuffer[64];
 	snprintf( szBuffer, sizeof( szBuffer ), "%s%d", pszBaseCvarName, iSkill );
 
-	// 3. Query engine CVAR with skill level digit suffix (e.g. sk_plr_crowbar1)
 	if ( g_engfuncs.pfnCVarGetPointer )
 	{
 		cvar_t *pCvar = CVAR_GET_POINTER( szBuffer );
@@ -115,7 +112,6 @@ float SkillManager::Query( const char *pszBaseCvarName, float flDefault )
 		}
 		else
 		{
-			// Try base name without digit suffix
 			pCvar = CVAR_GET_POINTER( pszBaseCvarName );
 			if ( pCvar )
 			{
@@ -141,7 +137,6 @@ float SkillManager::Query( const char *pszBaseCvarName, float flDefault )
 		}
 	}
 
-	// 4. Fallback to registered tier defaults if engine cvar is absent
 	if ( !bFound )
 	{
 		auto &defaults = GetDefaultsStorage();
@@ -167,7 +162,6 @@ float SkillManager::Query( const char *pszBaseCvarName, float flDefault )
 		}
 	}
 
-	// 5. Final fallback to flDefault
 	if ( !bFound )
 	{
 		flValue = flDefault;

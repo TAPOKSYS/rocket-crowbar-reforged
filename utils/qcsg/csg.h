@@ -35,7 +35,7 @@ typedef struct
 extern plane_t mapplanes[MAX_MAP_PLANES];
 extern int nummapplanes;
 
-extern int g_nMapFileVersion; // map file version * 100 (ie 201), zero for pre-Worldcraft 2.0.1 maps
+extern int g_nMapFileVersion;
 
 typedef struct
 {
@@ -60,12 +60,12 @@ typedef struct bface_s
 	plane_t *plane;
 	winding_t *w;
 	int texinfo;
-	qboolean used; // just for face counting
+	qboolean used;
 	int contents, backcontents;
 	vec3_t mins, maxs;
 } bface_t;
 
-#define NUM_HULLS 4 // no larger than MAX_MAP_HULLS
+#define NUM_HULLS 4
 typedef struct
 {
 	vec3_t mins, maxs;
@@ -103,17 +103,13 @@ char *pszWadInclude[];
 
 void LoadMapFile( char *filename );
 
-//=============================================================================
 
-// textures.c
 
 extern int nummiptex;
 void WriteMiptex( void );
 int TexinfoForBrushTexture( plane_t *plane, brush_texture_t *bt, vec3_t origin );
 
-//=============================================================================
 
-// brush.c
 
 void FindGCD( int *v );
 
@@ -122,16 +118,12 @@ int PlaneTypeForNormal( vec3_t normal );
 
 void CreateBrush( int brushnum );
 
-//=============================================================================
 
-// csg.c
 
 bface_t *NewFaceFromFace( bface_t *in );
 extern qboolean onlyents;
 
-//=============================================================================
 
-// draw.c
 
 extern vec3_t draw_mins, draw_maxs;
 extern qboolean drawflag;

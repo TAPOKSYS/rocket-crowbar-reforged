@@ -14,9 +14,6 @@
  ****/
 #if !defined( OEM_BUILD ) && !defined( HLDEMO_BUILD )
 
-//=========================================================
-// monster template
-//=========================================================
 #include "core/extdll.h"
 #include "core/util.h"
 #include "core/cbase.h"
@@ -155,19 +152,11 @@ void CBigMomma ::KeyValue( KeyValueData *pkvd )
 	CBaseMonster::KeyValue( pkvd );
 }
 
-//=========================================================
-// Classify - indicates this monster's place in the
-// relationship table.
-//=========================================================
 int CBigMomma ::Classify( void )
 {
 	return CLASS_ALIEN_MONSTER;
 }
 
-//=========================================================
-// SetYawSpeed - allows each sequence to have a different
-// turn rate associated with it.
-//=========================================================
 void CBigMomma ::SetYawSpeed( void )
 {
 	int ys;
@@ -183,12 +172,6 @@ void CBigMomma ::SetYawSpeed( void )
 	pev->yaw_speed = ys;
 }
 
-//=========================================================
-// HandleAnimEvent - catches the monster-specific messages
-// that occur when tagged animation frames are played.
-//
-// Returns number of events handled, 0 if none.
-//=========================================================
 void CBigMomma ::HandleAnimEvent( MonsterEvent_t *pEvent )
 {
 	switch ( pEvent->event )
@@ -268,13 +251,13 @@ void CBigMomma ::HandleAnimEvent( MonsterEvent_t *pEvent )
 		EMIT_SOUND_ARRAY_DYN( CHAN_VOICE, pDeathSounds );
 		break;
 
-	case BIG_AE_STEP1: // Footstep left
-	case BIG_AE_STEP3: // Footstep back left
+	case BIG_AE_STEP1:
+	case BIG_AE_STEP3:
 		EMIT_SOUND_ARRAY_DYN( CHAN_ITEM, pFootSounds );
 		break;
 
-	case BIG_AE_STEP4: // Footstep back right
-	case BIG_AE_STEP2: // Footstep right
+	case BIG_AE_STEP4:
+	case BIG_AE_STEP2:
 		EMIT_SOUND_ARRAY_DYN( CHAN_BODY, pFootSounds );
 		break;
 
@@ -289,7 +272,7 @@ void CBigMomma ::HandleAnimEvent( MonsterEvent_t *pEvent )
 	case BIG_AE_JUMP_FORWARD:
 		ClearBits( pev->flags, FL_ONGROUND );
 
-		UTIL_SetOrigin( pev, pev->origin + Vector( 0, 0, 1 ) ); // take him off ground so engine doesn't instantly reset onground
+		UTIL_SetOrigin( pev, pev->origin + Vector( 0, 0, 1 ) );
 		UTIL_MakeVectors( pev->angles );
 
 		pev->velocity = ( gpGlobals->v_forward * 200 ) + gpGlobals->v_up * 500;
@@ -314,7 +297,6 @@ void CBigMomma ::TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vec
 {
 	if ( ptr->iHitgroup != 1 )
 	{
-		// didn't hit the sack?
 
 		if ( pev->dmgtime != gpGlobals->time || ( RANDOM_LONG( 0, 10 ) < 1 ) )
 		{
@@ -322,7 +304,7 @@ void CBigMomma ::TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vec
 			pev->dmgtime = gpGlobals->time;
 		}
 
-		flDamage = 0.1; // don't hurt the monster much, but allow bits_COND_LIGHT_DAMAGE to be generated
+		flDamage = 0.1;
 	}
 	else if ( gpGlobals->time > m_painSoundTime )
 	{
@@ -335,7 +317,6 @@ void CBigMomma ::TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vec
 
 int CBigMomma ::TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType )
 {
-	// Don't take any acid damage -- BigMomma's mortar is acid
 	if ( bitsDamageType & DMG_ACID )
 		flDamage = 0;
 
@@ -358,7 +339,6 @@ void CBigMomma ::LayHeadcrab( void )
 
 	pChild->pev->spawnflags |= SF_MONSTER_FALL_TO_GROUND;
 
-	// Is this the second crab in a pair?
 	if ( HasMemory( bits_MEMORY_CHILDPAIR ) )
 	{
 		m_crabTime = gpGlobals->time + RANDOM_FLOAT( 5, 10 );
@@ -380,11 +360,10 @@ void CBigMomma ::LayHeadcrab( void )
 
 void CBigMomma::DeathNotice( entvars_t *pevChild )
 {
-	if ( m_crabCount > 0 ) // Some babies may cross a transition, but we reset the count then
+	if ( m_crabCount > 0 )
 		m_crabCount--;
 	if ( IsAlive() )
 	{
-		// Make the "my baby's dead" noise!
 		EMIT_SOUND_ARRAY_DYN( CHAN_WEAPON, pChildDieSounds );
 	}
 }
@@ -402,9 +381,6 @@ void CBigMomma::LaunchMortar( void )
 	MortarSpray( startPos, Vector( 0, 0, 1 ), gSpitSprite, 24 );
 }
 
-//=========================================================
-// Spawn
-//=========================================================
 void CBigMomma ::Spawn()
 {
 	Precache();
@@ -416,16 +392,13 @@ void CBigMomma ::Spawn()
 	pev->movetype   = MOVETYPE_STEP;
 	m_bloodColor    = BLOOD_COLOR_GREEN;
 	pev->health     = 150 * gSkillData.bigmommaHealthFactor;
-	pev->view_ofs   = Vector( 0, 0, 128 ); // position of the eyes relative to monster's origin.
-	m_flFieldOfView = 0.3;                 // indicates the width of this monster's forward view cone ( as a dotproduct result )
+	pev->view_ofs   = Vector( 0, 0, 128 );
+	m_flFieldOfView = 0.3;
 	m_MonsterState  = MONSTERSTATE_NONE;
 
 	MonsterInit();
 }
 
-//=========================================================
-// Precache - precaches all resources this monster needs
-//=========================================================
 void CBigMomma ::Precache()
 {
 	PRECACHE_MODEL( "models/big_mom.mdl" );
@@ -442,9 +415,8 @@ void CBigMomma ::Precache()
 
 	UTIL_PrecacheOther( BIG_CHILDCLASS );
 
-	// Mortar spit projectile and effect sprites
-	PRECACHE_MODEL( "sprites/mommaspit.spr" );                      // spit projectile.
-	gSpitSprite       = PRECACHE_MODEL( "sprites/mommaspout.spr" ); // client side spittle.
+	PRECACHE_MODEL( "sprites/mommaspit.spr" );
+	gSpitSprite       = PRECACHE_MODEL( "sprites/mommaspout.spr" );
 	gSpitDebrisSprite = PRECACHE_MODEL( "sprites/mommablob.spr" );
 
 	PRECACHE_SOUND( "bullchicken/bc_acid1.wav" );
@@ -455,7 +427,7 @@ void CBigMomma ::Precache()
 void CBigMomma::Activate( void )
 {
 	if ( m_hTargetEnt == NULL )
-		Remember( bits_MEMORY_ADVANCE_NODE ); // Start 'er up
+		Remember( bits_MEMORY_ADVANCE_NODE );
 }
 
 void CBigMomma::NodeStart( int iszNextNode )
@@ -503,10 +475,9 @@ void CBigMomma::NodeReach( void )
 
 	pev->netname = pTarget->pev->target;
 	if ( pTarget->pev->health == 0 )
-		Remember( bits_MEMORY_ADVANCE_NODE ); // Move on if no health at this node
+		Remember( bits_MEMORY_ADVANCE_NODE );
 }
 
-// Slash
 BOOL CBigMomma::CheckMeleeAttack1( float flDot, float flDist )
 {
 	if ( flDot >= 0.7 )
@@ -517,13 +488,11 @@ BOOL CBigMomma::CheckMeleeAttack1( float flDot, float flDist )
 	return FALSE;
 }
 
-// Lay a crab
 BOOL CBigMomma::CheckMeleeAttack2( float flDot, float flDist )
 {
 	return CanLayCrab();
 }
 
-// Mortar launch
 BOOL CBigMomma::CheckRangeAttack1( float flDot, float flDist )
 {
 	if ( flDist <= BIG_MORTARDIST && m_mortarTime < gpGlobals->time )
@@ -542,9 +511,6 @@ BOOL CBigMomma::CheckRangeAttack1( float flDot, float flDist )
 	return FALSE;
 }
 
-//=========================================================
-// AI Schedules Specific to this monster
-//=========================================================
 
 enum
 {
@@ -554,29 +520,29 @@ enum
 
 enum
 {
-	TASK_MOVE_TO_NODE_RANGE = LAST_COMMON_TASK + 1, // Move within node range
-	TASK_FIND_NODE,                                 // Find my next node
-	TASK_PLAY_NODE_PRESEQUENCE,                     // Play node pre-script
-	TASK_PLAY_NODE_SEQUENCE,                        // Play node script
-	TASK_PROCESS_NODE,                              // Fire targets, etc.
-	TASK_WAIT_NODE,                                 // Wait at the node
-	TASK_NODE_DELAY,                                // Delay walking toward node for a bit. You've failed to get there
-	TASK_NODE_YAW,                                  // Get the best facing direction for this node
+	TASK_MOVE_TO_NODE_RANGE = LAST_COMMON_TASK + 1,
+	TASK_FIND_NODE,
+	TASK_PLAY_NODE_PRESEQUENCE,
+	TASK_PLAY_NODE_SEQUENCE,
+	TASK_PROCESS_NODE,
+	TASK_WAIT_NODE,
+	TASK_NODE_DELAY,
+	TASK_NODE_YAW,
 };
 
 Task_t tlBigNode[] =
     {
         { TASK_SET_FAIL_SCHEDULE, (float)SCHED_NODE_FAIL },
         { TASK_STOP_MOVING, (float)0 },
-        { TASK_FIND_NODE, (float)0 },             // Find my next node
-        { TASK_PLAY_NODE_PRESEQUENCE, (float)0 }, // Play the pre-approach sequence if any
-        { TASK_MOVE_TO_NODE_RANGE, (float)0 },    // Move within node range
+        { TASK_FIND_NODE, (float)0 },
+        { TASK_PLAY_NODE_PRESEQUENCE, (float)0 },
+        { TASK_MOVE_TO_NODE_RANGE, (float)0 },
         { TASK_STOP_MOVING, (float)0 },
         { TASK_NODE_YAW, (float)0 },
         { TASK_FACE_IDEAL, (float)0 },
-        { TASK_WAIT_NODE, (float)0 },          // Wait for node delay
-        { TASK_PLAY_NODE_SEQUENCE, (float)0 }, // Play the sequence if one exists
-        { TASK_PROCESS_NODE, (float)0 },       // Fire targets, etc.
+        { TASK_WAIT_NODE, (float)0 },
+        { TASK_PLAY_NODE_SEQUENCE, (float)0 },
+        { TASK_PROCESS_NODE, (float)0 },
         { TASK_SET_ACTIVITY, (float)ACT_IDLE },
 };
 
@@ -591,7 +557,7 @@ Schedule_t slBigNode[] =
 
 Task_t tlNodeFail[] =
     {
-        { TASK_NODE_DELAY, (float)10 }, // Try to do something else for 10 seconds
+        { TASK_NODE_DELAY, (float)10 },
         { TASK_SET_ACTIVITY, (float)ACT_IDLE },
 };
 
@@ -744,7 +710,6 @@ void CBigMomma::StartTask( Task_t *pTask )
 		break;
 
 	case TASK_MELEE_ATTACK1:
-		// Play an attack sound here
 		EMIT_SOUND_DYN( ENT( pev ), CHAN_VOICE, RANDOM_SOUND_ARRAY( pAttackSounds ), 1.0, ATTN_NORM, 0, PITCH_NORM );
 		CBaseMonster::StartTask( pTask );
 		break;
@@ -755,9 +720,6 @@ void CBigMomma::StartTask( Task_t *pTask )
 	}
 }
 
-//=========================================================
-// RunTask
-//=========================================================
 void CBigMomma::RunTask( Task_t *pTask )
 {
 	switch ( pTask->iTask )
@@ -771,13 +733,11 @@ void CBigMomma::RunTask( Task_t *pTask )
 		else
 		{
 			distance = ( m_vecMoveGoal - pev->origin ).Length2D();
-			// Set the appropriate activity based on an overlapping range
-			// overlap the range to prevent oscillation
 			if ( ( distance < GetNodeRange() ) || MovementIsComplete() )
 			{
 				ALERT( at_aiconsole, "BM: Reached node!\n" );
 				TaskComplete();
-				RouteClear(); // Stop moving
+				RouteClear();
 			}
 		}
 	}
@@ -811,14 +771,13 @@ void CBigMomma::RunTask( Task_t *pTask )
 Vector VecCheckSplatToss( entvars_t *pev, const Vector &vecSpot1, Vector vecSpot2, float maxHeight )
 {
 	TraceResult tr;
-	Vector vecMidPoint; // halfway point between Spot1 and Spot2
-	Vector vecApex;     // highest point
+	Vector vecMidPoint;
+	Vector vecApex;
 	Vector vecScale;
 	Vector vecGrenadeVel;
 	Vector vecTemp;
 	float flGravity = g_psv_gravity->value;
 
-	// calculate the midpoint and apex of the 'triangle'
 	vecMidPoint = vecSpot1 + ( vecSpot2 - vecSpot1 ) * 0.5;
 	UTIL_TraceLine( vecMidPoint, vecMidPoint + Vector( 0, 0, maxHeight ), ignore_monsters, ENT( pev ), &tr );
 	vecApex = tr.vecEndPos;
@@ -826,56 +785,41 @@ Vector VecCheckSplatToss( entvars_t *pev, const Vector &vecSpot1, Vector vecSpot
 	UTIL_TraceLine( vecSpot1, vecApex, dont_ignore_monsters, ENT( pev ), &tr );
 	if ( tr.flFraction != 1.0 )
 	{
-		// fail!
 		return g_vecZero;
 	}
 
-	// Don't worry about actually hitting the target, this won't hurt us!
 
-	// How high should the grenade travel (subtract 15 so the grenade doesn't hit the ceiling)?
 	float height = ( vecApex.z - vecSpot1.z ) - 15;
-	// How fast does the grenade need to travel to reach that height given gravity?
 	float speed = sqrt( 2 * flGravity * height );
 
-	// How much time does it take to get there?
 	float time      = speed / flGravity;
 	vecGrenadeVel   = ( vecSpot2 - vecSpot1 );
 	vecGrenadeVel.z = 0;
 	float distance  = vecGrenadeVel.Length();
 
-	// Travel half the distance to the target in that time (apex is at the midpoint)
 	vecGrenadeVel = vecGrenadeVel * ( 0.5 / time );
-	// Speed to offset gravity at the desired height
 	vecGrenadeVel.z = speed;
 
 	return vecGrenadeVel;
 }
 
-// ---------------------------------
-//
-// Mortar
-//
-// ---------------------------------
 void MortarSpray( const Vector &position, const Vector &direction, int spriteModel, int count )
 {
 	MESSAGE_BEGIN( MSG_PVS, SVC_TEMPENTITY, position );
 	WRITE_BYTE( TE_SPRITE_SPRAY );
-	WRITE_COORD( position.x ); // pos
+	WRITE_COORD( position.x );
 	WRITE_COORD( position.y );
 	WRITE_COORD( position.z );
-	WRITE_COORD( direction.x ); // dir
+	WRITE_COORD( direction.x );
 	WRITE_COORD( direction.y );
 	WRITE_COORD( direction.z );
-	WRITE_SHORT( spriteModel ); // model
-	WRITE_BYTE( count );        // count
-	WRITE_BYTE( 130 );          // speed
-	WRITE_BYTE( 80 );           // noise ( client will divide by 100 )
+	WRITE_SHORT( spriteModel );
+	WRITE_BYTE( count );
+	WRITE_BYTE( 130 );
+	WRITE_BYTE( 80 );
 	MESSAGE_END();
 }
 
-//=========================================================
-// CBMortar implementation
-//=========================================================
 LINK_ENTITY_TO_CLASS( bmortar, CBMortar );
 
 TYPEDESCRIPTION CBMortar::m_SaveData[] =
@@ -942,7 +886,6 @@ void CBMortar::Touch( CBaseEntity *pOther )
 	TraceResult tr;
 	int iPitch;
 
-	// splat sound
 	iPitch = RANDOM_FLOAT( 90, 110 );
 
 	EMIT_SOUND_DYN( ENT( pev ), CHAN_VOICE, "bullchicken/bc_acid1.wav", 1, ATTN_NORM, 0, iPitch );
@@ -959,7 +902,6 @@ void CBMortar::Touch( CBaseEntity *pOther )
 
 	if ( pOther->IsBSPModel() )
 	{
-		// make a splat on the wall
 		UTIL_TraceLine( pev->origin, pev->origin + pev->velocity * 10, dont_ignore_monsters, ENT( pev ), &tr );
 		UTIL_DecalTrace( &tr, DECAL_MOMMASPLAT );
 	}
@@ -968,7 +910,6 @@ void CBMortar::Touch( CBaseEntity *pOther )
 		tr.vecEndPos      = pev->origin;
 		tr.vecPlaneNormal = -1 * pev->velocity.Normalize();
 	}
-	// make some flecks
 	MortarSpray( tr.vecEndPos, tr.vecPlaneNormal, gSpitSprite, 24 );
 
 	entvars_t *pevOwner = NULL;

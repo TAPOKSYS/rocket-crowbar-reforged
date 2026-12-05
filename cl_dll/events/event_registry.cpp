@@ -37,7 +37,7 @@ void EventRegistry::Register( const char *pszScriptPath, pfnEventFunc pfnCallbac
 	{
 		if ( existing.pszScriptPath && strcmp( existing.pszScriptPath, pszScriptPath ) == 0 )
 		{
-			return; // Avoid duplicate registration
+			return;
 		}
 	}
 

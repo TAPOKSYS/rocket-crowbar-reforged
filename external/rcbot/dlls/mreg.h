@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// mreg.h - description of registered items (classes MRegCmd, MRegCmdList)
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -37,154 +34,118 @@
 #ifndef MREG_H
 #define MREG_H
 
-#include "types_meta.h"		// mBOOL
+#include "types_meta.h"
 
-// Number of entries to add to reglists when they need to grow.  Typically
-// more cvars than commands, so we grow them at different increments.
 enum : std::uint8_t
 {
 	REG_CMD_GROWSIZE = 32,
 	REG_CVAR_GROWSIZE = 64
 };
 
-// Width required to printf a Reg*List index number, for show() functions.
-// This used to correspond to the number of digits in MAX_REG, which was a
-// fixed, compile-time limit.  However, now that the reg lists are grown
-// dynamically, this has less strong correspondance to list sizes.  So for
-// the moment, it reflects what one might normally expect to be the max
-// width needed to print an index number; 4 allows 9999 (which is a damn
-// lot, if you ask me).
 enum : std::uint8_t
 {
 	WIDTH_MAX_REG = 4
 };
 
-// Max number of registered user msgs we can manage.
 enum : std::uint16_t
 {
 	MAX_REG_MSGS = 256
 };
 
-// Flags to indicate if given cvar or func is part of a loaded plugin.
 typedef enum : std::uint8_t
 {
 	RG_INVALID,
 	RG_VALID,
 } REG_STATUS;
 
-// Pointer to function registered by AddServerCommand.
 typedef void (*REG_CMD_FN) ();
 
 
-// An individual registered function/command.
 class MRegCmd {
 	friend class MRegCmdList;
 	private:
-	// data:
-		int index;				// 1-based
+		int index;
 	public:
-		char *name;				// space is malloc'd
-		REG_CMD_FN pfnCmd;		// pointer to the function
-		int plugid;				// index id of corresponding plugin
-		REG_STATUS status;		// whether corresponding plugin is loaded
-	// functions:
-		void init(int idx);		// init values, as not using constructors
-		mBOOL call();		// try to call the function
+		char *name;
+		REG_CMD_FN pfnCmd;
+		int plugid;
+		REG_STATUS status;
+		void init(int idx);
+		mBOOL call();
 };
 
-// A list of registered commands.
 class MRegCmdList {
 	private:
-	// data:
-		MRegCmd *mlist;			// malloc'd array of registered commands
-		int size;				// current size of list
-		int endlist;			// index of last used entry
-		// Private; to satisfy -Weffc++ "has pointer data members but does
-		// not override" copy/assignment constructor.
+		MRegCmd *mlist;
+		int size;
+		int endlist;
 		void operator=(const MRegCmdList &src);
 		MRegCmdList(const MRegCmdList &src);
 
 	public:
-	// constructor:
 		MRegCmdList();
 
-	// functions:
-		MRegCmd *find(const char *findname);	// find by MRegCmd->name
+		MRegCmd *find(const char *findname);
 		MRegCmd *add(const char *addname);
-		void disable(int plugin_id);			// change status to Invalid
-		void show();						// list all funcs to console
-		void show(int plugin_id);				// list given plugin's funcs to console
+		void disable(int plugin_id);
+		void show();
+		void show(int plugin_id);
 };
 
-// An individual registered cvar.
 class MRegCvar {
 	friend class MRegCvarList;
 	private:
-	// data:
-		int index;				// 1-based
+		int index;
 	public:
-		cvar_t *data;			// actual cvar structure, malloc'd
-		int plugid;				// index id of corresponding plugin
-		REG_STATUS status;		// whether corresponding plugin is loaded
-	// functions:
-		void init(int idx);		// init values, as not using constructors
+		cvar_t *data;
+		int plugid;
+		REG_STATUS status;
+		void init(int idx);
 		mBOOL set(cvar_t *src);
 };
 
 
-// A list of registered cvars.
 class MRegCvarList {
 	private:
-	// data:
-		MRegCvar *vlist;		// malloc'd array of registered cvars
-		int size;				// size of list, ie MAX_REG_CVARS
-		int endlist;			// index of last used entry
-		// Private; to satisfy -Weffc++ "has pointer data members but does
-		// not override" copy/assignment constructor.
+		MRegCvar *vlist;
+		int size;
+		int endlist;
 		void operator=(const MRegCvarList &src);
 		MRegCvarList(const MRegCvarList &src);
 
 	public:
-	// constructor:
 		MRegCvarList();
 
-	// functions:
 		MRegCvar *add(const char *addname);
-		MRegCvar *find(const char *findname);	// find by MRegCvar->data.name
-		void disable(int plugin_id);			// change status to Invalid
-		void show();						// list all cvars to console
-		void show(int plugin_id);				// list given plugin's cvars to console
+		MRegCvar *find(const char *findname);
+		void disable(int plugin_id);
+		void show();
+		void show(int plugin_id);
 };
 
-// An individual registered user msg, from gamedll.
 class MRegMsg {
 	friend class MRegMsgList;
 	private:
-	// data:
-		int index;				// 1-based
+		int index;
 	public:
-		const char *name;		// name, assumed constant string in gamedll
-		int msgid;				// msgid, assigned by engine
-		int size;				// size, if given by gamedll
+		const char *name;
+		int msgid;
+		int size;
 };
 
-// A list of registered user msgs.
 class MRegMsgList {
 	private:
-	// data:
-		MRegMsg mlist[MAX_REG_MSGS];	// array of registered msgs
-		int size;						// size of list, ie MAX_REG_MSGS
-		int endlist;					// index of last used entry
+		MRegMsg mlist[MAX_REG_MSGS];
+		int size;
+		int endlist;
 
 	public:
-	// constructor:
 		MRegMsgList();
 
-	// functions:
 		MRegMsg *add(const char *addname, int addmsgid, int addsize);
 		MRegMsg *find(const char *findname);
 		MRegMsg *find(int findmsgid);
-		void show();						// list all msgs to console
+		void show();
 };
 
-#endif /* MREG_H */
+#endif

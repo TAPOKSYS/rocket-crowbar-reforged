@@ -12,9 +12,6 @@
  *   without written permission from Valve LLC.
  *
  ****/
-//
-//  hud_update.cpp
-//
 
 #include <math.h>
 #include "hud.h"
@@ -47,6 +44,5 @@ int CHud::UpdateClientData( client_data_t *cdata, float time )
 
 	CL_ResetButtonBits( m_iKeyBits );
 
-	// return 1 if in anything in the client_data struct has been changed, 0 otherwise
 	return 1;
 }

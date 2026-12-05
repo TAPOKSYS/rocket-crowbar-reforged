@@ -22,4 +22,4 @@ extern float UTIL_DotPoints( const Vector &vecSrc, const Vector &vecCheck, const
 int UTIL_SharedRandomLong( unsigned int seed, int low, int high );
 float UTIL_SharedRandomFloat( unsigned int seed, float low, float high );
 
-#endif // UTIL_MATH_H
+#endif

@@ -168,4 +168,4 @@ class CChangeLevel : public CBaseTrigger
 void PlayCDTrack( int iTrack );
 void NextLevel( void );
 
-#endif // TRIGGERS_BRUSH_H
+#endif

@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// mplugin.h - class and types to describe an individual plugin
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -37,80 +34,70 @@
 #ifndef MPLUGIN_H
 #define MPLUGIN_H
 
-#include <time.h>			// time_t, etc
+#include <time.h>
 
-#include <eiface.h>			// DLL_FUNCTIONS, etc
+#include <eiface.h>
 
-#include "types_meta.h"		// mBOOL
-#include "meta_api.h"		// GETENTITYAPI_FN, etc
-#include "api_info.h"		// dllapi_info, etc
-#include "support_meta.h"	// MAX_DESC_LEN
+#include "types_meta.h"
+#include "meta_api.h"
+#include "api_info.h"
+#include "support_meta.h"
 
 
-// Flags to indicate current "load" state of plugin.
-// NOTE: order is important, as greater/less comparisons are made.
 typedef enum : std::uint8_t
 {
-	PL_EMPTY = 0,		// empty slot
-	PL_VALID,			// has valid info in it
-	PL_BADFILE,			// nonexistent file (open failed), 
-						//    or not a valid plugin file (query failed)
-	PL_OPENED,			// dlopened and queried
-	PL_FAILED,			// opened, but failed to attach or unattach
-	PL_RUNNING,			// attached and running
-	PL_PAUSED,			// attached but paused
+	PL_EMPTY = 0,
+	PL_VALID,
+	PL_BADFILE,
+	PL_OPENED,
+	PL_FAILED,
+	PL_RUNNING,
+	PL_PAUSED,
 } PLUG_STATUS;
 
-// Action to take for plugin at next opportunity.
 typedef enum : std::uint8_t
 {
 	PA_NULL = 0,
-	PA_NONE,			// no action needed right now
-	PA_KEEP,			// keep, after ini refresh
-	PA_LOAD,			// load (dlopen, query) and try to attach
-	PA_ATTACH,			// attach
-	PA_UNLOAD,			// unload (detach, dlclose)
-	PA_RELOAD,			// unload and load again
+	PA_NONE,
+	PA_KEEP,
+	PA_LOAD,
+	PA_ATTACH,
+	PA_UNLOAD,
+	PA_RELOAD,
 } PLUG_ACTION;
 
-// Flags to indicate from where the plugin was loaded.
 typedef enum : std::uint8_t
 {
-	PS_INI = 0,			// was loaded from the plugins.ini
-	PS_CMD,				// was loaded via a server command
+	PS_INI = 0,
+	PS_CMD,
 } PLOAD_SOURCE;
 
-// Flags for how to word description of plugin loadtime.
 typedef enum : std::uint8_t
 {
-	SL_SIMPLE = 0,		// single word
-	SL_SHOW,			// for "show" output, 5 chars
-	SL_ALLOWED,			// when plugin is allowed to load/unload
-	SL_NOW,				// current situation
+	SL_SIMPLE = 0,
+	SL_SHOW,
+	SL_ALLOWED,
+	SL_NOW,
 } STR_LOADTIME;
 
-// Flags for how to format description of status.
 typedef enum : std::uint8_t
 {
-	ST_SIMPLE = 0,		// single word
-	ST_SHOW,			// for "show" output, 4 chars
+	ST_SIMPLE = 0,
+	ST_SHOW,
 } STR_STATUS;
 
-// Flags for how to format description of action.
 typedef enum : std::uint8_t
 {
-	SA_SIMPLE = 0,		// single word
-	SA_SHOW,			// for "show" output, 4 chars
+	SA_SIMPLE = 0,
+	SA_SHOW,
 } STR_ACTION;
 
-// Flags for how to format description of source.
 typedef enum : std::uint8_t
 {
-	SO_SIMPLE = 0,		// two words
-	SO_SHOW,			// for "list" output, 3 chars
+	SO_SIMPLE = 0,
+	SO_SHOW,
 } STR_SOURCE;
 
-// An individual plugin.
 class MPlugin {
 	private:
 		mBOOL query();
@@ -119,19 +106,18 @@ class MPlugin {
 		gamedll_funcs_t gamedll_funcs;
 		mutil_funcs_t mutil_funcs;
 	public:
-	// data:
-		int index;							// 1-based
-		char filename[PATH_MAX];			// ie "dlls/mm_test_i386.so", from inifile
-		char *file;							// ie "mm_test_i386.so", ptr from filename
-		char desc[MAX_DESC_LEN];			// ie "Test metamod plugin", from inifile
-		char pathname[PATH_MAX];	// UNIQUE, ie "/home/willday/half-life/cstrike/dlls/mm_test_i386.so", built with GameDLL.gamedir
-		PLUG_STATUS status;					// current status of plugin (loaded, etc)
-		PLUG_ACTION action;					// what to do with plugin (load, unload, etc)
-		PLOAD_SOURCE source;				// source of the request to load the plugin
+		int index;
+		char filename[PATH_MAX];
+		char *file;
+		char desc[MAX_DESC_LEN];
+		char pathname[PATH_MAX];
+		PLUG_STATUS status;
+		PLUG_ACTION action;
+		PLOAD_SOURCE source;
 
-		DLHANDLE handle;					// handle for dlopen, dlsym, etc
-		plugin_info_t *info;				// information plugin provides about itself
-		time_t time_loaded;					// when plugin was loaded
+		DLHANDLE handle;
+		plugin_info_t *info;
+		time_t time_loaded;
 
 		DLL_FUNCTIONS *dllapi_table;
 		DLL_FUNCTIONS *dllapi_post_table;
@@ -140,12 +126,11 @@ class MPlugin {
 		enginefuncs_t *engine_table;
 		enginefuncs_t *engine_post_table;
 
-	// functions:
-		mBOOL ini_parseline(char *line);	// parse line from inifile
-		mBOOL cmd_parseline(const char *line);	// parse from console command
+		mBOOL ini_parseline(char *line);
+		mBOOL cmd_parseline(const char *line);
 		mBOOL check_input();
 
-		mBOOL resolve();				// find a matching file on disk
+		mBOOL resolve();
 		char *resolve_dirs(char *path);
 		char *resolve_prefix(char *path);
 		char *resolve_suffix(char *path);
@@ -155,13 +140,12 @@ class MPlugin {
 		mBOOL reload(PLUG_LOADTIME now, PL_UNLOAD_REASON reason);
 		mBOOL pause();
 		mBOOL unpause();
-		mBOOL retry(PLUG_LOADTIME now, PL_UNLOAD_REASON reason);	// if previously failed
+		mBOOL retry(PLUG_LOADTIME now, PL_UNLOAD_REASON reason);
 		mBOOL clear();
-		void show();					// print info about plugin to console
+		void show();
 
-		mBOOL newer_file();				// check for newer file on disk
+		mBOOL newer_file();
 
-	// output string functions
 		char *str_status(STR_STATUS fmt);
 		char *str_action(STR_ACTION fmt);
 		char *str_source(STR_SOURCE fmt);
@@ -194,8 +178,6 @@ class MPlugin {
 		}
 };
 
-// Macros used by MPlugin::show(), to list the functions that the plugin
-// catches.
 #define SHOW_IFDEF(api_table, info_table, pfnName, pre_str, post_str) \
 	if((api_table)->pfnName) { META_CONS("%s%s%s", pre_str, (info_table).pfnName.name, post_str); n++;}
 
@@ -417,4 +399,4 @@ class MPlugin {
 	SHOW_IFDEF(api_table, engine_info, pfnResetTutorMessageDecayData,		pre_str, post_str); \
 
 
-#endif /* MPLUGIN_H */
+#endif
