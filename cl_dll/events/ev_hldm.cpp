@@ -53,12 +53,8 @@ extern cvar_t *cl_lw;
 
 #define SND_CHANGE_PITCH ( 1 << 7 )
 
-// play a strike sound based on the texture that was hit by the attack traceline.  VecSrc/VecEnd are the
-// original traceline endpoints used by the attacker, iBulletType is the type of bullet that hit the texture.
-// returns volume of strike instrument (crowbar) to play
 float EV_HLDM_PlayTextureSound( int idx, pmtrace_t *ptr, float *vecSrc, float *vecEnd, int iBulletType )
 {
-	// hit the world, try to play sound based on texture material type
 	char chTextureType     = CHAR_TEX_CONCRETE;
 	cl_entity_t *cl_entity = NULL;
 	float fvol;
@@ -75,10 +71,8 @@ float EV_HLDM_PlayTextureSound( int idx, pmtrace_t *ptr, float *vecSrc, float *v
 
 	chTextureType = 0;
 
-	// Player
 	if ( entity == 0 )
 	{
-		// get texture from entity or world (world is ent(0))
 		pTextureName = (char *)gEngfuncs.pEventAPI->EV_TraceTexture( ptr->ent, vecSrc, vecEnd );
 
 		if ( pTextureName )
@@ -87,7 +81,6 @@ float EV_HLDM_PlayTextureSound( int idx, pmtrace_t *ptr, float *vecSrc, float *v
 			texname[sizeof( texname ) - 1] = '\0';
 			pTextureName = texname;
 
-			// strip leading '-0' or '+0~' or '{' or '!'
 			if ( *pTextureName == '-' || *pTextureName == '+' )
 			{
 				pTextureName += 2;
@@ -98,11 +91,9 @@ float EV_HLDM_PlayTextureSound( int idx, pmtrace_t *ptr, float *vecSrc, float *v
 				pTextureName++;
 			}
 
-			// '}}'
 			strncpy( szbuffer, pTextureName, CBTEXTURENAMEMAX - 1 );
 			szbuffer[CBTEXTURENAMEMAX - 1] = 0;
 
-			// get texture type
 			chTextureType = PM_FindTextureType( szbuffer );
 		}
 	}

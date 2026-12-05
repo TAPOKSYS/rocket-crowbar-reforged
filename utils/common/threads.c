@@ -21,12 +21,11 @@ qboolean pacifier;
 
 qboolean threaded;
 
-/*
-=============
-GetThreadWork
 
-=============
-*/
+
+
+
+
 int GetThreadWork( void )
 {
 	int r;
@@ -76,13 +75,12 @@ void RunThreadsOnIndividual( int workcnt, qboolean showpacifier, void ( *func )(
 	RunThreadsOn( workcnt, showpacifier, ThreadWorkerFunction );
 }
 
-/*
-===================================================================
 
-WIN32
 
-===================================================================
-*/
+
+
+
+
 #ifdef WIN32
 
 #define USED
@@ -97,7 +95,7 @@ void ThreadSetDefault( void )
 {
 	SYSTEM_INFO info;
 
-	if ( numthreads == -1 ) // not set manually
+	if ( numthreads == -1 )
 	{
 		GetSystemInfo( &info );
 		numthreads = info.dwNumberOfProcessors;
@@ -128,11 +126,10 @@ void ThreadUnlock( void )
 	LeaveCriticalSection( &crit );
 }
 
-/*
-=============
-RunThreadsOn
-=============
-*/
+
+
+
+
 void RunThreadsOn( int workcnt, qboolean showpacifier, void ( *func )( int ) )
 {
 	int threadid[MAX_THREADS];
@@ -146,18 +143,15 @@ void RunThreadsOn( int workcnt, qboolean showpacifier, void ( *func )( int ) )
 	oldf      = -1;
 	pacifier  = showpacifier;
 	threaded  = true;
-	//
-	// run threads in parallel
-	//
 	InitializeCriticalSection( &crit );
 	for ( i = 0; i < numthreads; i++ )
 	{
 		threadhandle[i] = CreateThread(
-		    NULL,                         // LPSECURITY_ATTRIBUTES lpsa,
-		    0,                            // DWORD cbStack,
-		    (LPTHREAD_START_ROUTINE)func, // LPTHREAD_START_ROUTINE lpStartAddr,
-		    (LPVOID)i,                    // LPVOID lpvThreadParm,
-		    0,                            //   DWORD fdwCreate,
+		    NULL,
+		    0,
+		    (LPTHREAD_START_ROUTINE)func,
+		    (LPVOID)i,
+		    0,
 		    &threadid[i] );
 	}
 
@@ -173,13 +167,12 @@ void RunThreadsOn( int workcnt, qboolean showpacifier, void ( *func )( int ) )
 
 #endif
 
-/*
-===================================================================
 
-OSF1
 
-===================================================================
-*/
+
+
+
+
 
 #ifdef __osf__
 #define USED
@@ -207,11 +200,10 @@ void ThreadUnlock( void )
 		pthread_mutex_unlock( my_mutex );
 }
 
-/*
-=============
-RunThreadsOn
-=============
-*/
+
+
+
+
 void RunThreadsOn( int workcnt, qboolean showpacifier, void ( *func )( int ) )
 {
 	int i;
@@ -268,13 +260,12 @@ void RunThreadsOn( int workcnt, qboolean showpacifier, void ( *func )( int ) )
 
 #endif
 
-/*
-=======================================================================
 
-  SINGLE THREAD
 
-=======================================================================
-*/
+
+
+
+
 
 #ifndef USED
 
@@ -293,11 +284,10 @@ void ThreadUnlock( void )
 {
 }
 
-/*
-=============
-RunThreadsOn
-=============
-*/
+
+
+
+
 void RunThreadsOn( int workcnt, qboolean showpacifier, void ( *func )( int ) )
 {
 	int i;

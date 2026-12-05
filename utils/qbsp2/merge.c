@@ -8,19 +8,16 @@
  *
  ****/
 
-// merge.c
 
 #include "bsp5.h"
 
-// #define CONTINUOUS_EPSILON	0.001
 #define CONTINUOUS_EPSILON ON_EPSILON
 
-/*
-================
-CheckColinear
 
-================
-*/
+
+
+
+
 void CheckColinear( face_t *f )
 {
 	int i, j;
@@ -28,8 +25,6 @@ void CheckColinear( face_t *f )
 
 	for ( i = 0; i < f->numpoints; i++ )
 	{
-		// skip the point if the vector from the previous point is the same
-		// as the vector to the next point
 		j = ( i - 1 < 0 ) ? f->numpoints - 1 : i - 1;
 		VectorSubtract( f->pts[i], f->pts[j], v1 );
 		VectorNormalize( v1 );
@@ -43,17 +38,16 @@ void CheckColinear( face_t *f )
 	}
 }
 
-/*
-=============
-TryMerge
 
-If two polygons share a common edge and the edges that meet at the
-common points are both inside the other polygons, merge them
 
-Returns NULL if the faces couldn't be merged, or the new face.
-The originals will NOT be freed.
-=============
-*/
+
+
+
+
+
+
+
+
 face_t *TryMerge( face_t *f1, face_t *f2 )
 {
 	vec_t *p1, *p2, *p3, *p4, *back;
@@ -71,11 +65,8 @@ face_t *TryMerge( face_t *f1, face_t *f2 )
 	if ( f1->contents != f2->contents )
 		return NULL;
 
-	//
-	// find a common edge
-	//
-	p1 = p2 = NULL; // stop compiler warning
-	j       = 0;    //
+	p1 = p2 = NULL;
+	j       = 0;
 
 	for ( i = 0; i < f1->numpoints; i++ )
 	{
@@ -100,12 +91,8 @@ face_t *TryMerge( face_t *f1, face_t *f2 )
 	}
 
 	if ( i == f1->numpoints )
-		return NULL; // no matching edges
+		return NULL;
 
-	//
-	// check slope of connected lines
-	// if the slopes are colinear, the point can be removed
-	//
 	plane = &dplanes[f1->planenum];
 	VectorCopy( plane->normal, planenormal );
 
@@ -118,7 +105,7 @@ face_t *TryMerge( face_t *f1, face_t *f2 )
 	VectorSubtract( back, p1, delta );
 	dot = DotProduct( delta, normal );
 	if ( dot > CONTINUOUS_EPSILON )
-		return NULL; // not a convex polygon
+		return NULL;
 	keep1 = dot < -CONTINUOUS_EPSILON;
 
 	back = f1->pts[( i + 2 ) % f1->numpoints];
@@ -130,21 +117,16 @@ face_t *TryMerge( face_t *f1, face_t *f2 )
 	VectorSubtract( back, p2, delta );
 	dot = DotProduct( delta, normal );
 	if ( dot > CONTINUOUS_EPSILON )
-		return NULL; // not a convex polygon
+		return NULL;
 	keep2 = dot < -CONTINUOUS_EPSILON;
 
-	//
-	// build the new polygon
-	//
 	if ( f1->numpoints + f2->numpoints > MAXEDGES )
 	{
-		//		Error ("TryMerge: too many edges!");
 		return NULL;
 	}
 
 	newf = NewFaceFromFace( f1 );
 
-	// copy first polygon
 	for ( k = ( i + 1 ) % f1->numpoints; k != i; k = ( k + 1 ) % f1->numpoints )
 	{
 		if ( k == ( i + 1 ) % f1->numpoints && !keep2 )
@@ -154,7 +136,6 @@ face_t *TryMerge( face_t *f1, face_t *f2 )
 		newf->numpoints++;
 	}
 
-	// copy second polygon
 	for ( l = ( j + 1 ) % f2->numpoints; l != j; l = ( l + 1 ) % f2->numpoints )
 	{
 		if ( l == ( j + 1 ) % f2->numpoints && !keep1 )
@@ -166,11 +147,10 @@ face_t *TryMerge( face_t *f1, face_t *f2 )
 	return newf;
 }
 
-/*
-===============
-MergeFaceToList
-===============
-*/
+
+
+
+
 qboolean mergedebug;
 face_t *MergeFaceToList( face_t *face, face_t *list )
 {
@@ -178,7 +158,6 @@ face_t *MergeFaceToList( face_t *face, face_t *list )
 
 	for ( f = list; f; f = f->next )
 	{
-		// CheckColinear (f);
 		if ( mergedebug )
 		{
 			Draw_ClearWindow();
@@ -190,20 +169,18 @@ face_t *MergeFaceToList( face_t *face, face_t *list )
 		if ( !newf )
 			continue;
 		FreeFace( face );
-		f->numpoints = -1; // merged out
+		f->numpoints = -1;
 		return MergeFaceToList( newf, list );
 	}
 
-	// didn't merge, so add at start
 	face->next = list;
 	return face;
 }
 
-/*
-===============
-FreeMergeListScraps
-===============
-*/
+
+
+
+
 face_t *FreeMergeListScraps( face_t *merged )
 {
 	face_t *head, *next;
@@ -224,11 +201,10 @@ face_t *FreeMergeListScraps( face_t *merged )
 	return head;
 }
 
-/*
-===============
-MergePlaneFaces
-===============
-*/
+
+
+
+
 void MergePlaneFaces( surface_t *plane )
 {
 	face_t *f1, *next;
@@ -242,15 +218,13 @@ void MergePlaneFaces( surface_t *plane )
 		merged = MergeFaceToList( f1, merged );
 	}
 
-	// chain all of the non-empty faces to the plane
 	plane->faces = FreeMergeListScraps( merged );
 }
 
-/*
-============
-MergeAll
-============
-*/
+
+
+
+
 void MergeAll( surface_t *surfhead )
 {
 	surface_t *surf;

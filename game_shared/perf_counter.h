@@ -1,17 +1,11 @@
 //========= Copyright � 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
-// Extracted from dbg.c (Michael S. Booth)
 
 #ifndef _PERF_COUNTER_H_
 #define _PERF_COUNTER_H_
 
 #ifdef _WIN32
-#include <windows.h> // Currently needed for IsBadReadPtr and IsBadWritePtr
+#include <windows.h>
 #include <io.h>
 #include <direct.h>
 #else
@@ -29,16 +23,12 @@
 #endif
 
 #include <assert.h>
-// #include <malloc.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdarg.h>
 #include <stdlib.h>
 #include <math.h>
 
-//-----------------------------------------------------------------------------
-// Purpose: quick hacky timer class
-//-----------------------------------------------------------------------------
 class CPerformanceCounter
 {
   public:
@@ -53,25 +43,17 @@ class CPerformanceCounter
 	double m_flLastCurrentTime;
 };
 
-//-----------------------------------------------------------------------------
-// Purpose: Constructor
-//-----------------------------------------------------------------------------
 inline CPerformanceCounter::CPerformanceCounter()
 {
 	InitializePerformanceCounter();
 }
 
-//-----------------------------------------------------------------------------
-// Purpose:
-//-----------------------------------------------------------------------------
 inline void CPerformanceCounter::InitializePerformanceCounter()
 {
 #ifdef _WIN32
 	LARGE_INTEGER performanceFreq;
 	QueryPerformanceFrequency( &performanceFreq );
 
-	// get 32 out of the 64 time bits such that we have around
-	// 1 microsecond resolution
 	unsigned int lowpart, highpart;
 	lowpart     = (unsigned int)performanceFreq.LowPart;
 	highpart    = (unsigned int)performanceFreq.HighPart;
@@ -89,9 +71,6 @@ inline void CPerformanceCounter::InitializePerformanceCounter()
 #endif
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: returns the current time
-//-----------------------------------------------------------------------------
 inline double CPerformanceCounter::GetCurTime()
 {
 #ifdef _WIN32
@@ -120,10 +99,9 @@ inline double CPerformanceCounter::GetCurTime()
 	}
 	else
 	{
-		// check for turnover or backward time
 		if ( ( curTicks <= oldtime ) && ( ( oldtime - curTicks ) < 0x10000000 ) )
 		{
-			oldtime = curTicks; // so we can't get stuck
+			oldtime = curTicks;
 		}
 		else
 		{
@@ -168,7 +146,7 @@ inline double CPerformanceCounter::GetCurTime()
 	}
 
 	return ( ( tp.tv_sec - secbase ) + tp.tv_usec / 1000000.0 );
-#endif /* _WIN32 */
+#endif
 }
 
-#endif // _PERF_COUNTER_H_
+#endif

@@ -1,16 +1,3 @@
-// hlrefactor: the bots' own waypoints and a little extra attention to the PowerUp carrier.
-//
-// Points come from humans walking (without jumps and ducking) and from the bots exploring.
-// <map>.rcw holds the points and the links of the humans, <map>.rcb what is the bots' own:
-// their points and links, their jumps and ladders, the links they could not get through
-// and the links a human has confirmed (the bots can't block them). In memory it is one
-// graph. A new point goes only where there is none around, from a bot into the .rcb.
-// Besides that the mod itself puts points on the weapons, ammo and health of the map and
-// on its lifts (a platform door called by a button), which the bots ride. A ladder nobody
-// has shown they try from below; once up, there is a way both directions. Where walking
-// stops they try a jump with a duck: landing elsewhere without losing health makes a way
-// one direction. Out of deep water they climb the nearest ladder. On a map with an air
-// strike (crossfire) the strike button and then the bunker come before everything.
 
 #include "extdll.h"
 #include "util.h"
@@ -31,12 +18,11 @@
 #include <vector>
 
 extern CBotGlobals gBotGlobals;
-// dlls/weapons/projectile_tripmine.cpp
 extern "C" int Rl_TripBeams(float (*pOut)[7], int iMax);
 extern "C" int Rl_TripAmmo(edict_t* pEdict);
 extern "C" void Rl_TripCount(const edict_t* pOwner, int* piOwn, int* piAll);
-bool RcrDoorEnds(edict_t* pDoor, float* pClosed, float* pOpen); // dlls/systems/doors.cpp
-bool RcrButtonReady(edict_t* pButton); // dlls/systems/buttons.cpp
+bool RcrDoorEnds(edict_t* pDoor, float* pClosed, float* pOpen);
+bool RcrButtonReady(edict_t* pButton);
 extern WAYPOINTS waypoints;
 extern int num_waypoints;
 extern PATH* paths[MAX_WAYPOINTS];
@@ -46,75 +32,74 @@ extern CWaypointVisibilityTable WaypointVisibility;
 namespace
 {
 	bool s_botPoint[MAX_WAYPOINTS];
-	std::set<std::pair<int, int>> s_botLinks;   // links between two human points walked by a bot
-	std::set<std::pair<int, int>> s_blocked;    // links the bots could not get through
-	std::set<std::pair<int, int>> s_confirmed;  // walked straight by a human: never blocked
-	std::set<std::pair<int, int>> s_ladderWays; // links a human has made on a ladder, one way each
-	std::vector<edict_t*> s_ladders;            // func_ladder of the map
-	std::set<std::pair<int, int>> s_jumpWays;   // links the bots go by a jump with a duck, one way
-	std::map<std::string, std::set<std::string>> s_jumpFails; // place and direction -> the bots that failed
+	std::set<std::pair<int, int>> s_botLinks;
+	std::set<std::pair<int, int>> s_blocked;
+	std::set<std::pair<int, int>> s_confirmed;
+	std::set<std::pair<int, int>> s_ladderWays;
+	std::vector<edict_t*> s_ladders;
+	std::set<std::pair<int, int>> s_jumpWays;
+	std::map<std::string, std::set<std::string>> s_jumpFails;
 	int s_jumps = 0, s_jumpsLearned = 0, s_jumpTries = 0;
 	bool s_laddersFound = false;
-	std::map<int, std::set<std::string>> s_learnFails; // ladder -> the bots that could not get up it
+	std::map<int, std::set<std::string>> s_learnFails;
 	int s_learned = 0;
-	std::map<std::pair<int, int>, std::set<std::string>> s_fails; // the bots stuck on a link
-	std::map<std::pair<int, int>, bool> s_fenced; // level links already checked with the player's box
-	bool s_loaded = false;                      // the .rcb of this map has been read
+	std::map<std::pair<int, int>, std::set<std::string>> s_fails;
+	std::map<std::pair<int, int>, bool> s_fenced;
+	bool s_loaded = false;
 	bool s_dirty = false;
 	float s_nextSave = 0, s_nextLog = 0;
 	int s_newPoints = 0, s_newLinks = 0, s_walks = 0, s_walksDone = 0, s_stuck = 0;
 	int s_itemGoals = 0, s_itemRuns = 0;
 
-	constexpr size_t BOTS_TO_BLOCK = 4; // different bots
+	constexpr size_t BOTS_TO_BLOCK = 4;
 
 	enum { NAV_IDLE, NAV_DIRECT, NAV_COMBAT, NAV_LIFT, NAV_CLIMB, NAV_SWIM, NAV_LEARN, NAV_JUMP, NAV_RUNON };
 	enum { JUMP_APPROACH, JUMP_RUN, JUMP_AIR, JUMP_LANDED, JUMP_PROVE };
 	enum { STRIKE_NONE, STRIKE_READY, STRIKE_ON };
 
-	// a platform door moving up, called by a button
 	struct Lift
 	{
 		edict_t* door;
 		edict_t* button;
-		Vector bottom, top; // where a player stands on it
+		Vector bottom, top;
 		int pBottom, pTop;
 	};
 	std::vector<Lift> s_lifts;
-	constexpr float LIFT_REST = 60.0f; // after a ride, so that a bot does not ride round and round
+	constexpr float LIFT_REST = 60.0f;
 	bool s_liftsFound = false;
 	float s_nextAuto = 0;
 	constexpr int MAX_TRAIL = 32;
 
 	struct NavState
 	{
-		float dropFrom = 0, dropUntil = 0; // jumping down from a box or a ledge
+		float dropFrom = 0, dropUntil = 0;
 		bool bDropJumped = false;
 		Vector dropDir;
-		float stillSince = 0, stillSeen = 0; // idle and not moving: off he goes to look around
-		float heldFrame = -1;       // the frame navigation moved him outside any mode
-		int tripPhase = 0;          // planting a tripmine: 1 draw and aim, 2 press, 3 back off
+		float stillSince = 0, stillSeen = 0;
+		float heldFrame = -1;
+		int tripPhase = 0;
 		float tripUntil = 0, nextTrip = 0, beamSince = 0, backUntil = 0, beamLog = 0;
-		Vector tripAt;              // the spot on the wall
-		float tripYaw = 0;          // the way he was running
+		Vector tripAt;
+		float tripYaw = 0;
 		float nextBounce = 0, bounceLog = 0, bounceUntil = 0, bounceOn = 0;
-		Vector bounceDir;           // forward, from the trampoline
-		int hopPhase = 0;           // over a beam: 1 back for a run-up, 2 run, 3 in the air
+		Vector bounceDir;
+		int hopPhase = 0;
 		float hopTime = 0, noHopUntil = 0;
 		Vector hopDir;
 		int tripButton = 0, tripBefore = 0;
 		Vector backDir;
-		float climbedTime = 0;      // when he last got up a ladder
-		Vector climbedAt;           // and where he got off it
-		Vector runDir;              // the way he runs on after it
-		bool bStepIn = false;       // first a few steps from the ladder's lip
-		Vector landing, provePos;   // a new jump is proved by the run after it
+		float climbedTime = 0;
+		Vector climbedAt;
+		Vector runDir;
+		bool bStepIn = false;
+		Vector landing, provePos;
 		float provedPath = 0;
-		bool bInBunker = false;     // arrived: now he runs about inside
+		bool bInBunker = false;
 		Vector roam;
 		float roamUntil = 0;
-		int newLadder = -1;         // a new ladder waits for the run at its top
+		int newLadder = -1;
 		Vector newFoot;
-		bool bFalling = false;      // for the log: off the ground since fallFrom
+		bool bFalling = false;
 		bool bFloorSeen = false, bFallEnemy = false, bFallJump = false;
 		Vector fallFrom;
 		float fallHealth = 0;
@@ -124,55 +109,49 @@ namespace
 		float deadline = 0, progressTime = 0, bestDist = 0, airSince = 0, lastFrame = 0;
 		float nextSearch = 0, nextWalk = 0, calmAfter = 0, lastHealth = 0, lastGroundZ = 0;
 
-		// the run being recorded: it starts at point `node`, trail is where he went since
 		int node = -1;
 		Vector nodeOrigin, lastPos, trail[MAX_TRAIL];
 		int trailCount = 0;
 		float offGround = 0;
-		float airHealth = 0;                    // health when he left the ground
-		Vector ground;                          // where a human last stood, if he left it walking
+		float airHealth = 0;
+		Vector ground;
 		bool bGround = false;
-		int ride = -1;                          // the lift he has just stood on
-		bool bRideTop = false;                  // he has stood on it at the top
+		int ride = -1;
+		bool bRideTop = false;
 
-		int lift = -1;                          // NAV_LIFT: the lift he is riding
+		int lift = -1;
 		float nextPress = 0, nextCombat = 0;
-		float pressTime = 0, liftRest = 0;      // when he pressed; till when he keeps off the lifts
+		float pressTime = 0, liftRest = 0;
 		float underLog = 0;
 
-		std::map<int, float> taken;             // item (entity index) -> when he went for it
-		// a human on a ladder: where he got on
+		std::map<int, float> taken;
 		bool bClimbing = false, bClimbFrom = false;
 		Vector climbFrom;
-		// a bot: the ladder and the link he is climbing, or the ladder he swims to
 		int ladder = -1, climbA = -1, climbB = -1, badLadder = -1;
-		bool bWasOn = false, bLined = false;    // lined up in front of the ladder
-		int exitTry = 0;                        // at the top: the human's way, ahead, right, left
+		bool bWasOn = false, bLined = false;
+		int exitTry = 0;
 		float exitTime = 0;
 		float ladderRest = 0, badTill = 0, bestZ = 0, zTime = 0;
-		std::map<int, float> tried;             // ladder nobody has shown -> when he tried it
-		// a bot jumping: the link he goes by (-1: he is trying out a new jump)
+		std::map<int, float> tried;
 		int jumpA = -1, jumpB = -1, jumpPhase = JUMP_APPROACH;
-		// the strike: what he is running for now, and the point of the bunker he goes to
 		int rush = STRIKE_NONE, shelter = -1;
 		float nextRush = 0;
 		bool bAirborne = false;
 		Vector jumpFrom, jumpDir;
 		float jumpHealth = 0, jumpTime = 0, nextJump = 0;
 		std::string jumpKey;
-		std::map<std::string, float> jumped;    // new jump -> when he tried it
-		int button = -1;                        // the button he is walking to (entity index)
-		std::map<int, float> pressed;           // button -> when he went for it
+		std::map<std::string, float> jumped;
+		int button = -1;
+		std::map<int, float> pressed;
 
-		int want = -1;                          // the item he is after now
+		int want = -1;
 		float wantSince = 0, nearSince = 0;
-		Vector anchor;                          // to notice a bot treading on one spot
+		Vector anchor;
 		float anchorTime = 0;
 	};
 
 	NavState s_state[33];
 
-	// items the bots keep failing to get, shared by all of them
 	struct ItemState
 	{
 		int fails = 0;
@@ -184,31 +163,29 @@ namespace
 	constexpr float ITEM_BAN = 300.0f, WANT_TIME = 20.0f, NEAR_TIME = 6.0f, STAND_TIME = 5.0f;
 	int s_banned = 0, s_stood = 0;
 	int s_combatRuns = 0, s_rides = 0, s_presses = 0, s_climbs = 0;
-	constexpr float BUTTON_REST = 60.0f;     // the same button, the same bot
-	constexpr float BUTTON_WEIGHT = 1.2f;    // a button counts for 20% more than an item
+	constexpr float BUTTON_REST = 60.0f;
+	constexpr float BUTTON_WEIGHT = 1.2f;
 	constexpr float ITEM_RANGE = 300.0f;
-	constexpr float LEARN_RANGE = 300.0f, LEARN_REST = 180.0f; // the same ladder, the same bot
-	constexpr float JUMP_REST = 180.0f;      // the same new jump, the same bot
-	constexpr float JUMP_HIGH = 62.0f;       // what a jump with a duck gets him on to
-	constexpr float JUMP_DEEP = 400.0f;      // no new jumps into anything deeper
+	constexpr float LEARN_RANGE = 300.0f, LEARN_REST = 180.0f;
+	constexpr float JUMP_REST = 180.0f;
+	constexpr float JUMP_HIGH = 62.0f;
+	constexpr float JUMP_DEEP = 400.0f;
 
-	// the air strike of crossfire: its button is a touch trigger behind a little door
 	int s_strike = STRIKE_NONE;
 	float s_strikeLook = 0, s_strikeStart = 0;
 	bool s_strikeCounted = false;
 	int s_strikeSeen = 0;
-	// what the strike of this map is made of: read from the map itself, a file may say otherwise
 	struct StrikeInfo
 	{
-		std::string manager, danger;   // the multi_manager that runs it and the trigger_hurt it turns on
-		float fall = 0, radius = 900;  // seconds from the siren to the strike; the shelter is this near
-		Vector shelter;                // ... to this spot (the button, if bHasShelter is false)
+		std::string manager, danger;
+		float fall = 0, radius = 900;
+		Vector shelter;
 		bool bHasShelter = false;
 	};
 	StrikeInfo s_info;
 	edict_t* s_strikeButton = nullptr;
 	int s_buttonPoint = -1;
-	std::vector<int> s_shelters;             // points where the strike can't get him
+	std::vector<int> s_shelters;
 
 	NavState& StateOf(const CBot* pBot)
 	{
@@ -282,7 +259,6 @@ namespace
 		}
 	}
 
-	// no slot is left: from now on the map only gets links between the points it has
 	bool PointsFull()
 	{
 		if (num_waypoints < MAX_WAYPOINTS)
@@ -293,7 +269,6 @@ namespace
 		return true;
 	}
 
-	// a point from the .rcb: no automatic links, a bot only gets what it has walked
 	int AddBotPoint(const Vector& origin, const int flags)
 	{
 		int index = 0;
@@ -314,11 +289,10 @@ namespace
 		return index;
 	}
 
-	// a point of a human: the usual flags for items nearby, but no automatic links
 	int AddHumanPoint(const Vector& origin, edict_t* pEdict)
 	{
 		if (PointsFull())
-			return -1; // quietly: the game would tell the player "max waypoints already added"
+			return -1;
 		const bool bAutoPath = gBotGlobals.m_bAutoPathWaypoint;
 		gBotGlobals.m_bAutoPathWaypoint = false;
 		const int index = WaypointAddOrigin(origin, 0, pEdict, false, false, false);
@@ -332,15 +306,13 @@ namespace
 		return index;
 	}
 
-	// a fence, a rail or a wall between two spots on one level: a thin ray gets through,
-	// the player's box does not. Stairs and slopes are not judged, doors open
 	bool FenceBetween(const Vector& a, const Vector& b)
 	{
 		if (std::fabs(a.z - b.z) > 18.0f)
 			return false;
 		TraceResult tr;
 		const Vector up(0, 0, 18);
-		(*g_engfuncs.pfnTraceHull)(a + up, b + up, 1 /*ignore monsters*/, human_hull, nullptr, &tr);
+		(*g_engfuncs.pfnTraceHull)(a + up, b + up, 1 , human_hull, nullptr, &tr);
 		if (tr.fStartSolid || tr.flFraction >= 1.0f)
 			return false;
 		return tr.pHit == nullptr || std::strncmp(STRING(tr.pHit->v.classname), "func_door", 9) != 0;
@@ -353,12 +325,11 @@ namespace
 		UTIL_BuildFileName(out, file);
 	}
 
-	// can a player walk straight from a to b: no wall for his box, no drop, no high step
 	bool CanWalkStraight(const Vector& a, const Vector& b, edict_t* pIgnore)
 	{
 		TraceResult tr;
 		const Vector up(0, 0, 18);
-		(*g_engfuncs.pfnTraceHull)(a + up, b + up, 1 /*ignore monsters*/, human_hull, pIgnore, &tr);
+		(*g_engfuncs.pfnTraceHull)(a + up, b + up, 1 , human_hull, pIgnore, &tr);
 		if (tr.fStartSolid || tr.flFraction < 1.0f)
 			return false;
 
@@ -382,7 +353,6 @@ namespace
 		return true;
 	}
 
-	// the lift whose upper point this is
 	int LiftTop(const int point)
 	{
 		for (size_t k = 0; k < s_lifts.size(); k++)
@@ -391,7 +361,6 @@ namespace
 		return -1;
 	}
 
-	// the upper point of a lift is reached by the lift only, the shaft below it is open
 	bool ShaftWay(const int a, const int b)
 	{
 		const int k = LiftTop(b);
@@ -414,7 +383,6 @@ namespace
 		s.trailCount = 0;
 	}
 
-	// a human has walked this link: it is open and the bots can't block it
 	void Confirm(const int a, const int b)
 	{
 		if (ShaftWay(a, b))
@@ -424,12 +392,11 @@ namespace
 		s_fails.erase(link);
 		s_fenced[link] = false;
 		const bool bWasBlocked = s_blocked.erase(link) != 0;
-		const bool bWasBotLink = s_botLinks.erase(link) != 0; // from now on in the .rcw
+		const bool bWasBotLink = s_botLinks.erase(link) != 0;
 		if (s_confirmed.insert(link).second || bWasBlocked || bWasBotLink)
 			s_dirty = true;
 	}
 
-	// a player has run from the point s.node to the point `next`
 	void Walked(NavState& s, const int next, const bool bHuman, const bool bStraight)
 	{
 		if (ShaftWay(s.node, next))
@@ -441,7 +408,7 @@ namespace
 		{
 			const std::pair<int, int> link(s.node, next);
 			s_fails.erase(link);
-			s_fenced[link] = false; // he has run it
+			s_fenced[link] = false;
 			if (s_blocked.erase(link))
 				s_dirty = true;
 			if (!Linked(s.node, next))
@@ -452,7 +419,6 @@ namespace
 				s_newLinks++;
 				s_dirty = true;
 			}
-			// level ground can be run both ways, so a new place is not a dead end
 			const std::pair<int, int> back(next, s.node);
 			if (std::fabs(waypoints[next].origin.z - waypoints[s.node].origin.z) <= 18.0f &&
 				!Linked(next, s.node) && !s_blocked.count(back) && !ShaftWay(next, s.node))
@@ -472,7 +438,6 @@ namespace
 		StartRun(s, next);
 	}
 
-	// a point to be passed by: close, on the same height, not behind a wall
 	int PointHere(const Vector& pos, const float range, const int ignore, edict_t* pEdict)
 	{
 		int best = -1;
@@ -495,7 +460,6 @@ namespace
 		return best;
 	}
 
-	// how far the trail goes away from the straight line start - end
 	float Bend(const NavState& s, const Vector& end)
 	{
 		const Vector line = end - s.nodeOrigin;
@@ -514,7 +478,6 @@ namespace
 		return worst;
 	}
 
-	// ground that carries the bot: a lift, a train, a moving door
 	bool OnMover(const entvars_t* pev)
 	{
 		const edict_t* g = pev->groundentity;
@@ -526,7 +489,6 @@ namespace
 			!std::strcmp(name, "func_tracktrain");
 	}
 
-	// a new point of whoever walks here: a human's goes into the .rcw, a bot's into the .rcb
 	int NewPoint(const Vector& origin, edict_t* pEdict, const bool bHuman)
 	{
 		if (bHuman)
@@ -540,7 +502,6 @@ namespace
 		return index;
 	}
 
-	// somebody has walked off an edge without a jump: the way down, one way only
 	void WalkedDown(edict_t* pEdict, NavState& s, const Vector& landing, const bool bHuman)
 	{
 		int from = PointHere(s.ground, 48.0f, -1, pEdict);
@@ -561,14 +522,11 @@ namespace
 		if (to == -1)
 			s.node = -1;
 		else
-			Walked(s, to, bHuman, true); // no way back: the heights differ
+			Walked(s, to, bHuman, true);
 	}
 
-	// follows a run: a link only joins what has really been run. A human also leaves
-	// new points on the way, a bot only links the points there are
-	void Log(const char* text); // below
+	void Log(const char* text);
 
-	// a human has got off a ladder onto a floor: a way from where he got on, one way
 	void WalkedLadder(edict_t* pEdict, NavState& s, const Vector& landing)
 	{
 		if (std::fabs(landing.z - s.climbFrom.z) <= 40.0f)
@@ -618,7 +576,7 @@ namespace
 	{
 		entvars_t* pev = &pEdict->v;
 		const Vector pos = pev->origin;
-		const bool bJumped = (pos - s.lastPos).Length() > 100.0f; // teleport, respawn
+		const bool bJumped = (pos - s.lastPos).Length() > 100.0f;
 		s.lastPos = pos;
 
 		if (bJumped || pev->deadflag != DEAD_NO || pev->health <= 0)
@@ -653,8 +611,6 @@ namespace
 			return;
 		}
 
-		// on a lift that stands still the run goes through the lift's point, so a human's
-		// way from a lift is joined to it
 		const bool bOntoFromAbove = bHuman && s.offGround != 0 && s.bGround && s.ground.z - pos.z > 40.0f;
 		if (!bJumped && !bOntoFromAbove && (pev->flags & FL_ONGROUND) && !(pev->flags & FL_DUCKING) &&
 			!(pev->button & (IN_JUMP | IN_DUCK)))
@@ -667,7 +623,7 @@ namespace
 					s.bRideTop = false;
 				s.ride = k;
 				if (l.door->v.velocity.Length() > 1.0f)
-					break; // on the way, the run is broken below
+					break;
 				s.offGround = 0;
 				const bool bBottom = DoorAt(l.door, false);
 				if (!bBottom && !DoorAt(l.door, true))
@@ -677,7 +633,7 @@ namespace
 					break;
 				if (bBottom && s.bRideTop && bHuman && l.pTop >= 0)
 				{
-					StartRun(s, l.pTop); // a human has ridden down
+					StartRun(s, l.pTop);
 					Walked(s, point, true, true);
 				}
 				else if (s.node != point && s.node != -1 && bBottom && Bend(s, pos) <= 32.0f)
@@ -685,12 +641,11 @@ namespace
 				else
 					StartRun(s, point);
 				s.bRideTop = !bBottom;
-				s.ground = pos; // he may walk off it
+				s.ground = pos;
 				s.bGround = true;
 				return;
 			}
 
-		// a jump or ducking breaks the run: no link goes over a window
 		if (bJumped || pev->deadflag != DEAD_NO || pev->health <= 0 || pev->movetype != MOVETYPE_WALK ||
 			pev->waterlevel > 1 || (pev->flags & FL_DUCKING) || ((pev->flags & FL_ONGROUND) && OnMover(pev)) ||
 			(bHuman && (pev->button & (IN_JUMP | IN_DUCK))))
@@ -698,7 +653,6 @@ namespace
 			s.node = -1;
 			s.bGround = false;
 			s.offGround = 0;
-			// the moving platform itself is no reason to forget the ride
 			if (bJumped || pev->deadflag != DEAD_NO || pev->health <= 0 || (pev->flags & FL_DUCKING) ||
 				(pev->button & (IN_JUMP | IN_DUCK)))
 				s.ride = -1;
@@ -711,7 +665,6 @@ namespace
 				s.offGround = gpGlobals->time;
 				s.airHealth = pev->health;
 			}
-			// a jump or a blast is not a way
 			const float air = gpGlobals->time - s.offGround;
 			if (air > 3.0f)
 				s.bClimbing = false;
@@ -723,8 +676,6 @@ namespace
 			}
 			return;
 		}
-		// off a lift, level with its top or bottom: the way goes on from the lift's point,
-		// also when he has stepped off before the platform stood still
 		if (s.ride >= 0)
 		{
 			if (s.ride < static_cast<int>(s_lifts.size()))
@@ -748,7 +699,6 @@ namespace
 		const bool bFrom = bLanded && s.bGround;
 		if (bFrom && s.ground.z - pos.z > 40.0f)
 		{
-			// any fall that took no health is a way down
 			if (pev->health >= s.airHealth)
 				WalkedDown(pEdict, s, pos, bHuman);
 			else
@@ -757,7 +707,7 @@ namespace
 			return;
 		}
 		if (bLong)
-			s.node = -1; // long in the air and not down: not walking
+			s.node = -1;
 		s.ground = pos;
 		s.bGround = true;
 
@@ -777,7 +727,6 @@ namespace
 		if (s.trailCount > 0 && (pos - s.trail[s.trailCount - 1]).Length() < 16.0f)
 			return;
 
-		// passing an existing point: join, if the way to it was straight enough
 		const int here = PointHere(pos, 48.0f, s.node, pEdict);
 		if (here != -1 && std::fabs(waypoints[here].origin.z - s.nodeOrigin.z) <= 96.0f &&
 			Bend(s, waypoints[here].origin) <= 32.0f)
@@ -786,7 +735,6 @@ namespace
 			return;
 		}
 
-		// the run has turned or got long: put a point where it was still straight
 		if (s.trailCount > 0 && (s.trailCount >= MAX_TRAIL || (pos - s.nodeOrigin).Length2D() > 200.0f ||
 			Bend(s, pos) > 24.0f))
 		{
@@ -798,10 +746,8 @@ namespace
 			}
 			s.trailCount--;
 			int point = PointHere(corner, 48.0f, s.node, pEdict);
-			// a bot runs less straight: no new point for him where one is near
 			if (point == -1 && (bHuman || PointHere(corner, 80.0f, s.node, pEdict) == -1))
 				point = NewPoint(corner, pEdict, bHuman);
-			// no room for a point: the link goes through the nearest one there is
 			if (point == -1 && PointsFull())
 				point = PointHere(corner, 96.0f, s.node, pEdict);
 			if (point == -1)
@@ -816,7 +762,6 @@ namespace
 			s.trail[s.trailCount++] = pos;
 	}
 
-	// only the flag the game itself sets on the PowerUp carrier (CBasePlayer::SetPowerUp)
 	edict_t* PowerUpCarrier()
 	{
 		for (int i = 1; i <= gpGlobals->maxClients; i++)
@@ -840,7 +785,7 @@ namespace
 			s.calmAfter = now + 5.0f;
 		s.lastHealth = health;
 		if (s.calmAfter > now + 5.0f)
-			s.calmAfter = 0; // new map, the clock restarted
+			s.calmAfter = 0;
 		return s.calmAfter > now;
 	}
 
@@ -867,16 +812,13 @@ namespace
 		s.lastGroundZ = pBot->pev->origin.z;
 	}
 
-	// a run off the network, so that the bots find new places: the open direction
-	// whose end is the farthest from every known point
-	// on top of something: the floor is lower on most sides. Off he jumps where it is not too deep
 	bool DropOff(CBot* pBot, NavState& s)
 	{
 		const Vector from = pBot->pev->origin;
 		const Vector up(0, 0, 20);
 		const int first = RANDOM_LONG(0, 7);
 		int lower = 0;
-		Vector best(0, 0, 0); // stays zero when no side is safe: no jump
+		Vector best(0, 0, 0);
 		for (int k = 0; k < 8; k++)
 		{
 			const float angle = (first + k) * 45.0f * 3.14159265f / 180.0f;
@@ -885,9 +827,9 @@ namespace
 			{
 				const Vector over = from + dir * d + up;
 				TraceResult tr;
-				(*g_engfuncs.pfnTraceHull)(from + up, over, 1 /*ignore monsters*/, human_hull, pBot->m_pEdict, &tr);
+				(*g_engfuncs.pfnTraceHull)(from + up, over, 1 , human_hull, pBot->m_pEdict, &tr);
 				if (tr.fStartSolid || tr.flFraction < 1.0f)
-					break; // a wall or a rail
+					break;
 				(*g_engfuncs.pfnTraceHull)(over, over - Vector(0, 0, 256), 1, human_hull, pBot->m_pEdict, &tr);
 				if (tr.fStartSolid || from.z - tr.vecEndPos.z < 24.0f)
 					continue;
@@ -919,14 +861,12 @@ namespace
 		return true;
 	}
 
-	// bStuck: he has nothing else to do, so any way will do, however short or well known
 	bool Explore(CBot* pBot, NavState& s, const bool bStuck = false)
 	{
 		const Vector from = pBot->pev->origin;
 		const float turn = RANDOM_FLOAT(0.0f, 45.0f);
 		Vector best;
 		float bestFree = -1, bestLength = 0;
-		// long runs first; in a tight place short ones
 		for (int pass = 0; pass < 2 && bestFree < 0; pass++)
 			for (int k = 0; k < 8; k++)
 			{
@@ -938,7 +878,7 @@ namespace
 					if (!(waypoints[i].flags & W_FL_DELETED))
 						free = std::min(free, (waypoints[i].origin - to).Length());
 				if (bStuck)
-					free += RANDOM_FLOAT(0.0f, 100.0f); // not the same corner every time
+					free += RANDOM_FLOAT(0.0f, 100.0f);
 				if (free > bestFree && CanWalkStraight(from, to, pBot->m_pEdict))
 				{
 					best = to;
@@ -952,7 +892,6 @@ namespace
 		s_walks++;
 		return true;
 	}
-	// an energy cell of the PowerUp (rcr/powerup): everybody takes it; without the PowerUp it is saved
 	bool IsCell(const edict_t* p)
 	{
 		return !std::strcmp(STRING(p->v.classname), "rcr_energy_cell");
@@ -963,7 +902,6 @@ namespace
 		return true;
 	}
 
-	// weapons, ammo, health, armour, upgrades and energy cells lying on the map right now
 	bool IsItem(const edict_t* p)
 	{
 		if (p == nullptr || p->free || (p->v.effects & EF_NODRAW) || p->v.owner != nullptr || p->v.aiment != nullptr)
@@ -979,7 +917,7 @@ namespace
 		const auto it = s.taken.find(index);
 		if (it == s.taken.end())
 			return false;
-		const float age = gpGlobals->time - std::fabs(it->second); // the sign is for GrabNearItem
+		const float age = gpGlobals->time - std::fabs(it->second);
 		return age >= 0 && age < 60.0f;
 	}
 
@@ -989,7 +927,7 @@ namespace
 		if (!std::strcmp(name, "item_healthkit"))
 			return pBot->pev->health < 70.0f ? 5.0f : pBot->pev->health < 100.0f ? 1.0f : 0.2f;
 		if (IsCell(p))
-			return PowerUpCarrier() == pBot->m_pEdict ? 20.0f : 3.0f; // the carrier goes for them before the rest
+			return PowerUpCarrier() == pBot->m_pEdict ? 20.0f : 3.0f;
 		if (!std::strncmp(name, "weapon_", 7) || !std::strcmp(name, "item_longjump"))
 			return 2.0f;
 		return 1.0f;
@@ -1026,7 +964,6 @@ namespace
 		return n;
 	}
 
-	// he gives up on his item; if he had been close and it still lies there, that counts
 	void GiveUp(NavState& s, const bool bTried)
 	{
 		const int index = s.want;
@@ -1058,11 +995,9 @@ namespace
 		s.nearSince = 0;
 	}
 
-	// the bot's main business: go round everything that can be collected.
-	// Returns the waypoint at an item he has not been to lately, nearer ones more often
 	int ItemGoal(CBot* pBot, NavState& s)
 	{
-		std::vector<std::pair<float, int>> items; // weight, entity
+		std::vector<std::pair<float, int>> items;
 		float total = 0;
 		for (int i = gpGlobals->maxClients + 1; i < gpGlobals->maxEntities; i++)
 		{
@@ -1095,7 +1030,6 @@ namespace
 		return -1;
 	}
 
-	// an item close by that can be walked to: go and take it
 	bool GrabNearItem(CBot* pBot, NavState& s, const float range)
 	{
 		const Vector from = pBot->pev->origin;
@@ -1106,7 +1040,6 @@ namespace
 			if (!IsItem(p) || !ForHim(pBot, p) || Banned(i) || Chasers(i, s) >= ITEM_CHASERS || (p->v.origin - from).Length() > range || std::fabs(p->v.origin.z + 36.0f - from.z) > 40.0f)
 				continue;
 			const auto it = s.taken.find(i);
-			// a goal chosen long ago is still wanted when the bot gets near it
 			if (it != s.taken.end() && it->second < 0 && -it->second <= gpGlobals->time && gpGlobals->time + it->second < 60.0f)
 				continue;
 			items.push_back(std::make_pair((p->v.origin - from).Length(), i));
@@ -1117,7 +1050,7 @@ namespace
 			const Vector to = INDEXENT(items[k].second)->v.origin + Vector(0, 0, 36);
 			if (CanWalkStraight(from, to, pBot->m_pEdict))
 			{
-				s.taken[items[k].second] = -gpGlobals->time; // negative: he has run to it
+				s.taken[items[k].second] = -gpGlobals->time;
 				StartWalking(pBot, s, to, items[k].first / 150.0f + 1.5f);
 				s_itemRuns++;
 				Want(s, items[k].second);
@@ -1132,10 +1065,9 @@ namespace
 		return (e->v.absmin + e->v.absmax) * 0.5f;
 	}
 
-	// a button that is worked by the use key; the lifts have their own ride
 	bool IsButton(const edict_t* b)
 	{
-		if (b == nullptr || b->free || b->v.health > 0 || (b->v.spawnflags & 256 /*touch only*/) ||
+		if (b == nullptr || b->free || b->v.health > 0 || (b->v.spawnflags & 256 ) ||
 			!b->v.target || !*STRING(b->v.target))
 			return false;
 		const char* name = STRING(b->v.classname);
@@ -1147,7 +1079,6 @@ namespace
 		return true;
 	}
 
-	// the nearest button that waits to be pressed and has a straight way to its front
 	int FindButton(CBot* pBot, const NavState& s, Vector& stand, float& distance)
 	{
 		const Vector from = pBot->pev->origin;
@@ -1168,7 +1099,6 @@ namespace
 				!RcrButtonReady(b))
 				continue;
 			const Vector half = (b->v.absmax - b->v.absmin) * 0.5f;
-			// the four sides, the nearest to him first
 			std::vector<std::pair<float, Vector>> sides;
 			for (int k = 0; k < 4; k++)
 			{
@@ -1183,7 +1113,7 @@ namespace
 				[](const std::pair<float, Vector>& a, const std::pair<float, Vector>& c) { return a.first < c.first; });
 			for (const auto& side : sides)
 			{
-				if ((middle - side.second).Length() >= 60.0f) // the use key reaches 64
+				if ((middle - side.second).Length() >= 60.0f)
 					continue;
 				TraceResult tr;
 				UTIL_TraceLine(side.second, middle, ignore_monsters, pBot->m_pEdict, &tr);
@@ -1198,16 +1128,15 @@ namespace
 		return found;
 	}
 
-	void Stand(CBot* pBot); // below
+	void Stand(CBot* pBot);
 
-	// in front of the button: look at it and press once
 	bool PressButton(CBot* pBot, NavState& s)
 	{
 		entvars_t* pev = pBot->pev;
 		edict_t* b = INDEXENT(s.button);
 		if (!IsButton(b) || !RcrButtonReady(b))
 		{
-			StopWalking(pBot, s); // somebody else was first
+			StopWalking(pBot, s);
 			return true;
 		}
 		const Vector middle = Middle(b);
@@ -1220,7 +1149,7 @@ namespace
 		Stand(pBot);
 		pev->v_angle = Vector(-angles.x, angles.y, 0);
 		pev->angles = pev->v_angle;
-		pev->button |= IN_USE; // one frame
+		pev->button |= IN_USE;
 		s.nextSearch = gpGlobals->time + 1.0f;
 		s_presses++;
 		char text[160];
@@ -1257,14 +1186,14 @@ namespace
 				l.door = d;
 				l.button = b;
 				l.bottom = down + (d->v.mins + d->v.maxs) * 0.5f;
-				l.bottom.z = down.z + d->v.maxs.z - 1.0f + 36.0f; // the engine pads the box by 1
+				l.bottom.z = down.z + d->v.maxs.z - 1.0f + 36.0f;
 				l.top = l.bottom + (up - down);
 				l.pBottom = PointAt(l.bottom, 40.0f);
 				l.pTop = PointAt(l.top, 40.0f);
 				if (l.pBottom == -1 || l.pTop == -1)
 					continue;
 				s_lifts.push_back(l);
-				Confirm(l.pBottom, l.pTop); // the way up: the lift itself
+				Confirm(l.pBottom, l.pTop);
 				char text[200];
 				snprintf(text, sizeof(text), "lift %s: %.0f %.0f %.0f -> z %.0f", STRING(d->v.targetname),
 					l.bottom.x, l.bottom.y, l.bottom.z, l.top.z);
@@ -1279,13 +1208,11 @@ namespace
 			p.y >= door->v.absmin.y && p.y <= door->v.absmax.y;
 	}
 
-	// from the top of a lift to a point beside it: no wall, and a level floor all the way
-	// once off the platform (the shaft is empty when the platform is down)
 	bool RoofWalk(const Lift& l, const Vector& b)
 	{
 		TraceResult tr;
 		const Vector up(0, 0, 18);
-		(*g_engfuncs.pfnTraceHull)(l.top + up, b + up, 1 /*ignore monsters*/, human_hull, nullptr, &tr);
+		(*g_engfuncs.pfnTraceHull)(l.top + up, b + up, 1 , human_hull, nullptr, &tr);
 		if (tr.fStartSolid || tr.flFraction < 1.0f)
 			return false;
 		const Vector d = b - l.top;
@@ -1302,7 +1229,6 @@ namespace
 		return true;
 	}
 
-	// a lift with no way off its top gets one to the points beside it, one way only
 	void LiftExits()
 	{
 		for (const Lift& l : s_lifts)
@@ -1340,8 +1266,6 @@ namespace
 		}
 	}
 
-	// the points the mod puts itself: lifts once, items now and then (some come back later)
-	// a point on the floor under a spot, if a man fits there
 	bool FloorPoint(const Vector& at, const float depth, Vector& stand)
 	{
 		TraceResult tr;
@@ -1349,11 +1273,10 @@ namespace
 		if (tr.fStartSolid || tr.flFraction >= 1.0f)
 			return false;
 		stand = tr.vecEndPos + Vector(0, 0, 37);
-		(*g_engfuncs.pfnTraceHull)(stand, stand, 1 /*ignore monsters*/, human_hull, nullptr, &tr);
+		(*g_engfuncs.pfnTraceHull)(stand, stand, 1 , human_hull, nullptr, &tr);
 		return !tr.fStartSolid;
 	}
 
-	// where he stands to work a button or a wall charger: in front of it, close enough to use
 	bool UsePoint(edict_t* e, Vector& stand)
 	{
 		const Vector middle = Middle(e);
@@ -1389,7 +1312,6 @@ namespace
 			edict_t* p = INDEXENT(i);
 			if (p == nullptr || p->free)
 				continue;
-			// buttons, wall chargers, trampolines and teleports
 			const char* kind = STRING(p->v.classname);
 			const bool bUse = IsButton(p) || !std::strcmp(kind, "func_healthcharger") || !std::strcmp(kind, "func_recharge");
 			const bool bPad = p->v.solid == SOLID_TRIGGER &&
@@ -1433,14 +1355,11 @@ namespace
 		return false;
 	}
 
-	// in a fight: what he needs and can see close by. Low health sends him further for a
-	// medkit, having no good weapon further for a weapon; otherwise he just fights
 	bool CombatGrab(CBot* pBot, NavState& s)
 	{
 		const Vector from = pBot->pev->origin;
-		// python, mp5, crossbow, shotgun, rpg, gauss, egon
 		const bool bArmed = (pBot->pev->weapons & ((1 << 3) | (1 << 4) | (1 << 6) | (1 << 7) | (1 << 8) | (1 << 9) | (1 << 10))) != 0;
-		std::vector<std::pair<float, int>> items; // order, entity
+		std::vector<std::pair<float, int>> items;
 		for (int i = gpGlobals->maxClients + 1; i < gpGlobals->maxEntities; i++)
 		{
 			const edict_t* p = INDEXENT(i);
@@ -1452,7 +1371,7 @@ namespace
 			if (IsCell(p) && PowerUpCarrier() == pBot->m_pEdict)
 			{
 				range = 600.0f;
-				first = 150.0f; // after a badly needed medkit
+				first = 150.0f;
 			}
 			else if (!std::strcmp(name, "item_healthkit"))
 			{
@@ -1500,7 +1419,6 @@ namespace
 		return false;
 	}
 
-	// runs to the target without turning: where he looks and shoots stays as the fight wants
 	void StrafeTo(CBot* pBot, const Vector& target)
 	{
 		entvars_t* pev = pBot->pev;
@@ -1508,7 +1426,7 @@ namespace
 		const float length = d.Length2D();
 		if (length < 1.0f)
 			return;
-		const float yaw = pev->angles.y * 3.14159265f / 180.0f; // the move goes by these angles
+		const float yaw = pev->angles.y * 3.14159265f / 180.0f;
 		const float forward = (d.x * std::cos(yaw) + d.y * std::sin(yaw)) / length;
 		const float right = (d.x * std::sin(yaw) - d.y * std::cos(yaw)) / length;
 		pev->button &= ~(IN_JUMP | IN_DUCK | IN_FORWARD | IN_BACK | IN_MOVELEFT | IN_MOVERIGHT);
@@ -1523,7 +1441,6 @@ namespace
 		pBot->m_fMoveSpeed = pBot->m_fStrafeSpeed = pBot->m_fUpSpeed = 0;
 	}
 
-	// walking straight at the target: no jumps, no ducking, no shooting
 	void Steer(CBot* pBot, const NavState& s)
 	{
 		entvars_t* pev = pBot->pev;
@@ -1543,7 +1460,6 @@ namespace
 		return left > 0 && left <= LIFT_REST;
 	}
 
-	// away from the lift: the point he can walk straight to that is the farthest from it
 	void RunFromLift(CBot* pBot, NavState& s, const Vector& lift)
 	{
 		const Vector from = pBot->pev->origin;
@@ -1567,8 +1483,6 @@ namespace
 		}
 	}
 
-	// a raised lift comes down on whoever is under it: nobody goes there, who is there
-	// leaves by the nearest side where he fits
 	bool KeepFromUnder(CBot* pBot, NavState& s)
 	{
 		entvars_t* pev = pBot->pev;
@@ -1578,7 +1492,7 @@ namespace
 			float closed[3], open[3];
 			if (DoorAt(l.door, false) || !RcrDoorEnds(l.door, closed, open))
 				continue;
-			const float stand = l.bottom.z + l.door->v.origin.z - closed[2]; // on the platform
+			const float stand = l.bottom.z + l.door->v.origin.z - closed[2];
 			if (pos.z > stand - 24.0f || pos.z < l.bottom.z - 220.0f)
 				continue;
 			const float halfX = (l.door->v.maxs.x - l.door->v.mins.x) * 0.5f;
@@ -1595,7 +1509,7 @@ namespace
 			{
 				TraceResult tr;
 				const Vector up(0, 0, 4);
-				(*g_engfuncs.pfnTraceHull)(side + up, side + up, 1 /*ignore monsters*/, human_hull, pBot->m_pEdict, &tr);
+				(*g_engfuncs.pfnTraceHull)(side + up, side + up, 1 , human_hull, pBot->m_pEdict, &tr);
 				const float d = (side - pos).Length2D() + (tr.fStartSolid ? 10000.0f : 0.0f);
 				if (d < best)
 				{
@@ -1641,7 +1555,6 @@ namespace
 		return std::sqrt(x * x + y * y + z * z);
 	}
 
-	// the ladder a way from a to b goes over: near both of its ends
 	int LadderOfWay(const Vector& a, const Vector& b)
 	{
 		int best = -1;
@@ -1658,7 +1571,6 @@ namespace
 		return best;
 	}
 
-	// the way from the ladder's face to the side where `from` is
 	Vector LadderFront(const edict_t* e, const Vector& from)
 	{
 		const Vector middle = Middle(e), size = e->v.absmax - e->v.absmin;
@@ -1667,7 +1579,6 @@ namespace
 		return Vector(0, from.y > middle.y ? 1.0f : -1.0f, 0);
 	}
 
-	// look (pitch up is negative) and go forward; the engine takes the view from pev->angles
 	void Climbing(CBot* pBot, const Vector& way, const float pitch)
 	{
 		entvars_t* pev = pBot->pev;
@@ -1681,8 +1592,6 @@ namespace
 		pBot->m_fUpSpeed = 0;
 	}
 
-	// not on the ladder yet: first to a spot right in front of its middle, then straight
-	// at it, facing it square. Returns the way to go
 	Vector LineUp(NavState& s, const edict_t* e, const Vector& front, const Vector& pos)
 	{
 		const Vector middle = Middle(e), half = (e->v.absmax - e->v.absmin) * 0.5f;
@@ -1699,7 +1608,6 @@ namespace
 		return Vector(spot.x - pos.x, spot.y - pos.y, 0);
 	}
 
-	// on the ladder: back to its middle without turning away
 	void KeepMiddle(CBot* pBot, const edict_t* e, const Vector& face)
 	{
 		const Vector middle = Middle(e), half = (e->v.absmax - e->v.absmin) * 0.5f;
@@ -1712,8 +1620,6 @@ namespace
 			pBot->pev->button |= IN_MOVERIGHT;
 	}
 
-	// on the ladder he looks level and square at it, always: forward goes up, back goes
-	// down, and sideways is a step to the side
 	void OnLadderGo(CBot* pBot, const Vector& face, const int buttons)
 	{
 		Climbing(pBot, face, 0);
@@ -1722,7 +1628,6 @@ namespace
 		pBot->m_fMoveSpeed = (buttons & IN_FORWARD) ? pBot->m_fMaxSpeed : (buttons & IN_BACK) ? -pBot->m_fMaxSpeed : 0;
 	}
 
-	// the keys that take him `way` without turning; a way behind him is climbed over first
 	int LadderKeys(const Vector& face, Vector way)
 	{
 		way.z = 0;
@@ -1735,7 +1640,6 @@ namespace
 		return keys;
 	}
 
-	// off the ladder, still looking square at it: walk `way` with whatever keys that takes
 	void WalkFacing(CBot* pBot, const Vector& face, Vector way, const float speed)
 	{
 		way.z = 0;
@@ -1748,8 +1652,6 @@ namespace
 		pBot->m_fStrafeSpeed = side * speed;
 	}
 
-	// from the top he comes to the ladder the way a human does: facing it and backing to
-	// the edge in front of its middle. From behind, the same keys take him over it
 	void BackDown(CBot* pBot, const edict_t* e, const Vector& face)
 	{
 		const Vector pos = pBot->pev->origin, middle = Middle(e), half = (e->v.absmax - e->v.absmin) * 0.5f;
@@ -1758,15 +1660,12 @@ namespace
 		const float aside = DotProduct(pos - middle, right);
 		Vector way = middle + front * (depth + 10.0f) - pos;
 		way.z = 0;
-		// first to the middle line, then straight back over the edge
 		if (std::fabs(aside) <= 10.0f)
 			way = front;
 		const bool bNear = (Vector(middle.x, middle.y, pos.z) - pos).Length() < 64.0f;
 		WalkFacing(pBot, face, way, pBot->m_fMaxSpeed * (bNear ? 0.4f : 1.0f));
 	}
 
-	// a ladder a human has gone one way is a way back too (not confirmed: the bots can
-	// block it if they keep failing)
 	void MirrorLadderWays()
 	{
 		std::vector<std::pair<int, int>> back;
@@ -1784,8 +1683,6 @@ namespace
 		}
 	}
 
-	// getting off at the top: first where a human got off (if shown), then ahead, then to
-	// the right, then to the left. False when nothing is left to try
 	bool GetOff(CBot* pBot, NavState& s, const Vector* shown, const Vector& face)
 	{
 		const float now = gpGlobals->time;
@@ -1806,11 +1703,10 @@ namespace
 		if (pBot->pev->movetype == MOVETYPE_FLY)
 			OnLadderGo(pBot, face, LadderKeys(face, way));
 		else
-			Climbing(pBot, way, 0); // off the ladder he may turn
+			Climbing(pBot, way, 0);
 		return true;
 	}
 
-	// no floor to walk on this far ahead
 	bool EdgeAhead(const Vector& pos, const Vector& dir, const float distance, edict_t* pIgnore)
 	{
 		TraceResult tr;
@@ -1821,8 +1717,6 @@ namespace
 
 	const float RUN_ON_TIME = 10.0f;
 
-	// the next stretch of the run: straight on, else with as small a turn as there is,
-	// level floor only
 	bool NextLeg(CBot* pBot, NavState& s, const Vector& want)
 	{
 		const Vector pos = pBot->pev->origin;
@@ -1846,10 +1740,8 @@ namespace
 		return false;
 	}
 
-	void LearnedLadder(const int ladder, const Vector& foot, const Vector& landing); // below
+	void LearnedLadder(const int ladder, const Vector& foot, const Vector& landing);
 
-	// a climb is good when he has then run on at the top without falling or jumping down;
-	// a siren cuts the run short and says nothing
 	void EndRunOn(CBot* pBot, NavState& s, const char* why, const bool bSiren = false)
 	{
 		const float ran = gpGlobals->time - s.climbedTime;
@@ -1902,7 +1794,6 @@ namespace
 			}
 			else
 			{
-				// at an edge further on he waits instead of walking over it
 				if (moved > 48.0f && EdgeAhead(pos, s.runDir, 24.0f, pBot->m_pEdict))
 					Stand(pBot);
 				else
@@ -1925,7 +1816,6 @@ namespace
 		const bool bStopped = now - s.progressTime > 0.7f;
 		if (left < 48.0f || bStopped)
 		{
-			// stopped by something: a side way, not into it again
 			const Vector want = bStopped ? Vector(-s.runDir.y, s.runDir.x, 0) : s.runDir;
 			if (!NextLeg(pBot, s, want))
 			{
@@ -1933,10 +1823,9 @@ namespace
 				return;
 			}
 		}
-		StrafeTo(pBot, s.target); // he looks and shoots where he likes
+		StrafeTo(pBot, s.target);
 	}
 
-	// up and off: on he runs for a while, straight away from the ladder
 	void RunOn(CBot* pBot, NavState& s, const Vector& face)
 	{
 		const Vector pos = pBot->pev->origin;
@@ -1952,7 +1841,6 @@ namespace
 		s.bStepIn = !NextLeg(pBot, s, face);
 	}
 
-	// just up a ladder and still by it: he is not to go down beside it
 	bool OffLadder(const NavState& s, const Vector& at)
 	{
 		const float since = gpGlobals->time - s.climbedTime;
@@ -1960,7 +1848,6 @@ namespace
 			std::fabs(at.z - s.climbedAt.z) < 64.0f;
 	}
 
-	// by the upper end of a ladder the bots know
 	bool NearLadderTop(const Vector& at)
 	{
 		for (const std::pair<int, int>& way : s_ladderWays)
@@ -1972,7 +1859,6 @@ namespace
 		return false;
 	}
 
-	// writes down every way down from a ladder's top or soon after a climb: how he went
 	void LogDrop(CBot* pBot, NavState& s)
 	{
 		entvars_t* pev = pBot->pev;
@@ -1981,7 +1867,7 @@ namespace
 		const bool bLand = (pev->flags & FL_ONGROUND) != 0 || pev->waterlevel > 1;
 		if (!bDead && pev->movetype != MOVETYPE_WALK)
 		{
-			s.bFalling = s.bFloorSeen = false; // on a ladder
+			s.bFalling = s.bFloorSeen = false;
 			return;
 		}
 		if (!bDead && !bLand)
@@ -2062,12 +1948,10 @@ namespace
 		const bool bUp = b.z > a.z;
 		const bool bOn = pev->movetype == MOVETYPE_FLY;
 		const bool bFloor = (pev->flags & FL_ONGROUND) != 0;
-		s.anchor = pos; // slow going is not being stuck
+		s.anchor = pos;
 		s.anchorTime = now;
 		s.node = -1;
 
-		// off the ladder on to the floor at the right height; after another way out it
-		// does not have to be the human's spot
 		if (s.bWasOn && !bOn && bFloor && std::fabs(pos.z - b.z) <= 30.0f &&
 			((pos - b).Length2D() < 56.0f || (s.exitTry > 0 && BoxDistance(e, pos) > 20.0f)))
 		{
@@ -2093,13 +1977,12 @@ namespace
 			if (pos.z >= b.z - 30.0f)
 			{
 				s.bWasOn = true;
-				s.zTime = now; // the height stays while he tries his ways out
+				s.zTime = now;
 				s.deadline = std::max(s.deadline, now + 2.0f);
 				if (!GetOff(pBot, s, &b, face))
 					EndClimb(pBot, s, false);
 				return;
 			}
-			// fallen back: up again, and the next way out
 			s.exitTime = 0;
 			s.exitTry++;
 			s.bWasOn = false;
@@ -2118,7 +2001,6 @@ namespace
 				OnLadderGo(pBot, face, LadderKeys(face, b - pos));
 			else
 			{
-				// down: back; at the bottom this also steps him off the ladder
 				OnLadderGo(pBot, face, bUp ? IN_FORWARD : IN_BACK);
 				if (!bThere)
 					KeepMiddle(pBot, e, face);
@@ -2127,10 +2009,9 @@ namespace
 		}
 		if (s.bWasOn && (bThere || std::fabs(pos.z - b.z) <= 30.0f))
 		{
-			Climbing(pBot, b - pos, 0); // off it, on to the landing
+			Climbing(pBot, b - pos, 0);
 			return;
 		}
-		// not on it yet: somebody coming the other way has it first
 		for (int i = 1; i <= gpGlobals->maxClients; i++)
 		{
 			const NavState& o = s_state[i];
@@ -2143,14 +2024,12 @@ namespace
 				return;
 			}
 		}
-		// from below he lines up in front; from above he backs to it
 		if (bUp)
 			Climbing(pBot, LineUp(s, e, face * -1.0f, pos), 0);
 		else
 			BackDown(pBot, e, face);
 	}
 
-	// his way goes over a ladder and he is where it begins
 	bool StartClimb(CBot* pBot, NavState& s)
 	{
 		const int to = pBot->m_iCurrentWaypointIndex;
@@ -2185,7 +2064,6 @@ namespace
 		return false;
 	}
 
-	// in deep water: to the nearest ladder that leads up, and up it
 	bool Swim(CBot* pBot, NavState& s)
 	{
 		entvars_t* pev = pBot->pev;
@@ -2206,7 +2084,6 @@ namespace
 					continue;
 				TraceResult tr;
 				UTIL_TraceLine(pos, Middle(e) + LadderFront(e, pos) * 20.0f, ignore_monsters, pBot->m_pEdict, &tr);
-				// one he can't see counts as far away
 				const float d = BoxDistance(e, pos) + (tr.flFraction >= 1.0f ? 0.0f : 600.0f);
 				if (d < bestDist)
 				{
@@ -2232,12 +2109,12 @@ namespace
 		}
 		if (pev->waterlevel < 2 && !bOn && bFloor)
 		{
-			StopWalking(pBot, s); // out of the water
+			StopWalking(pBot, s);
 			return false;
 		}
 		if (now > s.deadline)
 		{
-			s.badLadder = s.ladder; // try another
+			s.badLadder = s.ladder;
 			s.badTill = now + 40.0f;
 			StopWalking(pBot, s);
 			return false;
@@ -2247,7 +2124,6 @@ namespace
 		s.anchor = pos;
 		s.anchorTime = now;
 		s.node = -1;
-		// the side he came from; once on it, the face he is on
 		const Vector front = LadderFront(e, pos);
 		if (bOn && !s.bWasOn)
 			s.target = front;
@@ -2256,7 +2132,6 @@ namespace
 		const Vector face = s.bWasOn ? s.target * -1.0f : front * -1.0f;
 		if (s.bWasOn)
 		{
-			// where a human got off this ladder at the top
 			const Vector* shown = nullptr;
 			float top = e->v.absmax.z - 4.0f;
 			for (const std::pair<int, int>& way : s_ladderWays)
@@ -2284,7 +2159,7 @@ namespace
 			}
 			if (s.exitTime != 0)
 			{
-				s.exitTime = 0; // fallen back: the next way out
+				s.exitTime = 0;
 				s.exitTry++;
 				s.bWasOn = bOn;
 			}
@@ -2308,8 +2183,6 @@ namespace
 		return true;
 	}
 
-	// a way between a new point and the points one can walk to straight from it, so that
-	// it is not a dead end. Not confirmed: the bots can block it
 	void JoinPoint(const int index)
 	{
 		const Vector a = waypoints[index].origin;
@@ -2340,7 +2213,6 @@ namespace
 		}
 	}
 
-	// the point of a ladder's end: one that is there, or a new one of the bots (.rcb)
 	int LadderPoint(const Vector& v, const int ignore)
 	{
 		int point = PointHere(v, 40.0f, ignore, nullptr);
@@ -2351,7 +2223,6 @@ namespace
 		return point;
 	}
 
-	// a bot has got up a ladder nobody has shown: a way both directions, not confirmed
 	void LearnedLadder(const int ladder, const Vector& foot, const Vector& landing)
 	{
 		const int from = LadderPoint(foot, -1);
@@ -2387,7 +2258,6 @@ namespace
 		s.node = -1;
 	}
 
-	// up a ladder nobody has shown: in front of it, up, then ahead, right or left
 	void Learn(CBot* pBot, NavState& s)
 	{
 		entvars_t* pev = pBot->pev;
@@ -2406,7 +2276,7 @@ namespace
 		s.node = -1;
 
 		if (!s.bWasOn && !bOn && bFloor)
-			s.climbFrom = pos; // where he gets on
+			s.climbFrom = pos;
 		if (s.bWasOn && !bOn && bFloor && pos.z - s.climbFrom.z > 40.0f)
 		{
 			const int ladder = s.ladder;
@@ -2432,12 +2302,11 @@ namespace
 		if (bOn)
 			s.bWasOn = true;
 		const float top = e->v.absmax.z - 4.0f;
-		// at the top, or no higher for a while: look for the way off
 		if (s.exitTime != 0 || (bOn && (pos.z >= top || (pos.z - s.climbFrom.z > 64.0f && now - s.zTime > 1.0f))))
 		{
 			if (s.exitTime != 0 && pos.z < s.bestZ - 48.0f)
 			{
-				s.exitTime = 0; // fallen back: the next way off
+				s.exitTime = 0;
 				s.exitTry++;
 				return;
 			}
@@ -2459,7 +2328,6 @@ namespace
 			Climbing(pBot, LineUp(s, e, front, pos), 0);
 	}
 
-	// a ladder nearby that leads up and that nobody has gone up yet: have a try
 	bool StartLearn(CBot* pBot, NavState& s)
 	{
 		entvars_t* pev = pBot->pev;
@@ -2520,28 +2388,25 @@ namespace
 		return false;
 	}
 
-	// something in the way that a step does not get over; returns how far, or -1
 	float ObstacleAhead(const Vector& pos, const Vector& dir, const float distance, edict_t* pIgnore)
 	{
 		TraceResult tr;
 		const Vector up(0, 0, 18);
-		(*g_engfuncs.pfnTraceHull)(pos + up, pos + up + dir * distance, 1 /*ignore monsters*/, human_hull, pIgnore, &tr);
+		(*g_engfuncs.pfnTraceHull)(pos + up, pos + up + dir * distance, 1 , human_hull, pIgnore, &tr);
 		if (tr.fStartSolid || tr.flFraction >= 1.0f ||
 			(tr.pHit != nullptr && std::strncmp(STRING(tr.pHit->v.classname), "func_door", 9) == 0))
 			return -1.0f;
 		return distance * tr.flFraction;
 	}
 
-	// room for a ducked player to fly this far, as high as a jump takes him
 	bool JumpRoom(const Vector& pos, const Vector& dir, const float distance, edict_t* pIgnore)
 	{
 		TraceResult tr;
 		const Vector a = pos + Vector(0, 0, JUMP_HIGH - 18.0f);
-		(*g_engfuncs.pfnTraceHull)(a, a + dir * distance, 1 /*ignore monsters*/, head_hull, pIgnore, &tr);
+		(*g_engfuncs.pfnTraceHull)(a, a + dir * distance, 1 , head_hull, pIgnore, &tr);
 		return !tr.fStartSolid && tr.flFraction >= 1.0f;
 	}
 
-	// the floor under a spot ahead, relative to his feet; false: none, too deep or deadly
 	bool FloorAhead(const Vector& pos, const Vector& dir, const float distance, edict_t* pIgnore, float& height)
 	{
 		TraceResult tr;
@@ -2554,8 +2419,6 @@ namespace
 		return contents != CONTENTS_LAVA && contents != CONTENTS_SLIME;
 	}
 
-	// is there something this way that only a jump may get him to: up on a box, over a
-	// fence, over a gap or down from an edge
 	bool JumpWorth(const Vector& pos, const Vector& dir, edict_t* pIgnore)
 	{
 		float height = 0;
@@ -2585,7 +2448,6 @@ namespace
 		s.offGround = 0;
 	}
 
-	// a jump that did not work: against the link, or against that place and direction
 	void JumpFailed(CBot* pBot, NavState& s)
 	{
 		if (s.jumpA >= 0)
@@ -2597,7 +2459,6 @@ namespace
 		EndJump(pBot, s);
 	}
 
-	// a new jump has worked: points where he got off the ground and landed, one way
 	void LearnedJump(const Vector& takeoff, const Vector& landing)
 	{
 		int from = PointHere(takeoff, 24.0f, -1, nullptr);
@@ -2615,7 +2476,6 @@ namespace
 			return;
 		if (!HasWay(to))
 			JoinPoint(to);
-		// walking to the takeoff point and from it
 		if (!HasWay(from))
 			JoinPoint(from);
 		if (!Linked(from, to))
@@ -2634,10 +2494,9 @@ namespace
 		Log(text);
 	}
 
-	const float JUMP_HURT = 20.0f; // a jump that costs him less than this is a good one
+	const float JUMP_HURT = 20.0f;
 	const float PROVE_TIME = 2.0f, PROVE_PATH = 128.0f;
 
-	// a new jump counts only if he then runs on the level without falling or jumping down
 	void Prove(CBot* pBot, NavState& s)
 	{
 		entvars_t* pev = pBot->pev;
@@ -2678,7 +2537,6 @@ namespace
 		StrafeTo(pBot, s.target);
 	}
 
-	// run, jump, duck in the air, land; what he has lost or gained decides
 	void Jumping(CBot* pBot, NavState& s)
 	{
 		entvars_t* pev = pBot->pev;
@@ -2691,7 +2549,6 @@ namespace
 
 		if (s.jumpHealth - pev->health >= JUMP_HURT || pev->health <= 0)
 		{
-			// hurt by somebody just now: that says nothing about the jump
 			if (pev->euser3 != nullptr && pev->fuser3 > now + 9.0f)
 				EndJump(pBot, s);
 			else
@@ -2722,7 +2579,7 @@ namespace
 				EdgeAhead(pos, s.jumpDir, 18.0f, pBot->m_pEdict) || (pos - s.jumpFrom).Length2D() >= 64.0f ||
 				now - s.jumpTime > 0.8f))
 			{
-				pev->button |= IN_JUMP; // the duck comes after, or it would be a long jump
+				pev->button |= IN_JUMP;
 				s.jumpPhase = JUMP_AIR;
 				s.jumpTime = now;
 				s.bAirborne = false;
@@ -2752,14 +2609,13 @@ namespace
 			Prove(pBot, s);
 			return;
 		}
-		// landed: stand up and see where he is
 		Stand(pBot);
 		if (now - s.jumpTime < 0.5f || !bFloor)
 			return;
 		if (pev->flags & FL_DUCKING)
 		{
 			if (now - s.jumpTime > 1.2f)
-				JumpFailed(pBot, s); // no room to stand there
+				JumpFailed(pBot, s);
 			return;
 		}
 		if (s.jumpA >= 0)
@@ -2774,7 +2630,6 @@ namespace
 				JumpFailed(pBot, s);
 			return;
 		}
-		// somewhere else, and not a place he could simply have walked to
 		if ((std::fabs(pos.z - s.jumpFrom.z) > 18.0f || (pos - s.jumpFrom).Length2D() >= 48.0f) &&
 			!OnMover(pev) && !CanWalkStraight(s.jumpFrom, pos, pBot->m_pEdict))
 		{
@@ -2785,7 +2640,7 @@ namespace
 			s.jumpTime = now;
 			s.deadline = now + PROVE_TIME + 2.0f;
 			if (!NextLeg(pBot, s, s.jumpDir))
-				JumpFailed(pBot, s); // nowhere to run from there
+				JumpFailed(pBot, s);
 		}
 		else
 			JumpFailed(pBot, s);
@@ -2806,7 +2661,6 @@ namespace
 		Jumping(pBot, s);
 	}
 
-	// his way goes over a jump and he is where it begins
 	bool StartJump(CBot* pBot, NavState& s)
 	{
 		const int to = pBot->m_iCurrentWaypointIndex;
@@ -2830,7 +2684,6 @@ namespace
 		return false;
 	}
 
-	// where walking stops, now and then try a jump nobody has made yet
 	bool TryJump(CBot* pBot, NavState& s)
 	{
 		entvars_t* pev = pBot->pev;
@@ -2891,7 +2744,6 @@ namespace
 		return false;
 	}
 
-	// out of reach of the strike and clear of the bunker's doors
 	bool Sheltered(const Vector& v)
 	{
 		if (s_strikeButton == nullptr)
@@ -2903,7 +2755,6 @@ namespace
 
 	using MapEntity = std::map<std::string, std::string>;
 
-	// the entities as the map file has them: only there is it seen what a multi_manager turns on
 	std::vector<MapEntity> ReadMapEntities()
 	{
 		std::vector<MapEntity> out;
@@ -2913,7 +2764,7 @@ namespace
 		byte* file = (*g_engfuncs.pfnLoadFileForMe)(path, &length);
 		if (file == nullptr)
 			return out;
-		int lump[2] = { 0, 0 }; // offset and size of the entity text, right after the version
+		int lump[2] = { 0, 0 };
 		if (length > 12)
 			std::memcpy(lump, file + 4, sizeof(lump));
 		if (lump[0] > 0 && lump[1] > 0 && lump[0] <= length && lump[1] <= length - lump[0])
@@ -2950,7 +2801,6 @@ namespace
 		return out;
 	}
 
-	// a strike: one multi_manager sounds a siren and turns on a named hurt that kills
 	bool StrikeFromMap(StrikeInfo& info)
 	{
 		const std::vector<MapEntity> all = ReadMapEntities();
@@ -2991,7 +2841,6 @@ namespace
 					fall = at;
 				}
 			}
-			// a trap that kills at once gives nobody time to run
 			if (bSiren && !danger.empty() && fall >= 10.0f)
 			{
 				info.manager = get(e, "targetname");
@@ -3003,7 +2852,6 @@ namespace
 		return false;
 	}
 
-	// rcbot/strike/<map>.txt, any of the lines: manager NAME, danger NAME, fall SECONDS, radius UNITS, shelter X Y Z
 	bool StrikeFromFile(StrikeInfo& info)
 	{
 		char path[128];
@@ -3058,7 +2906,6 @@ namespace
 			Log("strike map: none");
 			return;
 		}
-		// what starts it: a spot to walk into comes before a button to press
 		for (int i = gpGlobals->maxClients + 1; i < gpGlobals->maxEntities; i++)
 		{
 			edict_t* e = INDEXENT(i);
@@ -3078,7 +2925,6 @@ namespace
 		Log(text);
 	}
 
-	// ready to be pressed, going on, or neither; looked at twice a second
 	void LookAtStrike()
 	{
 		const float now = gpGlobals->time;
@@ -3091,11 +2937,10 @@ namespace
 		edict_t* e = nullptr;
 		while (!FNullEnt(e = FIND_ENTITY_BY_STRING(e, "targetname", s_info.manager.c_str())))
 			if (!std::strcmp(STRING(e->v.classname), "multi_manager") && e->v.nextthink > 0)
-				state = STRIKE_ON; // the manager that runs the siren, the doors and the strike
+				state = STRIKE_ON;
 		if (state == STRIKE_NONE && (IsTouchButton(s_strikeButton) ? s_strikeButton->v.nextthink <= now :
 			RcrButtonReady(s_strikeButton)))
 		{
-			// the little door in front of it, where the map has one, must be open
 			bool bDoor = false, bOpen = false;
 			e = nullptr;
 			while (!FNullEnt(e = FIND_ENTITY_BY_STRING(e, "targetname", "strike_ready_door")))
@@ -3109,7 +2954,6 @@ namespace
 		}
 		if (state != STRIKE_NONE && s_shelters.empty())
 		{
-			// the points of this moment: the button's and those of the bunker
 			const Vector button = Middle(s_strikeButton) - Vector(0, IsTouchButton(s_strikeButton) ? 45.0f : 0.0f, 0);
 			float best = 300.0f;
 			for (int i = 0; i < num_waypoints; i++)
@@ -3125,7 +2969,6 @@ namespace
 				if (Sheltered(waypoints[i].origin))
 					s_shelters.push_back(i);
 			}
-			// a bunker farther from the button than usual: look wider, once
 			if (s_shelters.size() < 10 && s_info.radius < 1600.0f)
 			{
 				s_info.radius = 1600.0f;
@@ -3152,7 +2995,6 @@ namespace
 				s_shelters.clear();
 			s_strike = state;
 		}
-		// halfway and just before the strike: who is not in the bunker yet and what he is at
 		const float run = now - s_strikeStart;
 		if (s_strike == STRIKE_ON && ((s_strikeSeen == 0 && run > s_info.fall * 0.5f) || (s_strikeSeen == 1 && run > s_info.fall - 7.0f)))
 		{
@@ -3173,7 +3015,6 @@ namespace
 				Log(text);
 			}
 		}
-		// counted a second before the strike falls
 		if (s_strike == STRIKE_ON && !s_strikeCounted && now - s_strikeStart > s_info.fall - 1.0f)
 		{
 			s_strikeCounted = true;
@@ -3194,8 +3035,6 @@ namespace
 		}
 	}
 
-	// his way goes where the strike calls him. True when this frame's move is set here
-	// while the strike is on he runs from spot to spot and does not leave the bunker
 	void RunAbout(CBot* pBot, NavState& s)
 	{
 		entvars_t* pev = pBot->pev;
@@ -3210,7 +3049,7 @@ namespace
 		if (left < 40.0f || now > s.roamUntil || s.roamUntil > now + 10.0f || now - s.progressTime > 0.7f)
 		{
 			s.roam = pos;
-			s.roamUntil = now + 0.3f; // nowhere to go: he looks again soon
+			s.roamUntil = now + 0.3f;
 			for (int tries = 0; tries < 24 && !s_shelters.empty(); tries++)
 			{
 				const int i = s_shelters[RANDOM_LONG(0, static_cast<int>(s_shelters.size()) - 1)];
@@ -3250,7 +3089,7 @@ namespace
 			s.nextRush = 0;
 			s.bInBunker = false;
 			if (s_strike != STRIKE_NONE)
-				StopWalking(pBot, s); // drop what he was after
+				StopWalking(pBot, s);
 		}
 		if (s_strike == STRIKE_NONE)
 			return false;
@@ -3272,7 +3111,6 @@ namespace
 		}
 		if (s_strike == STRIKE_READY)
 		{
-			// in front of the button: walk right into it, or press it
 			const Vector button = Middle(s_strikeButton);
 			if (!IsTouchButton(s_strikeButton) && (button - pos).Length() < 60.0f)
 			{
@@ -3299,7 +3137,6 @@ namespace
 				}
 			}
 		}
-		// still on another errand: send him again
 		const int goal = s_strike == STRIKE_ON ? s.shelter : s_buttonPoint;
 		if (s.mode == NAV_IDLE && goal >= 0 && pBot->m_iWaypointGoalIndex != goal &&
 			!(s.nextRush > now && s.nextRush < now + 5.0f))
@@ -3310,20 +3147,17 @@ namespace
 		return false;
 	}
 
-	// get on the lift, press its button, stand while it goes up, step off
 	void Ride(CBot* pBot, NavState& s)
 	{
 		entvars_t* pev = pBot->pev;
 		const Lift& l = s_lifts[s.lift];
 		const float now = gpGlobals->time;
 		const bool bOn = (pev->flags & FL_ONGROUND) && pev->groundentity == l.door;
-		s.anchor = pev->origin; // waiting here is not being stuck
+		s.anchor = pev->origin;
 		s.anchorTime = now;
 		s.node = -1;
 		pev->button &= ~IN_USE;
 
-		// somebody else has the lift (no link is blamed), or it has brought him down again:
-		// he does not press twice
 		const bool bBack = s.pressTime != 0 && now - s.pressTime > 2.5f && DoorAt(l.door, false);
 		if (now > s.deadline || bBack)
 		{
@@ -3336,7 +3170,6 @@ namespace
 		}
 		if (pev->origin.z > l.top.z - 24.0f && DoorAt(l.door, true))
 		{
-			// step off at once, the lift goes down after a second
 			std::vector<int> ways;
 			for (const PATH* p = paths[l.pTop]; p != nullptr; p = p->next)
 				for (const short i : p->index)
@@ -3354,7 +3187,7 @@ namespace
 		}
 		if (!DoorAt(l.door, false))
 		{
-			Stand(pBot); // riding, or waiting for it to come down
+			Stand(pBot);
 			return;
 		}
 		if (!bOn)
@@ -3373,7 +3206,7 @@ namespace
 			if (now >= s.nextPress || s.nextPress > now + 1.0f)
 			{
 				s.nextPress = now + 0.5f;
-				pev->button |= IN_USE; // one frame: the game takes the press, not the hold
+				pev->button |= IN_USE;
 				if (s.pressTime == 0)
 					s.pressTime = now;
 				s.liftRest = now + LIFT_REST;
@@ -3434,11 +3267,9 @@ void NavOnPointAdded(const int index)
 		}
 }
 
-// called every frame for a human while autowaypoint is on for him
 void NavHumanFrame(edict_t* pPlayer)
 {
 	const int i = ENTINDEX(pPlayer);
-	// the game drops FL_FAKECLIENT from its bots, so the bot list is asked as well
 	if (i < 1 || i > 32 || (pPlayer->v.flags & (FL_FAKECLIENT | FL_FROZEN)) || UTIL_GetBotPointer(pPlayer) != nullptr)
 		return;
 	NavState& s = s_state[i];
@@ -3456,7 +3287,6 @@ void NavHumanFrame(edict_t* pPlayer)
 	AutoPoints();
 	Record(pPlayer, s, true);
 
-	// saved here too: there may be no bots
 	if (s_nextSave > now + 10.0f)
 		s_nextSave = 0;
 	if (s_nextSave < now)
@@ -3474,7 +3304,6 @@ bool NavIsHumanLink(const int from, const int to)
 		!s_botLinks.count(std::make_pair(from, to));
 }
 
-// index of a human point in the .rcw, where bot points are left out
 int NavHumanIndex(const int index)
 {
 	int n = 0;
@@ -3575,7 +3404,6 @@ void NavSaveBot()
 	BotFileName(name);
 	if (points.empty() && links.empty() && s_blocked.empty() && s_confirmed.empty())
 	{
-		// nothing of the bots is left (a human has walked over all of it)
 		std::remove(name);
 		return;
 	}
@@ -3622,8 +3450,6 @@ void NavSaveBot()
 		ALERT(at_console, "navbot: can't save %s\n", name);
 }
 
-// a way the bots must not take: ladders, lifts, jumps, and links they failed on
-// a door that is one of the lifts: the old RCBot lift code must leave it alone
 bool NavIsLift(const edict_t* pDoor)
 {
 	for (const Lift& l : s_lifts)
@@ -3660,7 +3486,6 @@ bool NavAvoid(CBot* pBot, const int from, const int to)
 	return it->second;
 }
 
-// the point a bot starts from must not be on the other side of a fence
 int NavCurrentPoint(CBot* pBot, const int iPoint)
 {
 	const Vector from = pBot->pev->origin;
@@ -3684,7 +3509,6 @@ int NavCurrentPoint(CBot* pBot, const int iPoint)
 	return iPoint;
 }
 
-// the bot got stuck on the way from one point to the next
 void NavLinkFailed(CBot* pBot, const int from, const int to)
 {
 	NavState& s = StateOf(pBot);
@@ -3701,7 +3525,6 @@ void NavLinkFailed(CBot* pBot, const int from, const int to)
 		s_dirty = true;
 }
 
-// saves what the bots have learned (every 10 seconds and when the map ends)
 void NavFlush()
 {
 	if (!s_dirty || !s_loaded || num_waypoints <= 0)
@@ -3712,8 +3535,6 @@ void NavFlush()
 		Log("can't save the waypoints");
 }
 
-// a new roaming goal: things to collect first. The PowerUp carrier gets 20 % more
-// attention: one new goal in five leads to him
 int NavRoamGoal(CBot* pBot, const int iGoal)
 {
 	const NavState& rush = StateOf(pBot);
@@ -3732,7 +3553,6 @@ int NavRoamGoal(CBot* pBot, const int iGoal)
 	return item != -1 ? item : iGoal;
 }
 
-// and as an enemy he counts as if he were 20 % closer than he is
 edict_t* NavPreferCarrier(CBot* pBot, edict_t* pEnemy)
 {
 	edict_t* pCarrier = PowerUpCarrier();
@@ -3744,8 +3564,6 @@ edict_t* NavPreferCarrier(CBot* pBot, edict_t* pEnemy)
 	return toCarrier <= toEnemy * 1.2f ? pCarrier : pEnemy;
 }
 
-// the bots only hit back. The game puts in pev->euser3 who has hurt the bot (a player or
-// a turret) and in pev->fuser3 until when he is remembered (CBasePlayer::TakeDamage)
 edict_t* NavFoe(entvars_t* pev)
 {
 	edict_t* pFoe = pev->euser3;
@@ -3755,14 +3573,12 @@ edict_t* NavFoe(entvars_t* pev)
 		pFoe->v.health <= 0 || pFoe->v.deadflag != DEAD_NO || pFoe->v.takedamage == DAMAGE_NO ||
 		(!(pFoe->v.flags & FL_CLIENT) && std::strcmp(STRING(pFoe->v.classname), "rpg_mine_turret") != 0))
 	{
-		pev->euser3 = nullptr; // forgotten for good
+		pev->euser3 = nullptr;
 		return nullptr;
 	}
 	return pFoe;
 }
 
-// called every frame right before the bot's move goes to the engine
-// once for every death: a dead bot does not get to NavFrame
 void NavDied(CBot* pBot)
 {
 	NavState& s = StateOf(pBot);
@@ -3779,7 +3595,6 @@ void NavDied(CBot* pBot)
 	LogDrop(pBot, s);
 	s.tripPhase = 0;
 	s.backUntil = 0;
-	// died in a jump: that jump has failed, unless somebody has killed him
 	if (s.mode == NAV_JUMP && !(pev->euser3 != nullptr && pev->fuser3 > gpGlobals->time + 9.0f))
 		JumpFailed(pBot, s);
 	s.mode = NAV_IDLE;
@@ -3804,7 +3619,6 @@ namespace
 		s_beamCount = Rl_TripBeams(s_beams, TRIP_ROWS);
 	}
 
-	// does the beam go through the box
 	bool BeamInBox(const float* beam, const Vector& mins, const Vector& maxs)
 	{
 		const float lo[3] = { mins.x, mins.y, mins.z }, hi[3] = { maxs.x, maxs.y, maxs.z };
@@ -3834,16 +3648,13 @@ namespace
 		return BeamInBox(beam, at - Vector(22, 22, 40), at + Vector(22, 22, 40));
 	}
 
-	// the feet in a jump with a duck get 63 up: a beam this low he clears
 	constexpr float HOP_HEIGHT = 48.0f;
 
-	// is the beam, by a man standing here, in the way of him jumping too
 	bool TooHigh(const float* beam, const Vector& at)
 	{
 		return BeamInBox(beam, at + Vector(-22, -22, HOP_HEIGHT - 36), at + Vector(22, 22, 68));
 	}
 
-	// a way between two points: through a beam, or into a target mine's sight
 	bool TripWay(const Vector& from, const Vector& to)
 	{
 		LookAtBeams();
@@ -3859,7 +3670,6 @@ namespace
 			for (int a = 0; a < 3 && bNear; a++)
 				bNear = std::max(a0[a], a1[a]) + 40 >= std::min(beam[a], beam[3 + a]) &&
 					std::min(a0[a], a1[a]) - 40 <= std::max(beam[a], beam[3 + a]);
-			// a low one he jumps over, unless the way goes steeply
 			const bool bSteep = std::fabs(way.z) > way.Length2D();
 			if (bNear)
 				for (int i = 0; i <= steps; i++)
@@ -3883,7 +3693,6 @@ namespace
 		return false;
 	}
 
-	// would going this way for so far put him on a beam he is not on yet
 	bool BeamAhead(const Vector& from, const Vector& dir, const float far)
 	{
 		for (int b = 0; b < s_beamCount; b++)
@@ -3913,7 +3722,6 @@ namespace
 		pBot->m_iWaypointGoalIndex = -1;
 	}
 
-	// how far ahead the first beam is, and whether all there is by it can be jumped over
 	float BeamDistance(const Vector& from, const Vector& dir, const float far, bool& bLow)
 	{
 		float first = -1;
@@ -3942,7 +3750,6 @@ namespace
 		Log(text);
 	}
 
-	// one step of the jump over a beam; false: there is none going on
 	bool Hop(CBot* pBot, NavState& s)
 	{
 		entvars_t* pev = pBot->pev;
@@ -3956,7 +3763,7 @@ namespace
 			s.hopPhase = 0;
 			return false;
 		}
-		s.calmAfter = now + 2.0f; // none of this is a failed way
+		s.calmAfter = now + 2.0f;
 		s.anchorTime = now;
 		pev->button &= ~IN_DUCK;
 		if (s.hopPhase == 3)
@@ -3971,14 +3778,14 @@ namespace
 			MoveWay(pBot, s.hopDir, pBot->m_fMaxSpeed);
 			pev->button |= IN_FORWARD;
 			if (!bGround)
-				pev->button |= IN_DUCK; // the knees up; not before he is off the ground, or it is a long jump
+				pev->button |= IN_DUCK;
 			return true;
 		}
 		bool bLow = true;
 		const float far = BeamDistance(pev->origin, s.hopDir, 220.0f, bLow);
 		if (far < 0 || !bLow)
 		{
-			s.hopPhase = 0; // the mine is gone, or another one is in the way
+			s.hopPhase = 0;
 			return false;
 		}
 		if (s.hopPhase == 1)
@@ -4004,13 +3811,11 @@ namespace
 			HopLog(pBot, "jumps over a beam");
 			return true;
 		}
-		// no room for a run-up: the other way for a while
 		s.hopPhase = 0;
 		s.noHopUntil = now + 8.0f;
 		return false;
 	}
 
-	// the last word before the move: never into a beam on foot
 	void BeamGuard(CBot* pBot, NavState& s)
 	{
 		entvars_t* pev = pBot->pev;
@@ -4042,7 +3847,6 @@ namespace
 				s.beamSince = 0;
 			return;
 		}
-		// a low one he jumps over
 		bool bLow = true;
 		if (s.tripPhase == 0 && (pev->flags & FL_ONGROUND) && !(pev->flags & FL_DUCKING) && pev->waterlevel < 2 &&
 			pev->movetype == MOVETYPE_WALK && (s.noHopUntil < now || s.noHopUntil > now + 10.0f) &&
@@ -4055,7 +3859,7 @@ namespace
 			Hop(pBot, s);
 			return;
 		}
-		s.calmAfter = now + 2.0f; // standing before a beam is no failed way
+		s.calmAfter = now + 2.0f;
 		s.anchorTime = now;
 		const Vector back = dir * -1.0f;
 		const bool bBack = going.Length() > 60.0f && !BeamAhead(pev->origin, back, 32.0f);
@@ -4095,7 +3899,6 @@ namespace
 		return false;
 	}
 
-	// a wall close by and another one across: a way worth closing
 	bool TripSpot(CBot* pBot, Vector& at, const float yaw)
 	{
 		const Vector from = pBot->pev->origin + Vector(0, 0, -8);
@@ -4128,11 +3931,10 @@ namespace
 		const Vector a = UTIL_VecToAngles(at - (pev->origin + pev->view_ofs));
 		float pitch = a.x > 180.0f ? a.x - 360.0f : a.x;
 		pev->v_angle = Vector(-pitch, a.y, 0);
-		pev->angles = Vector(-pitch, a.y, 0); // the view the engine gets
+		pev->angles = Vector(-pitch, a.y, 0);
 		pev->punchangle = Vector(0, 0, 0);
 	}
 
-	// off for now (owner, 28.11): the bots planted them and then stood about. true = they plant again
 	const bool BOTS_PLANT_TRIPS = false;
 
 	void PlantTrips(CBot* pBot, NavState& s)
@@ -4163,7 +3965,6 @@ namespace
 			const float yaw = UTIL_VecToAngles(going).y;
 			if (own >= TRIPS_PER_BOT || all >= TRIPS_ON_MAP || !TripSpot(pBot, s.tripAt, yaw))
 				return;
-			// the second attack (the bouncy mine, with the PowerUp the target mine) when he has enough
 			const bool bSecond = ammo >= (bPower ? 6 : 4) && RANDOM_LONG(0, 1) == 0;
 			s.tripButton = bSecond ? IN_ATTACK2 : IN_ATTACK;
 			s.tripBefore = ammo;
@@ -4190,7 +3991,7 @@ namespace
 					return;
 				if (std::strstr(STRING(pev->viewmodel), "v_tripmine") == nullptr)
 				{
-					s.tripPhase = 0; // another weapon in his hands
+					s.tripPhase = 0;
 					s.nextTrip = now + 5.0f;
 					return;
 				}
@@ -4212,14 +4013,13 @@ namespace
 			}
 			else if (now > s.tripUntil)
 			{
-				s.tripPhase = 0; // it would not stick
+				s.tripPhase = 0;
 				s.nextTrip = now + 5.0f;
 			}
 			else
 				pev->button |= s.tripButton;
 			return;
 		}
-		// back the way he came, while the mine arms
 		pev->button &= ~(IN_ATTACK | IN_ATTACK2);
 		pev->v_angle = pev->angles = Vector(0, s.tripYaw, 0);
 		UTIL_MakeVectors(Vector(0, s.tripYaw, 0));
@@ -4235,7 +4035,6 @@ namespace
 
 namespace
 {
-	// the forward key and the legs, along the way he goes from the trampoline
 	void BounceForward(CBot* pBot, const NavState& s)
 	{
 		MoveWay(pBot, s.bounceDir, pBot->m_fMaxSpeed);
@@ -4243,7 +4042,6 @@ namespace
 			pBot->pev->button |= IN_FORWARD;
 	}
 
-	// a trampoline is a push upwards: it throws only him who is off the ground, so on it he jumps, and forward
 	void Bounce(CBot* pBot, NavState& s)
 	{
 		entvars_t* pev = pBot->pev;
@@ -4266,7 +4064,7 @@ namespace
 		{
 			s.bounceOn = 0;
 			if (bGround)
-				s.bounceUntil = 0; // landed
+				s.bounceUntil = 0;
 			else if (bFlying)
 				BounceForward(pBot, s);
 			return;
@@ -4282,11 +4080,10 @@ namespace
 		pev->button &= ~IN_DUCK;
 		if (s.nextBounce > now && s.nextBounce < now + 1.0f)
 			return;
-		// a few steps first if he stood: in the air there is nothing to gain speed from
 		if (going.Length() < 150.0f && now - s.bounceOn < 0.3f)
 			return;
 		pev->button |= IN_JUMP;
-		s.nextBounce = now + 0.25f; // the button has to come up between two jumps
+		s.nextBounce = now + 0.25f;
 		s.bounceUntil = now + 3.0f;
 		if (s.bounceLog < now || s.bounceLog > now + 30.0f)
 		{
@@ -4301,7 +4098,6 @@ namespace
 
 namespace
 {
-	// the run off the edge, with a jump at its start
 	void Drop(CBot* pBot, NavState& s)
 	{
 		entvars_t* pev = pBot->pev;
@@ -4311,7 +4107,7 @@ namespace
 		const bool bGround = (pev->flags & FL_ONGROUND) != 0;
 		if (bGround && s.dropFrom - pev->origin.z > 20.0f)
 		{
-			s.dropUntil = 0; // down
+			s.dropUntil = 0;
 			return;
 		}
 		s.calmAfter = now + 2.0f;
@@ -4327,13 +4123,8 @@ namespace
 	}
 }
 
-// Right before the move goes to the engine. A speed that is not a number (or too big to be
-// squared) turns the player's velocity into NaN after PM_CheckVelocity has run, and the engine's
-// PM_RecursiveHullCheck then never returns: the whole server hangs. Such a move is dropped and
-// written down, to find where it comes from.
 void NavGuard(CBot* pBot)
 {
-	// a human who moved this far in one frame has been teleported (or has respawned)
 	static Vector s_last[33], s_from[33];
 	static float s_jumpAt[33], s_logAt[33];
 	entvars_t* pev = pBot->pev;
@@ -4361,7 +4152,7 @@ void NavGuard(CBot* pBot)
 	NavState& s = StateOf(pBot);
 	const int me = ENTINDEX(pBot->m_pEdict);
 	const int slot = me > 0 && me < 33 ? me : 0;
-	if (s_logAt[slot] > now || now - s_logAt[slot] >= 2.0f) // the map's clock starts anew on a new map
+	if (s_logAt[slot] > now || now - s_logAt[slot] >= 2.0f)
 	{
 		s_logAt[slot] = now;
 		char text[512];
@@ -4400,7 +4191,6 @@ void NavGuard(CBot* pBot)
 	s.dropUntil = 0;
 }
 
-// after NavFrame, right before the bot's move goes to the engine
 bool NavHasPowerUp(const edict_t* pEdict)
 {
 	return PowerUpCarrier() == pEdict;
@@ -4484,7 +4274,6 @@ void NavFrame(CBot* pBot)
 		return;
 	}
 
-	// the bots jump only in their own jumps below
 	pev->button &= ~IN_JUMP;
 
 	AutoPoints();
@@ -4527,7 +4316,7 @@ void NavFrame(CBot* pBot)
 			RunningOn(pBot, s);
 			return;
 		}
-		EndRunOn(pBot, s, "siren", true); // the bunker comes first
+		EndRunOn(pBot, s, "siren", true);
 	}
 
 	if (KeepFromUnder(pBot, s))
@@ -4545,12 +4334,10 @@ void NavFrame(CBot* pBot)
 		}
 		s.mode = NAV_IDLE;
 	}
-	// only a ride presses a lift's button, whatever else in the bot wants to use it
 	for (const Lift& l : s_lifts)
 		if (((l.button->v.absmin + l.button->v.absmax) * 0.5f - pev->origin).Length() < 120.0f)
 			pev->button &= ~IN_USE;
 
-	// his way goes up a lift and he is at its foot
 	if (!LiftResting(s))
 	for (size_t k = 0; k < s_lifts.size(); k++)
 	{
@@ -4592,7 +4379,7 @@ void NavFrame(CBot* pBot)
 		const float age = now - s.wantSince;
 		if (!IsItem(p))
 		{
-			s_items.erase(s.want); // somebody has taken it, so it can be taken
+			s_items.erase(s.want);
 			s.want = -1;
 		}
 		else if (!ForHim(pBot, p))
@@ -4620,14 +4407,12 @@ void NavFrame(CBot* pBot)
 	}
 	else if (now - s.anchorTime > STAND_TIME)
 	{
-		// treading on one spot: drop the goal and go somewhere else
 		s.anchorTime = now;
 		s_stood++;
 		char text[200];
 		snprintf(text, sizeof(text), "bot stood at %.0f %.0f %.0f, wanted %s", pev->origin.x, pev->origin.y,
 			pev->origin.z, s.want != -1 ? STRING(INDEXENT(s.want)->v.classname) : "-");
 		Log(text);
-		// the way he was treading on
 		const int to = pBot->m_iCurrentWaypointIndex;
 		int from = pBot->m_iPrevWaypointIndex;
 		if (to >= 0 && to < num_waypoints && (from < 0 || from >= num_waypoints || !Linked(from, to)))
@@ -4670,7 +4455,7 @@ void NavFrame(CBot* pBot)
 		if (s.want == -1 || left < 16.0f || now > s.deadline || now - s.progressTime > 1.0f ||
 			pev->movetype != MOVETYPE_WALK || (s.airSince != 0 && now - s.airSince > 0.35f))
 		{
-			s.mode = NAV_IDLE; // the fight goes on, its tasks stay
+			s.mode = NAV_IDLE;
 			s.nextCombat = now + (left < 48.0f ? 0.5f : 3.0f);
 			return;
 		}
@@ -4712,7 +4497,6 @@ void NavFrame(CBot* pBot)
 		else if (s.airSince == 0)
 			s.airSince = now;
 
-		// before the failure checks: against the button he gets no nearer
 		if (s.button >= 0 && !bFighting && bOnGround && PressButton(pBot, s))
 			return;
 
@@ -4750,13 +4534,11 @@ void NavFrame(CBot* pBot)
 		return;
 	s.nextSearch = now + 1.0f;
 
-	// nobody moves him: on a new map there are no ways yet, he has to find them himself
 	if (bFighting || pev->velocity.Length2D() > 30.0f || now - s.stillSeen > 3.5f || s.stillSince > now)
 		s.stillSince = now;
 	s.stillSeen = now;
 	if (now - s.stillSince >= 0.9f)
 	{
-		// a long way to a new place first; none: maybe he is up on a box
 		const bool bWalk = Explore(pBot, s);
 		if (!bWalk && DropOff(pBot, s))
 		{
@@ -4772,7 +4554,6 @@ void NavFrame(CBot* pBot)
 		}
 	}
 
-	// no waypoint around: walk to the nearest one that can be walked to
 	if (WaypointLocations.NearestWaypoint(pev->origin, REACHABLE_RANGE, -1, false, false, false, nullptr) == -1)
 	{
 		std::vector<std::pair<float, int>> near;
@@ -4798,7 +4579,6 @@ void NavFrame(CBot* pBot)
 
 	if (!bFighting)
 	{
-		// a button wins unless an item is nearer than its distance / 1.2
 		Vector stand;
 		float distance = 0;
 		const int button = FindButton(pBot, s, stand, distance);
@@ -4811,7 +4591,7 @@ void NavFrame(CBot* pBot)
 		{
 			StartWalking(pBot, s, stand, distance / 150.0f + 2.0f);
 			s.button = button;
-			s.pressed[button] = now; // got there or not, he leaves it alone for a while
+			s.pressed[button] = now;
 			Steer(pBot, s);
 			return;
 		}
@@ -4819,7 +4599,6 @@ void NavFrame(CBot* pBot)
 			return;
 	}
 
-	// now and then run off the known way to find new places
 	if (!bFighting && !(s.nextWalk > now && s.nextWalk < now + 30.0f))
 	{
 		s.nextWalk = now + RANDOM_FLOAT(12.0f, 25.0f);
@@ -4833,7 +4612,6 @@ void NavLog(const char* text)
 	Log(text);
 }
 
-// navigation is not moving him: no ladder, jump, lift, run to an item or the bunker
 bool NavFree(CBot* pBot)
 {
 	const NavState& s = StateOf(pBot);
@@ -4841,7 +4619,6 @@ bool NavFree(CBot* pBot)
 		!(s.backUntil > gpGlobals->time && s.backUntil < gpGlobals->time + 5.0f);
 }
 
-// for a step in a fight: no wall, no floor more than a step down, no lava, beam or hurt
 bool NavSafeWay(CBot* pBot, const Vector& dir, const float distance)
 {
 	if (dir.Length() < 0.5f)
@@ -4855,7 +4632,7 @@ bool NavSafeWay(CBot* pBot, const Vector& dir, const float distance)
 	{
 		const Vector over = from + dir * std::min(d, distance) + up;
 		TraceResult tr;
-		(*g_engfuncs.pfnTraceHull)(last, over, 1 /*ignore monsters*/, human_hull, pBot->m_pEdict, &tr);
+		(*g_engfuncs.pfnTraceHull)(last, over, 1 , human_hull, pBot->m_pEdict, &tr);
 		if (tr.fStartSolid || tr.flFraction < 1.0f)
 			return false;
 		(*g_engfuncs.pfnTraceHull)(over, over - Vector(0, 0, 66), 1, human_hull, pBot->m_pEdict, &tr);

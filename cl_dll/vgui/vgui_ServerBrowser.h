@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef ServerBrowser_H
 #define ServerBrowser_H
@@ -15,12 +10,11 @@ namespace vgui
 class Button;
 class TablePanel;
 class HeaderPanel;
-} // namespace vgui
+}
 
 class CTransparentPanel;
 class CommandButton;
 
-// Scoreboard positions
 #define SB_X_INDENT ( 20 * ( (float)ScreenHeight / 640 ) )
 #define SB_Y_INDENT ( 20 * ( (float)ScreenHeight / 480 ) )
 

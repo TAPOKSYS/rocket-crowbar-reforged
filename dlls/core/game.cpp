@@ -22,11 +22,9 @@
 
 cvar_t displaysoundlist = { "displaysoundlist", "0" };
 
-// multiplayer server rules
-cvar_t fragsleft = { "mp_fragsleft", "0", FCVAR_SERVER | FCVAR_UNLOGGED }; // Don't spam console/log files/users with this changing
-cvar_t timeleft  = { "mp_timeleft", "0", FCVAR_SERVER | FCVAR_UNLOGGED };  // "      "
+cvar_t fragsleft = { "mp_fragsleft", "0", FCVAR_SERVER | FCVAR_UNLOGGED };
+cvar_t timeleft  = { "mp_timeleft", "0", FCVAR_SERVER | FCVAR_UNLOGGED };
 
-// multiplayer server rules
 cvar_t teamplay       = { "mp_teamplay", "0", FCVAR_SERVER };
 cvar_t fraglimit      = { "mp_fraglimit", "0", FCVAR_SERVER };
 cvar_t timelimit      = { "mp_timelimit", "0", FCVAR_SERVER };
@@ -62,18 +60,15 @@ cvar_t rcbot_weapon_lightsaber = { "rcbot_weapon_lightsaber", "1", FCVAR_SERVER 
 
 #endif
 
-cvar_t allow_spectators = { "allow_spectators", "0.0", FCVAR_SERVER }; // 0 prevents players from being spectators
+cvar_t allow_spectators = { "allow_spectators", "0.0", FCVAR_SERVER };
 
 cvar_t mp_chattime = { "mp_chattime", "10", FCVAR_SERVER };
 
-// Engine Cvars
 cvar_t *g_psv_gravity       = NULL;
 cvar_t *g_psv_aim           = NULL;
 cvar_t *g_psv_allow_autoaim = NULL;
 cvar_t *g_footsteps         = NULL;
 
-// CVARS FOR SKILL LEVEL SETTINGS
-//  Agrunt
 cvar_t sk_agrunt_health1 = { "sk_agrunt_health1", "0" };
 cvar_t sk_agrunt_health2 = { "sk_agrunt_health2", "0" };
 cvar_t sk_agrunt_health3 = { "sk_agrunt_health3", "0" };
@@ -82,17 +77,14 @@ cvar_t sk_agrunt_dmg_punch1 = { "sk_agrunt_dmg_punch1", "0" };
 cvar_t sk_agrunt_dmg_punch2 = { "sk_agrunt_dmg_punch2", "0" };
 cvar_t sk_agrunt_dmg_punch3 = { "sk_agrunt_dmg_punch3", "0" };
 
-// Apache
 cvar_t sk_apache_health1 = { "sk_apache_health1", "0" };
 cvar_t sk_apache_health2 = { "sk_apache_health2", "0" };
 cvar_t sk_apache_health3 = { "sk_apache_health3", "0" };
 
-// Barney
 cvar_t sk_barney_health1 = { "sk_barney_health1", "0" };
 cvar_t sk_barney_health2 = { "sk_barney_health2", "0" };
 cvar_t sk_barney_health3 = { "sk_barney_health3", "0" };
 
-// Bullsquid
 cvar_t sk_bullsquid_health1 = { "sk_bullsquid_health1", "0" };
 cvar_t sk_bullsquid_health2 = { "sk_bullsquid_health2", "0" };
 cvar_t sk_bullsquid_health3 = { "sk_bullsquid_health3", "0" };
@@ -109,7 +101,6 @@ cvar_t sk_bullsquid_dmg_spit1 = { "sk_bullsquid_dmg_spit1", "0" };
 cvar_t sk_bullsquid_dmg_spit2 = { "sk_bullsquid_dmg_spit2", "0" };
 cvar_t sk_bullsquid_dmg_spit3 = { "sk_bullsquid_dmg_spit3", "0" };
 
-// Big Momma
 cvar_t sk_bigmomma_health_factor1 = { "sk_bigmomma_health_factor1", "1.0" };
 cvar_t sk_bigmomma_health_factor2 = { "sk_bigmomma_health_factor2", "1.0" };
 cvar_t sk_bigmomma_health_factor3 = { "sk_bigmomma_health_factor3", "1.0" };
@@ -126,7 +117,6 @@ cvar_t sk_bigmomma_radius_blast1 = { "sk_bigmomma_radius_blast1", "250" };
 cvar_t sk_bigmomma_radius_blast2 = { "sk_bigmomma_radius_blast2", "250" };
 cvar_t sk_bigmomma_radius_blast3 = { "sk_bigmomma_radius_blast3", "250" };
 
-// Gargantua
 cvar_t sk_gargantua_health1 = { "sk_gargantua_health1", "0" };
 cvar_t sk_gargantua_health2 = { "sk_gargantua_health2", "0" };
 cvar_t sk_gargantua_health3 = { "sk_gargantua_health3", "0" };
@@ -143,12 +133,10 @@ cvar_t sk_gargantua_dmg_stomp1 = { "sk_gargantua_dmg_stomp1", "0" };
 cvar_t sk_gargantua_dmg_stomp2 = { "sk_gargantua_dmg_stomp2", "0" };
 cvar_t sk_gargantua_dmg_stomp3 = { "sk_gargantua_dmg_stomp3", "0" };
 
-// Hassassin
 cvar_t sk_hassassin_health1 = { "sk_hassassin_health1", "0" };
 cvar_t sk_hassassin_health2 = { "sk_hassassin_health2", "0" };
 cvar_t sk_hassassin_health3 = { "sk_hassassin_health3", "0" };
 
-// Headcrab
 cvar_t sk_headcrab_health1 = { "sk_headcrab_health1", "0" };
 cvar_t sk_headcrab_health2 = { "sk_headcrab_health2", "0" };
 cvar_t sk_headcrab_health3 = { "sk_headcrab_health3", "0" };
@@ -157,7 +145,6 @@ cvar_t sk_headcrab_dmg_bite1 = { "sk_headcrab_dmg_bite1", "0" };
 cvar_t sk_headcrab_dmg_bite2 = { "sk_headcrab_dmg_bite2", "0" };
 cvar_t sk_headcrab_dmg_bite3 = { "sk_headcrab_dmg_bite3", "0" };
 
-// Hgrunt
 cvar_t sk_hgrunt_health1 = { "sk_hgrunt_health1", "0" };
 cvar_t sk_hgrunt_health2 = { "sk_hgrunt_health2", "0" };
 cvar_t sk_hgrunt_health3 = { "sk_hgrunt_health3", "0" };
@@ -174,7 +161,6 @@ cvar_t sk_hgrunt_gspeed1 = { "sk_hgrunt_gspeed1", "0" };
 cvar_t sk_hgrunt_gspeed2 = { "sk_hgrunt_gspeed2", "0" };
 cvar_t sk_hgrunt_gspeed3 = { "sk_hgrunt_gspeed3", "0" };
 
-// Houndeye
 cvar_t sk_houndeye_health1 = { "sk_houndeye_health1", "0" };
 cvar_t sk_houndeye_health2 = { "sk_houndeye_health2", "0" };
 cvar_t sk_houndeye_health3 = { "sk_houndeye_health3", "0" };
@@ -183,7 +169,6 @@ cvar_t sk_houndeye_dmg_blast1 = { "sk_houndeye_dmg_blast1", "0" };
 cvar_t sk_houndeye_dmg_blast2 = { "sk_houndeye_dmg_blast2", "0" };
 cvar_t sk_houndeye_dmg_blast3 = { "sk_houndeye_dmg_blast3", "0" };
 
-// ISlave
 cvar_t sk_islave_health1 = { "sk_islave_health1", "0" };
 cvar_t sk_islave_health2 = { "sk_islave_health2", "0" };
 cvar_t sk_islave_health3 = { "sk_islave_health3", "0" };
@@ -200,7 +185,6 @@ cvar_t sk_islave_dmg_zap1 = { "sk_islave_dmg_zap1", "0" };
 cvar_t sk_islave_dmg_zap2 = { "sk_islave_dmg_zap2", "0" };
 cvar_t sk_islave_dmg_zap3 = { "sk_islave_dmg_zap3", "0" };
 
-// Icthyosaur
 cvar_t sk_ichthyosaur_health1 = { "sk_ichthyosaur_health1", "0" };
 cvar_t sk_ichthyosaur_health2 = { "sk_ichthyosaur_health2", "0" };
 cvar_t sk_ichthyosaur_health3 = { "sk_ichthyosaur_health3", "0" };
@@ -209,7 +193,6 @@ cvar_t sk_ichthyosaur_shake1 = { "sk_ichthyosaur_shake1", "0" };
 cvar_t sk_ichthyosaur_shake2 = { "sk_ichthyosaur_shake2", "0" };
 cvar_t sk_ichthyosaur_shake3 = { "sk_ichthyosaur_shake3", "0" };
 
-// Leech
 cvar_t sk_leech_health1 = { "sk_leech_health1", "0" };
 cvar_t sk_leech_health2 = { "sk_leech_health2", "0" };
 cvar_t sk_leech_health3 = { "sk_leech_health3", "0" };
@@ -218,7 +201,6 @@ cvar_t sk_leech_dmg_bite1 = { "sk_leech_dmg_bite1", "0" };
 cvar_t sk_leech_dmg_bite2 = { "sk_leech_dmg_bite2", "0" };
 cvar_t sk_leech_dmg_bite3 = { "sk_leech_dmg_bite3", "0" };
 
-// Controller
 cvar_t sk_controller_health1 = { "sk_controller_health1", "0" };
 cvar_t sk_controller_health2 = { "sk_controller_health2", "0" };
 cvar_t sk_controller_health3 = { "sk_controller_health3", "0" };
@@ -235,7 +217,6 @@ cvar_t sk_controller_dmgball1 = { "sk_controller_dmgball1", "0" };
 cvar_t sk_controller_dmgball2 = { "sk_controller_dmgball2", "0" };
 cvar_t sk_controller_dmgball3 = { "sk_controller_dmgball3", "0" };
 
-// Nihilanth
 cvar_t sk_nihilanth_health1 = { "sk_nihilanth_health1", "0" };
 cvar_t sk_nihilanth_health2 = { "sk_nihilanth_health2", "0" };
 cvar_t sk_nihilanth_health3 = { "sk_nihilanth_health3", "0" };
@@ -244,12 +225,10 @@ cvar_t sk_nihilanth_zap1 = { "sk_nihilanth_zap1", "0" };
 cvar_t sk_nihilanth_zap2 = { "sk_nihilanth_zap2", "0" };
 cvar_t sk_nihilanth_zap3 = { "sk_nihilanth_zap3", "0" };
 
-// Scientist
 cvar_t sk_scientist_health1 = { "sk_scientist_health1", "0" };
 cvar_t sk_scientist_health2 = { "sk_scientist_health2", "0" };
 cvar_t sk_scientist_health3 = { "sk_scientist_health3", "0" };
 
-// Snark
 cvar_t sk_snark_health1 = { "sk_snark_health1", "0" };
 cvar_t sk_snark_health2 = { "sk_snark_health2", "0" };
 cvar_t sk_snark_health3 = { "sk_snark_health3", "0" };
@@ -262,7 +241,6 @@ cvar_t sk_snark_dmg_pop1 = { "sk_snark_dmg_pop1", "0" };
 cvar_t sk_snark_dmg_pop2 = { "sk_snark_dmg_pop2", "0" };
 cvar_t sk_snark_dmg_pop3 = { "sk_snark_dmg_pop3", "0" };
 
-// Zombie
 cvar_t sk_zombie_health1 = { "sk_zombie_health1", "0" };
 cvar_t sk_zombie_health2 = { "sk_zombie_health2", "0" };
 cvar_t sk_zombie_health3 = { "sk_zombie_health3", "0" };
@@ -275,54 +253,43 @@ cvar_t sk_zombie_dmg_both_slash1 = { "sk_zombie_dmg_both_slash1", "0" };
 cvar_t sk_zombie_dmg_both_slash2 = { "sk_zombie_dmg_both_slash2", "0" };
 cvar_t sk_zombie_dmg_both_slash3 = { "sk_zombie_dmg_both_slash3", "0" };
 
-// Turret
 cvar_t sk_turret_health1 = { "sk_turret_health1", "0" };
 cvar_t sk_turret_health2 = { "sk_turret_health2", "0" };
 cvar_t sk_turret_health3 = { "sk_turret_health3", "0" };
 
-// MiniTurret
 cvar_t sk_miniturret_health1 = { "sk_miniturret_health1", "0" };
 cvar_t sk_miniturret_health2 = { "sk_miniturret_health2", "0" };
 cvar_t sk_miniturret_health3 = { "sk_miniturret_health3", "0" };
 
-// Sentry Turret
 cvar_t sk_sentry_health1 = { "sk_sentry_health1", "0" };
 cvar_t sk_sentry_health2 = { "sk_sentry_health2", "0" };
 cvar_t sk_sentry_health3 = { "sk_sentry_health3", "0" };
 
-// PLAYER WEAPONS
 
-// Crowbar whack
 cvar_t sk_plr_crowbar1 = { "sk_plr_crowbar1", "0" };
 cvar_t sk_plr_crowbar2 = { "sk_plr_crowbar2", "0" };
 cvar_t sk_plr_crowbar3 = { "sk_plr_crowbar3", "0" };
 
-// Glock Round
 cvar_t sk_plr_9mm_bullet1 = { "sk_plr_9mm_bullet1", "0" };
 cvar_t sk_plr_9mm_bullet2 = { "sk_plr_9mm_bullet2", "0" };
 cvar_t sk_plr_9mm_bullet3 = { "sk_plr_9mm_bullet3", "0" };
 
-// 357 Round
 cvar_t sk_plr_357_bullet1 = { "sk_plr_357_bullet1", "0" };
 cvar_t sk_plr_357_bullet2 = { "sk_plr_357_bullet2", "0" };
 cvar_t sk_plr_357_bullet3 = { "sk_plr_357_bullet3", "0" };
 
-// MP5 Round
 cvar_t sk_plr_9mmAR_bullet1 = { "sk_plr_9mmAR_bullet1", "0" };
 cvar_t sk_plr_9mmAR_bullet2 = { "sk_plr_9mmAR_bullet2", "0" };
 cvar_t sk_plr_9mmAR_bullet3 = { "sk_plr_9mmAR_bullet3", "0" };
 
-// M203 grenade
 cvar_t sk_plr_9mmAR_grenade1 = { "sk_plr_9mmAR_grenade1", "0" };
 cvar_t sk_plr_9mmAR_grenade2 = { "sk_plr_9mmAR_grenade2", "0" };
 cvar_t sk_plr_9mmAR_grenade3 = { "sk_plr_9mmAR_grenade3", "0" };
 
-// Shotgun buckshot
 cvar_t sk_plr_buckshot1 = { "sk_plr_buckshot1", "0" };
 cvar_t sk_plr_buckshot2 = { "sk_plr_buckshot2", "0" };
 cvar_t sk_plr_buckshot3 = { "sk_plr_buckshot3", "0" };
 
-// Crossbow
 cvar_t sk_plr_xbow_bolt_client1 = { "sk_plr_xbow_bolt_client1", "0" };
 cvar_t sk_plr_xbow_bolt_client2 = { "sk_plr_xbow_bolt_client2", "0" };
 cvar_t sk_plr_xbow_bolt_client3 = { "sk_plr_xbow_bolt_client3", "0" };
@@ -331,17 +298,14 @@ cvar_t sk_plr_xbow_bolt_monster1 = { "sk_plr_xbow_bolt_monster1", "0" };
 cvar_t sk_plr_xbow_bolt_monster2 = { "sk_plr_xbow_bolt_monster2", "0" };
 cvar_t sk_plr_xbow_bolt_monster3 = { "sk_plr_xbow_bolt_monster3", "0" };
 
-// RPG
 cvar_t sk_plr_rpg1 = { "sk_plr_rpg1", "0" };
 cvar_t sk_plr_rpg2 = { "sk_plr_rpg2", "0" };
 cvar_t sk_plr_rpg3 = { "sk_plr_rpg3", "0" };
 
-// Zero Point Generator
 cvar_t sk_plr_gauss1 = { "sk_plr_gauss1", "0" };
 cvar_t sk_plr_gauss2 = { "sk_plr_gauss2", "0" };
 cvar_t sk_plr_gauss3 = { "sk_plr_gauss3", "0" };
 
-// Tau Cannon
 cvar_t sk_plr_egon_narrow1 = { "sk_plr_egon_narrow1", "0" };
 cvar_t sk_plr_egon_narrow2 = { "sk_plr_egon_narrow2", "0" };
 cvar_t sk_plr_egon_narrow3 = { "sk_plr_egon_narrow3", "0" };
@@ -350,22 +314,18 @@ cvar_t sk_plr_egon_wide1 = { "sk_plr_egon_wide1", "0" };
 cvar_t sk_plr_egon_wide2 = { "sk_plr_egon_wide2", "0" };
 cvar_t sk_plr_egon_wide3 = { "sk_plr_egon_wide3", "0" };
 
-// Hand Grendade
 cvar_t sk_plr_hand_grenade1 = { "sk_plr_hand_grenade1", "0" };
 cvar_t sk_plr_hand_grenade2 = { "sk_plr_hand_grenade2", "0" };
 cvar_t sk_plr_hand_grenade3 = { "sk_plr_hand_grenade3", "0" };
 
-// Satchel Charge
 cvar_t sk_plr_satchel1 = { "sk_plr_satchel1", "0" };
 cvar_t sk_plr_satchel2 = { "sk_plr_satchel2", "0" };
 cvar_t sk_plr_satchel3 = { "sk_plr_satchel3", "0" };
 
-// Tripmine
 cvar_t sk_plr_tripmine1 = { "sk_plr_tripmine1", "0" };
 cvar_t sk_plr_tripmine2 = { "sk_plr_tripmine2", "0" };
 cvar_t sk_plr_tripmine3 = { "sk_plr_tripmine3", "0" };
 
-// WORLD WEAPONS
 cvar_t sk_12mm_bullet1 = { "sk_12mm_bullet1", "0" };
 cvar_t sk_12mm_bullet2 = { "sk_12mm_bullet2", "0" };
 cvar_t sk_12mm_bullet3 = { "sk_12mm_bullet3", "0" };
@@ -378,12 +338,10 @@ cvar_t sk_9mm_bullet1 = { "sk_9mm_bullet1", "0" };
 cvar_t sk_9mm_bullet2 = { "sk_9mm_bullet2", "0" };
 cvar_t sk_9mm_bullet3 = { "sk_9mm_bullet3", "0" };
 
-// HORNET
 cvar_t sk_hornet_dmg1 = { "sk_hornet_dmg1", "0" };
 cvar_t sk_hornet_dmg2 = { "sk_hornet_dmg2", "0" };
 cvar_t sk_hornet_dmg3 = { "sk_hornet_dmg3", "0" };
 
-// HEALTH/CHARGE
 cvar_t sk_suitcharger1 = { "sk_suitcharger1", "0" };
 cvar_t sk_suitcharger2 = { "sk_suitcharger2", "0" };
 cvar_t sk_suitcharger3 = { "sk_suitcharger3", "0" };
@@ -404,7 +362,6 @@ cvar_t sk_scientist_heal1 = { "sk_scientist_heal1", "0" };
 cvar_t sk_scientist_heal2 = { "sk_scientist_heal2", "0" };
 cvar_t sk_scientist_heal3 = { "sk_scientist_heal3", "0" };
 
-// monster damage adjusters
 cvar_t sk_monster_head1 = { "sk_monster_head1", "2" };
 cvar_t sk_monster_head2 = { "sk_monster_head2", "2" };
 cvar_t sk_monster_head3 = { "sk_monster_head3", "2" };
@@ -425,7 +382,6 @@ cvar_t sk_monster_leg1 = { "sk_monster_leg1", "1" };
 cvar_t sk_monster_leg2 = { "sk_monster_leg2", "1" };
 cvar_t sk_monster_leg3 = { "sk_monster_leg3", "1" };
 
-// player damage adjusters
 cvar_t sk_player_head1 = { "sk_player_head1", "2" };
 cvar_t sk_player_head2 = { "sk_player_head2", "2" };
 cvar_t sk_player_head3 = { "sk_player_head3", "2" };
@@ -446,17 +402,13 @@ cvar_t sk_player_leg1 = { "sk_player_leg1", "1" };
 cvar_t sk_player_leg2 = { "sk_player_leg2", "1" };
 cvar_t sk_player_leg3 = { "sk_player_leg3", "1" };
 
-// END Cvars for Skill Level settings
 
 cvar_t sv_pushable_fixed_tick_fudge = { "sv_pushable_fixed_tick_fudge", "15" };
 
 cvar_t sv_busters = { "sv_busters", "0" };
 
-// Register your console variables here
-// This gets called one time when the game is initialied
 void GameDLLInit( void )
 {
-	// Register cvars here:
 
 	g_psv_gravity       = CVAR_GET_POINTER( "sv_gravity" );
 	g_psv_aim           = CVAR_GET_POINTER( "sv_aim" );
@@ -514,101 +466,91 @@ void GameDLLInit( void )
 	CVAR_REGISTER( &trace_crash );
 	CVAR_REGISTER( &developer_trace );
 
-	// Initialize crash handler & VEH
 	g_CrashHandler.Init();
 
-	// REGISTER CVARS FOR SKILL LEVEL STUFF
-	// Agrunt
-	CVAR_REGISTER( &sk_agrunt_health1 ); // {"sk_agrunt_health1","0"};
-	CVAR_REGISTER( &sk_agrunt_health2 ); // {"sk_agrunt_health2","0"};
-	CVAR_REGISTER( &sk_agrunt_health3 ); // {"sk_agrunt_health3","0"};
+	CVAR_REGISTER( &sk_agrunt_health1 );
+	CVAR_REGISTER( &sk_agrunt_health2 );
+	CVAR_REGISTER( &sk_agrunt_health3 );
 
-	CVAR_REGISTER( &sk_agrunt_dmg_punch1 ); // {"sk_agrunt_dmg_punch1","0"};
-	CVAR_REGISTER( &sk_agrunt_dmg_punch2 ); // {"sk_agrunt_dmg_punch2","0"};
-	CVAR_REGISTER( &sk_agrunt_dmg_punch3 ); // {"sk_agrunt_dmg_punch3","0"};
+	CVAR_REGISTER( &sk_agrunt_dmg_punch1 );
+	CVAR_REGISTER( &sk_agrunt_dmg_punch2 );
+	CVAR_REGISTER( &sk_agrunt_dmg_punch3 );
 
-	// Apache
-	CVAR_REGISTER( &sk_apache_health1 ); // {"sk_apache_health1","0"};
-	CVAR_REGISTER( &sk_apache_health2 ); // {"sk_apache_health2","0"};
-	CVAR_REGISTER( &sk_apache_health3 ); // {"sk_apache_health3","0"};
+	CVAR_REGISTER( &sk_apache_health1 );
+	CVAR_REGISTER( &sk_apache_health2 );
+	CVAR_REGISTER( &sk_apache_health3 );
 
-	// Barney
-	CVAR_REGISTER( &sk_barney_health1 ); // {"sk_barney_health1","0"};
-	CVAR_REGISTER( &sk_barney_health2 ); // {"sk_barney_health2","0"};
-	CVAR_REGISTER( &sk_barney_health3 ); // {"sk_barney_health3","0"};
+	CVAR_REGISTER( &sk_barney_health1 );
+	CVAR_REGISTER( &sk_barney_health2 );
+	CVAR_REGISTER( &sk_barney_health3 );
 
-	// Bullsquid
-	CVAR_REGISTER( &sk_bullsquid_health1 ); // {"sk_bullsquid_health1","0"};
-	CVAR_REGISTER( &sk_bullsquid_health2 ); // {"sk_bullsquid_health2","0"};
-	CVAR_REGISTER( &sk_bullsquid_health3 ); // {"sk_bullsquid_health3","0"};
+	CVAR_REGISTER( &sk_bullsquid_health1 );
+	CVAR_REGISTER( &sk_bullsquid_health2 );
+	CVAR_REGISTER( &sk_bullsquid_health3 );
 
-	CVAR_REGISTER( &sk_bullsquid_dmg_bite1 ); // {"sk_bullsquid_dmg_bite1","0"};
-	CVAR_REGISTER( &sk_bullsquid_dmg_bite2 ); // {"sk_bullsquid_dmg_bite2","0"};
-	CVAR_REGISTER( &sk_bullsquid_dmg_bite3 ); // {"sk_bullsquid_dmg_bite3","0"};
+	CVAR_REGISTER( &sk_bullsquid_dmg_bite1 );
+	CVAR_REGISTER( &sk_bullsquid_dmg_bite2 );
+	CVAR_REGISTER( &sk_bullsquid_dmg_bite3 );
 
-	CVAR_REGISTER( &sk_bullsquid_dmg_whip1 ); // {"sk_bullsquid_dmg_whip1","0"};
-	CVAR_REGISTER( &sk_bullsquid_dmg_whip2 ); // {"sk_bullsquid_dmg_whip2","0"};
-	CVAR_REGISTER( &sk_bullsquid_dmg_whip3 ); // {"sk_bullsquid_dmg_whip3","0"};
+	CVAR_REGISTER( &sk_bullsquid_dmg_whip1 );
+	CVAR_REGISTER( &sk_bullsquid_dmg_whip2 );
+	CVAR_REGISTER( &sk_bullsquid_dmg_whip3 );
 
-	CVAR_REGISTER( &sk_bullsquid_dmg_spit1 ); // {"sk_bullsquid_dmg_spit1","0"};
-	CVAR_REGISTER( &sk_bullsquid_dmg_spit2 ); // {"sk_bullsquid_dmg_spit2","0"};
-	CVAR_REGISTER( &sk_bullsquid_dmg_spit3 ); // {"sk_bullsquid_dmg_spit3","0"};
+	CVAR_REGISTER( &sk_bullsquid_dmg_spit1 );
+	CVAR_REGISTER( &sk_bullsquid_dmg_spit2 );
+	CVAR_REGISTER( &sk_bullsquid_dmg_spit3 );
 
-	CVAR_REGISTER( &sk_bigmomma_health_factor1 ); // {"sk_bigmomma_health_factor1","1.0"};
-	CVAR_REGISTER( &sk_bigmomma_health_factor2 ); // {"sk_bigmomma_health_factor2","1.0"};
-	CVAR_REGISTER( &sk_bigmomma_health_factor3 ); // {"sk_bigmomma_health_factor3","1.0"};
+	CVAR_REGISTER( &sk_bigmomma_health_factor1 );
+	CVAR_REGISTER( &sk_bigmomma_health_factor2 );
+	CVAR_REGISTER( &sk_bigmomma_health_factor3 );
 
-	CVAR_REGISTER( &sk_bigmomma_dmg_slash1 ); // {"sk_bigmomma_dmg_slash1","50"};
-	CVAR_REGISTER( &sk_bigmomma_dmg_slash2 ); // {"sk_bigmomma_dmg_slash2","50"};
-	CVAR_REGISTER( &sk_bigmomma_dmg_slash3 ); // {"sk_bigmomma_dmg_slash3","50"};
+	CVAR_REGISTER( &sk_bigmomma_dmg_slash1 );
+	CVAR_REGISTER( &sk_bigmomma_dmg_slash2 );
+	CVAR_REGISTER( &sk_bigmomma_dmg_slash3 );
 
-	CVAR_REGISTER( &sk_bigmomma_dmg_blast1 ); // {"sk_bigmomma_dmg_blast1","100"};
-	CVAR_REGISTER( &sk_bigmomma_dmg_blast2 ); // {"sk_bigmomma_dmg_blast2","100"};
-	CVAR_REGISTER( &sk_bigmomma_dmg_blast3 ); // {"sk_bigmomma_dmg_blast3","100"};
+	CVAR_REGISTER( &sk_bigmomma_dmg_blast1 );
+	CVAR_REGISTER( &sk_bigmomma_dmg_blast2 );
+	CVAR_REGISTER( &sk_bigmomma_dmg_blast3 );
 
-	CVAR_REGISTER( &sk_bigmomma_radius_blast1 ); // {"sk_bigmomma_radius_blast1","250"};
-	CVAR_REGISTER( &sk_bigmomma_radius_blast2 ); // {"sk_bigmomma_radius_blast2","250"};
-	CVAR_REGISTER( &sk_bigmomma_radius_blast3 ); // {"sk_bigmomma_radius_blast3","250"};
+	CVAR_REGISTER( &sk_bigmomma_radius_blast1 );
+	CVAR_REGISTER( &sk_bigmomma_radius_blast2 );
+	CVAR_REGISTER( &sk_bigmomma_radius_blast3 );
 
-	// Gargantua
-	CVAR_REGISTER( &sk_gargantua_health1 ); // {"sk_gargantua_health1","0"};
-	CVAR_REGISTER( &sk_gargantua_health2 ); // {"sk_gargantua_health2","0"};
-	CVAR_REGISTER( &sk_gargantua_health3 ); // {"sk_gargantua_health3","0"};
+	CVAR_REGISTER( &sk_gargantua_health1 );
+	CVAR_REGISTER( &sk_gargantua_health2 );
+	CVAR_REGISTER( &sk_gargantua_health3 );
 
-	CVAR_REGISTER( &sk_gargantua_dmg_slash1 ); // {"sk_gargantua_dmg_slash1","0"};
-	CVAR_REGISTER( &sk_gargantua_dmg_slash2 ); // {"sk_gargantua_dmg_slash2","0"};
-	CVAR_REGISTER( &sk_gargantua_dmg_slash3 ); // {"sk_gargantua_dmg_slash3","0"};
+	CVAR_REGISTER( &sk_gargantua_dmg_slash1 );
+	CVAR_REGISTER( &sk_gargantua_dmg_slash2 );
+	CVAR_REGISTER( &sk_gargantua_dmg_slash3 );
 
-	CVAR_REGISTER( &sk_gargantua_dmg_fire1 ); // {"sk_gargantua_dmg_fire1","0"};
-	CVAR_REGISTER( &sk_gargantua_dmg_fire2 ); // {"sk_gargantua_dmg_fire2","0"};
-	CVAR_REGISTER( &sk_gargantua_dmg_fire3 ); // {"sk_gargantua_dmg_fire3","0"};
+	CVAR_REGISTER( &sk_gargantua_dmg_fire1 );
+	CVAR_REGISTER( &sk_gargantua_dmg_fire2 );
+	CVAR_REGISTER( &sk_gargantua_dmg_fire3 );
 
-	CVAR_REGISTER( &sk_gargantua_dmg_stomp1 ); // {"sk_gargantua_dmg_stomp1","0"};
-	CVAR_REGISTER( &sk_gargantua_dmg_stomp2 ); // {"sk_gargantua_dmg_stomp2","0"};
-	CVAR_REGISTER( &sk_gargantua_dmg_stomp3 ); // {"sk_gargantua_dmg_stomp3","0"};
+	CVAR_REGISTER( &sk_gargantua_dmg_stomp1 );
+	CVAR_REGISTER( &sk_gargantua_dmg_stomp2 );
+	CVAR_REGISTER( &sk_gargantua_dmg_stomp3 );
 
-	// Hassassin
-	CVAR_REGISTER( &sk_hassassin_health1 ); // {"sk_hassassin_health1","0"};
-	CVAR_REGISTER( &sk_hassassin_health2 ); // {"sk_hassassin_health2","0"};
-	CVAR_REGISTER( &sk_hassassin_health3 ); // {"sk_hassassin_health3","0"};
+	CVAR_REGISTER( &sk_hassassin_health1 );
+	CVAR_REGISTER( &sk_hassassin_health2 );
+	CVAR_REGISTER( &sk_hassassin_health3 );
 
-	// Headcrab
-	CVAR_REGISTER( &sk_headcrab_health1 ); // {"sk_headcrab_health1","0"};
-	CVAR_REGISTER( &sk_headcrab_health2 ); // {"sk_headcrab_health2","0"};
-	CVAR_REGISTER( &sk_headcrab_health3 ); // {"sk_headcrab_health3","0"};
+	CVAR_REGISTER( &sk_headcrab_health1 );
+	CVAR_REGISTER( &sk_headcrab_health2 );
+	CVAR_REGISTER( &sk_headcrab_health3 );
 
-	CVAR_REGISTER( &sk_headcrab_dmg_bite1 ); // {"sk_headcrab_dmg_bite1","0"};
-	CVAR_REGISTER( &sk_headcrab_dmg_bite2 ); // {"sk_headcrab_dmg_bite2","0"};
-	CVAR_REGISTER( &sk_headcrab_dmg_bite3 ); // {"sk_headcrab_dmg_bite3","0"};
+	CVAR_REGISTER( &sk_headcrab_dmg_bite1 );
+	CVAR_REGISTER( &sk_headcrab_dmg_bite2 );
+	CVAR_REGISTER( &sk_headcrab_dmg_bite3 );
 
-	// Hgrunt
-	CVAR_REGISTER( &sk_hgrunt_health1 ); // {"sk_hgrunt_health1","0"};
-	CVAR_REGISTER( &sk_hgrunt_health2 ); // {"sk_hgrunt_health2","0"};
-	CVAR_REGISTER( &sk_hgrunt_health3 ); // {"sk_hgrunt_health3","0"};
+	CVAR_REGISTER( &sk_hgrunt_health1 );
+	CVAR_REGISTER( &sk_hgrunt_health2 );
+	CVAR_REGISTER( &sk_hgrunt_health3 );
 
-	CVAR_REGISTER( &sk_hgrunt_kick1 ); // {"sk_hgrunt_kick1","0"};
-	CVAR_REGISTER( &sk_hgrunt_kick2 ); // {"sk_hgrunt_kick2","0"};
-	CVAR_REGISTER( &sk_hgrunt_kick3 ); // {"sk_hgrunt_kick3","0"};
+	CVAR_REGISTER( &sk_hgrunt_kick1 );
+	CVAR_REGISTER( &sk_hgrunt_kick2 );
+	CVAR_REGISTER( &sk_hgrunt_kick3 );
 
 	CVAR_REGISTER( &sk_hgrunt_pellets1 );
 	CVAR_REGISTER( &sk_hgrunt_pellets2 );
@@ -618,51 +560,46 @@ void GameDLLInit( void )
 	CVAR_REGISTER( &sk_hgrunt_gspeed2 );
 	CVAR_REGISTER( &sk_hgrunt_gspeed3 );
 
-	// Houndeye
-	CVAR_REGISTER( &sk_houndeye_health1 ); // {"sk_houndeye_health1","0"};
-	CVAR_REGISTER( &sk_houndeye_health2 ); // {"sk_houndeye_health2","0"};
-	CVAR_REGISTER( &sk_houndeye_health3 ); // {"sk_houndeye_health3","0"};
+	CVAR_REGISTER( &sk_houndeye_health1 );
+	CVAR_REGISTER( &sk_houndeye_health2 );
+	CVAR_REGISTER( &sk_houndeye_health3 );
 
-	CVAR_REGISTER( &sk_houndeye_dmg_blast1 ); // {"sk_houndeye_dmg_blast1","0"};
-	CVAR_REGISTER( &sk_houndeye_dmg_blast2 ); // {"sk_houndeye_dmg_blast2","0"};
-	CVAR_REGISTER( &sk_houndeye_dmg_blast3 ); // {"sk_houndeye_dmg_blast3","0"};
+	CVAR_REGISTER( &sk_houndeye_dmg_blast1 );
+	CVAR_REGISTER( &sk_houndeye_dmg_blast2 );
+	CVAR_REGISTER( &sk_houndeye_dmg_blast3 );
 
-	// ISlave
-	CVAR_REGISTER( &sk_islave_health1 ); // {"sk_islave_health1","0"};
-	CVAR_REGISTER( &sk_islave_health2 ); // {"sk_islave_health2","0"};
-	CVAR_REGISTER( &sk_islave_health3 ); // {"sk_islave_health3","0"};
+	CVAR_REGISTER( &sk_islave_health1 );
+	CVAR_REGISTER( &sk_islave_health2 );
+	CVAR_REGISTER( &sk_islave_health3 );
 
-	CVAR_REGISTER( &sk_islave_dmg_claw1 ); // {"sk_islave_dmg_claw1","0"};
-	CVAR_REGISTER( &sk_islave_dmg_claw2 ); // {"sk_islave_dmg_claw2","0"};
-	CVAR_REGISTER( &sk_islave_dmg_claw3 ); // {"sk_islave_dmg_claw3","0"};
+	CVAR_REGISTER( &sk_islave_dmg_claw1 );
+	CVAR_REGISTER( &sk_islave_dmg_claw2 );
+	CVAR_REGISTER( &sk_islave_dmg_claw3 );
 
-	CVAR_REGISTER( &sk_islave_dmg_clawrake1 ); // {"sk_islave_dmg_clawrake1","0"};
-	CVAR_REGISTER( &sk_islave_dmg_clawrake2 ); // {"sk_islave_dmg_clawrake2","0"};
-	CVAR_REGISTER( &sk_islave_dmg_clawrake3 ); // {"sk_islave_dmg_clawrake3","0"};
+	CVAR_REGISTER( &sk_islave_dmg_clawrake1 );
+	CVAR_REGISTER( &sk_islave_dmg_clawrake2 );
+	CVAR_REGISTER( &sk_islave_dmg_clawrake3 );
 
-	CVAR_REGISTER( &sk_islave_dmg_zap1 ); // {"sk_islave_dmg_zap1","0"};
-	CVAR_REGISTER( &sk_islave_dmg_zap2 ); // {"sk_islave_dmg_zap2","0"};
-	CVAR_REGISTER( &sk_islave_dmg_zap3 ); // {"sk_islave_dmg_zap3","0"};
+	CVAR_REGISTER( &sk_islave_dmg_zap1 );
+	CVAR_REGISTER( &sk_islave_dmg_zap2 );
+	CVAR_REGISTER( &sk_islave_dmg_zap3 );
 
-	// Icthyosaur
-	CVAR_REGISTER( &sk_ichthyosaur_health1 ); // {"sk_ichthyosaur_health1","0"};
-	CVAR_REGISTER( &sk_ichthyosaur_health2 ); // {"sk_ichthyosaur_health2","0"};
-	CVAR_REGISTER( &sk_ichthyosaur_health3 ); // {"sk_ichthyosaur_health3","0"};
+	CVAR_REGISTER( &sk_ichthyosaur_health1 );
+	CVAR_REGISTER( &sk_ichthyosaur_health2 );
+	CVAR_REGISTER( &sk_ichthyosaur_health3 );
 
-	CVAR_REGISTER( &sk_ichthyosaur_shake1 ); // {"sk_ichthyosaur_health3","0"};
-	CVAR_REGISTER( &sk_ichthyosaur_shake2 ); // {"sk_ichthyosaur_health3","0"};
-	CVAR_REGISTER( &sk_ichthyosaur_shake3 ); // {"sk_ichthyosaur_health3","0"};
+	CVAR_REGISTER( &sk_ichthyosaur_shake1 );
+	CVAR_REGISTER( &sk_ichthyosaur_shake2 );
+	CVAR_REGISTER( &sk_ichthyosaur_shake3 );
 
-	// Leech
-	CVAR_REGISTER( &sk_leech_health1 ); // {"sk_leech_health1","0"};
-	CVAR_REGISTER( &sk_leech_health2 ); // {"sk_leech_health2","0"};
-	CVAR_REGISTER( &sk_leech_health3 ); // {"sk_leech_health3","0"};
+	CVAR_REGISTER( &sk_leech_health1 );
+	CVAR_REGISTER( &sk_leech_health2 );
+	CVAR_REGISTER( &sk_leech_health3 );
 
-	CVAR_REGISTER( &sk_leech_dmg_bite1 ); // {"sk_leech_dmg_bite1","0"};
-	CVAR_REGISTER( &sk_leech_dmg_bite2 ); // {"sk_leech_dmg_bite2","0"};
-	CVAR_REGISTER( &sk_leech_dmg_bite3 ); // {"sk_leech_dmg_bite3","0"};
+	CVAR_REGISTER( &sk_leech_dmg_bite1 );
+	CVAR_REGISTER( &sk_leech_dmg_bite2 );
+	CVAR_REGISTER( &sk_leech_dmg_bite3 );
 
-	// Controller
 	CVAR_REGISTER( &sk_controller_health1 );
 	CVAR_REGISTER( &sk_controller_health2 );
 	CVAR_REGISTER( &sk_controller_health3 );
@@ -679,155 +616,131 @@ void GameDLLInit( void )
 	CVAR_REGISTER( &sk_controller_dmgball2 );
 	CVAR_REGISTER( &sk_controller_dmgball3 );
 
-	// Nihilanth
-	CVAR_REGISTER( &sk_nihilanth_health1 ); // {"sk_nihilanth_health1","0"};
-	CVAR_REGISTER( &sk_nihilanth_health2 ); // {"sk_nihilanth_health2","0"};
-	CVAR_REGISTER( &sk_nihilanth_health3 ); // {"sk_nihilanth_health3","0"};
+	CVAR_REGISTER( &sk_nihilanth_health1 );
+	CVAR_REGISTER( &sk_nihilanth_health2 );
+	CVAR_REGISTER( &sk_nihilanth_health3 );
 
 	CVAR_REGISTER( &sk_nihilanth_zap1 );
 	CVAR_REGISTER( &sk_nihilanth_zap2 );
 	CVAR_REGISTER( &sk_nihilanth_zap3 );
 
-	// Scientist
-	CVAR_REGISTER( &sk_scientist_health1 ); // {"sk_scientist_health1","0"};
-	CVAR_REGISTER( &sk_scientist_health2 ); // {"sk_scientist_health2","0"};
-	CVAR_REGISTER( &sk_scientist_health3 ); // {"sk_scientist_health3","0"};
+	CVAR_REGISTER( &sk_scientist_health1 );
+	CVAR_REGISTER( &sk_scientist_health2 );
+	CVAR_REGISTER( &sk_scientist_health3 );
 
-	// Snark
-	CVAR_REGISTER( &sk_snark_health1 ); // {"sk_snark_health1","0"};
-	CVAR_REGISTER( &sk_snark_health2 ); // {"sk_snark_health2","0"};
-	CVAR_REGISTER( &sk_snark_health3 ); // {"sk_snark_health3","0"};
+	CVAR_REGISTER( &sk_snark_health1 );
+	CVAR_REGISTER( &sk_snark_health2 );
+	CVAR_REGISTER( &sk_snark_health3 );
 
-	CVAR_REGISTER( &sk_snark_dmg_bite1 ); // {"sk_snark_dmg_bite1","0"};
-	CVAR_REGISTER( &sk_snark_dmg_bite2 ); // {"sk_snark_dmg_bite2","0"};
-	CVAR_REGISTER( &sk_snark_dmg_bite3 ); // {"sk_snark_dmg_bite3","0"};
+	CVAR_REGISTER( &sk_snark_dmg_bite1 );
+	CVAR_REGISTER( &sk_snark_dmg_bite2 );
+	CVAR_REGISTER( &sk_snark_dmg_bite3 );
 
-	CVAR_REGISTER( &sk_snark_dmg_pop1 ); // {"sk_snark_dmg_pop1","0"};
-	CVAR_REGISTER( &sk_snark_dmg_pop2 ); // {"sk_snark_dmg_pop2","0"};
-	CVAR_REGISTER( &sk_snark_dmg_pop3 ); // {"sk_snark_dmg_pop3","0"};
+	CVAR_REGISTER( &sk_snark_dmg_pop1 );
+	CVAR_REGISTER( &sk_snark_dmg_pop2 );
+	CVAR_REGISTER( &sk_snark_dmg_pop3 );
 
-	// Zombie
-	CVAR_REGISTER( &sk_zombie_health1 ); // {"sk_zombie_health1","0"};
-	CVAR_REGISTER( &sk_zombie_health2 ); // {"sk_zombie_health3","0"};
-	CVAR_REGISTER( &sk_zombie_health3 ); // {"sk_zombie_health3","0"};
+	CVAR_REGISTER( &sk_zombie_health1 );
+	CVAR_REGISTER( &sk_zombie_health2 );
+	CVAR_REGISTER( &sk_zombie_health3 );
 
-	CVAR_REGISTER( &sk_zombie_dmg_one_slash1 ); // {"sk_zombie_dmg_one_slash1","0"};
-	CVAR_REGISTER( &sk_zombie_dmg_one_slash2 ); // {"sk_zombie_dmg_one_slash2","0"};
-	CVAR_REGISTER( &sk_zombie_dmg_one_slash3 ); // {"sk_zombie_dmg_one_slash3","0"};
+	CVAR_REGISTER( &sk_zombie_dmg_one_slash1 );
+	CVAR_REGISTER( &sk_zombie_dmg_one_slash2 );
+	CVAR_REGISTER( &sk_zombie_dmg_one_slash3 );
 
-	CVAR_REGISTER( &sk_zombie_dmg_both_slash1 ); // {"sk_zombie_dmg_both_slash1","0"};
-	CVAR_REGISTER( &sk_zombie_dmg_both_slash2 ); // {"sk_zombie_dmg_both_slash2","0"};
-	CVAR_REGISTER( &sk_zombie_dmg_both_slash3 ); // {"sk_zombie_dmg_both_slash3","0"};
+	CVAR_REGISTER( &sk_zombie_dmg_both_slash1 );
+	CVAR_REGISTER( &sk_zombie_dmg_both_slash2 );
+	CVAR_REGISTER( &sk_zombie_dmg_both_slash3 );
 
-	// Turret
-	CVAR_REGISTER( &sk_turret_health1 ); // {"sk_turret_health1","0"};
-	CVAR_REGISTER( &sk_turret_health2 ); // {"sk_turret_health2","0"};
-	CVAR_REGISTER( &sk_turret_health3 ); // {"sk_turret_health3","0"};
+	CVAR_REGISTER( &sk_turret_health1 );
+	CVAR_REGISTER( &sk_turret_health2 );
+	CVAR_REGISTER( &sk_turret_health3 );
 
-	// MiniTurret
-	CVAR_REGISTER( &sk_miniturret_health1 ); // {"sk_miniturret_health1","0"};
-	CVAR_REGISTER( &sk_miniturret_health2 ); // {"sk_miniturret_health2","0"};
-	CVAR_REGISTER( &sk_miniturret_health3 ); // {"sk_miniturret_health3","0"};
+	CVAR_REGISTER( &sk_miniturret_health1 );
+	CVAR_REGISTER( &sk_miniturret_health2 );
+	CVAR_REGISTER( &sk_miniturret_health3 );
 
-	// Sentry Turret
-	CVAR_REGISTER( &sk_sentry_health1 ); // {"sk_sentry_health1","0"};
-	CVAR_REGISTER( &sk_sentry_health2 ); // {"sk_sentry_health2","0"};
-	CVAR_REGISTER( &sk_sentry_health3 ); // {"sk_sentry_health3","0"};
+	CVAR_REGISTER( &sk_sentry_health1 );
+	CVAR_REGISTER( &sk_sentry_health2 );
+	CVAR_REGISTER( &sk_sentry_health3 );
 
-	// PLAYER WEAPONS
 
-	// Crowbar whack
-	CVAR_REGISTER( &sk_plr_crowbar1 ); // {"sk_plr_crowbar1","0"};
-	CVAR_REGISTER( &sk_plr_crowbar2 ); // {"sk_plr_crowbar2","0"};
-	CVAR_REGISTER( &sk_plr_crowbar3 ); // {"sk_plr_crowbar3","0"};
+	CVAR_REGISTER( &sk_plr_crowbar1 );
+	CVAR_REGISTER( &sk_plr_crowbar2 );
+	CVAR_REGISTER( &sk_plr_crowbar3 );
 
-	// Glock Round
-	CVAR_REGISTER( &sk_plr_9mm_bullet1 ); // {"sk_plr_9mm_bullet1","0"};
-	CVAR_REGISTER( &sk_plr_9mm_bullet2 ); // {"sk_plr_9mm_bullet2","0"};
-	CVAR_REGISTER( &sk_plr_9mm_bullet3 ); // {"sk_plr_9mm_bullet3","0"};
+	CVAR_REGISTER( &sk_plr_9mm_bullet1 );
+	CVAR_REGISTER( &sk_plr_9mm_bullet2 );
+	CVAR_REGISTER( &sk_plr_9mm_bullet3 );
 
-	// 357 Round
-	CVAR_REGISTER( &sk_plr_357_bullet1 ); // {"sk_plr_357_bullet1","0"};
-	CVAR_REGISTER( &sk_plr_357_bullet2 ); // {"sk_plr_357_bullet2","0"};
-	CVAR_REGISTER( &sk_plr_357_bullet3 ); // {"sk_plr_357_bullet3","0"};
+	CVAR_REGISTER( &sk_plr_357_bullet1 );
+	CVAR_REGISTER( &sk_plr_357_bullet2 );
+	CVAR_REGISTER( &sk_plr_357_bullet3 );
 
-	// MP5 Round
-	CVAR_REGISTER( &sk_plr_9mmAR_bullet1 ); // {"sk_plr_9mmAR_bullet1","0"};
-	CVAR_REGISTER( &sk_plr_9mmAR_bullet2 ); // {"sk_plr_9mmAR_bullet2","0"};
-	CVAR_REGISTER( &sk_plr_9mmAR_bullet3 ); // {"sk_plr_9mmAR_bullet3","0"};
+	CVAR_REGISTER( &sk_plr_9mmAR_bullet1 );
+	CVAR_REGISTER( &sk_plr_9mmAR_bullet2 );
+	CVAR_REGISTER( &sk_plr_9mmAR_bullet3 );
 
-	// M203 grenade
-	CVAR_REGISTER( &sk_plr_9mmAR_grenade1 ); // {"sk_plr_9mmAR_grenade1","0"};
-	CVAR_REGISTER( &sk_plr_9mmAR_grenade2 ); // {"sk_plr_9mmAR_grenade2","0"};
-	CVAR_REGISTER( &sk_plr_9mmAR_grenade3 ); // {"sk_plr_9mmAR_grenade3","0"};
+	CVAR_REGISTER( &sk_plr_9mmAR_grenade1 );
+	CVAR_REGISTER( &sk_plr_9mmAR_grenade2 );
+	CVAR_REGISTER( &sk_plr_9mmAR_grenade3 );
 
-	// Shotgun buckshot
-	CVAR_REGISTER( &sk_plr_buckshot1 ); // {"sk_plr_buckshot1","0"};
-	CVAR_REGISTER( &sk_plr_buckshot2 ); // {"sk_plr_buckshot2","0"};
-	CVAR_REGISTER( &sk_plr_buckshot3 ); // {"sk_plr_buckshot3","0"};
+	CVAR_REGISTER( &sk_plr_buckshot1 );
+	CVAR_REGISTER( &sk_plr_buckshot2 );
+	CVAR_REGISTER( &sk_plr_buckshot3 );
 
-	// Crossbow
-	CVAR_REGISTER( &sk_plr_xbow_bolt_monster1 ); // {"sk_plr_xbow_bolt1","0"};
-	CVAR_REGISTER( &sk_plr_xbow_bolt_monster2 ); // {"sk_plr_xbow_bolt2","0"};
-	CVAR_REGISTER( &sk_plr_xbow_bolt_monster3 ); // {"sk_plr_xbow_bolt3","0"};
+	CVAR_REGISTER( &sk_plr_xbow_bolt_monster1 );
+	CVAR_REGISTER( &sk_plr_xbow_bolt_monster2 );
+	CVAR_REGISTER( &sk_plr_xbow_bolt_monster3 );
 
-	CVAR_REGISTER( &sk_plr_xbow_bolt_client1 ); // {"sk_plr_xbow_bolt1","0"};
-	CVAR_REGISTER( &sk_plr_xbow_bolt_client2 ); // {"sk_plr_xbow_bolt2","0"};
-	CVAR_REGISTER( &sk_plr_xbow_bolt_client3 ); // {"sk_plr_xbow_bolt3","0"};
+	CVAR_REGISTER( &sk_plr_xbow_bolt_client1 );
+	CVAR_REGISTER( &sk_plr_xbow_bolt_client2 );
+	CVAR_REGISTER( &sk_plr_xbow_bolt_client3 );
 
-	// RPG
-	CVAR_REGISTER( &sk_plr_rpg1 ); // {"sk_plr_rpg1","0"};
-	CVAR_REGISTER( &sk_plr_rpg2 ); // {"sk_plr_rpg2","0"};
-	CVAR_REGISTER( &sk_plr_rpg3 ); // {"sk_plr_rpg3","0"};
+	CVAR_REGISTER( &sk_plr_rpg1 );
+	CVAR_REGISTER( &sk_plr_rpg2 );
+	CVAR_REGISTER( &sk_plr_rpg3 );
 
-	// Gauss Gun
-	CVAR_REGISTER( &sk_plr_gauss1 ); // {"sk_plr_gauss1","0"};
-	CVAR_REGISTER( &sk_plr_gauss2 ); // {"sk_plr_gauss2","0"};
-	CVAR_REGISTER( &sk_plr_gauss3 ); // {"sk_plr_gauss3","0"};
+	CVAR_REGISTER( &sk_plr_gauss1 );
+	CVAR_REGISTER( &sk_plr_gauss2 );
+	CVAR_REGISTER( &sk_plr_gauss3 );
 
-	// Egon Gun
-	CVAR_REGISTER( &sk_plr_egon_narrow1 ); // {"sk_plr_egon_narrow1","0"};
-	CVAR_REGISTER( &sk_plr_egon_narrow2 ); // {"sk_plr_egon_narrow2","0"};
-	CVAR_REGISTER( &sk_plr_egon_narrow3 ); // {"sk_plr_egon_narrow3","0"};
+	CVAR_REGISTER( &sk_plr_egon_narrow1 );
+	CVAR_REGISTER( &sk_plr_egon_narrow2 );
+	CVAR_REGISTER( &sk_plr_egon_narrow3 );
 
-	CVAR_REGISTER( &sk_plr_egon_wide1 ); // {"sk_plr_egon_wide1","0"};
-	CVAR_REGISTER( &sk_plr_egon_wide2 ); // {"sk_plr_egon_wide2","0"};
-	CVAR_REGISTER( &sk_plr_egon_wide3 ); // {"sk_plr_egon_wide3","0"};
+	CVAR_REGISTER( &sk_plr_egon_wide1 );
+	CVAR_REGISTER( &sk_plr_egon_wide2 );
+	CVAR_REGISTER( &sk_plr_egon_wide3 );
 
-	// Hand Grendade
-	CVAR_REGISTER( &sk_plr_hand_grenade1 ); // {"sk_plr_hand_grenade1","0"};
-	CVAR_REGISTER( &sk_plr_hand_grenade2 ); // {"sk_plr_hand_grenade2","0"};
-	CVAR_REGISTER( &sk_plr_hand_grenade3 ); // {"sk_plr_hand_grenade3","0"};
+	CVAR_REGISTER( &sk_plr_hand_grenade1 );
+	CVAR_REGISTER( &sk_plr_hand_grenade2 );
+	CVAR_REGISTER( &sk_plr_hand_grenade3 );
 
-	// Satchel Charge
-	CVAR_REGISTER( &sk_plr_satchel1 ); // {"sk_plr_satchel1","0"};
-	CVAR_REGISTER( &sk_plr_satchel2 ); // {"sk_plr_satchel2","0"};
-	CVAR_REGISTER( &sk_plr_satchel3 ); // {"sk_plr_satchel3","0"};
+	CVAR_REGISTER( &sk_plr_satchel1 );
+	CVAR_REGISTER( &sk_plr_satchel2 );
+	CVAR_REGISTER( &sk_plr_satchel3 );
 
-	// Tripmine
-	CVAR_REGISTER( &sk_plr_tripmine1 ); // {"sk_plr_tripmine1","0"};
-	CVAR_REGISTER( &sk_plr_tripmine2 ); // {"sk_plr_tripmine2","0"};
-	CVAR_REGISTER( &sk_plr_tripmine3 ); // {"sk_plr_tripmine3","0"};
+	CVAR_REGISTER( &sk_plr_tripmine1 );
+	CVAR_REGISTER( &sk_plr_tripmine2 );
+	CVAR_REGISTER( &sk_plr_tripmine3 );
 
-	// WORLD WEAPONS
-	CVAR_REGISTER( &sk_12mm_bullet1 ); // {"sk_12mm_bullet1","0"};
-	CVAR_REGISTER( &sk_12mm_bullet2 ); // {"sk_12mm_bullet2","0"};
-	CVAR_REGISTER( &sk_12mm_bullet3 ); // {"sk_12mm_bullet3","0"};
+	CVAR_REGISTER( &sk_12mm_bullet1 );
+	CVAR_REGISTER( &sk_12mm_bullet2 );
+	CVAR_REGISTER( &sk_12mm_bullet3 );
 
-	CVAR_REGISTER( &sk_9mmAR_bullet1 ); // {"sk_9mm_bullet1","0"};
-	CVAR_REGISTER( &sk_9mmAR_bullet2 ); // {"sk_9mm_bullet1","0"};
-	CVAR_REGISTER( &sk_9mmAR_bullet3 ); // {"sk_9mm_bullet1","0"};
+	CVAR_REGISTER( &sk_9mmAR_bullet1 );
+	CVAR_REGISTER( &sk_9mmAR_bullet2 );
+	CVAR_REGISTER( &sk_9mmAR_bullet3 );
 
-	CVAR_REGISTER( &sk_9mm_bullet1 ); // {"sk_9mm_bullet1","0"};
-	CVAR_REGISTER( &sk_9mm_bullet2 ); // {"sk_9mm_bullet2","0"};
-	CVAR_REGISTER( &sk_9mm_bullet3 ); // {"sk_9mm_bullet3","0"};
+	CVAR_REGISTER( &sk_9mm_bullet1 );
+	CVAR_REGISTER( &sk_9mm_bullet2 );
+	CVAR_REGISTER( &sk_9mm_bullet3 );
 
-	// HORNET
-	CVAR_REGISTER( &sk_hornet_dmg1 ); // {"sk_hornet_dmg1","0"};
-	CVAR_REGISTER( &sk_hornet_dmg2 ); // {"sk_hornet_dmg2","0"};
-	CVAR_REGISTER( &sk_hornet_dmg3 ); // {"sk_hornet_dmg3","0"};
+	CVAR_REGISTER( &sk_hornet_dmg1 );
+	CVAR_REGISTER( &sk_hornet_dmg2 );
+	CVAR_REGISTER( &sk_hornet_dmg3 );
 
-	// HEALTH/SUIT CHARGE DISTRIBUTION
 	CVAR_REGISTER( &sk_suitcharger1 );
 	CVAR_REGISTER( &sk_suitcharger2 );
 	CVAR_REGISTER( &sk_suitcharger3 );
@@ -848,7 +761,6 @@ void GameDLLInit( void )
 	CVAR_REGISTER( &sk_scientist_heal2 );
 	CVAR_REGISTER( &sk_scientist_heal3 );
 
-	// monster damage adjusters
 	CVAR_REGISTER( &sk_monster_head1 );
 	CVAR_REGISTER( &sk_monster_head2 );
 	CVAR_REGISTER( &sk_monster_head3 );
@@ -869,7 +781,6 @@ void GameDLLInit( void )
 	CVAR_REGISTER( &sk_monster_leg2 );
 	CVAR_REGISTER( &sk_monster_leg3 );
 
-	// player damage adjusters
 	CVAR_REGISTER( &sk_player_head1 );
 	CVAR_REGISTER( &sk_player_head2 );
 	CVAR_REGISTER( &sk_player_head3 );
@@ -889,7 +800,6 @@ void GameDLLInit( void )
 	CVAR_REGISTER( &sk_player_leg1 );
 	CVAR_REGISTER( &sk_player_leg2 );
 	CVAR_REGISTER( &sk_player_leg3 );
-	// END REGISTER CVARS FOR SKILL LEVEL STUFF
 
 	CVAR_REGISTER( &sv_pushable_fixed_tick_fudge );
 

@@ -1,4 +1,3 @@
-// trace.c
 
 #include "light.h"
 
@@ -13,13 +12,12 @@ typedef struct tnode_s
 
 tnode_t *tnodes, *tnode_p;
 
-/*
-==============
-MakeTnode
 
-Converts the disk node structure into the efficient tracing structure
-==============
-*/
+
+
+
+
+
 void MakeTnode( int nodenum )
 {
 	tnode_t *t;
@@ -48,13 +46,12 @@ void MakeTnode( int nodenum )
 	}
 }
 
-/*
-=============
-MakeTnodes
 
-Loads the node structure out of a .bsp file to be used for light occlusion
-=============
-*/
+
+
+
+
+
 void MakeTnodes( dmodel_t *bm )
 {
 	if ( !numnodes )
@@ -64,16 +61,15 @@ void MakeTnodes( dmodel_t *bm )
 	MakeTnode( 0 );
 }
 
-/*
-==============================================================================
 
-LINE TRACING
 
-The major lighting operation is a point to point visibility test, performed
-by recursive subdivision of the line by the BSP tree.
 
-==============================================================================
-*/
+
+
+
+
+
+
 
 typedef struct
 {
@@ -82,11 +78,10 @@ typedef struct
 	int node;
 } tracestack_t;
 
-/*
-==============
-TestLine
-==============
-*/
+
+
+
+
 qboolean TestLine( vec3_t start, vec3_t stop )
 {
 	int node;
@@ -111,19 +106,16 @@ qboolean TestLine( vec3_t start, vec3_t stop )
 	{
 		while ( node < 0 && node != CONTENTS_SOLID )
 		{
-			// pop up the stack for a back side
 			tstack_p--;
 			if ( tstack_p < tracestack )
 				return true;
 			node = tstack_p->node;
 
-			// set the hit point for this plane
 
 			frontx = backx;
 			fronty = backy;
 			frontz = backz;
 
-			// go down the back side
 
 			backx = tstack_p->backpt[0];
 			backy = tstack_p->backpt[1];
@@ -133,7 +125,7 @@ qboolean TestLine( vec3_t start, vec3_t stop )
 		}
 
 		if ( node == CONTENTS_SOLID )
-			return false; // DONE!
+			return false;
 
 		tnode = &tnodes[node];
 
@@ -158,14 +150,12 @@ qboolean TestLine( vec3_t start, vec3_t stop )
 		}
 
 		if ( front > -ON_EPSILON && back > -ON_EPSILON )
-		//		if (front > 0 && back > 0)
 		{
 			node = tnode->children[0];
 			continue;
 		}
 
 		if ( front < ON_EPSILON && back < ON_EPSILON )
-		//		if (front <= 0 && back <= 0)
 		{
 			node = tnode->children[1];
 			continue;

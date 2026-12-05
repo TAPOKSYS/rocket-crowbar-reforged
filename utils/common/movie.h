@@ -11,11 +11,10 @@
 #ifndef _MOVIE_H_
 #define _MOVIE_H_
 
-/*
-    movie.h
 
-    definitions and such for dumping screen shots to make a movie
-*/
+
+
+
 
 typedef struct
 {

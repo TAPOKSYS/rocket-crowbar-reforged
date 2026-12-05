@@ -1,5 +1,3 @@
-// This is an open source non-commercial project. Dear PVS-Studio, please check it.
-// PVS-Studio Static Code Analyzer for C, C++, C#, and Java: http://www.viva64.com
 /*
  *    This file is part of RCBot.
  *
@@ -30,21 +28,6 @@
  *    version.
  *
  */
- //////////////////////////////////////////////////
- // RCBOT : Paul Murphy @ {cheeseh@rcbot.net}
- //
- // (http://www.rcbot.net)
- //
- // Based on botman's High Ping Bastard bot
- //
- // (http://planethalflife.com/botman/)
- //
- // bot_rep.cpp
- //
- //////////////////////////////////////////////////
- //
- // Bot reputation handling
- //
 
 #include "extdll.h"
 
@@ -61,14 +44,8 @@
 
 extern CBotGlobals gBotGlobals;
 
-////////////////////////////////////////////////////////////
-// REPUTATION HANDLING
 
 int BotFunc_GetRepArrayNum(const int iRep)
-// Return the array index for chat arrays for the right rep.
-// 0 = enemy
-// 1 = neutral
-// 2 = friendly
 {
 	if (iRep == -1)
 	{
@@ -92,10 +69,6 @@ CBotReputation::CBotReputation(const int iPlayerRepId, const int iRep)
 }
 
 CClient* CBotReputations::GetRandomClient(const int iRep) const
-// return a random client that conforms to the iRep (reputation)
-// -1 will return a random bad client
-// 0 : a random neutral client
-// 1 : a random friendly client
 {
 	dataStack <CBotReputation> tempStack = m_RepList;
 	CBotReputation* pRep;
@@ -111,15 +84,15 @@ CClient* CBotReputations::GetRandomClient(const int iRep) const
 
 		switch (iRep)
 		{
-		case -1: // bad
+		case -1:
 			if (iGotRep <= 3)
 				iIdList.Add(pRep);
 			break;
-		case 0: // neutral
+		case 0:
 			if (iGotRep > 3 && iGotRep < 7)
 				iIdList.Add(pRep);
 			break;
-		case 1: // good
+		case 1:
 			if (iGotRep >= 7)
 				iIdList.Add(pRep);
 			break;
@@ -143,8 +116,6 @@ CClient* CBotReputations::GetRandomClient(const int iRep) const
 	return gBotGlobals.m_Clients.GetClientByRepId(pRep->GetRepId());
 }
 
-////////////////////////////////
-// Saves ONE rep and removes it
 void CBotReputations::RemoveSaveRep(const int iBotProfile, const int iPlayerRepId)
 {
 	CBotReputation* pRep = this->GetRep(iPlayerRepId);
@@ -156,8 +127,6 @@ void CBotReputations::RemoveSaveRep(const int iBotProfile, const int iPlayerRepI
 
 	m_RepList.RemoveByPointer(pRep);
 }
-////////////////////////////////
-// Saves ALL rep
 void CBotReputations::SaveAllRep(const int iBotProfile) const
 {
 	dataStack <CBotReputation> tempStack = m_RepList;
@@ -170,7 +139,6 @@ void CBotReputations::SaveAllRep(const int iBotProfile) const
 		}
 	}
 
-	//return;
 }
 
 void CBotReputations::AddLoadRep(const int iBotProfile, const int iPlayerRepId)
@@ -186,7 +154,7 @@ void CBotReputations::AddLoadRep(const int iBotProfile, const int iPlayerRepId)
 
 	UTIL_BuildFileName(filename, "botprofiles", repfile);
 
-	std::FILE* fp = std::fopen(filename, "rb"); // open the file in ascii read/write mode
+	std::FILE* fp = std::fopen(filename, "rb");
 
 	if (fp == nullptr)
 	{
@@ -197,22 +165,19 @@ void CBotReputations::AddLoadRep(const int iBotProfile, const int iPlayerRepId)
 		return;
 	}
 
-	std::fseek(fp, 0, SEEK_END); // move pos to end of file
-	const long fPos = std::ftell(fp);  // get length of file
+	std::fseek(fp, 0, SEEK_END);
+	const long fPos = std::ftell(fp);
 
-	// do some error checking - verify the file is not corrupt
 	if (fPos % sizeof(CBotReputation) != 0) return;
 
-	// get the count of items in the file
 	unsigned long count = fPos / sizeof(CBotReputation);
 
-	std::fseek(fp, 0, SEEK_SET); // move pos back to beginning
+	std::fseek(fp, 0, SEEK_SET);
 
 	while (bFound == false && !std::feof(fp) && count > 0)
 	{
 		std::fread(&Rep, sizeof(CBotReputation), 1, fp);
 
-		// is for the player input into function (player id)?
 		if (Rep.IsForPlayer(iPlayerRepId))
 		{
 			m_RepList.Push(Rep);
@@ -228,11 +193,9 @@ void CBotReputations::AddLoadRep(const int iBotProfile, const int iPlayerRepId)
 	{
 		m_RepList.Push(CBotReputation(iPlayerRepId, BOT_MID_REP));
 
-		// save new
 		WriteToFile(iBotProfile, m_RepList.GetHeadInfoPointer());
 	}
 
-	//return;
 }
 
 void CBotReputations::WriteToFile(const int iBotProfile, CBotReputation* pRep)
@@ -244,14 +207,14 @@ void CBotReputations::WriteToFile(const int iBotProfile, CBotReputation* pRep)
 
 	bool bChanged = false;
 
-	if (pRep == nullptr) // error
+	if (pRep == nullptr)
 		return;
 
 	snprintf(repfile, sizeof(repfile), "%d.rcr", iBotProfile);
 
 	UTIL_BuildFileName(filename, "botprofiles", repfile);
 
-	std::FILE* fp = std::fopen(filename, "rb+"); // open the file in ascii read/write mode
+	std::FILE* fp = std::fopen(filename, "rb+");
 
 	if (fp == nullptr)
 	{
@@ -269,16 +232,14 @@ void CBotReputations::WriteToFile(const int iBotProfile, CBotReputation* pRep)
 		return;
 	}
 
-	std::fseek(fp, 0, SEEK_END); // move pos to end of file
-	long fPos = std::ftell(fp);  // get length of file
+	std::fseek(fp, 0, SEEK_END);
+	long fPos = std::ftell(fp);
 
-	// do some error checking - verify the file is not corrupt
 	if (fPos % sizeof(CBotReputation) != 0) return;
 
-	// get the count of items in the file
 	unsigned long count = fPos / sizeof(CBotReputation);
 
-	std::fseek(fp, 0, SEEK_SET); // move pos back to beginning
+	std::fseek(fp, 0, SEEK_SET);
 
 	while (bChanged == false && !std::feof(fp) && count > 0)
 	{
@@ -286,14 +247,10 @@ void CBotReputations::WriteToFile(const int iBotProfile, CBotReputation* pRep)
 
 		if (Rep == *pRep)
 		{
-			fPos = std::ftell(fp);   // get the current position
-			// move marker back to start of this record
+			fPos = std::ftell(fp);
 			std::fseek(fp, 0 - sizeof(CBotReputation), SEEK_CUR);
 			std::fwrite(pRep, sizeof(CBotReputation), 1, fp);
 			fflush(fp);
-			// now reset the marker to same as before we
-			// deleted this record so that everything continues
-			// as normal
 			std::fseek(fp, fPos, SEEK_SET);
 
 			bChanged = true;
@@ -304,12 +261,12 @@ void CBotReputations::WriteToFile(const int iBotProfile, CBotReputation* pRep)
 
 	if (bChanged == false)
 	{
-		fp = std::fopen(filename, "ab"); // append binary
+		fp = std::fopen(filename, "ab");
 
 		if (fp == nullptr)
 		{
 			BotMessage(nullptr, 0, "Can't open reputation file \"%s\" for appending", filename);
-			return; // error
+			return;
 		}
 		else
 		{
@@ -321,7 +278,6 @@ void CBotReputations::WriteToFile(const int iBotProfile, CBotReputation* pRep)
 }
 
 int GetPlayerEdictRepId(edict_t* pEdict)
-// return rep id of pEdict
 {
 	if (pEdict == nullptr)
 		return -1;
@@ -333,9 +289,6 @@ int GetPlayerEdictRepId(edict_t* pEdict)
 }
 
 int GetPlayerRepId(const char* szPlayerName)
-// each player is uniquely identified by an integer id
-// held in the playersid.ini file. theire id is basically
-// the line number that their name is on in the .ini file.
 {
 	if (szPlayerName == nullptr)
 		return -1;
@@ -375,13 +328,13 @@ int GetPlayerRepId(const char* szPlayerName)
 
 		while (std::fgets(buffer, 127, fp))
 		{
-			if (buffer[0] == '#') // comment
+			if (buffer[0] == '#')
 				continue;
 
 			size_t length = std::strlen(buffer);
 
 			if (length == 0)
-				continue; // nothing on this line
+				continue;
 
 			if (buffer[length - 1] == '\n')
 			{
@@ -404,7 +357,6 @@ int GetPlayerRepId(const char* szPlayerName)
 			if (iPlayerChar < 64)
 				playername[iPlayerChar] = 0;
 
-			//std::sscanf(buffer,"\"%s\"",playername);
 
 			if (std::strcmp(playername, szPlayerName) == 0)
 			{
@@ -428,7 +380,6 @@ int GetPlayerRepId(const char* szPlayerName)
 		}
 	}
 
-	// error
 	return -1;
 }
 

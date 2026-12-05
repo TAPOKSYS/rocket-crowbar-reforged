@@ -12,13 +12,12 @@
  *   without written permission from Valve LLC.
  *
  ****/
-/*
 
-===== lights.cpp ========================================================
 
-  spawn and think functions for editor-placed lights
 
-*/
+
+
+
 
 #include "core/extdll.h"
 #include "core/util.h"
@@ -50,9 +49,6 @@ TYPEDESCRIPTION CLight::m_SaveData[] =
 
 IMPLEMENT_SAVERESTORE( CLight, CPointEntity );
 
-//
-// Cache user-entity-field values until spawn is called.
-//
 void CLight ::KeyValue( KeyValueData *pkvd )
 {
 	if ( FStrEq( pkvd->szKeyName, "style" ) )
@@ -76,24 +72,22 @@ void CLight ::KeyValue( KeyValueData *pkvd )
 	}
 }
 
-/*QUAKED light (0 1 0) (-8 -8 -8) (8 8 8) LIGHT_START_OFF
-Non-displayed light.
-Default light value is 300
-Default style is 0
-If targeted, it will toggle between on or off.
-*/
+
+
+
+
+
 
 void CLight ::Spawn( void )
 {
 	if ( FStringNull( pev->targetname ) )
-	{ // inert light
+	{
 		REMOVE_ENTITY( ENT( pev ) );
 		return;
 	}
 
 	if ( m_iStyle >= 32 )
 	{
-		//		CHANGE_METHOD(ENT(pev), em_use, light_use);
 		if ( FBitSet( pev->spawnflags, SF_LIGHT_START_OFF ) )
 			LIGHT_STYLE( m_iStyle, "a" );
 		else if ( m_iszPattern )
@@ -126,9 +120,6 @@ void CLight ::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useTy
 	}
 }
 
-//
-// shut up spawn functions for new spotlights
-//
 LINK_ENTITY_TO_CLASS( light_spot, CLight );
 
 class CEnvLight : public CLight
@@ -158,7 +149,6 @@ void CEnvLight::KeyValue( KeyValueData *pkvd )
 			b = b * ( v / 255.0 );
 		}
 
-		// simulate qrad direct, ambient,and gamma adjustments, as well as engine scaling
 		r = pow( r / 114.0, 0.6 ) * 264;
 		g = pow( g / 114.0, 0.6 ) * 264;
 		b = pow( b / 114.0, 0.6 ) * 264;

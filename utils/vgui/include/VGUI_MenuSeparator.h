@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_MENUSEPARATOR_H
 #define VGUI_MENUSEPARATOR_H
@@ -23,6 +18,6 @@ class VGUIAPI MenuSeparator : public Label
 	virtual void paintBackground();
 };
 
-} // namespace vgui
+}
 
 #endif

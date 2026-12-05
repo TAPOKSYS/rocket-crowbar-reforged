@@ -66,13 +66,11 @@ void CFuncTrackChange ::Spawn( void )
 
 void CFuncTrackChange ::Precache( void )
 {
-	// Can't trigger sound
 	PRECACHE_SOUND( "buttons/button11.wav" );
 
 	CFuncPlatRot::Precache();
 }
 
-// Filter touch entity collisions before re-evaluating track train
 void CFuncTrackChange ::Touch( CBaseEntity *pOther )
 {
 }
@@ -96,7 +94,7 @@ void CFuncTrackChange ::KeyValue( KeyValueData *pkvd )
 	}
 	else
 	{
-		CFuncPlatRot::KeyValue( pkvd ); // Pass up to base class
+		CFuncPlatRot::KeyValue( pkvd );
 	}
 }
 
@@ -108,7 +106,6 @@ void CFuncTrackChange::OverrideReset( void )
 
 void CFuncTrackChange ::Find( void )
 {
-	// Find track entities
 	edict_t *target;
 
 	target = FIND_ENTITY_BY_TARGETNAME( NULL, STRING( m_trackTopName ) );
@@ -150,7 +147,6 @@ void CFuncTrackChange ::Find( void )
 
 TRAIN_CODE CFuncTrackChange ::EvaluateTrain( CPathTrack *pcurrent )
 {
-	// Go ahead and work, we don't have anything to switch, so just be an elevator
 	if ( !pcurrent || !m_train )
 		return TRAIN_SAFE;
 
@@ -162,7 +158,7 @@ TRAIN_CODE CFuncTrackChange ::EvaluateTrain( CPathTrack *pcurrent )
 
 		Vector dist  = pev->origin - m_train->pev->origin;
 		float length = dist.Length2D();
-		if ( length < m_train->m_length ) // Empirically determined close distance
+		if ( length < m_train->m_length )
 			return TRAIN_FOLLOWING;
 		else if ( length > ( 150 + m_train->m_length ) )
 			return TRAIN_SAFE;
@@ -181,13 +177,11 @@ void CFuncTrackChange ::UpdateTrain( Vector &dest )
 	m_train->pev->avelocity = pev->avelocity;
 	m_train->NextThink( m_train->pev->ltime + time, FALSE );
 
-	// Attempt at getting the train to rotate properly around the origin of the trackchange
 	if ( time <= 0 )
 		return;
 
 	Vector offset = m_train->pev->origin - pev->origin;
 	Vector delta  = dest - pev->angles;
-	// Transform offset into local coordinates
 	UTIL_MakeInvVectors( delta, gpGlobals );
 	Vector local;
 	local.x = DotProduct( offset, gpGlobals->v_forward );
@@ -203,11 +197,8 @@ void CFuncTrackChange ::GoDown( void )
 	if ( m_code == TRAIN_BLOCKING )
 		return;
 
-	// HitBottom may get called during CFuncPlat::GoDown(), so set up for that
-	// before you call GoDown()
 
 	UpdateAutoTargets( TS_GOING_DOWN );
-	// If ROTMOVE, move & rotate
 	if ( FBitSet( pev->spawnflags, SF_TRACK_DONT_MOVE ) )
 	{
 		SetMoveDone( &CFuncTrackChange::CallHitBottom );
@@ -220,9 +211,7 @@ void CFuncTrackChange ::GoDown( void )
 		SetMoveDone( &CFuncTrackChange::CallHitBottom );
 		RotMove( m_start, pev->nextthink - pev->ltime );
 	}
-	// Otherwise, rotate first, move second
 
-	// If the train is moving with the platform, update it
 	if ( m_code == TRAIN_FOLLOWING )
 	{
 		UpdateTrain( m_start );
@@ -230,16 +219,11 @@ void CFuncTrackChange ::GoDown( void )
 	}
 }
 
-//
-// Platform is at bottom, now starts moving up
-//
 void CFuncTrackChange ::GoUp( void )
 {
 	if ( m_code == TRAIN_BLOCKING )
 		return;
 
-	// HitTop may get called during CFuncPlat::GoUp(), so set up for that
-	// before you call GoUp();
 
 	UpdateAutoTargets( TS_GOING_UP );
 	if ( FBitSet( pev->spawnflags, SF_TRACK_DONT_MOVE ) )
@@ -250,15 +234,12 @@ void CFuncTrackChange ::GoUp( void )
 	}
 	else
 	{
-		// If ROTMOVE, move & rotate
 		CFuncPlat ::GoUp();
 		SetMoveDone( &CFuncTrackChange::CallHitTop );
 		RotMove( m_end, pev->nextthink - pev->ltime );
 	}
 
-	// Otherwise, move first, rotate second
 
-	// If the train is moving with the platform, update it
 	if ( m_code == TRAIN_FOLLOWING )
 	{
 		UpdateTrain( m_end );
@@ -266,7 +247,6 @@ void CFuncTrackChange ::GoUp( void )
 	}
 }
 
-// Normal track change
 void CFuncTrackChange ::UpdateAutoTargets( int toggleState )
 {
 	if ( !m_trackTop || !m_trackBottom )
@@ -288,7 +268,6 @@ void CFuncTrackChange ::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_
 	if ( m_toggle_state != TS_AT_TOP && m_toggle_state != TS_AT_BOTTOM )
 		return;
 
-	// If train is in "safe" area, but not on the elevator, play alarm sound
 	if ( m_toggle_state == TS_AT_TOP )
 		m_code = EvaluateTrain( m_trackTop );
 	else if ( m_toggle_state == TS_AT_BOTTOM )
@@ -297,14 +276,10 @@ void CFuncTrackChange ::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_
 		m_code = TRAIN_BLOCKING;
 	if ( m_code == TRAIN_BLOCKING )
 	{
-		// Play alarm and return
 		EMIT_SOUND( ENT( pev ), CHAN_VOICE, "buttons/button11.wav", 1, ATTN_NORM );
 		return;
 	}
 
-	// Otherwise, it's safe to move
-	// If at top, go down
-	// at bottom, go up
 
 	DisableUse();
 	if ( m_toggle_state == TS_AT_TOP )
@@ -313,15 +288,11 @@ void CFuncTrackChange ::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_
 		GoUp();
 }
 
-//
-// Platform has hit bottom.  Stops and waits forever.
-//
 void CFuncTrackChange ::HitBottom( void )
 {
 	CFuncPlatRot ::HitBottom();
 	if ( m_code == TRAIN_FOLLOWING )
 	{
-		//		UpdateTrain();
 		m_train->SetTrack( m_trackBottom );
 	}
 	SetThink( NULL );
@@ -332,19 +303,14 @@ void CFuncTrackChange ::HitBottom( void )
 	EnableUse();
 }
 
-//
-// Platform has hit bottom.  Stops and waits forever.
-//
 void CFuncTrackChange ::HitTop( void )
 {
 	CFuncPlatRot ::HitTop();
 	if ( m_code == TRAIN_FOLLOWING )
 	{
-		//		UpdateTrain();
 		m_train->SetTrack( m_trackTop );
 	}
 
-	// Don't let the plat go back down
 	SetThink( NULL );
 	pev->nextthink = -1;
 	UpdateAutoTargets( m_toggle_state );
@@ -353,7 +319,6 @@ void CFuncTrackChange ::HitTop( void )
 
 LINK_ENTITY_TO_CLASS( func_trackautochange, CFuncTrackAuto );
 
-// Auto track change
 void CFuncTrackAuto ::UpdateAutoTargets( int toggleState )
 {
 	CPathTrack *pTarget, *pNextTarget;
@@ -399,7 +364,6 @@ void CFuncTrackAuto ::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TY
 	if ( FClassnameIs( pActivator->pev, "func_tracktrain" ) )
 	{
 		m_code = EvaluateTrain( pTarget );
-		// Safe to fire?
 		if ( m_code == TRAIN_FOLLOWING && m_toggle_state != m_targetState )
 		{
 			DisableUse();
@@ -425,9 +389,3 @@ void CFuncTrackAuto ::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TY
 	}
 }
 
-// ----------------------------------------------------------
-//
-//
-// pev->speed is the travel speed
-// pev->health is current health
-// pev->max_health is the amount to reset to each time it starts

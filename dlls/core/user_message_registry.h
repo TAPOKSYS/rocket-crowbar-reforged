@@ -50,4 +50,4 @@ class UserMessageRegistry
 		}                                                                     \
 	} s_autoRegMsg_##name;
 
-#endif // USER_MESSAGE_REGISTRY_H
+#endif

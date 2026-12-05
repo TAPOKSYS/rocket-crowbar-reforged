@@ -47,4 +47,4 @@ class EntityVisualRegistry
 		}                                                                     \
 	} s_autoRegVisual_##modifierFunc;
 
-#endif // ENTITY_VISUAL_REGISTRY_H
+#endif

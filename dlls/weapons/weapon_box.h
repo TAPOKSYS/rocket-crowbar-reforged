@@ -40,13 +40,13 @@ class CWeaponBox : public CBaseEntity
 	BOOL PackWeapon( CBasePlayerItem *pWeapon );
 	BOOL PackAmmo( int iszName, int iCount );
 
-	CBasePlayerItem *m_rgpPlayerItems[MAX_ITEM_TYPES]; // one slot for each
+	CBasePlayerItem *m_rgpPlayerItems[MAX_ITEM_TYPES];
 
-	int m_rgiszAmmo[MAX_AMMO_SLOTS]; // ammo names
-	int m_rgAmmo[MAX_AMMO_SLOTS];    // ammo quantities
+	int m_rgiszAmmo[MAX_AMMO_SLOTS];
+	int m_rgAmmo[MAX_AMMO_SLOTS];
 
-	int m_cAmmoTypes; // how many ammo types packed into this box (if packed by a level designer)
+	int m_cAmmoTypes;
 	int m_iPowerStash;
 };
 
-#endif // WEAPONS_WEAPON_BOX_H
+#endif

@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_FOCUSNAVGROUP_H
 #define VGUI_FOCUSNAVGROUP_H
@@ -32,6 +27,6 @@ class VGUIAPI FocusNavGroup
 	int _currentIndex;
 	friend class Panel;
 };
-} // namespace vgui
+}
 
 #endif

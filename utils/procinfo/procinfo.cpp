@@ -39,7 +39,6 @@ typedef unsigned __int64 QWORD;
 #define CPUID _asm _emit 0fh _asm _emit 0a2h
 #define EMMS _asm _emit 0fh _asm _emit 077h
 
-// If CPUID supported return 1, else return 0
 unsigned int HasCpuid()
 {
 	unsigned int supported = 0;
@@ -66,7 +65,6 @@ unsigned int HasCpuid()
 	return supported;
 }
 
-// If RDTSC supported return 1, else return 0
 unsigned int HasTsc()
 {
 	unsigned int supported = 0;
@@ -95,13 +93,11 @@ unsigned int HasTsc()
 	return supported;
 }
 
-// --------------------------------------------------------------------------
 QWORD GetRDTSC( void )
 {
 	QWORD clock;
 	_asm
 	{
-		// cpuid serializes for out of order processors
 		push ebx
 		push ecx
 		xor eax, eax
@@ -116,7 +112,6 @@ QWORD GetRDTSC( void )
 	}
 	return clock;
 }
-// -----------------------------------------------------------------------
 int PROC_GetSpeed( void )
 {
 	QWORD StartClock, ElapClock;
@@ -126,18 +121,14 @@ int PROC_GetSpeed( void )
 	if ( !HasTsc() )
 		return 166;
 
-	// try to get rid of the variability
 	StartClock = GetRDTSC();
 	StartTime  = timeGetTime();
-	// this loop should take 1 sec +- 1 ms
 	while ( timeGetTime() < StartTime + 250 )
 		;
 	ElapClock = GetRDTSC() - StartClock + 500000;
 
-	// try to get rid of the variability
 	StartClock = GetRDTSC();
 	StartTime  = timeGetTime();
-	// this loop should take 1 sec +- 1 ms
 	while ( timeGetTime() < StartTime + 1000 )
 		;
 	ElapClock = GetRDTSC() - StartClock + 500000;
@@ -146,7 +137,6 @@ int PROC_GetSpeed( void )
 }
 
 #pragma optimize( "", off )
-// --------------------------------------------------------------------------
 int PROC_IsMMX( void )
 {
 	int retval = 1;
@@ -156,10 +146,9 @@ int PROC_IsMMX( void )
 	{
 		_asm
 		{
-            mov eax, 1   // set up CPUID to return processor version and features
-			  //      0 = vendor string, 1 = version info, 2 = cache info
-            CPUID // code bytes = 0fh,  0a2h
-            mov RegEDX, edx // features returned in edx
+            mov eax, 1
+            CPUID
+            mov RegEDX, edx
 		}
 	}
 	__except ( EXCEPTION_EXECUTE_HANDLER )
@@ -168,14 +157,14 @@ int PROC_IsMMX( void )
 	}
 
 	if ( retval == FALSE )
-		return 0; // processor does not support CPUID
+		return 0;
 
-	if ( RegEDX & 0x800000 ) // bit 23 is set for MMX technology
+	if ( RegEDX & 0x800000 )
 	{
 		__try
 		{
-			EMMS // _asm emms
-		} // try executing the MMX instruction "emms"
+			EMMS
+		}
 		__except ( EXCEPTION_EXECUTE_HANDLER )
 		{
 			retval = FALSE;
@@ -183,12 +172,9 @@ int PROC_IsMMX( void )
 	}
 
 	else
-		return 0; // processor supports CPUID but does not support MMX technology
+		return 0;
 
-	// if retval == 0 here, it means the processor has MMX technology but
-	// floating-point emulation is on; so MMX technology is unavailable
 
 	return retval;
 }
-// --------------------------------------------------------------------------
 #pragma optimize( "", on )

@@ -15,7 +15,7 @@ edict_t *DBG_EntOfVars( const entvars_t *pev )
 	( (entvars_t *)pev )->pContainingEntity = pent;
 	return pent;
 }
-#endif // DEBUG
+#endif
 
 #ifdef DEBUG
 void DBG_AssertFunction(
@@ -34,11 +34,8 @@ void DBG_AssertFunction(
 		snprintf( szOut, sizeof( szOut ), "ASSERT FAILED:\n %s \n(%s@%d)", szExpr, szFile, szLine );
 	ALERT( at_console, szOut );
 }
-#endif // DEBUG
+#endif
 
-// UTIL_LogPrintf - Prints a logged message to console.
-// Preceded by LOG: ( timestamp ) < message >
-//=========================================================
 void UTIL_LogPrintf( char *fmt, ... )
 {
 	va_list argptr;
@@ -49,6 +46,5 @@ void UTIL_LogPrintf( char *fmt, ... )
 	va_end( argptr );
 	string[sizeof( string ) - 1] = '\0';
 
-	// Print to server console
 	ALERT( at_logged, "%s", string );
 }

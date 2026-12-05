@@ -9,42 +9,42 @@ typedef struct
 	char				name[64];
 	int					length;
 
-	vec3_t				eyeposition;	// ideal eye position
-	vec3_t				min;			// ideal movement hull size
+	vec3_t				eyeposition;
+	vec3_t				min;
 	vec3_t				max;			
 
-	vec3_t				bbmin;			// clipping bounding box
+	vec3_t				bbmin;
 	vec3_t				bbmax;		
 
 	int					flags;
 
-	int					numbones;			// bones
+	int					numbones;
 	int					boneindex;
 
-	int					numbonecontrollers;		// bone controllers
+	int					numbonecontrollers;
 	int					bonecontrollerindex;
 
-	int					numhitboxes;			// complex bounding boxes
+	int					numhitboxes;
 	int					hitboxindex;			
 	
-	int					numseq;				// animation sequences
+	int					numseq;
 	int					seqindex;
 
-	int					numseqgroups;		// demand loaded sequences
+	int					numseqgroups;
 	int					seqgroupindex;
 
-	int					numtextures;		// raw textures
+	int					numtextures;
 	int					textureindex;
 	int					texturedataindex;
 
-	int					numskinref;			// replaceable textures
+	int					numskinref;
 	int					numskinfamilies;
 	int					skinindex;
 
 	int					numbodyparts;		
 	int					bodypartindex;
 
-	int					numattachments;		// queryable attachable points
+	int					numattachments;
 	int					attachmentindex;
 
 	int					soundtable;
@@ -52,7 +52,7 @@ typedef struct
 	int					soundgroups;
 	int					soundgroupindex;
 
-	int					numtransitions;		// animation node to animation node transition graph
+	int					numtransitions;
 	int					transitionindex;
 } studiohdr_t;
 

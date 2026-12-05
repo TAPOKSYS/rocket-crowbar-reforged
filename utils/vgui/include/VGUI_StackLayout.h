@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_STACKLAYOUT_H
 #define VGUI_STACKLAYOUT_H
@@ -27,6 +22,6 @@ class VGUIAPI StackLayout : public Layout
 	virtual void performLayout( Panel *panel );
 };
 
-} // namespace vgui
+}
 
 #endif

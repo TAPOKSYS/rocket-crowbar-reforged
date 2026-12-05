@@ -6,7 +6,7 @@
 #include "rcr/grenade/sv_launch.h"
 #include "shake.h"
 
-#define LAUNCH_FALL_GRAVITY 2.0f // on the way down: the fall is twice as hard
+#define LAUNCH_FALL_GRAVITY 2.0f
 #define LAUNCH_DAMAGE       100.0f
 
 static int s_sRing, s_sDust;
@@ -14,12 +14,11 @@ static int s_sRing, s_sDust;
 void Launch_Precache( void )
 {
 	s_sRing = PRECACHE_MODEL( "sprites/shockwave.spr" );
-	s_sDust = PRECACHE_MODEL( "sprites/steam1.spr" ); // smoke.spr is a trail sprite: it gives black squares here
+	s_sDust = PRECACHE_MODEL( "sprites/steam1.spr" );
 	PRECACHE_SOUND( "weapons/mortarhit.wav" );
 	PRECACHE_SOUND( "common/bodysplat.wav" );
 }
 
-// the heavy fall lasts only till the landing, and only if nothing else has set the gravity
 static void LaunchGravity( entvars_t *pev, BOOL bHeavy )
 {
 	if ( bHeavy && fabsf( pev->gravity - 1.0f ) < 0.001f )
@@ -28,7 +27,6 @@ static void LaunchGravity( entvars_t *pev, BOOL bHeavy )
 		pev->gravity = 1.0f;
 }
 
-// dust and a ring on the floor under the one who hit it
 static void Impact( entvars_t *pev )
 {
 	const Vector vecFloor = Vector( pev->origin.x, pev->origin.y, pev->absmin.z + 2.0f );
@@ -39,7 +37,7 @@ static void Impact( entvars_t *pev )
 	WRITE_COORD( vecFloor.z );
 	WRITE_COORD( vecFloor.x );
 	WRITE_COORD( vecFloor.y );
-	WRITE_COORD( vecFloor.z + 360.0f ); // it reaches 120 units in its 0.3 s
+	WRITE_COORD( vecFloor.z + 360.0f );
 	WRITE_SHORT( s_sRing );
 	WRITE_BYTE( 0 );
 	WRITE_BYTE( 0 );
@@ -60,7 +58,7 @@ static void Impact( entvars_t *pev )
 		WRITE_COORD( vecFloor.y + RANDOM_FLOAT( -24, 24 ) );
 		WRITE_COORD( vecFloor.z + 4.0f );
 		WRITE_SHORT( s_sDust );
-		WRITE_BYTE( 24 + RANDOM_LONG( 0, 12 ) ); // tenths
+		WRITE_BYTE( 24 + RANDOM_LONG( 0, 12 ) );
 		WRITE_BYTE( 8 );
 		MESSAGE_END();
 	}

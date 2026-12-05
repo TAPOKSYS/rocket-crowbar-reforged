@@ -17,7 +17,6 @@
 
 #include "core/cbase.h"
 
-// Bubble spawner
 class CBubbling : public CBaseEntity
 {
   public:
@@ -39,7 +38,6 @@ class CBubbling : public CBaseEntity
 	int m_state;
 };
 
-// Lightning test effect
 class CBeam;
 class CTestEffect : public CBaseDelay
 {
@@ -56,7 +54,6 @@ class CTestEffect : public CBaseDelay
 	float m_flStartTime;
 };
 
-// Blood emitter
 class CBlood : public CPointEntity
 {
   public:
@@ -74,7 +71,6 @@ class CBlood : public CPointEntity
 	Vector BloodPosition( CBaseEntity *pActivator );
 };
 
-// Particle funnel effect
 #define SF_FUNNEL_REVERSE 1
 
 class CEnvFunnel : public CBaseDelay
@@ -87,4 +83,4 @@ class CEnvFunnel : public CBaseDelay
 	int m_iSprite;
 };
 
-#endif // EFFECTS_ENV_H
+#endif

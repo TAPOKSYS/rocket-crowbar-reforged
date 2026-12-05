@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// engine_api.h - prototypes and typedefs for Half-Life engine functions
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -37,12 +34,8 @@
 #ifndef ENGINE_API_H
 #define ENGINE_API_H
 
-// Plugin's GetEngineFunctions, called by metamod.
 typedef int (*GET_ENGINE_FUNCTIONS_FN) (enginefuncs_t *pengfuncsFromEngine, int *interfaceVersion);
 
-// According to SDK engine/eiface.h:
-//! enginefuncs_t
-//! ONLY ADD NEW FUNCTIONS TO THE END OF THIS STRUCT.  INTERFACE VERSION IS FROZEN AT 138
 enum : std::uint8_t
 {
 	ENGINE_INTERFACE_VERSION = 138
@@ -50,7 +43,6 @@ enum : std::uint8_t
 
 extern enginefuncs_t meta_engfuncs;
 
-// From SDK engine/eiface.h:
 extern int mm_PrecacheModel(char *s);
 extern int mm_PrecacheSound(char *s);
 extern void mm_SetModel(edict_t *e, const char *m);
@@ -88,7 +80,7 @@ extern int mm_DropToFloor(edict_t *e);
 extern int mm_WalkMove(edict_t *ent, float yaw, float dist, int iMode);
 extern void mm_SetOrigin(edict_t *e, const float *rgflOrigin);
 
-extern void mm_EmitSound(edict_t *entity, int channel, const char *sample, /*int*/float volume, float attenuation, int fFlags, int pitch);
+extern void mm_EmitSound(edict_t *entity, int channel, const char *sample, float volume, float attenuation, int fFlags, int pitch);
 extern void mm_EmitAmbientSound(edict_t *entity, float *pos, const char *samp, float vol, float attenuation, int fFlags, int pitch);
 
 extern void mm_TraceLine(const float *v1, const float *v2, int fNoMonsters, edict_t *pentToSkip, TraceResult *ptr);
@@ -153,12 +145,12 @@ extern void mm_GetBonePosition(const edict_t *pEdict, int iBone, float *rgflOrig
 extern unsigned long mm_FunctionFromName( const char *pName );
 extern const char *mm_NameForFunction( unsigned long function );
 
-extern void mm_ClientPrintf( edict_t *pEdict, PRINT_TYPE ptype, const char *szMsg ); //! JOHN: engine callbacks so game DLL can print messages to individual clients
+extern void mm_ClientPrintf( edict_t *pEdict, PRINT_TYPE ptype, const char *szMsg );
 extern void mm_ServerPrint( const char *szMsg );
 
-extern const char *mm_Cmd_Args(); //! these 3 added 
-extern const char *mm_Cmd_Argv( int argc ); //! so game DLL can easily 
-extern int mm_Cmd_Argc(); //! access client 'cmd' strings
+extern const char *mm_Cmd_Args();
+extern const char *mm_Cmd_Argv( int argc );
+extern int mm_Cmd_Argc();
 
 extern void mm_GetAttachment(const edict_t *pEdict, int iAttachment, float *rgflOrigin, float *rgflAngles );
 
@@ -177,17 +169,17 @@ extern void mm_CrosshairAngle(const edict_t *pClient, float pitch, float yaw);
 extern byte * mm_LoadFileForMe(char *filename, int *pLength);
 extern void mm_FreeFile(void *buffer);
 
-extern void mm_EndSection(const char *pszSectionName); //! trigger_endsection
+extern void mm_EndSection(const char *pszSectionName);
 extern int mm_CompareFileTime(char *filename1, char *filename2, int *iCompare);
 extern void mm_GetGameDir(char *szGetGameDir);
 extern void mm_Cvar_RegisterVariable(cvar_t *variable);
 extern void mm_FadeClientVolume(const edict_t *pEdict, int fadePercent, int fadeOutSeconds, int holdTime, int fadeInSeconds);
 extern void mm_SetClientMaxspeed(const edict_t *pEdict, float fNewMaxspeed);
-extern edict_t * mm_CreateFakeClient(const char *netname); //! returns NULL if fake client can't be created
+extern edict_t * mm_CreateFakeClient(const char *netname);
 extern void mm_RunPlayerMove(edict_t *fakeclient, const float *viewangles, float forwardmove, float sidemove, float upmove, unsigned short buttons, byte impulse, byte msec );
 extern int mm_NumberOfEntities();
 
-extern char *mm_GetInfoKeyBuffer(edict_t *e); //! passing in NULL gets the serverinfo
+extern char *mm_GetInfoKeyBuffer(edict_t *e);
 extern char *mm_InfoKeyValue(char *infobuffer, char *key);
 extern void mm_SetKeyValue(char *infobuffer, char *key, char *value);
 extern void mm_SetClientKeyValue(int clientIndex, char *infobuffer, char *key, char *value);
@@ -195,13 +187,12 @@ extern void mm_SetClientKeyValue(int clientIndex, char *infobuffer, char *key, c
 extern int mm_IsMapValid(char *filename);
 extern void mm_StaticDecal( const float *origin, int decalIndex, int entityIndex, int modelIndex );
 extern int mm_PrecacheGeneric(char *s);
-extern int mm_GetPlayerUserId(edict_t *e ); //! returns the server assigned userid for this player. useful for logging frags, etc. returns -1 if the edict couldn't be found in the list of clients
-extern void mm_BuildSoundMsg(edict_t *entity, int channel, const char *sample, /*int*/float volume, float attenuation, int fFlags, int pitch, int msg_dest, int msg_type, const float *pOrigin, edict_t *ed);
-extern int mm_IsDedicatedServer();//! is this a dedicated server?
+extern int mm_GetPlayerUserId(edict_t *e );
+extern void mm_BuildSoundMsg(edict_t *entity, int channel, const char *sample, float volume, float attenuation, int fFlags, int pitch, int msg_dest, int msg_type, const float *pOrigin, edict_t *ed);
+extern int mm_IsDedicatedServer();
 extern cvar_t *mm_CVarGetPointer(const char *szVarName);
-extern unsigned mm_GetPlayerWONId(edict_t *e); //! returns the server assigned WONid for this player. useful for logging frags, etc. returns -1 if the edict couldn't be found in the list of clients
+extern unsigned mm_GetPlayerWONId(edict_t *e);
 
-//! YWB 8/1/99 TFF Physics additions
 extern void mm_Info_RemoveKey( char *s, const char *key );
 extern const char *mm_GetPhysicsKeyValue( const edict_t *pClient, const char *key );
 extern void mm_SetPhysicsKeyValue( const edict_t *pClient, const char *key, const char *value );
@@ -228,20 +219,14 @@ extern void mm_SetGroupMask( int mask, int op );
 extern int CreateInstancedBaseline( int classname, struct entity_state_s *baseline );
 extern void mm_Cvar_DirectSet( struct cvar_s *var, char *value );
 
-//! Forces the client and server to be running with the same version of the specified file
-//!( e.g., a player model ).
-//! Calling this has no effect in single player
 extern void mm_ForceUnmodified( FORCE_TYPE type, float *mins, float *maxs, const char *filename );
 
 extern void mm_GetPlayerStats( const edict_t *pClient, int *ping, int *packet_loss );
 
 extern void mm_AddServerCommand( char *cmd_name, void (*function) () );
-// Added in SDK 2.2:
 extern qboolean mm_Voice_GetClientListening(int iReceiver, int iSender);
 extern qboolean mm_Voice_SetClientListening(int iReceiver, int iSender, qboolean bListen);
-// Added for HL 1109 (no SDK update):
 extern const char *mm_pfnGetPlayerAuthId(edict_t *e);
-// Added 2003/11/10 (no SDK update):
 extern void * mm_SequenceGet(const char* fileName, const char* entryName);
 extern void * mm_SequencePickSentence(const char* groupName, int pickMethod, int *picked);
 extern int mm_GetFileSize(char *filename);
@@ -255,7 +240,6 @@ extern void mm_ConstructTutorMessageDecayBuffer(int *buffer, int bufferLength);
 extern void mm_ResetTutorMessageDecayData();
 
 
-// Typedefs for the above functions:
 
 typedef int (*FN_PRECACHEMODEL) (char* s);
 typedef int (*FN_PRECACHESOUND) (char* s);
@@ -286,7 +270,7 @@ typedef int (*FN_ENTISONFLOOR) (edict_t *e);
 typedef int (*FN_DROPTOFLOOR) (edict_t *e);
 typedef int (*FN_WALKMOVE) (edict_t *ent, float yaw, float dist, int iMode);
 typedef void (*FN_SETORIGIN) (edict_t *e, const float *rgflOrigin);
-typedef void (*FN_EMITSOUND) (edict_t *entity, int channel, const char *sample, /*int*/float volume, float attenuation, int fFlags, int pitch);
+typedef void (*FN_EMITSOUND) (edict_t *entity, int channel, const char *sample, float volume, float attenuation, int fFlags, int pitch);
 typedef void (*FN_EMITAMBIENTSOUND) (edict_t *entity, float *pos, const char *samp, float vol, float attenuation, int fFlags, int pitch);
 typedef void (*FN_TRACELINE) (const float *v1, const float *v2, int fNoMonsters, edict_t *pentToSkip, TraceResult *ptr);
 typedef void (*FN_TRACETOSS) (edict_t *pent, edict_t *pentToIgnore, TraceResult *ptr);
@@ -371,7 +355,7 @@ typedef int (*FN_ISMAPVALID) (char *filename);
 typedef void (*FN_STATICDECAL) ( const float *origin, int decalIndex, int entityIndex, int modelIndex );
 typedef int (*FN_PRECACHEGENERIC) (char *s);
 typedef int (*FN_GETPLAYERUSERID) (edict_t *e );
-typedef void (*FN_BUILDSOUNDMSG) (edict_t *entity, int channel, const char *sample, /*int*/float volume, float attenuation, int fFlags, int pitch, int msg_dest, int msg_type, const float *pOrigin, edict_t *ed);
+typedef void (*FN_BUILDSOUNDMSG) (edict_t *entity, int channel, const char *sample, float volume, float attenuation, int fFlags, int pitch, int msg_dest, int msg_type, const float *pOrigin, edict_t *ed);
 typedef int (*FN_ISDEDICATEDSERVER) ();
 typedef cvar_t * (*FN_CVARGETPOINTER) (const char *szVarName);
 typedef unsigned (*FN_GETPLAYERWONID) (edict_t *e);
@@ -398,12 +382,9 @@ typedef void (*FN_CVAR_DIRECTSET) ( struct cvar_s *var, char *value );
 typedef void (*FN_FORCEUNMODIFIED) ( FORCE_TYPE type, float *mins, float *maxs, const char *filename );
 typedef void (*FN_GETPLAYERSTATS) ( const edict_t *pClient, int *ping, int *packet_loss );
 typedef void (*FN_ADDSERVERCOMMAND) ( char *cmd_name, void (*function) () );
-// Added in SDK 2.2:
 typedef qboolean (*FN_VOICE_GETCLIENTLISTENING) (int iReceiver, int iSender);
 typedef qboolean (*FN_VOICE_SETCLIENTLISTENING) (int iReceiver, int iSender, qboolean bListen);
-// Added for HL 1109 (no SDK update):
 typedef const char * (*FN_GETPLAYERAUTHID) (edict_t *e);
-// Added 2003/11/10 (no SDK update):
 typedef void * (*FN_SEQUENCEGET) (const char* fileName, const char* entryName);
 typedef void * (*FN_SEQUENCEPICKSENTENCE) (const char* groupName, int pickMethod, int *picked);
 typedef int (*FN_GETFILESIZE) (char *filename);
@@ -416,4 +397,4 @@ typedef void (*FN_PROCESSTUTORMESSAGEDECAYBUFFER) (int *buffer, int bufferLength
 typedef void (*FN_CONSTRUCTTUTORMESSAGEDECAYBUFFER) (int *buffer, int bufferLength);
 typedef void (*FN_RESETTUTORMESSAGEDECAYDATA) ();
 
-#endif /* ENGINE_API_H */
+#endif

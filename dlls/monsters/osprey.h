@@ -55,7 +55,6 @@ class COsprey : public CBaseMonster
 	void EXPORT DyingThink( void );
 	void EXPORT CommandUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
 
-	// int  TakeDamage( entvars_t* pevInflictor, entvars_t* pevAttacker, float flDamage, int bitsDamageType );
 	void TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vecDir, TraceResult *ptr, int bitsDamageType );
 	void ShowDamage( void );
 
@@ -96,4 +95,4 @@ class COsprey : public CBaseMonster
 	int m_iDoRightSmokePuff;
 };
 
-#endif // MONSTERS_OSPREY_H
+#endif

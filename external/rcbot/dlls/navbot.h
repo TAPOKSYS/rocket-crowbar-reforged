@@ -1,4 +1,3 @@
-// hlrefactor: the bots' own waypoints and attention to the PowerUp carrier (navbot.cpp)
 #ifndef NAVBOT_H
 #define NAVBOT_H
 

@@ -33,25 +33,18 @@ struct GameRulesRegistration
 class GameRulesFactory
 {
   public:
-	// Register a game rules creator with predicate condition and priority
 	static void Register( const GameRulesRegistration &entry );
 
-	// Instantiates the highest priority game rules matching the current conditions
 	static CGameRules *CreateGameRules( void );
 
-	// Registers the canonical Half-Life vanilla gamemodes (Singleplayer, Teamplay, Busters, Deathmatch)
 	static void RegisterVanillaRules( void );
 
-	// Returns the current list of registrations sorted by priority (highest first)
 	static const std::vector<GameRulesRegistration> &GetRegistrations( void );
 
-	// Look up a registration by name
 	static const GameRulesRegistration *FindByName( const char *pszName );
 
-	// Clears all registrations
 	static void Clear( void );
 
-	// Clears and re-registers vanilla Half-Life game rules
 	static void Reset( void );
 };
 

@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_MOUSECODE_H
 #define VGUI_MOUSECODE_H
@@ -19,6 +14,6 @@ enum VGUIAPI MouseCode
 	MOUSE_MIDDLE,
 	MOUSE_LAST,
 };
-} // namespace vgui
+}
 
 #endif

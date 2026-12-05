@@ -21,9 +21,6 @@
 #include "weapons/weapon_box.h"
 #include "items/item_evolution.h"
 
-//*********************************************************
-// weaponbox code:
-//*********************************************************
 
 LINK_ENTITY_TO_CLASS( weaponbox, CWeaponBox );
 
@@ -39,24 +36,19 @@ TYPEDESCRIPTION CWeaponBox::m_SaveData[] =
 
 IMPLEMENT_SAVERESTORE( CWeaponBox, CBaseEntity );
 
-#endif // CLIENT_DLL
+#endif
 
-//=========================================================
-//
-//=========================================================
 void CWeaponBox::Precache( void )
 {
 	PRECACHE_MODEL( "models/w_weaponbox.mdl" );
 }
 
-//=========================================================
-//=========================================================
 void CWeaponBox ::KeyValue( KeyValueData *pkvd )
 {
 	if ( m_cAmmoTypes < MAX_AMMO_SLOTS )
 	{
 		PackAmmo( ALLOC_STRING( pkvd->szKeyName ), atoi( pkvd->szValue ) );
-		m_cAmmoTypes++; // count this new ammo type.
+		m_cAmmoTypes++;
 
 		pkvd->fHandled = TRUE;
 	}
@@ -66,9 +58,6 @@ void CWeaponBox ::KeyValue( KeyValueData *pkvd )
 	}
 }
 
-//=========================================================
-// CWeaponBox - Spawn
-//=========================================================
 void CWeaponBox::Spawn( void )
 {
 	Precache();
@@ -81,16 +70,11 @@ void CWeaponBox::Spawn( void )
 	SET_MODEL( ENT( pev ), "models/w_weaponbox.mdl" );
 }
 
-//=========================================================
-// CWeaponBox - Kill - the think function that removes the
-// box from the world.
-//=========================================================
 void CWeaponBox::Kill( void )
 {
 	CBasePlayerItem *pWeapon;
 	int i;
 
-	// destroy the weapons
 	for ( i = 0; i < MAX_ITEM_TYPES; i++ )
 	{
 		pWeapon = m_rgpPlayerItems[i];
@@ -103,14 +87,9 @@ void CWeaponBox::Kill( void )
 		}
 	}
 
-	// remove the box
 	UTIL_Remove( this );
 }
 
-//=========================================================
-// CWeaponBox - Touch: try to add my contents to the toucher
-// if the toucher is a player.
-//=========================================================
 void CWeaponBox::Touch( CBaseEntity *pOther )
 {
 	if ( !( pev->flags & FL_ONGROUND ) )
@@ -120,51 +99,40 @@ void CWeaponBox::Touch( CBaseEntity *pOther )
 
 	if ( !pOther->IsPlayer() )
 	{
-		// only players may touch a weaponbox.
 		return;
 	}
 
 	if ( !pOther->IsAlive() )
 	{
-		// no dead guys.
 		return;
 	}
 
 	CBasePlayer *pPlayer = (CBasePlayer *)pOther;
 	int i;
 
-	// dole out ammo
 	for ( i = 0; i < MAX_AMMO_SLOTS; i++ )
 	{
 		if ( !FStringNull( m_rgiszAmmo[i] ) )
 		{
-			// there's some ammo of this type.
 			pPlayer->GiveAmmo( m_rgAmmo[i], (char *)STRING( m_rgiszAmmo[i] ), MaxAmmoCarry( m_rgiszAmmo[i] ) );
 
-			// ALERT ( at_console, "Gave %d rounds of %s\n", m_rgAmmo[i], STRING(m_rgiszAmmo[i]) );
 
-			// now empty the ammo from the weaponbox since we just gave it to the player
 			m_rgiszAmmo[i] = iStringNull;
 			m_rgAmmo[i]    = 0;
 		}
 	}
 
-	// go through my weapons and try to give the usable ones to the player.
-	// it's important the the player be given ammo first, so the weapons code doesn't refuse
-	// to deploy a better weapon that the player may pick up because he has no ammo for it.
 	for ( i = 0; i < MAX_ITEM_TYPES; i++ )
 	{
 		if ( m_rgpPlayerItems[i] )
 		{
 			CBasePlayerItem *pItem;
 
-			// have at least one weapon in this slot
 			while ( m_rgpPlayerItems[i] )
 			{
-				// ALERT ( at_console, "trying to give %s\n", STRING( m_rgpPlayerItems[ i ]->pev->classname ) );
 
 				pItem               = m_rgpPlayerItems[i];
-				m_rgpPlayerItems[i] = m_rgpPlayerItems[i]->m_pNext; // unlink this weapon from the box
+				m_rgpPlayerItems[i] = m_rgpPlayerItems[i]->m_pNext;
 
 				if ( pPlayer->AddPlayerItem( pItem ) )
 				{
@@ -185,22 +153,17 @@ void CWeaponBox::Touch( CBaseEntity *pOther )
 	UTIL_Remove( this );
 }
 
-//=========================================================
-// CWeaponBox - PackWeapon: Add this weapon to the box
-//=========================================================
 BOOL CWeaponBox::PackWeapon( CBasePlayerItem *pWeapon )
 {
-	// is one of these weapons already packed in this box?
 	if ( HasWeapon( pWeapon ) )
 	{
-		return FALSE; // box can only hold one of each weapon type
+		return FALSE;
 	}
 
 	if ( pWeapon->m_pPlayer )
 	{
 		if ( !pWeapon->m_pPlayer->RemovePlayerItem( pWeapon ) )
 		{
-			// failed to unhook the weapon from the player!
 			return FALSE;
 		}
 	}
@@ -209,43 +172,36 @@ BOOL CWeaponBox::PackWeapon( CBasePlayerItem *pWeapon )
 
 	if ( m_rgpPlayerItems[iWeaponSlot] )
 	{
-		// there's already one weapon in this slot, so link this into the slot's column
 		pWeapon->m_pNext              = m_rgpPlayerItems[iWeaponSlot];
 		m_rgpPlayerItems[iWeaponSlot] = pWeapon;
 	}
 	else
 	{
-		// first weapon we have for this slot
 		m_rgpPlayerItems[iWeaponSlot] = pWeapon;
 		pWeapon->m_pNext              = NULL;
 	}
 
-	pWeapon->pev->spawnflags |= SF_NORESPAWN; // never respawn
+	pWeapon->pev->spawnflags |= SF_NORESPAWN;
 	pWeapon->pev->movetype   = MOVETYPE_NONE;
 	pWeapon->pev->solid      = SOLID_NOT;
 	pWeapon->pev->effects    = EF_NODRAW;
 	pWeapon->pev->modelindex = 0;
 	pWeapon->pev->model      = iStringNull;
 	pWeapon->pev->owner      = edict();
-	pWeapon->SetThink( NULL ); // crowbar may be trying to swing again, etc.
+	pWeapon->SetThink( NULL );
 	pWeapon->SetTouch( NULL );
 	pWeapon->m_pPlayer = NULL;
 
-	// ALERT ( at_console, "packed %s\n", STRING(pWeapon->pev->classname) );
 
 	return TRUE;
 }
 
-//=========================================================
-// CWeaponBox - PackAmmo
-//=========================================================
 BOOL CWeaponBox::PackAmmo( int iszName, int iCount )
 {
 	int iMaxCarry;
 
 	if ( FStringNull( iszName ) )
 	{
-		// error here
 		ALERT( at_console, "NULL String in PackAmmo!\n" );
 		return FALSE;
 	}
@@ -254,7 +210,6 @@ BOOL CWeaponBox::PackAmmo( int iszName, int iCount )
 
 	if ( iMaxCarry != -1 && iCount > 0 )
 	{
-		// ALERT ( at_console, "Packed %d rounds of %s\n", iCount, STRING(iszName) );
 		GiveAmmo( iCount, (char *)STRING( iszName ), iMaxCarry );
 		return TRUE;
 	}
@@ -262,10 +217,7 @@ BOOL CWeaponBox::PackAmmo( int iszName, int iCount )
 	return FALSE;
 }
 
-//=========================================================
-// CWeaponBox - GiveAmmo
-//=========================================================
-int CWeaponBox::GiveAmmo( int iCount, char *szName, int iMax, int *pIndex /* = NULL*/ )
+int CWeaponBox::GiveAmmo( int iCount, char *szName, int iMax, int *pIndex  )
 {
 	int i;
 
@@ -300,10 +252,6 @@ int CWeaponBox::GiveAmmo( int iCount, char *szName, int iMax, int *pIndex /* = N
 	return i;
 }
 
-//=========================================================
-// CWeaponBox::HasWeapon - is a weapon of this type already
-// packed in this box?
-//=========================================================
 BOOL CWeaponBox::HasWeapon( CBasePlayerItem *pCheckItem )
 {
 	CBasePlayerItem *pItem = m_rgpPlayerItems[pCheckItem->iItemSlot()];
@@ -320,9 +268,6 @@ BOOL CWeaponBox::HasWeapon( CBasePlayerItem *pCheckItem )
 	return FALSE;
 }
 
-//=========================================================
-// CWeaponBox::IsEmpty - is there anything in this box?
-//=========================================================
 BOOL CWeaponBox::IsEmpty( void )
 {
 	int i;
@@ -339,7 +284,6 @@ BOOL CWeaponBox::IsEmpty( void )
 	{
 		if ( !FStringNull( m_rgiszAmmo[i] ) )
 		{
-			// still have a bit of this type of ammo
 			return FALSE;
 		}
 	}
@@ -347,8 +291,6 @@ BOOL CWeaponBox::IsEmpty( void )
 	return TRUE;
 }
 
-//=========================================================
-//=========================================================
 void CWeaponBox::SetObjectCollisionBox( void )
 {
 	pev->absmin = pev->origin + Vector( -16, -16, 0 );

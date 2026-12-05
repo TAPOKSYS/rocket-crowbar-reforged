@@ -1,10 +1,3 @@
-//
-// HPB bot - botman's High Ping Bastard bot
-//
-// (http://planethalflife.com/botman/)
-//
-// bot_start.cpp
-//
 
 #include "extdll.h"
 #include "util.h"
@@ -38,15 +31,14 @@ void BotStartGame( bot_t *pBot )
       if ((pBot->start_action == MSG_TFC_IDLE) &&
           (pBot->create_time + 3.0 <= gpGlobals->time))
       {
-         pBot->start_action = MSG_TFC_TEAM_SELECT;  // force team selection
+         pBot->start_action = MSG_TFC_TEAM_SELECT;
       }
 
-      // handle Team Fortress Classic stuff here...
 
       if (pBot->start_action == MSG_TFC_TEAM_SELECT)
       {
-         pBot->start_action = MSG_TFC_IDLE;  // switch back to idle
-         pBot->create_time = gpGlobals->time;  // reset
+         pBot->start_action = MSG_TFC_IDLE;
+         pBot->create_time = gpGlobals->time;
 
          if ((pBot->bot_team != 1) && (pBot->bot_team != 2) &&
              (pBot->bot_team != 3) && (pBot->bot_team != 4) &&
@@ -59,11 +51,10 @@ void BotStartGame( bot_t *pBot )
          retry_count = 0;
 
          while ((retry_count < 4) &&
-                (max_team_players[pBot->bot_team-1] > 0))  // not unlimited?
+                (max_team_players[pBot->bot_team-1] > 0))
          {
             count = 0;
 
-            // count number of players on this team...
             for (index = 1; index <= gpGlobals->maxClients; index++)
             {
                pPlayer = INDEXENT(index);
@@ -76,7 +67,7 @@ void BotStartGame( bot_t *pBot )
             }
 
             if (count < max_team_players[pBot->bot_team-1])
-               break;  // haven't reached limit yet, continue
+               break;
             else
             {
                pBot->bot_team++;
@@ -88,7 +79,6 @@ void BotStartGame( bot_t *pBot )
             }
          }
 
-         // select the team the bot wishes to join...
          if (pBot->bot_team == 1)
             strcpy(c_team, "1");
          else if (pBot->bot_team == 2)
@@ -107,8 +97,8 @@ void BotStartGame( bot_t *pBot )
 
       if (pBot->start_action == MSG_TFC_CLASS_SELECT)
       {
-         pBot->start_action = MSG_TFC_IDLE;  // switch back to idle
-         pBot->create_time = gpGlobals->time;  // reset
+         pBot->start_action = MSG_TFC_IDLE;
+         pBot->create_time = gpGlobals->time;
 
          if ((pBot->bot_class < 0) || (pBot->bot_class > 10))
             pBot->bot_class = -1;
@@ -118,9 +108,9 @@ void BotStartGame( bot_t *pBot )
 
          team = UTIL_GetTeam(pEdict);
 
-         if (team_class_limits[team] == -1)  // civilian only?
+         if (team_class_limits[team] == -1)
          {
-            pBot->bot_class = 0;  // civilian
+            pBot->bot_class = 0;
          }
          else
          {
@@ -144,7 +134,6 @@ void BotStartGame( bot_t *pBot )
             }
          }
 
-         // select the class the bot wishes to use...
          if (pBot->bot_class == 0)
             strcpy(c_class, "civilian");
          else if (pBot->bot_class == 1)
@@ -170,7 +159,6 @@ void BotStartGame( bot_t *pBot )
 
          FakeClientCommand(pEdict, c_class, NULL, NULL);
 
-         // bot has now joined the game (doesn't need to be started)
          pBot->not_started = 0;
 
          return;
@@ -178,11 +166,10 @@ void BotStartGame( bot_t *pBot )
    }
    else if (mod_id == CSTRIKE_DLL)
    {
-      // handle Counter-Strike stuff here...
 
       if (pBot->start_action == MSG_CS_TEAM_SELECT)
       {
-         pBot->start_action = MSG_CS_IDLE;  // switch back to idle
+         pBot->start_action = MSG_CS_IDLE;
 
          if ((pBot->bot_team != 1) && (pBot->bot_team != 2) &&
              (pBot->bot_team != 5))
@@ -191,7 +178,6 @@ void BotStartGame( bot_t *pBot )
          if (pBot->bot_team == -1)
             pBot->bot_team = RANDOM_LONG(1, 2);
 
-         // select the team the bot wishes to join...
          if (pBot->bot_team == 1)
             strcpy(c_team, "1");
          else if (pBot->bot_team == 2)
@@ -204,17 +190,16 @@ void BotStartGame( bot_t *pBot )
          return;
       }
 
-      if (pBot->start_action == MSG_CS_CT_SELECT)  // counter terrorist
+      if (pBot->start_action == MSG_CS_CT_SELECT)
       {
-         pBot->start_action = MSG_CS_IDLE;  // switch back to idle
+         pBot->start_action = MSG_CS_IDLE;
 
          if ((pBot->bot_class < 1) || (pBot->bot_class > 4))
-            pBot->bot_class = -1;  // use random if invalid
+            pBot->bot_class = -1;
 
          if (pBot->bot_class == -1)
             pBot->bot_class = RANDOM_LONG(1, 4);
 
-         // select the class the bot wishes to use...
          if (pBot->bot_class == 1)
             strcpy(c_class, "1");
          else if (pBot->bot_class == 2)
@@ -224,27 +209,25 @@ void BotStartGame( bot_t *pBot )
          else if (pBot->bot_class == 4)
             strcpy(c_class, "4");
          else
-            strcpy(c_class, "5");  // random
+            strcpy(c_class, "5");
 
          FakeClientCommand(pEdict, "menuselect", c_class, NULL);
 
-         // bot has now joined the game (doesn't need to be started)
          pBot->not_started = 0;
 
          return;
       }
 
-      if (pBot->start_action == MSG_CS_T_SELECT)  // terrorist select
+      if (pBot->start_action == MSG_CS_T_SELECT)
       {
-         pBot->start_action = MSG_CS_IDLE;  // switch back to idle
+         pBot->start_action = MSG_CS_IDLE;
 
          if ((pBot->bot_class < 1) || (pBot->bot_class > 4))
-            pBot->bot_class = -1;  // use random if invalid
+            pBot->bot_class = -1;
 
          if (pBot->bot_class == -1)
             pBot->bot_class = RANDOM_LONG(1, 4);
 
-         // select the class the bot wishes to use...
          if (pBot->bot_class == 1)
             strcpy(c_class, "1");
          else if (pBot->bot_class == 2)
@@ -254,11 +237,10 @@ void BotStartGame( bot_t *pBot )
          else if (pBot->bot_class == 4)
             strcpy(c_class, "4");
          else
-            strcpy(c_class, "5");  // random
+            strcpy(c_class, "5");
 
          FakeClientCommand(pEdict, "menuselect", c_class, NULL);
 
-         // bot has now joined the game (doesn't need to be started)
          pBot->not_started = 0;
 
          return;
@@ -266,11 +248,10 @@ void BotStartGame( bot_t *pBot )
    }
    else if ((mod_id == GEARBOX_DLL) && (pent_info_ctfdetect != NULL))
    {
-      // handle Opposing Force CTF stuff here...
 
       if (pBot->start_action == MSG_OPFOR_TEAM_SELECT)
       {
-         pBot->start_action = MSG_OPFOR_IDLE;  // switch back to idle
+         pBot->start_action = MSG_OPFOR_IDLE;
 
          if ((pBot->bot_team != 1) && (pBot->bot_team != 2) &&
              (pBot->bot_team != 3))
@@ -279,7 +260,6 @@ void BotStartGame( bot_t *pBot )
          if (pBot->bot_team == -1)
             pBot->bot_team = RANDOM_LONG(1, 2);
 
-         // select the team the bot wishes to join...
          if (pBot->bot_team == 1)
             strcpy(c_team, "1");
          else if (pBot->bot_team == 2)
@@ -294,7 +274,7 @@ void BotStartGame( bot_t *pBot )
 
       if (pBot->start_action == MSG_OPFOR_CLASS_SELECT)
       {
-         pBot->start_action = MSG_OPFOR_IDLE;  // switch back to idle
+         pBot->start_action = MSG_OPFOR_IDLE;
 
          if ((pBot->bot_class < 0) || (pBot->bot_class > 10))
             pBot->bot_class = -1;
@@ -302,7 +282,6 @@ void BotStartGame( bot_t *pBot )
          if (pBot->bot_class == -1)
             pBot->bot_class = RANDOM_LONG(1, 10);
 
-         // select the class the bot wishes to use...
          if (pBot->bot_class == 1)
             strcpy(c_class, "1");
          else if (pBot->bot_class == 2)
@@ -320,7 +299,6 @@ void BotStartGame( bot_t *pBot )
 
          FakeClientCommand(pEdict, "selectchar", c_class, NULL);
 
-         // bot has now joined the game (doesn't need to be started)
          pBot->not_started = 0;
 
          return;
@@ -328,11 +306,10 @@ void BotStartGame( bot_t *pBot )
    }
    else if (mod_id == FRONTLINE_DLL)
    {
-      // handle FrontLineForce stuff here...
 
       if (pBot->start_action == MSG_FLF_TEAM_SELECT)
       {
-         pBot->start_action = MSG_FLF_IDLE;  // switch back to idle
+         pBot->start_action = MSG_FLF_IDLE;
 
          if ((pBot->bot_team != 1) && (pBot->bot_team != 2) &&
              (pBot->bot_team != 5))
@@ -341,7 +318,6 @@ void BotStartGame( bot_t *pBot )
          if (pBot->bot_team == -1)
             pBot->bot_team = RANDOM_LONG(1, 2);
 
-         // select the team the bot wishes to join...
          if (pBot->bot_team == 1)
             strcpy(c_team, "1");
          else if (pBot->bot_team == 2)
@@ -356,11 +332,11 @@ void BotStartGame( bot_t *pBot )
 
       if (pBot->start_action == MSG_FLF_CLASS_SELECT)
       {
-         pBot->start_action = MSG_FLF_IDLE;  // switch back to idle
+         pBot->start_action = MSG_FLF_IDLE;
 
          team = UTIL_GetTeam(pEdict);
 
-         if (team == 0)  // rebels
+         if (team == 0)
          {
             if ((pBot->bot_class < 0) || (pBot->bot_class > 3))
                pBot->bot_class = -1;
@@ -368,7 +344,6 @@ void BotStartGame( bot_t *pBot )
             if (pBot->bot_class == -1)
                pBot->bot_class = RANDOM_LONG(1, 3);
 
-            // select the class the bot wishes to use...
             if (pBot->bot_class == 1)
                strcpy(c_class, "rebelsrecon");
             else if (pBot->bot_class == 2)
@@ -376,7 +351,7 @@ void BotStartGame( bot_t *pBot )
             else
                strcpy(c_class, "rebelssupport");
          }
-         else // commandos
+         else
          {
             if ((pBot->bot_class < 0) || (pBot->bot_class > 3))
                pBot->bot_class = -1;
@@ -384,7 +359,6 @@ void BotStartGame( bot_t *pBot )
             if (pBot->bot_class == -1)
                pBot->bot_class = RANDOM_LONG(1, 3);
 
-            // select the class the bot wishes to use...
             if (pBot->bot_class == 1)
                strcpy(c_class, "commandosrecon");
             else if (pBot->bot_class == 2)
@@ -402,17 +376,17 @@ void BotStartGame( bot_t *pBot )
       {
          int prim_weapon_group, sec_weapon_group;
 
-         pBot->start_action = MSG_FLF_IDLE;  // switch back to idle
+         pBot->start_action = MSG_FLF_IDLE;
 
          int flf_class = UTIL_GetClass(pEdict);
 
-         if (flf_class == 0)  // recon
+         if (flf_class == 0)
          {
             prim_weapon_group = RANDOM_LONG(1, 3);
 
-            if (prim_weapon_group == 1)  // shotguns
+            if (prim_weapon_group == 1)
                pBot->primary_weapon = FLF_WEAPON_SPAS12;
-            else if (prim_weapon_group == 2)  // submachine
+            else if (prim_weapon_group == 2)
             {
                int weapon = RANDOM_LONG(1, 4);
 
@@ -425,7 +399,7 @@ void BotStartGame( bot_t *pBot )
                else
                   pBot->primary_weapon = FLF_WEAPON_UMP45;
             }
-            else  // rifles
+            else
             {
                pBot->primary_weapon = FLF_WEAPON_MSG90;
             }
@@ -442,9 +416,9 @@ void BotStartGame( bot_t *pBot )
                   sec_weapon_group = 3;
             }
 
-            if (sec_weapon_group == 1)  // shotguns
+            if (sec_weapon_group == 1)
                pBot->secondary_weapon = FLF_WEAPON_SPAS12;
-            else if (sec_weapon_group == 2)  // submachine
+            else if (sec_weapon_group == 2)
             {
                int weapon = RANDOM_LONG(1, 4);
 
@@ -457,18 +431,18 @@ void BotStartGame( bot_t *pBot )
                else
                   pBot->secondary_weapon = FLF_WEAPON_UMP45;
             }
-            else  // rifles
+            else
             {
                pBot->secondary_weapon = FLF_WEAPON_MSG90;
             }
          }
-         else if (flf_class == 1)  // assault
+         else if (flf_class == 1)
          {
             prim_weapon_group = RANDOM_LONG(1, 3);
 
-            if (prim_weapon_group == 1)  // shotguns
+            if (prim_weapon_group == 1)
                pBot->primary_weapon = FLF_WEAPON_SPAS12;
-            else if (prim_weapon_group == 2)  // submachine
+            else if (prim_weapon_group == 2)
             {
                int weapon = RANDOM_LONG(1, 4);
 
@@ -481,7 +455,7 @@ void BotStartGame( bot_t *pBot )
                else
                   pBot->primary_weapon = FLF_WEAPON_UMP45;
             }
-            else  // rifles
+            else
             {
                int weapon = RANDOM_LONG(1, 3);
 
@@ -502,12 +476,12 @@ void BotStartGame( bot_t *pBot )
                else
                   sec_weapon_group = 3;
             }
-            else  // prim == 3
+            else
                sec_weapon_group = RANDOM_LONG(1, 2);
 
-            if (sec_weapon_group == 1)  // shotguns
+            if (sec_weapon_group == 1)
                pBot->secondary_weapon = FLF_WEAPON_SPAS12;
-            else if (sec_weapon_group == 2)  // submachine
+            else if (sec_weapon_group == 2)
             {
                int weapon = RANDOM_LONG(1, 4);
 
@@ -520,7 +494,7 @@ void BotStartGame( bot_t *pBot )
                else
                   pBot->secondary_weapon = FLF_WEAPON_UMP45;
             }
-            else  // rifles
+            else
             {
                int weapon = RANDOM_LONG(1, 3);
 
@@ -532,13 +506,13 @@ void BotStartGame( bot_t *pBot )
                   pBot->secondary_weapon = FLF_WEAPON_AK5;
             }
          }
-         else  // support
+         else
          {
             prim_weapon_group = RANDOM_LONG(1, 3);
 
-            if (prim_weapon_group == 1)  // shotguns
+            if (prim_weapon_group == 1)
                pBot->primary_weapon = FLF_WEAPON_SPAS12;
-            else if (prim_weapon_group == 2)  // submachine
+            else if (prim_weapon_group == 2)
             {
                int weapon = RANDOM_LONG(1, 4);
 
@@ -551,11 +525,11 @@ void BotStartGame( bot_t *pBot )
                else
                   pBot->primary_weapon = FLF_WEAPON_UMP45;
             }
-            else if (prim_weapon_group == 3)  // rifles & heavyweapons
+            else if (prim_weapon_group == 3)
             {
                if (RANDOM_LONG(1, 100) <= 50)
                {
-                  int weapon = RANDOM_LONG(1, 3);  // rifles
+                  int weapon = RANDOM_LONG(1, 3);
 
                   if (weapon == 1)
                      pBot->primary_weapon = FLF_WEAPON_M4;
@@ -564,7 +538,7 @@ void BotStartGame( bot_t *pBot )
                   else
                      pBot->primary_weapon = FLF_WEAPON_AK5;
                }
-               else  // heavy weapons
+               else
                {
                   pBot->primary_weapon = FLF_WEAPON_HK21;
                }
@@ -579,12 +553,12 @@ void BotStartGame( bot_t *pBot )
                else
                   sec_weapon_group = 3;
             }
-            else  // prim == 3
+            else
                sec_weapon_group = RANDOM_LONG(1, 2);
 
-            if (sec_weapon_group == 1)  // shotguns
+            if (sec_weapon_group == 1)
                pBot->secondary_weapon = FLF_WEAPON_SPAS12;
-            else if (sec_weapon_group == 2)  // submachine
+            else if (sec_weapon_group == 2)
             {
                int weapon = RANDOM_LONG(1, 4);
 
@@ -597,11 +571,11 @@ void BotStartGame( bot_t *pBot )
                else
                   pBot->secondary_weapon = FLF_WEAPON_UMP45;
             }
-            else if (sec_weapon_group == 3)  // rifles & heavyweapons
+            else if (sec_weapon_group == 3)
             {
                if (RANDOM_LONG(1, 100) <= 50)
                {
-                  int weapon = RANDOM_LONG(1, 3);  // rifles
+                  int weapon = RANDOM_LONG(1, 3);
 
                   if (weapon == 1)
                      pBot->secondary_weapon = FLF_WEAPON_M4;
@@ -610,7 +584,7 @@ void BotStartGame( bot_t *pBot )
                   else
                      pBot->secondary_weapon = FLF_WEAPON_AK5;
                }
-               else  // heavy weapons
+               else
                {
                   pBot->secondary_weapon = FLF_WEAPON_HK21;
                }
@@ -620,9 +594,9 @@ void BotStartGame( bot_t *pBot )
          int pistol = RANDOM_LONG(1, 2);
 
          if (pistol == 1)
-            strcpy(c_item, "26");  // mk23
+            strcpy(c_item, "26");
          else
-            strcpy(c_item, "23");  // beretta
+            strcpy(c_item, "23");
 
          FakeClientCommand(pEdict, "pistols", c_item, NULL);
 
@@ -633,16 +607,16 @@ void BotStartGame( bot_t *pBot )
       {
          int weapon_class;
 
-         pBot->start_action = MSG_FLF_IDLE;  // switch back to idle
+         pBot->start_action = MSG_FLF_IDLE;
 
          if (pBot->primary_weapon)
             weapon_class = pBot->primary_weapon;
          else
             weapon_class = pBot->secondary_weapon;
 
-         if (weapon_class == FLF_WEAPON_SPAS12)  // shotguns
+         if (weapon_class == FLF_WEAPON_SPAS12)
             strcpy(c_item, "shotgun");
-         else if ((weapon_class == FLF_WEAPON_MP5A2) ||  // submachine
+         else if ((weapon_class == FLF_WEAPON_MP5A2) ||
                   (weapon_class == FLF_WEAPON_MP5SD) ||
                   (weapon_class == FLF_WEAPON_MAC10) ||
                   (weapon_class == FLF_WEAPON_UMP45))
@@ -664,7 +638,7 @@ void BotStartGame( bot_t *pBot )
       {
          int weapon_class;
 
-         pBot->start_action = MSG_FLF_IDLE;  // switch back to idle
+         pBot->start_action = MSG_FLF_IDLE;
 
          if (pBot->primary_weapon)
          {
@@ -675,7 +649,6 @@ void BotStartGame( bot_t *pBot )
          {
             weapon_class = pBot->secondary_weapon;
 
-            // bot has now joined the game (doesn't need to be started)
             pBot->not_started = 0;
          }
 
@@ -690,7 +663,7 @@ void BotStartGame( bot_t *pBot )
       {
          int weapon_class;
 
-         pBot->start_action = MSG_FLF_IDLE;  // switch back to idle
+         pBot->start_action = MSG_FLF_IDLE;
 
          if (pBot->primary_weapon)
          {
@@ -701,7 +674,6 @@ void BotStartGame( bot_t *pBot )
          {
             weapon_class = pBot->secondary_weapon;
 
-            // bot has now joined the game (doesn't need to be started)
             pBot->not_started = 0;
          }
 
@@ -716,7 +688,7 @@ void BotStartGame( bot_t *pBot )
       {
          int weapon_class;
 
-         pBot->start_action = MSG_FLF_IDLE;  // switch back to idle
+         pBot->start_action = MSG_FLF_IDLE;
 
          if (pBot->primary_weapon)
          {
@@ -727,7 +699,6 @@ void BotStartGame( bot_t *pBot )
          {
             weapon_class = pBot->secondary_weapon;
 
-            // bot has now joined the game (doesn't need to be started)
             pBot->not_started = 0;
          }
 
@@ -742,7 +713,7 @@ void BotStartGame( bot_t *pBot )
       {
          int weapon_class;
 
-         pBot->start_action = MSG_FLF_IDLE;  // switch back to idle
+         pBot->start_action = MSG_FLF_IDLE;
 
          if (pBot->primary_weapon)
          {
@@ -753,7 +724,6 @@ void BotStartGame( bot_t *pBot )
          {
             weapon_class = pBot->secondary_weapon;
 
-            // bot has now joined the game (doesn't need to be started)
             pBot->not_started = 0;
          }
 
@@ -767,7 +737,6 @@ void BotStartGame( bot_t *pBot )
    }
    else
    {
-      // otherwise, don't need to do anything to start game...
       pBot->not_started = 0;
    }
 }

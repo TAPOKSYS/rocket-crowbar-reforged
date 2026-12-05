@@ -8,7 +8,6 @@
  *
  ****/
 
-// vis.c
 
 #include "vis.h"
 #include "threads.h"
@@ -25,26 +24,24 @@ int c_portaltest, c_portalpass, c_portalcheck;
 
 qboolean showgetleaf = true;
 
-int leafon; // the next leaf to be given to a thread to process
+int leafon;
 
-byte *vismap, *vismap_p, *vismap_end; // past visfile
+byte *vismap, *vismap_p, *vismap_end;
 int originalvismapsize;
 
-byte *uncompressed; // [bitbytes*portalleafs]
+byte *uncompressed;
 
-int bitbytes; // (portalleafs+63)>>3
+int bitbytes;
 int bitlongs;
 
 qboolean fastvis;
 qboolean verbose;
 
-//=============================================================================
 
 void PlaneFromWinding( winding_t *w, plane_t *plane )
 {
 	vec3_t v1, v2;
 
-	// calc plane
 	VectorSubtract( w->points[2], w->points[1], v1 );
 	VectorSubtract( w->points[0], w->points[1], v2 );
 	CrossProduct( v2, v1, plane->normal );
@@ -52,11 +49,10 @@ void PlaneFromWinding( winding_t *w, plane_t *plane )
 	plane->dist = DotProduct( w->points[0], plane->normal );
 }
 
-/*
-==================
-NewWinding
-==================
-*/
+
+
+
+
 winding_t *NewWinding( int points )
 {
 	winding_t *w;
@@ -93,17 +89,15 @@ void prl( leaf_t *l )
 	}
 }
 
-//=============================================================================
 
-/*
-=============
-GetNextPortal
 
-Returns the next portal for a thread to work on
-Returns the portals from the least complex, so the later ones can reuse
-the earlier information.
-=============
-*/
+
+
+
+
+
+
+
 portal_t *GetNextPortal( void )
 {
 	int j;
@@ -111,7 +105,7 @@ portal_t *GetNextPortal( void )
 	int min;
 	int i;
 
-	i = GetThreadWork(); // bump the pacifier
+	i = GetThreadWork();
 	if ( i == -1 )
 		return NULL;
 
@@ -137,11 +131,10 @@ portal_t *GetNextPortal( void )
 	return p;
 }
 
-/*
-==============
-LeafThread
-==============
-*/
+
+
+
+
 void LeafThread( int thread )
 {
 	portal_t *p;
@@ -158,12 +151,11 @@ void LeafThread( int thread )
 	} while ( 1 );
 }
 
-/*
-===============
-CompressRow
 
-===============
-*/
+
+
+
+
 int CompressRow( byte *vis, byte *dest )
 {
 	int j;
@@ -193,13 +185,12 @@ int CompressRow( byte *vis, byte *dest )
 	return dest_p - dest;
 }
 
-/*
-===============
-LeafFlow
 
-Builds the entire visibility list for a leaf
-===============
-*/
+
+
+
+
+
 int totalvis;
 
 void LeafFlow( int leafnum )
@@ -212,9 +203,6 @@ void LeafFlow( int leafnum )
 	byte *dest;
 	portal_t *p;
 
-	//
-	// flow through all portals, collecting visible bits
-	//
 	outbuffer = uncompressed + leafnum * bitbytes;
 	leaf      = &leafs[leafnum];
 	for ( i = 0; i < leaf->numportals; i++ )
@@ -236,9 +224,6 @@ void LeafFlow( int leafnum )
 		if ( outbuffer[i >> 3] & ( 1 << ( i & 3 ) ) )
 			numvis++;
 
-	//
-	// compress the bit string
-	//
 	qprintf( "leaf %4i : %4i visible\n", leafnum, numvis );
 	totalvis += numvis;
 
@@ -255,21 +240,19 @@ void LeafFlow( int leafnum )
 	if ( vismap_p > vismap_end )
 		Error( "Vismap expansion overflow" );
 
-	dleafs[leafnum + 1].visofs = dest - vismap; // leaf 0 is a common solid
+	dleafs[leafnum + 1].visofs = dest - vismap;
 
 	memcpy( dest, compressed, i );
 }
 
-/*
-==================
-CalcPortalVis
-==================
-*/
+
+
+
+
 void CalcPortalVis( void )
 {
 	int i;
 
-	// fastvis just uses mightsee for a very loose bound
 	if ( fastvis )
 	{
 		for ( i = 0; i < numportals * 2; i++ )
@@ -288,11 +271,10 @@ void CalcPortalVis( void )
 	qprintf( "c_vistest: %i  c_mighttest: %i\n", c_vistest, c_mighttest );
 }
 
-/*
-==================
-CalcVis
-==================
-*/
+
+
+
+
 void CalcVis( void )
 {
 	int i;
@@ -301,20 +283,16 @@ void CalcVis( void )
 
 	CalcPortalVis();
 
-	//
-	// assemble the leaf vis lists by oring and compressing the portal lists
-	//
 	for ( i = 0; i < portalleafs; i++ )
 		LeafFlow( i );
 
 	printf( "average leafs visible: %i\n", totalvis / portalleafs );
 }
 
-/*
-============
-LoadPortals
-============
-*/
+
+
+
+
 void LoadPortals( char *name )
 {
 	int i, j;
@@ -351,7 +329,6 @@ void LoadPortals( char *name )
 	bitbytes = ( ( portalleafs + 63 ) & ~63 ) >> 3;
 	bitlongs = bitbytes / sizeof( long );
 
-	// each file portal is split into two memory portals
 	portals = malloc( 2 * numportals * sizeof( portal_t ) );
 	memset( portals, 0, 2 * numportals * sizeof( portal_t ) );
 
@@ -381,7 +358,6 @@ void LoadPortals( char *name )
 			double v[3];
 			int k;
 
-			// scanf into double, then assign to vec_t
 			if ( fscanf( f, "(%lf %lf %lf ) ", &v[0], &v[1], &v[2] ) != 3 )
 				Error( "LoadPortals: reading portal %i", i );
 			for ( k = 0; k < 3; k++ )
@@ -389,10 +365,8 @@ void LoadPortals( char *name )
 		}
 		fscanf( f, "\n" );
 
-		// calc plane
 		PlaneFromWinding( w, &plane );
 
-		// create forward portal
 		l = &leafs[leafnums[0]];
 		if ( l->numportals == MAX_PORTALS_ON_LEAF )
 			Error( "Leaf with too many portals" );
@@ -405,7 +379,6 @@ void LoadPortals( char *name )
 		p->leaf       = leafnums[1];
 		p++;
 
-		// create backwards portal
 		l = &leafs[leafnums[1]];
 		if ( l->numportals == MAX_PORTALS_ON_LEAF )
 			Error( "Leaf with too many portals" );
@@ -427,11 +400,10 @@ void LoadPortals( char *name )
 	fclose( f );
 }
 
-/*
-===========
-main
-===========
-*/
+
+
+
+
 int main( int argc, char **argv )
 {
 	char portalfile[1024];
@@ -501,7 +473,6 @@ int main( int argc, char **argv )
 
 	WriteBSPFile( source );
 
-	//	unlink (portalfile);
 
 	end = I_FloatTime();
 	printf( "%5.1f seconds elapsed\n", end - start );

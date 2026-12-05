@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// studio.cpp - player model blending interfaces
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -37,10 +34,8 @@
 #ifndef STUDIOAPI_H
 #define STUDIOAPI_H
 
-#include <studio.h>		// MAXSTUDIOBONES
+#include <studio.h>
 
-// Typedef for Server_GetBlendingInterface() from Eric Smith on the hlcoders 
-// mailing list.
 typedef int (*GETBLENDAPI_FN) (int version,
 		struct sv_blending_interface_s **ppinterface,
 		struct engine_studio_api_s *pstudio,
@@ -53,4 +48,4 @@ extern int mm_Server_GetBlendingInterface(int version,
 		float (*rotationmatrix)[3][4],
 		float (*bonetransform)[MAXSTUDIOBONES][3][4]);
 
-#endif /* STUDIOAPI_H */
+#endif

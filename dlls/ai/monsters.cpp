@@ -12,13 +12,12 @@
  *   use or distribution of this code by or to any unlicensed person is illegal.
  *
  ****/
-/*
 
-===== monsters.cpp ========================================================
 
-  Monster-related utility code
 
-*/
+
+
+
 
 #include "core/extdll.h"
 #include "core/util.h"
@@ -35,21 +34,16 @@
 #include "gameplay/gamerules.h"
 #include "ai/monster_relationship_manager.h"
 
-#define MONSTER_CUT_CORNER_DIST 8 // 8 means the monster's bounding box is contained without the box of the node in WC
+#define MONSTER_CUT_CORNER_DIST 8
 
 Vector VecBModelOrigin( entvars_t *pevBModel );
 
 extern DLL_GLOBAL BOOL g_fDrawLines;
-extern DLL_GLOBAL short g_sModelIndexLaser;    // holds the index for the laser beam
-extern DLL_GLOBAL short g_sModelIndexLaserDot; // holds the index for the laser beam dot
+extern DLL_GLOBAL short g_sModelIndexLaser;
+extern DLL_GLOBAL short g_sModelIndexLaserDot;
 
-extern CGraph WorldGraph; // the world node graph
+extern CGraph WorldGraph;
 
-// Global Savedata for monster
-// Schedule state serialization notes
-// lose our enemy pointer or other data (goal ent, target, etc)
-// that make the current schedule invalid, perhaps it's best
-// to just pick a new one when we start up again.
 TYPEDESCRIPTION CBaseMonster::m_SaveData[] =
     {
         DEFINE_FIELD( CBaseMonster, m_hEnemy, FIELD_EHANDLE ),
@@ -67,20 +61,13 @@ TYPEDESCRIPTION CBaseMonster::m_SaveData[] =
         DEFINE_FIELD( CBaseMonster, m_IdealMonsterState, FIELD_INTEGER ),
         DEFINE_FIELD( CBaseMonster, m_iTaskStatus, FIELD_INTEGER ),
 
-        // Schedule_t			*m_pSchedule;
 
         DEFINE_FIELD( CBaseMonster, m_iScheduleIndex, FIELD_INTEGER ),
         DEFINE_FIELD( CBaseMonster, m_afConditions, FIELD_INTEGER ),
-        // WayPoint_t			m_Route[ ROUTE_SIZE ];
-        //	DEFINE_FIELD( CBaseMonster, m_movementGoal, FIELD_INTEGER ),
-        //	DEFINE_FIELD( CBaseMonster, m_iRouteIndex, FIELD_INTEGER ),
-        //	DEFINE_FIELD( CBaseMonster, m_moveWaitTime, FIELD_FLOAT ),
 
         DEFINE_FIELD( CBaseMonster, m_vecMoveGoal, FIELD_POSITION_VECTOR ),
         DEFINE_FIELD( CBaseMonster, m_movementActivity, FIELD_INTEGER ),
 
-        //		int					m_iAudibleList; // first index of a linked list of sounds that the monster can hear.
-        //	DEFINE_FIELD( CBaseMonster, m_afSoundTypes, FIELD_INTEGER ),
         DEFINE_FIELD( CBaseMonster, m_vecLastPosition, FIELD_POSITION_VECTOR ),
         DEFINE_FIELD( CBaseMonster, m_iHintNode, FIELD_INTEGER ),
         DEFINE_FIELD( CBaseMonster, m_afMemory, FIELD_INTEGER ),
@@ -108,7 +95,6 @@ TYPEDESCRIPTION CBaseMonster::m_SaveData[] =
         DEFINE_FIELD( CBaseMonster, m_pCine, FIELD_CLASSPTR ),
 };
 
-// IMPLEMENT_SAVERESTORE( CBaseMonster, CBaseToggle );
 int CBaseMonster::Save( CSave &save )
 {
 	if ( !CBaseToggle::Save( save ) )
@@ -122,34 +108,24 @@ int CBaseMonster::Restore( CRestore &restore )
 		return 0;
 	int status = restore.ReadFields( "CBaseMonster", this, m_SaveData, ARRAYSIZE( m_SaveData ) );
 
-	// We don't save/restore routes yet
 	RouteClear();
 
-	// We don't save/restore schedules yet
 	m_pSchedule   = NULL;
 	m_iTaskStatus = TASKSTATUS_NEW;
 
-	// Reset animation
 	m_Activity = ACT_RESET;
 
-	// If we don't have an enemy, clear conditions like see enemy, etc.
 	if ( m_hEnemy == NULL )
 		m_afConditions = 0;
 
 	return status;
 }
 
-//=========================================================
-// Eat - makes a monster full for a little while.
-//=========================================================
 void CBaseMonster ::Eat( float flFullDuration )
 {
 	m_flHungryTime = gpGlobals->time + flFullDuration;
 }
 
-//=========================================================
-// FShouldEat - returns true if a monster is hungry.
-//=========================================================
 BOOL CBaseMonster ::FShouldEat( void )
 {
 	if ( m_flHungryTime > gpGlobals->time )
@@ -160,11 +136,6 @@ BOOL CBaseMonster ::FShouldEat( void )
 	return TRUE;
 }
 
-//=========================================================
-// BarnacleVictimBitten - called
-// by Barnacle victims when the barnacle pulls their head
-// into its mouth
-//=========================================================
 void CBaseMonster ::BarnacleVictimBitten( entvars_t *pevBarnacle )
 {
 	Schedule_t *pNewSchedule;
@@ -177,10 +148,6 @@ void CBaseMonster ::BarnacleVictimBitten( entvars_t *pevBarnacle )
 	}
 }
 
-//=========================================================
-// BarnacleVictimReleased - called by barnacle victims when
-// the host barnacle is killed.
-//=========================================================
 void CBaseMonster ::BarnacleVictimReleased( void )
 {
 	m_IdealMonsterState = MONSTERSTATE_IDLE;
@@ -189,48 +156,33 @@ void CBaseMonster ::BarnacleVictimReleased( void )
 	pev->movetype = MOVETYPE_STEP;
 }
 
-//=========================================================
-// FValidateHintType - tells use whether or not the monster cares
-// about the type of Hint Node given
-//=========================================================
 BOOL CBaseMonster ::FValidateHintType( short sHint )
 {
 	return FALSE;
 }
 
-//=========================================================
-// Monster Think - calls out to core AI functions and handles this
-// monster's specific animation events
-//=========================================================
 void CBaseMonster ::MonsterThink( void )
 {
-	pev->nextthink = gpGlobals->time + 0.1; // keep monster thinking.
+	pev->nextthink = gpGlobals->time + 0.1;
 
 	RunAI();
 
-	float flInterval = StudioFrameAdvance(); // animate
-	                                         // start or end a fidget
-	                                         // This needs a better home -- switching animations over time should be encapsulated on a per-activity basis
-	                                         // perhaps MaintainActivity() or a ShiftAnimationOverTime() or something.
+	float flInterval = StudioFrameAdvance();
 	if ( m_MonsterState != MONSTERSTATE_SCRIPT && m_MonsterState != MONSTERSTATE_DEAD && m_Activity == ACT_IDLE && m_fSequenceFinished )
 	{
 		int iSequence;
 
 		if ( m_fSequenceLoops )
 		{
-			// animation does loop, which means we're playing subtle idle. Might need to
-			// fidget.
 			iSequence = LookupActivity( m_Activity );
 		}
 		else
 		{
-			// animation that just ended doesn't loop! That means we just finished a fidget
-			// and should return to our heaviest weighted idle (the subtle one)
 			iSequence = LookupActivityHeaviest( m_Activity );
 		}
 		if ( iSequence != ACTIVITY_NOT_AVAILABLE )
 		{
-			pev->sequence = iSequence; // Set to new anim (if it's there)
+			pev->sequence = iSequence;
 			ResetSequenceInfo();
 		}
 	}
@@ -250,29 +202,17 @@ void CBaseMonster ::MonsterThink( void )
 #endif
 }
 
-//=========================================================
-// CBaseMonster - USE - will make a monster angry at whomever
-// activated it.
-//=========================================================
 void CBaseMonster ::MonsterUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
 {
 	m_IdealMonsterState = MONSTERSTATE_ALERT;
 }
 
-//=========================================================
-// Ignore conditions - before a set of conditions is allowed
-// to interrupt a monster's schedule, this function removes
-// conditions that we have flagged to interrupt the current
-// schedule, but may not want to interrupt the schedule every
-// time. (Pain, for instance)
-//=========================================================
 int CBaseMonster ::IgnoreConditions( void )
 {
 	int iIgnoreConditions = 0;
 
 	if ( !FShouldEat() )
 	{
-		// not hungry? Ignore food smell.
 		iIgnoreConditions |= bits_COND_SMELL_FOOD;
 	}
 
@@ -282,39 +222,32 @@ int CBaseMonster ::IgnoreConditions( void )
 	return iIgnoreConditions;
 }
 
-//=========================================================
-// SetActivity
-//=========================================================
 void CBaseMonster ::SetActivity( Activity NewActivity )
 {
 	int iSequence;
 
 	iSequence = LookupActivity( NewActivity );
 
-	// Set to the desired anim, or default anim if the desired is not present
 	if ( iSequence > ACTIVITY_NOT_AVAILABLE )
 	{
 		if ( pev->sequence != iSequence || !m_fSequenceLoops )
 		{
-			// don't reset frame between walk and run
 			if ( !( m_Activity == ACT_WALK || m_Activity == ACT_RUN ) || !( NewActivity == ACT_WALK || NewActivity == ACT_RUN ) )
 				pev->frame = 0;
 		}
 
-		pev->sequence = iSequence; // Set to the reset anim (if it's there)
+		pev->sequence = iSequence;
 		ResetSequenceInfo();
 		SetYawSpeed();
 	}
 	else
 	{
-		// Not available try to get default anim
 		ALERT( at_aiconsole, "%s has no sequence for act:%d\n", STRING( pev->classname ), NewActivity );
-		pev->sequence = 0; // Set to the reset anim (if it's there)
+		pev->sequence = 0;
 	}
 
-	m_Activity = NewActivity; // Go ahead and set this so it doesn't keep trying when the anim is not present
+	m_Activity = NewActivity;
 
-	// In case someone calls this with something other than the ideal activity
 	m_IdealActivity = m_Activity;
 
 	if ( iSequence > ACTIVITY_NOT_AVAILABLE && ( NewActivity == ACT_SMALL_FLINCH || NewActivity == ACT_BIG_FLINCH ) && g_pGameRules )
@@ -323,16 +256,12 @@ void CBaseMonster ::SetActivity( Activity NewActivity )
 	}
 }
 
-//=========================================================
-// SetSequenceByName
-//=========================================================
 void CBaseMonster ::SetSequenceByName( char *szSequence )
 {
 	int iSequence;
 
 	iSequence = LookupSequence( szSequence );
 
-	// Set to the desired anim, or default anim if the desired is not present
 	if ( iSequence > ACTIVITY_NOT_AVAILABLE )
 	{
 		if ( pev->sequence != iSequence || !m_fSequenceLoops )
@@ -340,35 +269,21 @@ void CBaseMonster ::SetSequenceByName( char *szSequence )
 			pev->frame = 0;
 		}
 
-		pev->sequence = iSequence; // Set to the reset anim (if it's there)
+		pev->sequence = iSequence;
 		ResetSequenceInfo();
 		SetYawSpeed();
 	}
 	else
 	{
-		// Not available try to get default anim
 		ALERT( at_aiconsole, "%s has no sequence named:%f\n", STRING( pev->classname ), szSequence );
-		pev->sequence = 0; // Set to the reset anim (if it's there)
+		pev->sequence = 0;
 	}
 }
 
-//=========================================================
-// CheckLocalMove - returns TRUE if the caller can walk a
-// straight line from its current origin to the given
-// location. If so, don't use the node graph!
-//
-// if a valid pointer to a int is passed, the function
-// will fill that int with the distance that the check
-// reached before hitting something. THIS ONLY HAPPENS
-// IF THE LOCAL MOVE CHECK FAILS!
-//
-// !!!PERFORMANCE - should we try to load balance this?
-// DON"T USE SETORIGIN!
-//=========================================================
 #define LOCAL_STEP_SIZE 16
 int CBaseMonster ::CheckLocalMove( const Vector &vecStart, const Vector &vecEnd, CBaseEntity *pTarget, float *pflDist )
 {
-	Vector vecStartPos; // record monster's position before trying the move
+	Vector vecStartPos;
 	float flYaw;
 	float flDist;
 	float flStep, stepSize;
@@ -376,35 +291,30 @@ int CBaseMonster ::CheckLocalMove( const Vector &vecStart, const Vector &vecEnd,
 
 	vecStartPos = pev->origin;
 
-	flYaw   = UTIL_VecToYaw( vecEnd - vecStart ); // build a yaw that points to the goal.
-	flDist  = ( vecEnd - vecStart ).Length2D();   // get the distance.
-	iReturn = LOCALMOVE_VALID;                    // assume everything will be ok.
+	flYaw   = UTIL_VecToYaw( vecEnd - vecStart );
+	flDist  = ( vecEnd - vecStart ).Length2D();
+	iReturn = LOCALMOVE_VALID;
 
-	// move the monster to the start of the local move that's to be checked.
-	UTIL_SetOrigin( pev, vecStart ); // !!!BUGBUG - won't this fire triggers? - nope, SetOrigin doesn't fire
+	UTIL_SetOrigin( pev, vecStart );
 
 	if ( !( pev->flags & ( FL_FLY | FL_SWIM ) ) )
 	{
-		DROP_TO_FLOOR( ENT( pev ) ); // make sure monster is on the floor!
+		DROP_TO_FLOOR( ENT( pev ) );
 	}
 
-	// pev->origin.z = vecStartPos.z;//!!!HACKHACK
 
-	//	pev->origin = vecStart;
 
-	/*
-	    if ( flDist > 1024 )
-	    {
-	        // !!!PERFORMANCE - this operation may be too CPU intensive to try checks this large.
-	        // We don't lose much here, because a distance this great is very likely
-	        // to have something in the way.
 
-	        // since we've actually moved the monster during the check, undo the move.
-	        pev->origin = vecStartPos;
-	        return FALSE;
-	    }
-	*/
-	// this loop takes single steps to the goal.
+
+
+
+
+
+
+
+
+
+
 	for ( flStep = 0; flStep < flDist; flStep += LOCAL_STEP_SIZE )
 	{
 		stepSize = LOCAL_STEP_SIZE;
@@ -412,10 +322,9 @@ int CBaseMonster ::CheckLocalMove( const Vector &vecStart, const Vector &vecEnd,
 		if ( ( flStep + LOCAL_STEP_SIZE ) >= ( flDist - 1 ) )
 			stepSize = ( flDist - flStep ) - 1;
 
-		//		UTIL_ParticleEffect ( pev->origin, g_vecZero, 255, 25 );
 
 		if ( !WALK_MOVE( ENT( pev ), flYaw, stepSize, WALKMOVE_CHECKONLY ) )
-		{ // can't take the next step, fail!
+		{
 
 			if ( pflDist != NULL )
 			{
@@ -423,16 +332,11 @@ int CBaseMonster ::CheckLocalMove( const Vector &vecStart, const Vector &vecEnd,
 			}
 			if ( pTarget && pTarget->edict() == gpGlobals->trace_ent )
 			{
-				// if this step hits target ent, the move is legal.
 				iReturn = LOCALMOVE_VALID;
 				break;
 			}
 			else
 			{
-				// If we're going toward an entity, and we're almost getting there, it's OK.
-				//				if ( pTarget && fabs( flDist - iStep ) < LOCAL_STEP_SIZE )
-				//					fReturn = TRUE;
-				//				else
 				iReturn = LOCALMOVE_INVALID;
 				break;
 			}
@@ -441,26 +345,22 @@ int CBaseMonster ::CheckLocalMove( const Vector &vecStart, const Vector &vecEnd,
 
 	if ( iReturn == LOCALMOVE_VALID && !( pev->flags & ( FL_FLY | FL_SWIM ) ) && ( !pTarget || ( pTarget->pev->flags & FL_ONGROUND ) ) )
 	{
-		// The monster can move to a spot UNDER the target, but not to it. Don't try to triangulate, go directly to the node graph.
-		// Use standard eye level offset (64 units) for robust line-of-sight checks
 		if ( fabs( vecEnd.z - pev->origin.z ) > 64 )
 		{
 			iReturn = LOCALMOVE_INVALID_DONT_TRIANGULATE;
 		}
 	}
-	/*
-	// uncommenting this block will draw a line representing the nearest legal move.
-	WRITE_BYTE(MSG_BROADCAST, SVC_TEMPENTITY);
-	WRITE_BYTE(MSG_BROADCAST, TE_SHOWLINE);
-	WRITE_COORD(MSG_BROADCAST, pev->origin.x);
-	WRITE_COORD(MSG_BROADCAST, pev->origin.y);
-	WRITE_COORD(MSG_BROADCAST, pev->origin.z);
-	WRITE_COORD(MSG_BROADCAST, vecStart.x);
-	WRITE_COORD(MSG_BROADCAST, vecStart.y);
-	WRITE_COORD(MSG_BROADCAST, vecStart.z);
-	*/
 
-	// since we've actually moved the monster during the check, undo the move.
+
+
+
+
+
+
+
+
+
+
 	UTIL_SetOrigin( pev, vecStartPos );
 
 	return iReturn;
@@ -470,18 +370,11 @@ float CBaseMonster ::OpenDoorAndWait( entvars_t *pevDoor )
 {
 	float flTravelTime = 0;
 
-	// ALERT(at_aiconsole, "A door. ");
 	CBaseEntity *pcbeDoor = CBaseEntity::Instance( pevDoor );
 	if ( pcbeDoor && !pcbeDoor->IsLockedByMaster() )
 	{
-		// ALERT(at_aiconsole, "unlocked! ");
 		pcbeDoor->Use( this, this, USE_ON, 0.0 );
-		// ALERT(at_aiconsole, "pevDoor->nextthink = %d ms\n", (int)(1000*pevDoor->nextthink));
-		// ALERT(at_aiconsole, "pevDoor->ltime = %d ms\n", (int)(1000*pevDoor->ltime));
-		// ALERT(at_aiconsole, "pev-> nextthink = %d ms\n", (int)(1000*pev->nextthink));
-		// ALERT(at_aiconsole, "pev->ltime = %d ms\n", (int)(1000*pev->ltime));
 		flTravelTime = pevDoor->nextthink - pevDoor->ltime;
-		// ALERT(at_aiconsole, "Waiting %d ms\n", (int)(1000*flTravelTime));
 		if ( pcbeDoor->pev->targetname )
 		{
 			edict_t *pentTarget = NULL;
@@ -508,30 +401,20 @@ float CBaseMonster ::OpenDoorAndWait( entvars_t *pevDoor )
 	return gpGlobals->time + flTravelTime;
 }
 
-//=========================================================
-// MonsterInit - after a monster is spawned, it needs to
-// be dropped into the world, checked for mobility problems,
-// and put on the proper path, if any. This function does
-// all of those things after the monster spawns. Any
-// initialization that should take place for all monsters
-// goes here.
-//=========================================================
 void CBaseMonster ::MonsterInit( void )
 {
 	if ( !g_pGameRules->FAllowMonsters() )
 	{
-		pev->flags |= FL_KILLME; // Post this because some monster code modifies class data after calling this function
-		                         //		REMOVE_ENTITY(ENT(pev));
+		pev->flags |= FL_KILLME;
 		return;
 	}
 
-	// Set fields common to all monsters
 	pev->effects        = 0;
 	pev->takedamage     = DAMAGE_AIM;
 	pev->ideal_yaw      = pev->angles.y;
 	pev->max_health     = pev->health;
 	pev->deadflag       = DEAD_NO;
-	m_IdealMonsterState = MONSTERSTATE_IDLE; // Assume monster will be idle, until proven otherwise
+	m_IdealMonsterState = MONSTERSTATE_IDLE;
 
 	m_IdealActivity = ACT_IDLE;
 
@@ -541,7 +424,7 @@ void CBaseMonster ::MonsterInit( void )
 
 	ClearSchedule();
 	RouteClear();
-	InitBoneControllers(); // FIX: should be done in Spawn
+	InitBoneControllers();
 
 	m_iHintNode = NO_NODE;
 
@@ -552,7 +435,6 @@ void CBaseMonster ::MonsterInit( void )
 	m_flDistTooFar = 1024.0;
 	m_flDistLook   = 2048.0;
 
-	// set eye position
 	SetEyePosition();
 
 	SetThink( &CBaseMonster::MonsterInitThink );
@@ -560,22 +442,13 @@ void CBaseMonster ::MonsterInit( void )
 	SetUse( &CBaseMonster::MonsterUse );
 }
 
-//=========================================================
-// MonsterInitThink - Calls StartMonster. Startmonster is
-// virtual, but this function cannot be
-//=========================================================
 void CBaseMonster ::MonsterInitThink( void )
 {
 	StartMonster();
 }
 
-//=========================================================
-// StartMonster - final bit of initization before a monster
-// is turned over to the AI.
-//=========================================================
 void CBaseMonster ::StartMonster( void )
 {
-	// update capabilities
 	if ( LookupActivity( ACT_RANGE_ATTACK1 ) != ACTIVITY_NOT_AVAILABLE )
 	{
 		m_afCapability |= bits_CAP_RANGE_ATTACK1;
@@ -593,12 +466,10 @@ void CBaseMonster ::StartMonster( void )
 		m_afCapability |= bits_CAP_MELEE_ATTACK2;
 	}
 
-	// Raise monster off the floor one unit, then drop to floor
 	if ( pev->movetype != MOVETYPE_FLY && !FBitSet( pev->spawnflags, SF_MONSTER_FALL_TO_GROUND ) )
 	{
 		pev->origin.z += 1;
 		DROP_TO_FLOOR( ENT( pev ) );
-		// Try to move the monster to make sure it's not stuck in a brush.
 		if ( !WALK_MOVE( ENT( pev ), 0, 0, WALKMOVE_NORMAL ) )
 		{
 			ALERT( at_error, "Monster %s stuck in wall--level design error", STRING( pev->classname ) );
@@ -610,9 +481,8 @@ void CBaseMonster ::StartMonster( void )
 		pev->flags &= ~FL_ONGROUND;
 	}
 
-	if ( !FStringNull( pev->target ) ) // this monster has a target
+	if ( !FStringNull( pev->target ) )
 	{
-		// Find the monster's initial target entity, stash it
 		m_pGoalEnt = CBaseEntity::Instance( FIND_ENTITY_BY_TARGETNAME( NULL, STRING( pev->target ) ) );
 
 		if ( !m_pGoalEnt )
@@ -621,12 +491,8 @@ void CBaseMonster ::StartMonster( void )
 		}
 		else
 		{
-			// Monster will start turning towards his destination
 			MakeIdealYaw( m_pGoalEnt->pev->origin );
 
-			// set the monster up to walk a path corner path.
-			// Adjust sequence if entity is currently in dynamic transition.
-			// JAYJAY
 			m_movementGoal = MOVEGOAL_PATHCORNER;
 
 			if ( pev->movetype == MOVETYPE_FLY )
@@ -643,27 +509,18 @@ void CBaseMonster ::StartMonster( void )
 		}
 	}
 
-	// SetState ( m_IdealMonsterState );
-	// SetActivity ( m_IdealActivity );
 
-	// Delay drop to floor to make sure each door in the level has had its chance to spawn
-	// Spread think times so that they don't all happen at the same time (Carmack)
 	SetThink( &CBaseMonster::CallMonsterThink );
-	pev->nextthink += RANDOM_FLOAT( 0.1, 0.4 ); // spread think times.
+	pev->nextthink += RANDOM_FLOAT( 0.1, 0.4 );
 
-	if ( !FStringNull( pev->targetname ) ) // wait until triggered
+	if ( !FStringNull( pev->targetname ) )
 	{
 		SetState( MONSTERSTATE_IDLE );
-		// Fallback animation selection when standard idle is missing
 		SetActivity( ACT_IDLE );
 		ChangeSchedule( GetScheduleOfType( SCHED_WAIT_TRIGGER ) );
 	}
 }
 
-//=========================================================
-// IRelationship - returns an integer that describes the
-// relationship between two types of monster.
-//=========================================================
 int CBaseMonster::IRelationship( CBaseEntity *pTarget )
 {
 	if ( !pTarget )
@@ -674,16 +531,10 @@ int CBaseMonster::IRelationship( CBaseEntity *pTarget )
 	return MonsterRelationshipManager::GetInstance().GetRelationship( this, pTarget );
 }
 
-//=========================================================
-// MakeIdealYaw - gets a yaw value for the caller that would
-// face the supplied vector. Value is stuffed into the monster's
-// ideal_yaw
-//=========================================================
 void CBaseMonster ::MakeIdealYaw( Vector vecTarget )
 {
 	Vector vecProjection;
 
-	// strafing monster needs to face 90 degrees away from its goal
 	if ( m_movementActivity == ACT_STRAFE_LEFT )
 	{
 		vecProjection.x = -vecTarget.y;
@@ -704,12 +555,6 @@ void CBaseMonster ::MakeIdealYaw( Vector vecTarget )
 	}
 }
 
-//=========================================================
-// FlYawDiff - returns the difference ( in degrees ) between
-// monster's current yaw and ideal_yaw
-//
-// Positive result is left turn, negative is right turn
-//=========================================================
 float CBaseMonster::FlYawDiff( void )
 {
 	float flCurrentYaw;
@@ -724,9 +569,6 @@ float CBaseMonster::FlYawDiff( void )
 	return UTIL_AngleDiff( pev->ideal_yaw, flCurrentYaw );
 }
 
-//=========================================================
-// Changeyaw - turns a monster towards its ideal_yaw
-//=========================================================
 float CBaseMonster::ChangeYaw( int yawSpeed )
 {
 	float ideal, current, move, speed;
@@ -743,7 +585,6 @@ float CBaseMonster::ChangeYaw( int yawSpeed )
 		float delta     = gpGlobals->time - m_flLastYawTime;
 		m_flLastYawTime = gpGlobals->time;
 
-		// Clamp delta like the engine does with frametime
 		if ( delta > 0.25f )
 			delta = 0.25f;
 
@@ -768,19 +609,18 @@ float CBaseMonster::ChangeYaw( int yawSpeed )
 		}
 
 		if ( move > 0 )
-		{ // turning to the monster's left
+		{
 			if ( move > speed )
 				move = speed;
 		}
 		else
-		{ // turning to the monster's right
+		{
 			if ( move < -speed )
 				move = -speed;
 		}
 
 		pev->angles.y = UTIL_AngleMod( current + move );
 
-		// turn head in desired direction only if they have a turnable head
 		if ( m_afCapability & bits_CAP_TURN_HEAD )
 		{
 			float yaw = pev->ideal_yaw - pev->angles.y;
@@ -788,7 +628,6 @@ float CBaseMonster::ChangeYaw( int yawSpeed )
 				yaw -= 360;
 			if ( yaw < -180 )
 				yaw += 360;
-			// yaw *= 0.8;
 			SetBoneController( 0, yaw );
 		}
 	}
@@ -798,10 +637,6 @@ float CBaseMonster::ChangeYaw( int yawSpeed )
 	return move;
 }
 
-//=========================================================
-// VecToYaw - turns a directional vector into a yaw value
-// that points down that vector.
-//=========================================================
 float CBaseMonster::VecToYaw( Vector vecDir )
 {
 	if ( vecDir.x == 0 && vecDir.y == 0 && vecDir.z == 0 )
@@ -810,13 +645,6 @@ float CBaseMonster::VecToYaw( Vector vecDir )
 	return UTIL_VecToYaw( vecDir );
 }
 
-//=========================================================
-// SetEyePosition
-//
-// queries the monster's model for $eyeposition and copies
-// that vector to the monster's view_ofs
-//
-//=========================================================
 void CBaseMonster ::SetEyePosition( void )
 {
 	Vector vecEyePosition;
@@ -908,11 +736,6 @@ void CBaseMonster::ReportAIState( void )
 	ALERT( level, "\n" );
 }
 
-//=========================================================
-// KeyValue
-//
-// !!! netname entvar field is used in squadmonster for groupname!!!
-//=========================================================
 void CBaseMonster ::KeyValue( KeyValueData *pkvd )
 {
 	if ( FStrEq( pkvd->szKeyName, "TriggerTarget" ) )
@@ -931,20 +754,12 @@ void CBaseMonster ::KeyValue( KeyValueData *pkvd )
 	}
 }
 
-//=========================================================
-// FCheckAITrigger - checks the monster's AI Trigger Conditions,
-// if there is a condition, then checks to see if condition is
-// met. If yes, the monster's TriggerTarget is fired.
-//
-// Returns TRUE if the target is fired.
-//=========================================================
 BOOL CBaseMonster ::FCheckAITrigger( void )
 {
 	BOOL fFireTarget;
 
 	if ( m_iTriggerCondition == AITRIGGER_NONE )
 	{
-		// no conditions, so this trigger is never fired.
 		return FALSE;
 	}
 
@@ -991,15 +806,14 @@ BOOL CBaseMonster ::FCheckAITrigger( void )
 			fFireTarget = TRUE;
 		}
 		break;
-		/*
 
-		  // Inter-level transition tracking for dynamic entities
 
-		    case AITRIGGER_SQUADMEMBERDIE:
-		        break;
-		    case AITRIGGER_SQUADLEADERDIE:
-		        break;
-		*/
+
+
+
+
+
+
 	case AITRIGGER_HEARWORLD:
 		if ( m_afConditions & bits_COND_HEAR_SOUND && m_afSoundTypes & bits_SOUND_WORLD )
 		{
@@ -1022,7 +836,6 @@ BOOL CBaseMonster ::FCheckAITrigger( void )
 
 	if ( fFireTarget )
 	{
-		// fire the target, then set the trigger conditions to NONE so we don't fire again
 		ALERT( at_aiconsole, "AI Trigger Fire Target\n" );
 		FireTargets( STRING( m_iszTriggerTarget ), this, this, USE_TOGGLE, 0 );
 		m_iTriggerCondition = AITRIGGER_NONE;
@@ -1032,58 +845,35 @@ BOOL CBaseMonster ::FCheckAITrigger( void )
 	return FALSE;
 }
 
-//=========================================================
-// CanPlaySequence - determines whether or not the monster
-// can play the scripted sequence or AI sequence that is
-// trying to possess it. If DisregardState is set, the monster
-// will be sucked into the script no matter what state it is
-// in. ONLY Scripted AI ents should allow this.
-//=========================================================
 int CBaseMonster ::CanPlaySequence( BOOL fDisregardMonsterState, int interruptLevel )
 {
 	if ( m_pCine || !IsAlive() || m_MonsterState == MONSTERSTATE_PRONE )
 	{
-		// monster is already running a scripted sequence or dead!
 		return FALSE;
 	}
 
 	if ( fDisregardMonsterState )
 	{
-		// ok to go, no matter what the monster state. (scripted AI)
 		return TRUE;
 	}
 
 	if ( m_MonsterState == MONSTERSTATE_NONE || m_MonsterState == MONSTERSTATE_IDLE || m_IdealMonsterState == MONSTERSTATE_IDLE )
 	{
-		// ok to go, but only in these states
 		return TRUE;
 	}
 
 	if ( m_MonsterState == MONSTERSTATE_ALERT && interruptLevel >= SS_INTERRUPT_BY_NAME )
 		return TRUE;
 
-	// unknown situation
 	return FALSE;
 }
 
-//=========================================================
-// FindLateralCover - attempts to locate a spot in the world
-// directly to the left or right of the caller that will
-// conceal them from view of pSightEnt
-//=========================================================
-#define COVER_CHECKS 5 // how many checks are made
-#define COVER_DELTA 48 // distance between checks
+#define COVER_CHECKS 5
+#define COVER_DELTA 48
 
-//=========================================================
-// FacingIdeal - tells us if a monster is facing its ideal
-// yaw. Created this function because many spots in the
-// code were checking the yawdiff against this magic
-// number. Nicer to have it in one place if we're gonna
-// be stuck with it.
-//=========================================================
 BOOL CBaseMonster ::FacingIdeal( void )
 {
-	if ( fabs( FlYawDiff() ) <= 0.006 ) //!!!BUGBUG - no magic numbers!!!
+	if ( fabs( FlYawDiff() ) <= 0.006 )
 	{
 		return TRUE;
 	}
@@ -1091,17 +881,13 @@ BOOL CBaseMonster ::FacingIdeal( void )
 	return FALSE;
 }
 
-//=========================================================
-// FCanActiveIdle
-//=========================================================
 BOOL CBaseMonster ::FCanActiveIdle( void )
 {
-	/*
-	if ( m_MonsterState == MONSTERSTATE_IDLE && m_IdealMonsterState == MONSTERSTATE_IDLE && !IsMoving() )
-	{
-	    return TRUE;
-	}
-	*/
+
+
+
+
+
 	return FALSE;
 }
 
@@ -1112,42 +898,34 @@ void CBaseMonster::CorpseFallThink( void )
 		SetThink( NULL );
 
 		SetSequenceBox();
-		UTIL_SetOrigin( pev, pev->origin ); // link into world.
+		UTIL_SetOrigin( pev, pev->origin );
 	}
 	else
 		pev->nextthink = gpGlobals->time + 0.1;
 }
 
-// Call after animation/pose is set up
 void CBaseMonster ::MonsterInitDead( void )
 {
 	InitBoneControllers();
 
 	pev->solid    = SOLID_BBOX;
-	pev->movetype = MOVETYPE_TOSS; // so he'll fall to ground
+	pev->movetype = MOVETYPE_TOSS;
 
 	pev->frame = 0;
 	ResetSequenceInfo();
 	pev->framerate = 0;
 
-	// Copy health
 	pev->max_health = pev->health;
 	pev->deadflag   = DEAD_DEAD;
 
 	UTIL_SetSize( pev, g_vecZero, g_vecZero );
 	UTIL_SetOrigin( pev, pev->origin );
 
-	// Setup health counters, etc.
 	BecomeDead();
 	SetThink( &CBaseMonster::CorpseFallThink );
 	pev->nextthink = gpGlobals->time + 0.5;
 }
 
-//=========================================================
-// BBoxIsFlat - check to see if the monster's bounding box
-// is lying flat on a surface (traces from all four corners
-// are same length.)
-//=========================================================
 BOOL CBaseMonster ::BBoxFlat( void )
 {
 	TraceResult tr;
@@ -1200,9 +978,6 @@ BOOL CBaseMonster ::BBoxFlat( void )
 	return TRUE;
 }
 
-//=========================================================
-// DropItem - dead monster drops named item
-//=========================================================
 CBaseEntity *CBaseMonster ::DropItem( char *pszItemName, const Vector &vecPos, const Vector &vecAng )
 {
 	if ( !pszItemName )
@@ -1220,7 +995,6 @@ CBaseEntity *CBaseMonster ::DropItem( char *pszItemName, const Vector &vecPos, c
 
 	if ( pItem )
 	{
-		// do we want this behavior to be default?! (sjb)
 		pItem->pev->velocity  = pev->velocity;
 		pItem->pev->avelocity = Vector( 0, RANDOM_FLOAT( 0, 100 ), 0 );
 		return pItem;
@@ -1234,7 +1008,6 @@ CBaseEntity *CBaseMonster ::DropItem( char *pszItemName, const Vector &vecPos, c
 
 BOOL CBaseMonster ::ShouldFadeOnDeath( void )
 {
-	// if flagged to fade out or I have an owner (I came from a monster spawner)
 	if ( ( pev->spawnflags & SF_MONSTER_FADECORPSE ) || !FNullEnt( pev->owner ) )
 		return TRUE;
 

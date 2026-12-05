@@ -1,13 +1,12 @@
 
 #include "light.h"
 
-/*
-============
-CastRay
 
-Returns the distance between the points, or -1 if blocked
-=============
-*/
+
+
+
+
+
 vec_t CastRay( vec3_t p1, vec3_t p2 )
 {
 	int i;
@@ -17,37 +16,36 @@ vec_t CastRay( vec3_t p1, vec3_t p2 )
 	trace = TestLine( p1, p2 );
 
 	if ( !trace )
-		return -1; // ray was blocked
+		return -1;
 
 	t = 0;
 	for ( i = 0; i < 3; i++ )
 		t += ( p2[i] - p1[i] ) * ( p2[i] - p1[i] );
 
 	if ( t == 0 )
-		t = 1; // don't blow up...
+		t = 1;
 	return sqrt( t );
 }
 
-/*
-===============================================================================
 
-SAMPLE POINT DETERMINATION
 
-void SetupBlock (dface_t *f) Returns with surfpt[] set
 
-This is a little tricky because the lightmap covers more area than the face.
-If done in the straightforward fashion, some of the
-sample points will be inside walls or on the other side of walls, causing
-false shadows and light bleeds.
 
-To solve this, I only consider a sample point valid if a line can be drawn
-between it and the exact midpoint of the face.  If invalid, it is adjusted
-towards the center until it is valid.
 
-(this doesn't completely work)
 
-===============================================================================
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 #define SINGLEMAP ( 18 * 18 * 4 )
 
@@ -63,8 +61,8 @@ typedef struct
 	vec3_t surfpt[SINGLEMAP];
 
 	vec3_t texorg;
-	vec3_t worldtotex[2]; // s = (world - texorg) . worldtotex[0]
-	vec3_t textoworld[2]; // world = texorg + s * textoworld[0]
+	vec3_t worldtotex[2];
+	vec3_t textoworld[2];
 
 	vec_t exactmins[2], exactmaxs[2];
 
@@ -74,13 +72,12 @@ typedef struct
 	dface_t *face;
 } lightinfo_t;
 
-/*
-================
-CalcFaceVectors
 
-Fills in texorg, worldtotex. and textoworld
-================
-*/
+
+
+
+
+
 void CalcFaceVectors( lightinfo_t *l )
 {
 	texinfo_t *tex;
@@ -91,19 +88,15 @@ void CalcFaceVectors( lightinfo_t *l )
 
 	tex = &texinfo[l->face->texinfo];
 
-	// convert from float to vec_t
 	for ( i = 0; i < 2; i++ )
 		for ( j = 0; j < 3; j++ )
 			l->worldtotex[i][j] = tex->vecs[i][j];
 
-	// calculate a normal to the texture axis.  points can be moved along this
-	// without changing their S/T
 	texnormal[0] = tex->vecs[1][1] * tex->vecs[0][2] - tex->vecs[1][2] * tex->vecs[0][1];
 	texnormal[1] = tex->vecs[1][2] * tex->vecs[0][0] - tex->vecs[1][0] * tex->vecs[0][2];
 	texnormal[2] = tex->vecs[1][0] * tex->vecs[0][1] - tex->vecs[1][1] * tex->vecs[0][0];
 	VectorNormalize( texnormal );
 
-	// flip it towards plane normal
 	distscale = DotProduct( texnormal, l->facenormal );
 	if ( !distscale )
 		Error( "Texture axis perpendicular to face" );
@@ -113,8 +106,6 @@ void CalcFaceVectors( lightinfo_t *l )
 		VectorSubtract( vec3_origin, texnormal, texnormal );
 	}
 
-	// distscale is the ratio of the distance along the texture normal to
-	// the distance along the plane normal
 	distscale = 1 / distscale;
 
 	for ( i = 0; i < 2; i++ )
@@ -126,24 +117,21 @@ void CalcFaceVectors( lightinfo_t *l )
 		VectorScale( l->textoworld[i], ( 1 / len ) * ( 1 / len ), l->textoworld[i] );
 	}
 
-	// calculate texorg on the texture plane
 	for ( i = 0; i < 3; i++ )
 		l->texorg[i] = -tex->vecs[0][3] * l->textoworld[0][i] - tex->vecs[1][3] * l->textoworld[1][i];
 
-	// project back to the face plane
 	dist = DotProduct( l->texorg, l->facenormal ) - l->facedist - 1;
 	dist *= distscale;
 	VectorMA( l->texorg, -dist, texnormal, l->texorg );
 }
 
-/*
-================
-CalcFaceExtents
 
-Fills in s->texmins[] and s->texsize[]
-also sets exactmins[] and exactmaxs[]
-================
-*/
+
+
+
+
+
+
 void CalcFaceExtents( lightinfo_t *l )
 {
 	dface_t *s;
@@ -195,14 +183,13 @@ void CalcFaceExtents( lightinfo_t *l )
 	}
 }
 
-/*
-=================
-CalcPoints
 
-For each texture aligned grid point, back project onto the plane
-to get the world xyz value of the sample point
-=================
-*/
+
+
+
+
+
+
 int c_bad;
 void CalcPoints( lightinfo_t *l )
 {
@@ -214,11 +201,6 @@ void CalcPoints( lightinfo_t *l )
 	vec_t mids, midt;
 	vec3_t facemid, move;
 
-	//
-	// fill in surforg
-	// the points are biased towards the center of the surface
-	// to help avoid edge cases just inside walls
-	//
 	surf = l->surfpt[0];
 	mids = ( l->exactmaxs[0] + l->exactmins[0] ) / 2;
 	midt = ( l->exactmaxs[1] + l->exactmins[1] ) / 2;
@@ -227,7 +209,7 @@ void CalcPoints( lightinfo_t *l )
 		facemid[j] = l->texorg[j] + l->textoworld[0][j] * mids + l->textoworld[1][j] * midt;
 
 	if ( extrasamples )
-	{ // extra filtering
+	{
 		h      = ( l->texsize[1] + 1 ) * 2;
 		w      = ( l->texsize[0] + 1 ) * 2;
 		starts = ( l->texmins[0] - 0.5 ) * 16;
@@ -251,15 +233,13 @@ void CalcPoints( lightinfo_t *l )
 			us = starts + s * step;
 			ut = startt + t * step;
 
-			// if a line can be traced from surf to facemid, the point is good
 			for ( i = 0; i < 6; i++ )
 			{
-				// calculate texture point
 				for ( j = 0; j < 3; j++ )
 					surf[j] = l->texorg[j] + l->textoworld[0][j] * us + l->textoworld[1][j] * ut;
 
 				if ( CastRay( facemid, surf ) != -1 )
-					break; // got it
+					break;
 				if ( i & 1 )
 				{
 					if ( us > mids )
@@ -291,7 +271,6 @@ void CalcPoints( lightinfo_t *l )
 					}
 				}
 
-				// move surf 8 pixels towards the center
 				VectorSubtract( facemid, surf, move );
 				VectorNormalize( move );
 				VectorMA( surf, 8, move, surf );
@@ -302,21 +281,19 @@ void CalcPoints( lightinfo_t *l )
 	}
 }
 
-/*
-===============================================================================
 
-FACE LIGHTING
 
-===============================================================================
-*/
+
+
+
+
 
 int c_culldistplane, c_proper;
 
-/*
-================
-SingleLightFace
-================
-*/
+
+
+
+
 void SingleLightFace( lightentity_t *light, lightinfo_t *l )
 {
 	vec_t dist;
@@ -336,11 +313,9 @@ void SingleLightFace( lightentity_t *light, lightinfo_t *l )
 	VectorSubtract( light->origin, bsp_origin, rel );
 	dist = scaledist * ( DotProduct( rel, l->facenormal ) - l->facedist );
 
-	// don't bother with lights behind the surface
 	if ( dist <= 0 )
 		return;
 
-	// don't bother with light too far away
 	if ( dist > light->light )
 	{
 		c_culldistplane++;
@@ -357,7 +332,7 @@ void SingleLightFace( lightentity_t *light, lightinfo_t *l )
 			falloff = -cos( light->angle / 2 * Q_PI / 180 );
 	}
 	else
-		falloff = 0; // shut up compiler warnings
+		falloff = 0;
 
 	mapnum = 0;
 	for ( mapnum = 0; mapnum < l->numlightstyles; mapnum++ )
@@ -365,7 +340,7 @@ void SingleLightFace( lightentity_t *light, lightinfo_t *l )
 			break;
 	lightsamp = l->lightmaps[mapnum];
 	if ( mapnum == l->numlightstyles )
-	{ // init a new light map
+	{
 		if ( mapnum == MAXLIGHTMAPS )
 		{
 			printf( "WARNING: Too many light styles on a face\n" );
@@ -376,9 +351,6 @@ void SingleLightFace( lightentity_t *light, lightinfo_t *l )
 			lightsamp[i] = 0;
 	}
 
-	//
-	// check it for real
-	//
 	hit = false;
 	c_proper++;
 
@@ -387,13 +359,13 @@ void SingleLightFace( lightentity_t *light, lightinfo_t *l )
 	{
 		dist = CastRay( light->origin, surf ) * scaledist;
 		if ( dist < 0 )
-			continue; // light doesn't reach
+			continue;
 
 		VectorSubtract( light->origin, surf, incoming );
 		VectorNormalize( incoming );
 		angle = DotProduct( incoming, l->facenormal );
 		if ( light->targetent )
-		{ // spotlight cutoff
+		{
 			if ( DotProduct( spotvec, incoming ) > falloff )
 				continue;
 		}
@@ -404,22 +376,21 @@ void SingleLightFace( lightentity_t *light, lightinfo_t *l )
 		if ( add < 0 )
 			continue;
 		lightsamp[c] += add;
-		if ( lightsamp[c] > 1 ) // ignore real tiny lights
+		if ( lightsamp[c] > 1 )
 			hit = true;
 	}
 
 	if ( mapnum == l->numlightstyles && hit )
 	{
 		l->lightstyles[mapnum] = light->style;
-		l->numlightstyles++; // the style has some real data now
+		l->numlightstyles++;
 	}
 }
 
-/*
-============
-FixMinlight
-============
-*/
+
+
+
+
 void FixMinlight( lightinfo_t *l )
 {
 	int i, j;
@@ -427,7 +398,6 @@ void FixMinlight( lightinfo_t *l )
 
 	minlight = minlights[l->surfnum];
 
-	// if minlight is set, there must be a style 0 light map
 	if ( !minlight )
 		return;
 
@@ -439,7 +409,7 @@ void FixMinlight( lightinfo_t *l )
 	if ( i == l->numlightstyles )
 	{
 		if ( l->numlightstyles == MAXLIGHTMAPS )
-			return; // oh well..
+			return;
 		for ( j = 0; j < l->numsurfpt; j++ )
 			l->lightmaps[i][j] = minlight;
 		l->lightstyles[i] = 0;
@@ -453,11 +423,10 @@ void FixMinlight( lightinfo_t *l )
 	}
 }
 
-/*
-============
-LightFace
-============
-*/
+
+
+
+
 void LightFace( int surfnum )
 {
 	dface_t *f;
@@ -473,15 +442,12 @@ void LightFace( int surfnum )
 
 	f = dfaces + surfnum;
 
-	//
-	// some surfaces don't need lightmaps
-	//
 	f->lightofs = -1;
 	for ( j = 0; j < MAXLIGHTMAPS; j++ )
 		f->styles[j] = 255;
 
 	if ( texinfo[f->texinfo].flags & TEX_SPECIAL )
-	{ // non-lit texture
+	{
 		return;
 	}
 
@@ -489,9 +455,6 @@ void LightFace( int surfnum )
 	l.surfnum = surfnum;
 	l.face    = f;
 
-	//
-	// rotate plane
-	//
 	VectorCopy( dplanes[f->planenum].normal, l.facenormal );
 	l.facedist = dplanes[f->planenum].dist;
 	if ( f->side )
@@ -513,9 +476,6 @@ void LightFace( int surfnum )
 	for ( i = 0; i < MAXLIGHTMAPS; i++ )
 		l.lightstyles[i] = 255;
 
-	//
-	// cast all lights
-	//
 	l.numlightstyles = 0;
 	for ( i = 0; i < numlightentities; i++ )
 		SingleLightFace( &lightentities[i], &l );
@@ -523,13 +483,10 @@ void LightFace( int surfnum )
 	FixMinlight( &l );
 
 	if ( !l.numlightstyles )
-	{ // no light hitting it
+	{
 		return;
 	}
 
-	//
-	// save out the values
-	//
 	for ( i = 0; i < MAXLIGHTMAPS; i++ )
 		f->styles[i] = l.lightstyles[i];
 
@@ -538,7 +495,6 @@ void LightFace( int surfnum )
 	out         = GetFileSpace( lightmapsize );
 	f->lightofs = out - filebase;
 
-	// extra filtering
 	h = ( l.texsize[1] + 1 ) * 2;
 	w = ( l.texsize[0] + 1 ) * 2;
 
@@ -552,13 +508,13 @@ void LightFace( int surfnum )
 			for ( s = 0; s <= l.texsize[0]; s++, c++ )
 			{
 				if ( extrasamples )
-				{ // filtered sample
+				{
 					total = light[t * 2 * w + s * 2] + light[t * 2 * w + s * 2 + 1] + light[( t * 2 + 1 ) * w + s * 2] + light[( t * 2 + 1 ) * w + s * 2 + 1];
 					total *= 0.25;
 				}
 				else
 					total = light[c];
-				total *= rangescale; // scale before clamping
+				total *= rangescale;
 				if ( total > 255 )
 					total = 255;
 				if ( total < 0 )

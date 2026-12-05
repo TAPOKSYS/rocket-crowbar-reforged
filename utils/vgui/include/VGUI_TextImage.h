@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_TEXTIMAGE_H
 #define VGUI_TEXTIMAGE_H
@@ -12,8 +7,6 @@
 #include <VGUI_Image.h>
 #include <VGUI_Scheme.h>
 
-// TODO: need to add wrapping flag instead of being arbitrary about when wrapping and auto-resizing actually happens
-//		This is probably why you are having problems if you had text in a constructor and then changed the font
 
 namespace vgui
 {
@@ -53,6 +46,6 @@ class VGUIAPI TextImage : public Image
 	virtual void paint( Panel *panel );
 };
 
-} // namespace vgui
+}
 
 #endif

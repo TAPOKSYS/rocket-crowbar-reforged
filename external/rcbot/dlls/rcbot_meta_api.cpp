@@ -1,5 +1,3 @@
-// This is an open source non-commercial project. Dear PVS-Studio, please check it.
-// PVS-Studio Static Code Analyzer for C, C++, C#, and Java: http://www.viva64.com
 /*
  *    This file is part of RCBot.
  *
@@ -30,27 +28,11 @@
  *    version.
  *
  */
- //////////////////////////////////////////////////
- // RCBOT : Paul Murphy @ {cheeseh@rcbot.net}
- //
- // (http://www.rcbot.net)
- //
- // Based on botman's High Ping Bastard bot
- //
- // (http://planethalflife.com/botman/)
- //
- // rcbot_meta_api.cpp
- //
- //////////////////////////////////////////////////
- //
- // Required for metamod.
- //
 
 #ifdef RCBOT_META_BUILD
 
 #include "extdll.h"
 #include "h_export_meta.h"
-//#include "api_info.h"
 #include "meta_api.h"
 #include "bot_const.h"
 #include "bot.h"
@@ -59,12 +41,10 @@
 
 #include "engine.h"
 
-meta_globals_t* gpMetaGlobals;      // metamod globals
+meta_globals_t* gpMetaGlobals;
 
-// From SDK dlls/h_export.cpp:
 extern cvar_t bot_ver_cvar;
 extern cvar_t bot_eagle_laser_cvar;
-//! Holds engine functionality callbacks
 enginefuncs_t g_engfuncs;
 globalvars_t* gpGlobals;
 
@@ -73,228 +53,224 @@ char* g_argv;
 
 enginefuncs_t meta_engfuncs =
 {
-	nullptr,						// pfnPrecacheModel()
-	nullptr,						// pfnPrecacheSound()
-	nullptr,						// pfnSetModel()
-	nullptr,						// pfnModelIndex()
-	nullptr,						// pfnModelFrames()
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnSetSize()
-	nullptr,						// pfnChangeLevel()
-	nullptr,						// pfnGetSpawnParms()
-	nullptr,						// pfnSaveSpawnParms()
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnVecToYaw()
-	nullptr,						// pfnVecToAngles()
-	nullptr,						// pfnMoveToOrigin()
-	nullptr,						// pfnChangeYaw()
-	nullptr,						// pfnChangePitch()
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnFindEntityByString()
-	nullptr,						// pfnGetEntityIllum()
-	nullptr,						// pfnFindEntityInSphere()
-	nullptr,						// pfnFindClientInPVS()
-	nullptr,						// pfnEntitiesInPVS()
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnMakeVectors()
-	nullptr,						// pfnAngleVectors()
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnCreateEntity()
-	nullptr,						// pfnRemoveEntity()
-	nullptr,						// pfnCreateNamedEntity()
+	nullptr,
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnMakeStatic()
-	nullptr,						// pfnEntIsOnFloor()
-	nullptr,						// pfnDropToFloor()
+	nullptr,
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnWalkMove()
-	nullptr,						// pfnSetOrigin()
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnEmitSound()
-	nullptr,						// pfnEmitAmbientSound()
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnTraceLine()
-	nullptr,						// pfnTraceToss()
-	nullptr,						// pfnTraceMonsterHull()
-	nullptr,						// pfnTraceHull()
-	nullptr,						// pfnTraceModel()
-	nullptr,						// pfnTraceTexture()
-	nullptr,						// pfnTraceSphere()
-	nullptr,						// pfnGetAimVector()
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnServerCommand()
-	nullptr,						// pfnServerExecute()
-	nullptr,						// pfnClientCommand()
+	nullptr,
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnParticleEffect()
-	nullptr,						// pfnLightStyle()
-	nullptr,						// pfnDecalIndex()
-	nullptr,						// pfnPointContents()
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnMessageBegin()
-	nullptr,						// pfnMessageEnd()
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnWriteByte()
-	nullptr,						// pfnWriteChar()
-	nullptr,						// pfnWriteShort()
-	nullptr,						// pfnWriteLong()
-	nullptr,						// pfnWriteAngle()
-	nullptr,						// pfnWriteCoord()
-	nullptr,						// pfnWriteString()
-	nullptr,						// pfnWriteEntity()
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnCVarRegister()
-	nullptr,						// pfnCVarGetFloat()
-	nullptr,						// pfnCVarGetString()
-	nullptr,						// pfnCVarSetFloat()
-	nullptr,						// pfnCVarSetString()
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnAlertMessage()
-	nullptr,						// pfnEngineFprintf()
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnPvAllocEntPrivateData()
-	nullptr,						// pfnPvEntPrivateData()
-	nullptr,						// pfnFreeEntPrivateData()
+	nullptr,
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnSzFromIndex()
-	nullptr,						// pfnAllocString()
+	nullptr,
+	nullptr,
 
-	nullptr, 						// pfnGetVarsOfEnt()
-	nullptr,						// pfnPEntityOfEntOffset()
-	nullptr,						// pfnEntOffsetOfPEntity()
-	nullptr,						// pfnIndexOfEdict()
-	nullptr,						// pfnPEntityOfEntIndex()
-	nullptr,						// pfnFindEntityByVars()
-	nullptr,						// pfnGetModelPtr()
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnRegUserMsg()
+	nullptr,
 
-	nullptr,						// pfnAnimationAutomove()
-	nullptr,						// pfnGetBonePosition()
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnFunctionFromName()
-	nullptr,						// pfnNameForFunction()
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnClientPrintf()
-	nullptr,						// pfnServerPrint()
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnCmd_Args()
-	nullptr,						// pfnCmd_Argv()
-	nullptr,						// pfnCmd_Argc()
+	nullptr,
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnGetAttachment()
+	nullptr,
 
-	nullptr,						// pfnCRC32_Init()
-	nullptr,						// pfnCRC32_ProcessBuffer()
-	nullptr,						// pfnCRC32_ProcessByte()
-	nullptr,						// pfnCRC32_Final()
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnRandomLong()
-	nullptr,						// pfnRandomFloat()
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnSetView()
-	nullptr,						// pfnTime()
-	nullptr,						// pfnCrosshairAngle()
+	nullptr,
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnLoadFileForMe()
-	nullptr,						// pfnFreeFile()
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnEndSection()
-	nullptr,						// pfnCompareFileTime()
-	nullptr,						// pfnGetGameDir()
-	nullptr,						// pfnCvar_RegisterVariable()
-	nullptr,						// pfnFadeClientVolume()
-	nullptr,						// pfnSetClientMaxspeed()
-	nullptr,						// pfnCreateFakeClient()
-	nullptr,						// pfnRunPlayerMove()
-	nullptr,						// pfnNumberOfEntities()
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnGetInfoKeyBuffer()
-	nullptr,						// pfnInfoKeyValue()
-	nullptr,						// pfnSetKeyValue()
-	nullptr,						// pfnSetClientKeyValue()
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnIsMapValid()
-	nullptr,						// pfnStaticDecal()
-	nullptr,						// pfnPrecacheGeneric()
-	nullptr, 						// pfnGetPlayerUserId()
-	nullptr,						// pfnBuildSoundMsg()
-	nullptr,						// pfnIsDedicatedServer()
-	nullptr,						// pfnCVarGetPointer()
-	nullptr,						// pfnGetPlayerWONId()
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnInfo_RemoveKey()
-	nullptr,						// pfnGetPhysicsKeyValue()
-	nullptr,						// pfnSetPhysicsKeyValue()
-	nullptr,						// pfnGetPhysicsInfoString()
-	nullptr,						// pfnPrecacheEvent()
-	nullptr,						// pfnPlaybackEvent()
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnSetFatPVS()
-	nullptr,						// pfnSetFatPAS()
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnCheckVisibility()
+	nullptr,
 
-	nullptr,						// pfnDeltaSetField()
-	nullptr,						// pfnDeltaUnsetField()
-	nullptr,						// pfnDeltaAddEncoder()
-	nullptr,						// pfnGetCurrentPlayer()
-	nullptr,						// pfnCanSkipPlayer()
-	nullptr,						// pfnDeltaFindField()
-	nullptr,						// pfnDeltaSetFieldByIndex()
-	nullptr,						// pfnDeltaUnsetFieldByIndex()
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnSetGroupMask()
+	nullptr,
 
-	nullptr,						// pfnCreateInstancedBaseline()
-	nullptr,						// pfnCvar_DirectSet()
+	nullptr,
+	nullptr,
 
-	nullptr,						// pfnForceUnmodified()
+	nullptr,
 
-	nullptr,						// pfnGetPlayerStats()
+	nullptr,
 
-	nullptr,						// pfnAddServerCommand()
+	nullptr,
 
-	// Added in SDK 2.2:
-	nullptr,						// pfnVoice_GetClientListening()
-	nullptr,						// pfnVoice_SetClientListening()
+	nullptr,
+	nullptr,
 
-	// Added for HL 1109 (no SDK update):
-	nullptr,						// pfnGetPlayerAuthId()
+	nullptr,
 };
-// Global vars from metamod:
 
-gamedll_funcs_t* gpGamedllFuncs;    // gameDLL function tables
-mutil_funcs_t* gpMetaUtilFuncs;     // metamod utility functions
+gamedll_funcs_t* gpGamedllFuncs;
+mutil_funcs_t* gpMetaUtilFuncs;
 
 META_FUNCTIONS gMetaFunctionTable =
 {
-	nullptr, // pfnGetEntityAPI()
-	nullptr, // pfnGetEntityAPI_Post()
-		GetEntityAPI2, // pfnGetEntityAPI2()
-	nullptr, // pfnGetEntityAPI2_Post()
-	nullptr, // pfnGetNewDLLFunctions()
-	nullptr, // pfnGetNewDLLFunctions_Post()
-		GetEngineFunctions, // pfnGetEngineFunctions()
-		nullptr	// pfnGetEngineFunctions_Post()
+	nullptr,
+	nullptr,
+		GetEntityAPI2,
+	nullptr,
+	nullptr,
+	nullptr,
+		GetEngineFunctions,
+		nullptr
 };
 
 plugin_info_t Plugin_info = {
-	META_INTERFACE_VERSION, // interface version
-		BOT_NAME, // plugin name
-		BOT_VER, // plugin version
-		__DATE__, // date of creation
-		BOT_AUTHOR, // plugin author
-		BOT_WEBSITE, // plugin URL
-		BOT_DBG_MSG_TAG, // plugin logtag
-		PT_STARTUP, // when loadable
-		PT_NEVER, // when unloadable (used to be PT_ANYTIME)
+	META_INTERFACE_VERSION,
+		BOT_NAME,
+		BOT_VER,
+		__DATE__,
+		BOT_AUTHOR,
+		BOT_WEBSITE,
+		BOT_DBG_MSG_TAG,
+		PT_STARTUP,
+		PT_NEVER,
 };
 
 extern CBotGlobals gBotGlobals;
 
 #if defined(_WIN32) && !defined(__CYGWIN__)
-// Required DLL entry point
 bool WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
 {
 	if (fdwReason == DLL_PROCESS_DETACH)
@@ -313,15 +289,10 @@ void _fini()
 
 C_DLLEXPORT int Meta_Query(char* interfaceVersion, plugin_info_t** plinfo, mutil_funcs_t* pMetaUtilFuncs)
 {
-	// this function is the first function ever called by metamod in the plugin DLL. Its purpose
-	// is for metamod to retrieve basic information about the plugin, such as its meta-interface
-	// version, for ensuring compatibility with the current version of the running metamod.
 
-	// keep track of the pointers to metamod function tables metamod gives us
 	gpMetaUtilFuncs = pMetaUtilFuncs;
 	*plinfo = &Plugin_info;
 
-	// check for interface version compatibility
 	if (std::strcmp(interfaceVersion, Plugin_info.ifvers) != 0)
 	{
 		int mmajor = 0, mminor = 0, pmajor = 0, pminor = 0;
@@ -329,7 +300,6 @@ C_DLLEXPORT int Meta_Query(char* interfaceVersion, plugin_info_t** plinfo, mutil
 		LOG_CONSOLE(PLID, "%s: meta-interface version mismatch (metamod: %s, %s: %s)", Plugin_info.name, interfaceVersion, Plugin_info.name, Plugin_info.ifvers);
 		LOG_MESSAGE(PLID, "%s: meta-interface version mismatch (metamod: %s, %s: %s)", Plugin_info.name, interfaceVersion, Plugin_info.name, Plugin_info.ifvers);
 
-		// if plugin has later interface version, it's incompatible (update metamod)
 		std::sscanf(interfaceVersion, "%d:%d", &mmajor, &mminor);
 		std::sscanf(META_INTERFACE_VERSION, "%d:%d", &pmajor, &pminor);
 
@@ -340,7 +310,6 @@ C_DLLEXPORT int Meta_Query(char* interfaceVersion, plugin_info_t** plinfo, mutil
 			return 0;
 		}
 
-		// if plugin has older major interface version, it's incompatible (update plugin)
 		if (pmajor < mmajor)
 		{
 			LOG_CONSOLE(PLID, "metamod version is incompatible with this plugin; please find a newer version of this plugin");
@@ -349,77 +318,64 @@ C_DLLEXPORT int Meta_Query(char* interfaceVersion, plugin_info_t** plinfo, mutil
 		}
 	}
 
-	return 1; // tell metamod this plugin looks safe
+	return 1;
 }
 
 C_DLLEXPORT int Meta_Attach(PLUG_LOADTIME now, META_FUNCTIONS* pFunctionTable, meta_globals_t* pMGlobals, gamedll_funcs_t* pGamedllFuncs)
 {
-	// this function is called when metamod attempts to load the plugin. Since it's the place
-	// where we can tell if the plugin will be allowed to run or not, we wait until here to make
-	// our initialization stuff, like registering CVARs and dedicated server commands.
 
-	// are we allowed to load this plugin now ?
 	if (now > Plugin_info.loadable)
 	{
 		LOG_CONSOLE(PLID, "%s: plugin NOT attaching (can't load plugin right now)", Plugin_info.name);
 		LOG_ERROR(PLID, "%s: plugin NOT attaching (can't load plugin right now)", Plugin_info.name);
-		return 0; // returning false prevents metamod from attaching this plugin
+		return 0;
 	}
 
 	if (pFunctionTable == nullptr)
 	{
 		BotMessage(nullptr, 2, "Err: Received NULL pFunctionTable from Metamod... not my fault... check running plugins!!!");
-		return 0; // Return an error code [APG]RoboCop[CL]
+		return 0;
 	}
 
-	// keep track of the pointers to engine function tables metamod gives us
 	gpMetaGlobals = pMGlobals;
 	std::memcpy(pFunctionTable, &gMetaFunctionTable, sizeof(META_FUNCTIONS));
 	gpGamedllFuncs = pGamedllFuncs;
 
-	// print a message to notify about plugin attaching
 	LOG_CONSOLE(PLID, "%s: plugin attaching", Plugin_info.name);
 	LOG_MESSAGE(PLID, "%s: plugin attaching", Plugin_info.name);
 
 	CVAR_REGISTER(&bot_ver_cvar);
 	CVAR_REGISTER(&bot_eagle_laser_cvar);
-	// ask the engine to register the CVARs this plugin uses
-	/*CVAR_REGISTER (&cheesys_cvar_1);
-	CVAR_REGISTER (&cheesys_cvar_2);
-	CVAR_REGISTER (&and_so_on);
 
-	// ask the engine to register the server commands this plugin uses
-	REG_SVR_COMMAND ("cheesys_command_1", TheFunctionToHandleCheesysCommand1);
-	REG_SVR_COMMAND ("cheesys_command_2", TheFunctionToHandleCheesysCommand2); */
+
+
+
+
+
 
 	REG_SVR_COMMAND(BOT_COMMAND_ACCESS, RCBot_ServerCommand);
 
-	return 1; // returning true enables metamod to attach this plugin
+	return 1;
 }
 
 C_DLLEXPORT int Meta_Detach(const PLUG_LOADTIME now, const PL_UNLOAD_REASON reason)
 {
-	// this function is called when metamod unloads the plugin. A basic check is made in order
-	// to prevent unloading the plugin if its processing should not be interrupted.
 
-	// is metamod allowed to unload the plugin ?
 	if (now > Plugin_info.unloadable && reason != PNL_CMD_FORCED)
 	{
 		LOG_CONSOLE(PLID, "%s: plugin NOT detaching (can't unload plugin right now)", Plugin_info.name);
 		LOG_ERROR(PLID, "%s: plugin NOT detaching (can't unload plugin right now)", Plugin_info.name);
-		return 0; // returning false prevents metamod from unloading this plugin
+		return 0;
 	}
 
 	gBotGlobals.FreeGlobalMemory();
 
-	return 1; // returning true enables metamod to unload this plugin
+	return 1;
 }
 
 C_DLLEXPORT int GetEngineFunctions(enginefuncs_t* pengfuncsFromEngine, int* interfaceVersion)
 {
-	// this is one of the initialization functions hooked by metamod in the engine API
 
-	// keep track of pointers to the functions we use in the engine API
 
 	meta_engfuncs.pfnCmd_Args = pfnCmd_Args;
 	meta_engfuncs.pfnCmd_Argv = pfnCmd_Argv;
@@ -540,25 +496,18 @@ C_DLLEXPORT int GetEngineFunctions(enginefuncs_t* pengfuncsFromEngine, int* inte
 	meta_engfuncs.pfnCVarGetPointer = pfnCVarGetPointer;
 	meta_engfuncs.pfnGetPlayerWONId = pfnGetPlayerWONId;
 
-	// Do these at start
 	gBotGlobals.Init();
 	gBotGlobals.GetModInfo();
 
 	SetupMenus();
 
-	//gBotGlobals.GameInit();
 
-	// copy the whole table for metamod to know which functions we are using here
 	std::memcpy(pengfuncsFromEngine, &meta_engfuncs, sizeof(enginefuncs_t));
 
-	return 1; // alright
+	return 1;
 }
 
-//#if defined(_WIN32) && !defined(__CYGWIN__)
 void WINAPI GiveFnptrsToDll(const enginefuncs_t* pengfuncsFromEngine, globalvars_t* pGlobals)
-//#else
-//extern "C" DLLEXPORT void GiveFnptrsToDll( enginefuncs_t* pengfuncsFromEngine, globalvars_t *pGlobals )
-//#endif
 {
 	std::memcpy(&g_engfuncs, pengfuncsFromEngine, sizeof(enginefuncs_t));
 	gpGlobals = pGlobals;

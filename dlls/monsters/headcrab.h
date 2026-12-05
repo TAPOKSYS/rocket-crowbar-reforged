@@ -73,4 +73,4 @@ class CBabyCrab : public CHeadCrab
 	virtual float GetSoundVolue( void ) { return 0.8; }
 };
 
-#endif // MONSTERS_HEADCRAB_H
+#endif

@@ -19,9 +19,6 @@
 #include "weapons/weapon_base.h"
 #include "items/item_registry.h"
 
-//=========================================================
-// Reusable standard player ammo entity definition helper
-//=========================================================
 #define IMPLEMENT_SIMPLE_AMMO( className, entityName, modelPath, ammoName, giveAmount, maxCarry, soundPath ) \
 	class className : public CBasePlayerAmmo                                                                 \
 	{                                                                                                        \
@@ -50,4 +47,4 @@
 	LINK_ENTITY_TO_CLASS( entityName, className );                                                           \
 	REGISTER_ITEM( entityName, 0 );
 
-#endif // WEAPONS_AMMO_BASE_H
+#endif

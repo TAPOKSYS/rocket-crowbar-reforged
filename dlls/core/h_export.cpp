@@ -12,13 +12,12 @@
  *   without written permission from Valve LLC.
  *
  ****/
-/*
 
-===== h_export.cpp ========================================================
 
-  Entity classes exported by Halflife.
 
-*/
+
+
+
 
 #include "core/extdll.h"
 #include "core/util.h"
@@ -27,7 +26,6 @@
 #include "systems/crash_handler.h"
 #include "systems/rcbot_loader.h"
 
-// Holds engine functionality callbacks
 enginefuncs_t g_engfuncs;
 globalvars_t *gpGlobals;
 
@@ -40,7 +38,6 @@ globalvars_t *gpGlobals;
 
 #ifdef _WIN32
 
-// Required DLL entry point
 BOOL WINAPI DllMain(
     HINSTANCE hinstDLL,
     DWORD fdwReason,

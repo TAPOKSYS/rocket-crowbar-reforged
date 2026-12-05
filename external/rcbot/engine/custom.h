@@ -12,7 +12,6 @@
 *   without written permission from Valve LLC.
 *
 ****/
-// Customization.h
 
 #ifndef CUSTOM_H
 #define CUSTOM_H
@@ -22,13 +21,9 @@
 
 enum : std::uint8_t
 {
-	MAX_QPATH = 64    // Must match value in quakedefs.h
+	MAX_QPATH = 64
 };
 
-/////////////////
-// Customization
-// passed to pfnPlayerCustomization
-// For automatic downloading.
 typedef enum : std::uint8_t
 {
 	t_sound = 0,
@@ -39,7 +34,6 @@ typedef enum : std::uint8_t
 	t_eventscript
 } resourcetype_t;
 
-// Fake type for world
 enum : std::uint8_t
 {
 	t_world = 6
@@ -57,43 +51,40 @@ typedef struct resourceinfo_s
 
 enum : std::uint8_t
 {
-	RES_FATALIFMISSING = (1<<0), // Disconnect if we can't get this file.
-	RES_WASMISSING = (1<<1), // Do we have the file locally, did we get it ok?
-	RES_CUSTOM = (1<<2), // Is this resource one that corresponds to another player's customization
-						//  or is it a server startup resource.
-	RES_REQUESTED = (1<<3)	// Already requested a download of this one
+	RES_FATALIFMISSING = (1<<0),
+	RES_WASMISSING = (1<<1),
+	RES_CUSTOM = (1<<2),
+	RES_REQUESTED = (1<<3)
 };
 
 #include "crc.h"
 
 typedef struct resource_s
 {
-	char              szFileName[MAX_QPATH]; // File name to download/precache.
-	resourcetype_t    type;                // t_sound, t_skin, t_model, t_decal.
-	int               nIndex;              // For t_decals
-	int               nDownloadSize;       // Size in Bytes if this must be downloaded.
+	char              szFileName[MAX_QPATH];
+	resourcetype_t    type;
+	int               nIndex;
+	int               nDownloadSize;
 	unsigned char     ucFlags;
 
-	// For handling client to client resource propagation
-	unsigned char     rgucMD5_hash[16];    // To determine if we already have it.
-	unsigned char     playernum;           // Which player index this resource is associated with, if it's a custom resource.
+	unsigned char     rgucMD5_hash[16];
+	unsigned char     playernum;
 
-	unsigned char	  rguc_reserved[32]; // For future expansion
-	resource_s* pNext;              // Next in chain.
+	unsigned char	  rguc_reserved[32];
+	resource_s* pNext;
 	resource_s* pPrev;
 } resource_t;
 
 typedef struct customization_s
 {
-	qboolean bInUse;     // Is this customization in use;
-	resource_t resource; // The resource_t for this customization
-	qboolean bTranslated; // Has the raw data been translated into a useable format?
-	//  (e.g., raw decal .wad make into texture_t *)
-	int        nUserData1; // Customization specific data
-	int        nUserData2; // Customization specific data
-	void* pInfo;          // Buffer that holds the data structure that references the data (e.g., the cachewad_t)
-	void* pBuffer;       // Buffer that holds the data for the customization (the raw .wad data)
-	customization_s* pNext; // Next in chain
+	qboolean bInUse;
+	resource_t resource;
+	qboolean bTranslated;
+	int        nUserData1;
+	int        nUserData2;
+	void* pInfo;
+	void* pBuffer;
+	customization_s* pNext;
 } customization_t;
 
 enum : std::uint8_t
@@ -108,4 +99,4 @@ qboolean	COM_CreateCustomization(customization_s* pListHead, resource_s* pResour
 	customization_s** pCustomization, int* nLumps);
 int			COM_SizeofResourceList(resource_s* pList, resourceinfo_s* ri);
 
-#endif // CUSTOM_H
+#endif

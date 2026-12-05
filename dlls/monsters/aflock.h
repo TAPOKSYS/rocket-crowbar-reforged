@@ -37,7 +37,6 @@ class CFlockingFlyerFlock : public CBaseMonster
 	virtual int Restore( CRestore &restore );
 	static TYPEDESCRIPTION m_SaveData[];
 
-	// Sounds are shared by the flock
 	static void PrecacheFlockSounds( void );
 
 	int m_cFlockSize;
@@ -64,7 +63,6 @@ class CFlockingFlyer : public CBaseMonster
 	void Killed( entvars_t *pevAttacker, int iGib );
 	void Poop( void );
 	BOOL FPathBlocked( void );
-	// void KeyValue( KeyValueData *pkvd );
 
 	virtual int Save( CSave &save );
 	virtual int Restore( CRestore &restore );
@@ -80,11 +78,11 @@ class CFlockingFlyer : public CBaseMonster
 
 	CFlockingFlyer *m_pSquadLeader;
 	CFlockingFlyer *m_pSquadNext;
-	BOOL m_fTurning;              // is this boid turning?
-	BOOL m_fCourseAdjust;         // followers set this flag TRUE to override flocking while they avoid something
-	BOOL m_fPathBlocked;          // TRUE if there is an obstacle ahead
-	Vector m_vecReferencePoint;   // last place we saw leader
-	Vector m_vecAdjustedVelocity; // adjusted velocity (used when fCourseAdjust is TRUE)
+	BOOL m_fTurning;
+	BOOL m_fCourseAdjust;
+	BOOL m_fPathBlocked;
+	Vector m_vecReferencePoint;
+	Vector m_vecAdjustedVelocity;
 	float m_flGoalSpeed;
 	float m_flLastBlockedTime;
 	float m_flFakeBlockedTime;
@@ -92,4 +90,4 @@ class CFlockingFlyer : public CBaseMonster
 	float m_flFlockNextSoundTime;
 };
 
-#endif // MONSTERS_AFLOCK_H
+#endif

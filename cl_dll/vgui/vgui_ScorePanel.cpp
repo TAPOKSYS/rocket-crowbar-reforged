@@ -1,20 +1,6 @@
 //=========== (C) Copyright 1999 Valve, L.L.C. All rights reserved. ===========
-//
 // The copyright to the contents herein is the property of Valve, L.L.C.
 // The contents may be used and/or copied only with the written permission of
-// Valve, L.L.C., or in accordance with the terms and conditions stipulated in
-// the agreement/contract under which the contents have been supplied.
-//
-// Purpose: VGUI scoreboard
-//
-// $Workfile:     $
-// $Date:         $
-//
-//-----------------------------------------------------------------------------
-// $Log: $
-//
-// $NoKeywords: $
-//=============================================================================
 
 #include <VGUI_LineBorder.h>
 
@@ -31,40 +17,37 @@
 #include "../hud/voice_status.h"
 #include "vgui_SpectatorPanel.h"
 
-extern hud_player_info_t g_PlayerInfoList[MAX_PLAYERS + 1];    // player info from the engine
-extern extra_player_info_t g_PlayerExtraInfo[MAX_PLAYERS + 1]; // additional player info sent directly to the client dll
+extern hud_player_info_t g_PlayerInfoList[MAX_PLAYERS + 1];
+extern extra_player_info_t g_PlayerExtraInfo[MAX_PLAYERS + 1];
 team_info_t g_TeamInfo[MAX_TEAMS + 1];
 int g_IsSpectator[MAX_PLAYERS + 1];
 
 int HUD_IsGame( const char *game );
 int EV_TFC_IsAllyTeam( int iTeam1, int iTeam2 );
 
-// Scoreboard dimensions
 #define SBOARD_TITLE_SIZE_Y YRES( 22 )
 
 #define X_BORDER XRES( 4 )
 
-// Column sizes
 class SBColumnInfo
 {
   public:
-	char *m_pTitle; // If null, ignore, if starts with #, it's localized, otherwise use the string directly.
-	int m_Width;    // Based on 640 width. Scaled to fit other resolutions.
+	char *m_pTitle;
+	int m_Width;
 	Label::Alignment m_Alignment;
 };
 
-// grid size is marked out for 640x480 screen
 
 SBColumnInfo g_ColumnInfo[NUM_COLUMNS] =
     {
-        { NULL, 24, Label::a_east },  // tracker column
-        { NULL, 140, Label::a_east }, // name
-        { NULL, 56, Label::a_east },  // class
+        { NULL, 24, Label::a_east },
+        { NULL, 140, Label::a_east },
+        { NULL, 56, Label::a_east },
         { "#SCORE", 40, Label::a_east },
         { "#DEATHS", 46, Label::a_east },
         { "#LATENCY", 46, Label::a_east },
         { "#VOICE", 40, Label::a_east },
-        { NULL, 2, Label::a_east }, // blank column to take up the slack
+        { NULL, 2, Label::a_east },
 };
 
 #define TEAM_NO 0
@@ -85,24 +68,18 @@ static int GetScaledColumnWidth( int columnIndex, int defaultWidth )
 	}
 	else if ( ScreenWidth == SBOARD_RES_LOW_WIDTH )
 	{
-		// Fit within 400x300 resolution
 		if ( columnIndex == 1 )
 		{
-			// reduces size of player name cell
 			xwide -= 28;
 		}
 		else if ( columnIndex == 0 )
 		{
-			// tracker icon cell
 			xwide -= 8;
 		}
 	}
 	return xwide;
 }
 
-//-----------------------------------------------------------------------------
-// ScorePanel::HitTestPanel.
-//-----------------------------------------------------------------------------
 
 void ScorePanel::HitTestPanel::internalMousePressed( MouseCode code )
 {
@@ -112,9 +89,6 @@ void ScorePanel::HitTestPanel::internalMousePressed( MouseCode code )
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Create the ScoreBoard panel
-//-----------------------------------------------------------------------------
 ScorePanel::ScorePanel( int x, int y, int wide, int tall )
     : Panel( x, y, wide, tall )
 {
@@ -128,7 +102,6 @@ ScorePanel::ScorePanel( int x, int y, int wide, int tall )
 	m_pCurrentHighlightLabel = NULL;
 	m_iHighlightRow          = -1;
 
-	// Initialize the top title.
 	m_TitleLabel.setFont( tfont );
 	m_TitleLabel.setText( "" );
 	m_TitleLabel.setBgColor( 0, 0, 0, 255 );
@@ -142,14 +115,12 @@ ScorePanel::ScorePanel( int x, int y, int wide, int tall )
 	int xpos = g_ColumnInfo[0].m_Width + 3;
 	if ( ScreenWidth >= SBOARD_RES_DEFAULT_WIDTH )
 	{
-		// only expand column size for res greater than 640
 		xpos = XRES( xpos );
 	}
 	m_TitleLabel.setBounds( xpos, 4, wide, SBOARD_TITLE_SIZE_Y );
 	m_TitleLabel.setContentFitted( false );
 	m_TitleLabel.setParent( this );
 
-	// Setup the header (labels like "name", "class", etc..).
 	m_HeaderGrid.SetDimensions( NUM_COLUMNS, 1 );
 	m_HeaderGrid.SetSpacing( 0, 0 );
 
@@ -178,7 +149,6 @@ ScorePanel::ScorePanel( int x, int y, int wide, int tall )
 		m_HeaderLabels[i].setSize( 50, yres );
 	}
 
-	// Set the width of the last column to be the remaining space.
 	int ex, ey, ew, eh;
 	m_HeaderGrid.GetEntryBox( NUM_COLUMNS - 2, 0, ex, ey, ew, eh );
 	m_HeaderGrid.SetColumnWidth( NUM_COLUMNS - 1, ( wide - X_BORDER ) - ( ex + ew ) );
@@ -188,7 +158,6 @@ ScorePanel::ScorePanel( int x, int y, int wide, int tall )
 	m_HeaderGrid.setParent( this );
 	m_HeaderGrid.setBgColor( 0, 0, 0, 255 );
 
-	// Now setup the listbox with the actual player data in it.
 	int headerX, headerY, headerWidth, headerHeight;
 	m_HeaderGrid.getBounds( headerX, headerY, headerWidth, headerHeight );
 	m_PlayerList.setBounds( headerX, headerY + headerHeight, headerWidth, tall - headerY - headerHeight - 6 );
@@ -219,7 +188,6 @@ ScorePanel::ScorePanel( int x, int y, int wide, int tall )
 		m_PlayerList.AddItem( pGridRow );
 	}
 
-	// Add the hit test panel. It is invisible and traps mouse clicks so we can go into squelch mode.
 	m_HitTestPanel.setBgColor( 0, 0, 0, 255 );
 	m_HitTestPanel.setParent( this );
 	m_HitTestPanel.setBounds( 0, 0, wide, tall );
@@ -237,14 +205,10 @@ ScorePanel::ScorePanel( int x, int y, int wide, int tall )
 	Initialize();
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Called each time a new level is started.
-//-----------------------------------------------------------------------------
 extern int g_iPowerUpCarrier;
 
 void ScorePanel::Initialize( void )
 {
-	// Clear out scoreboard data
 	m_iLastKilledBy = 0;
 	m_fLastKillTime = 0;
 	m_iPlayerNum    = 0;
@@ -258,14 +222,10 @@ bool HACK_GetPlayerUniqueID( int iPlayer, char playerID[16] )
 	return !!gEngfuncs.GetPlayerUniqueID( iPlayer, playerID );
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Recalculate the internal scoreboard data
-//-----------------------------------------------------------------------------
 void ScorePanel::Update()
 {
 	int i;
 
-	// Set the title
 	if ( gViewPort->m_szServerName )
 	{
 		char sz[MAX_SERVERNAME_LENGTH + 16];
@@ -276,7 +236,6 @@ void ScorePanel::Update()
 	m_iRows = 0;
 	gViewPort->GetAllPlayersInfo();
 
-	// Clear out sorts
 	for ( i = 0; i < NUM_ROWS; i++ )
 	{
 		m_iSortedRows[i] = 0;
@@ -287,13 +246,11 @@ void ScorePanel::Update()
 		m_bHasBeenSorted[i] = false;
 	}
 
-	// If it's not teamplay, sort all the players. Otherwise, sort the teams.
 	if ( !gHUD.m_Teamplay )
 		SortPlayers( 0, NULL );
 	else
 		SortTeams();
 
-	// set scrollbar range
 	m_PlayerList.SetScrollRange( m_iRows );
 
 	FillGrid();
@@ -308,12 +265,8 @@ void ScorePanel::Update()
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Sort all the teams
-//-----------------------------------------------------------------------------
 void ScorePanel::SortTeams()
 {
-	// clear out team scores
 	int i;
 	for ( i = 1; i <= m_iNumTeams; i++ )
 	{
@@ -322,23 +275,21 @@ void ScorePanel::SortTeams()
 		g_TeamInfo[i].ping = g_TeamInfo[i].packetloss = 0;
 	}
 
-	// recalc the team scores, then draw them
 	for ( i = 1; i < MAX_PLAYERS; i++ )
 	{
 		if ( g_PlayerInfoList[i].name == NULL )
-			continue; // empty player slot, skip
+			continue;
 
 		if ( g_PlayerExtraInfo[i].teamname[0] == 0 )
-			continue; // skip over players who are not in a team
+			continue;
 
-		// find what team this player is in
 		int j;
 		for ( j = 1; j <= m_iNumTeams; j++ )
 		{
 			if ( !stricmp( g_PlayerExtraInfo[i].teamname, g_TeamInfo[j].name ) )
 				break;
 		}
-		if ( j > m_iNumTeams ) // player is not in a team, skip to the next guy
+		if ( j > m_iNumTeams )
 			continue;
 
 		if ( !g_TeamInfo[j].scores_overriden )
@@ -355,23 +306,20 @@ void ScorePanel::SortTeams()
 		else
 			g_TeamInfo[j].ownteam = FALSE;
 
-		// Set the team's number (used for team colors)
 		g_TeamInfo[j].teamnumber = g_PlayerExtraInfo[i].teamnumber;
 	}
 
-	// find team ping/packetloss averages
 	for ( i = 1; i <= m_iNumTeams; i++ )
 	{
 		g_TeamInfo[i].already_drawn = FALSE;
 
 		if ( g_TeamInfo[i].players > 0 )
 		{
-			g_TeamInfo[i].ping /= g_TeamInfo[i].players;       // use the average ping of all the players in the team as the teams ping
-			g_TeamInfo[i].packetloss /= g_TeamInfo[i].players; // use the average ping of all the players in the team as the teams ping
+			g_TeamInfo[i].ping /= g_TeamInfo[i].players;
+			g_TeamInfo[i].packetloss /= g_TeamInfo[i].players;
 		}
 	}
 
-	// Draw the teams
 	while ( 1 )
 	{
 		int highest_frags = -99999;
@@ -394,35 +342,26 @@ void ScorePanel::SortTeams()
 			}
 		}
 
-		// draw the best team on the scoreboard
 		if ( !best_team )
 			break;
 
-		// Put this team in the sorted list
 		m_iSortedRows[m_iRows]              = best_team;
 		m_iIsATeam[m_iRows]                 = TEAM_YES;
-		g_TeamInfo[best_team].already_drawn = TRUE; // set the already_drawn to be TRUE, so this team won't get sorted again
+		g_TeamInfo[best_team].already_drawn = TRUE;
 		m_iRows++;
 
-		// Now sort all the players on this team
 		SortPlayers( 0, g_TeamInfo[best_team].name );
 	}
 
-	// Add all the players who aren't in a team yet into spectators
 	SortPlayers( TEAM_SPECTATORS, NULL );
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Sort a list of players
-//-----------------------------------------------------------------------------
 void ScorePanel::SortPlayers( int iTeam, char *team )
 {
 	bool bCreatedTeam = false;
 
-	// draw the players, in order,  and restricted to team if set
 	while ( 1 )
 	{
-		// Find the top ranking player
 		int highest_frags = -99999;
 		int lowest_deaths = 99999;
 		int best_player;
@@ -450,7 +389,6 @@ void ScorePanel::SortPlayers( int iTeam, char *team )
 		if ( !best_player )
 			break;
 
-		// If we haven't created the Team yet, do it first
 		if ( !bCreatedTeam && iTeam )
 		{
 			m_iIsATeam[m_iRows] = iTeam;
@@ -459,7 +397,6 @@ void ScorePanel::SortPlayers( int iTeam, char *team )
 			bCreatedTeam = true;
 		}
 
-		// Put this player in the sorted list
 		m_iSortedRows[m_iRows]        = best_player;
 		m_bHasBeenSorted[best_player] = true;
 		m_iRows++;
@@ -471,19 +408,14 @@ void ScorePanel::SortPlayers( int iTeam, char *team )
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Recalculate the existing teams in the match
-//-----------------------------------------------------------------------------
 void ScorePanel::RebuildTeams()
 {
-	// clear out player counts from teams
 	int i;
 	for ( i = 1; i <= m_iNumTeams; i++ )
 	{
 		g_TeamInfo[i].players = 0;
 	}
 
-	// rebuild the team list
 	gViewPort->GetAllPlayersInfo();
 	m_iNumTeams = 0;
 	for ( i = 1; i < MAX_PLAYERS; i++ )
@@ -492,9 +424,8 @@ void ScorePanel::RebuildTeams()
 			continue;
 
 		if ( g_PlayerExtraInfo[i].teamname[0] == 0 )
-			continue; // skip over players who are not in a team
+			continue;
 
-		// is this player in an existing team?
 		int j;
 		for ( j = 1; j <= m_iNumTeams; j++ )
 		{
@@ -506,8 +437,7 @@ void ScorePanel::RebuildTeams()
 		}
 
 		if ( j > m_iNumTeams )
-		{ // they aren't in a listed team, so make a new one
-			// search through for an empty team slot
+		{
 			for ( int j = 1; j <= m_iNumTeams; j++ )
 			{
 				if ( g_TeamInfo[j].name[0] == '\0' )
@@ -522,14 +452,12 @@ void ScorePanel::RebuildTeams()
 		g_TeamInfo[j].players++;
 	}
 
-	// clear out any empty teams
 	for ( i = 1; i <= m_iNumTeams; i++ )
 	{
 		if ( g_TeamInfo[i].players < 1 )
 			memset( &g_TeamInfo[i], 0, sizeof( team_info_t ) );
 	}
 
-	// Update the scoreboard
 	Update();
 }
 
@@ -544,12 +472,10 @@ void ScorePanel::FillGrid()
 	Font *tfont     = pSchemes->getFont( hTitleScheme );
 	Font *smallfont = pSchemes->getFont( hSmallScheme );
 
-	// update highlight position
 	int x, y;
 	getApp()->getCursorPos( x, y );
 	cursorMoved( x, y, this );
 
-	// remove highlight row if we're not in squelch mode
 	if ( !GetClientVoiceMgr()->IsInSquelchMode() )
 	{
 		m_iHighlightRow = -1;
@@ -594,7 +520,6 @@ void ScorePanel::FillGrid()
 			}
 			else
 			{
-				// more tweaking, make sure icons fit at low res
 				rowheight = 15;
 			}
 			pLabel->setSize( pLabel->getWide(), rowheight );
@@ -611,16 +536,13 @@ void ScorePanel::FillGrid()
 			}
 			else if ( m_iIsATeam[row] == TEAM_YES )
 			{
-				// Get the team's data
 				team_info = &g_TeamInfo[m_iSortedRows[row]];
 
-				// team color text for team names
 				pLabel->setFgColor( iTeamColors[team_info->teamnumber % iNumberOfTeamColors][0],
 				                    iTeamColors[team_info->teamnumber % iNumberOfTeamColors][1],
 				                    iTeamColors[team_info->teamnumber % iNumberOfTeamColors][2],
 				                    0 );
 
-				// different height for team header rows
 				rowheight = 20;
 				if ( ScreenHeight >= 480 )
 				{
@@ -639,10 +561,8 @@ void ScorePanel::FillGrid()
 			}
 			else if ( m_iIsATeam[row] == TEAM_SPECTATORS )
 			{
-				// grey text for spectators
 				pLabel->setFgColor( 100, 100, 100, 0 );
 
-				// different height for team header rows
 				rowheight = 20;
 				if ( ScreenHeight >= 480 )
 				{
@@ -655,19 +575,15 @@ void ScorePanel::FillGrid()
 			}
 			else
 			{
-				// team color text for player names
 				pLabel->setFgColor( iTeamColors[g_PlayerExtraInfo[m_iSortedRows[row]].teamnumber % iNumberOfTeamColors][0],
 				                    iTeamColors[g_PlayerExtraInfo[m_iSortedRows[row]].teamnumber % iNumberOfTeamColors][1],
 				                    iTeamColors[g_PlayerExtraInfo[m_iSortedRows[row]].teamnumber % iNumberOfTeamColors][2],
 				                    0 );
 
-				// Get the player's data
 				pl_info = &g_PlayerInfoList[m_iSortedRows[row]];
 
-				// Set background color
-				if ( pl_info->thisplayer ) // if it is their name, draw it a different color
+				if ( pl_info->thisplayer )
 				{
-					// Highlight this player
 					pLabel->setFgColor( Scheme::sc_white );
 					pLabel->setBgColor( iTeamColors[g_PlayerExtraInfo[m_iSortedRows[row]].teamnumber % iNumberOfTeamColors][0],
 					                    iTeamColors[g_PlayerExtraInfo[m_iSortedRows[row]].teamnumber % iNumberOfTeamColors][1],
@@ -676,12 +592,10 @@ void ScorePanel::FillGrid()
 				}
 				else if ( m_iSortedRows[row] == m_iLastKilledBy && m_fLastKillTime && m_fLastKillTime > gHUD.m_flTime )
 				{
-					// Killer's name
 					pLabel->setBgColor( 255, 0, 0, 255 - ( (float)15 * (float)( m_fLastKillTime - gHUD.m_flTime ) ) );
 				}
 			}
 
-			// Align
 			if ( col == COLUMN_NAME || col == COLUMN_CLASS )
 			{
 				pLabel->setContentAlignment( vgui::Label::a_west );
@@ -695,7 +609,6 @@ void ScorePanel::FillGrid()
 				pLabel->setContentAlignment( vgui::Label::a_east );
 			}
 
-			// Fill out with the correct data
 			sz[0] = '\0';
 			if ( m_iIsATeam[row] )
 			{
@@ -716,7 +629,6 @@ void ScorePanel::FillGrid()
 					strncpy( sz, sz2, sizeof( sz ) - 1 );
 					sz[sizeof( sz ) - 1] = '\0';
 
-					// Append the number of players
 					if ( m_iIsATeam[row] == TEAM_YES )
 					{
 						if ( team_info->players == 1 )
@@ -759,19 +671,18 @@ void ScorePanel::FillGrid()
 				switch ( col )
 				{
 				case COLUMN_NAME:
-					/*
-					if (g_pTrackerUser)
-					{
-					    int playerSlot = m_iSortedRows[row];
-					    int trackerID = gEngfuncs.GetTrackerIDForPlayer(playerSlot);
-					    const char *trackerName = g_pTrackerUser->GetUserName(trackerID);
-					    if (trackerName && *trackerName)
-					    {
-					        snprintf(sz, sizeof(sz), "   (%s)", trackerName);
-					        pLabel->setText2(sz);
-					    }
-					}
-					*/
+
+
+
+
+
+
+
+
+
+
+
+
 					snprintf( sz, sizeof( sz ), "%s  ", pl_info->name );
 					if ( m_iSortedRows[row] == g_iPowerUpCarrier )
 					{
@@ -785,21 +696,17 @@ void ScorePanel::FillGrid()
 					GetClientVoiceMgr()->UpdateSpeakerImage( pLabel, m_iSortedRows[row] );
 					break;
 				case COLUMN_CLASS:
-					// No class for other team's members (unless allied or spectator)
 					if ( gViewPort && EV_TFC_IsAllyTeam( g_iTeamNumber, g_PlayerExtraInfo[m_iSortedRows[row]].teamnumber ) )
 						bShowClass = true;
-					// Don't show classes if this client hasnt picked a team yet
 					if ( g_iTeamNumber == 0 )
 						bShowClass = false;
 #ifdef _TFC
-					// in TFC show all classes in spectator mode
 					if ( g_iUser1 )
 						bShowClass = true;
 #endif
 
 					if ( bShowClass )
 					{
-						// Only print Civilian if this team are all civilians
 						bool bNoClass = false;
 						if ( g_PlayerExtraInfo[m_iSortedRows[row]].playerclass == 0 )
 						{
@@ -819,20 +726,19 @@ void ScorePanel::FillGrid()
 					break;
 
 				case COLUMN_TRACKER:
-					/*
-					if (g_pTrackerUser)
-					{
-					    int playerSlot = m_iSortedRows[row];
-					    int trackerID = gEngfuncs.GetTrackerIDForPlayer(playerSlot);
 
-					    if (g_pTrackerUser->IsFriend(trackerID) && trackerID != g_pTrackerUser->GetTrackerID())
-					    {
-					        pLabel->setImage(m_pTrackerIcon);
-					        pLabel->setFgColorAsImageColor(false);
-					        m_pTrackerIcon->setColor(Color(255, 255, 255, 0));
-					    }
-					}
-					*/
+
+
+
+
+
+
+
+
+
+
+
+
 					break;
 
 #ifdef _TFC
@@ -877,21 +783,16 @@ void ScorePanel::FillGrid()
 		pGridRow->RepositionContents();
 	}
 
-	// Force player list panel resize to refresh layout
 	m_PlayerList.getSize( x, y );
 	m_PlayerList.setSize( x, y );
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Setup highlights for player names in scoreboard
-//-----------------------------------------------------------------------------
 void ScorePanel::DeathMsg( int killer, int victim )
 {
-	// if we were the one killed,  or the world killed us, set the scoreboard to indicate suicide
 	if ( victim == m_iPlayerNum || killer == 0 )
 	{
 		m_iLastKilledBy = killer ? killer : m_iPlayerNum;
-		m_fLastKillTime = gHUD.m_flTime + 10; // display who we were killed by for 10 seconds
+		m_fLastKillTime = gHUD.m_flTime + 10;
 
 		if ( killer == m_iPlayerNum )
 			m_iLastKilledBy = m_iPlayerNum;
@@ -917,11 +818,9 @@ void ScorePanel::mousePressed( MouseCode code, Panel *panel )
 	}
 	else if ( m_iHighlightRow >= 0 )
 	{
-		// mouse has been pressed, toggle mute state
 		int iPlayer = m_iSortedRows[m_iHighlightRow];
 		if ( iPlayer > 0 )
 		{
-			// print text message
 			hud_player_info_t *pl_info = &g_PlayerInfoList[iPlayer];
 
 			if ( pl_info && pl_info->name && pl_info->name[0] )
@@ -931,7 +830,6 @@ void ScorePanel::mousePressed( MouseCode code, Panel *panel )
 				{
 					char string1[1024];
 
-					// remove mute
 					GetClientVoiceMgr()->SetPlayerBlockedState( iPlayer, false );
 
 					snprintf( string1, sizeof( string1 ), CHudTextMessage::BufferedLocaliseTextString( "#Unmuted" ), pl_info->name );
@@ -944,7 +842,6 @@ void ScorePanel::mousePressed( MouseCode code, Panel *panel )
 					char string1[1024];
 					char string2[1024];
 
-					// mute the player
 					GetClientVoiceMgr()->SetPlayerBlockedState( iPlayer, true );
 
 					snprintf( string1, sizeof( string1 ), CHudTextMessage::BufferedLocaliseTextString( "#Muted" ), pl_info->name );
@@ -962,7 +859,6 @@ void ScorePanel::cursorMoved( int x, int y, Panel *panel )
 {
 	if ( GetClientVoiceMgr()->IsInSquelchMode() )
 	{
-		// look for which cell the mouse is currently over
 		for ( int i = 0; i < NUM_ROWS; i++ )
 		{
 			int row, col;
@@ -975,16 +871,10 @@ void ScorePanel::cursorMoved( int x, int y, Panel *panel )
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Handles mouse movement over a cell
-// Input  : row -
-//			col -
-//-----------------------------------------------------------------------------
 void ScorePanel::MouseOverCell( int row, int col )
 {
 	CLabelHeader *label = &m_PlayerEntries[col][row];
 
-	// clear the previously highlighted label
 	if ( m_pCurrentHighlightLabel != label )
 	{
 		m_pCurrentHighlightLabel = NULL;
@@ -993,11 +883,9 @@ void ScorePanel::MouseOverCell( int row, int col )
 	if ( !label )
 		return;
 
-	// don't act on teams
 	if ( m_iIsATeam[row] != TEAM_NO )
 		return;
 
-	// don't act on disconnected players or ourselves
 	hud_player_info_t *pl_info = &g_PlayerInfoList[m_iSortedRows[row]];
 	if ( !pl_info->name || !pl_info->name[0] )
 		return;
@@ -1005,14 +893,10 @@ void ScorePanel::MouseOverCell( int row, int col )
 	if ( pl_info->thisplayer && !gEngfuncs.IsSpectateOnly() )
 		return;
 
-	// setup the new highlight
 	m_pCurrentHighlightLabel = label;
 	m_iHighlightRow          = row;
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Label paint functions - take into account current highligh status
-//-----------------------------------------------------------------------------
 void CLabelHeader::paintBackground()
 {
 	Color oldBg;
@@ -1028,9 +912,6 @@ void CLabelHeader::paintBackground()
 	setBgColor( oldBg );
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Label paint functions - take into account current highligh status
-//-----------------------------------------------------------------------------
 void CLabelHeader::paint()
 {
 	Color oldFg;
@@ -1041,7 +922,6 @@ void CLabelHeader::paint()
 		setFgColor( 255, 255, 255, 0 );
 	}
 
-	// draw text
 	int x, y, iwide, itall;
 	getTextSize( iwide, itall );
 	calcAlignment( iwide, itall, x, y );
@@ -1053,7 +933,6 @@ void CLabelHeader::paint()
 
 	_dualImage->doPaint( this );
 
-	// get size of the panel and the image
 	if ( _image )
 	{
 		Color imgColor;
@@ -1074,16 +953,13 @@ void CLabelHeader::paint()
 
 void CLabelHeader::calcAlignment( int iwide, int itall, int &x, int &y )
 {
-	// calculate alignment ourselves, since vgui is so broken
 	int wide, tall;
 	getSize( wide, tall );
 
 	x = 0, y = 0;
 
-	// align left/right
 	switch ( _contentAlignment )
 	{
-	// left
 	case Label::a_northwest:
 	case Label::a_west:
 	case Label::a_southwest:
@@ -1092,7 +968,6 @@ void CLabelHeader::calcAlignment( int iwide, int itall, int &x, int &y )
 		break;
 	}
 
-	// center
 	case Label::a_north:
 	case Label::a_center:
 	case Label::a_south:
@@ -1101,7 +976,6 @@ void CLabelHeader::calcAlignment( int iwide, int itall, int &x, int &y )
 		break;
 	}
 
-	// right
 	case Label::a_northeast:
 	case Label::a_east:
 	case Label::a_southeast:
@@ -1111,10 +985,8 @@ void CLabelHeader::calcAlignment( int iwide, int itall, int &x, int &y )
 	}
 	}
 
-	// top/down
 	switch ( _contentAlignment )
 	{
-	// top
 	case Label::a_northwest:
 	case Label::a_north:
 	case Label::a_northeast:
@@ -1123,7 +995,6 @@ void CLabelHeader::calcAlignment( int iwide, int itall, int &x, int &y )
 		break;
 	}
 
-	// center
 	case Label::a_west:
 	case Label::a_center:
 	case Label::a_east:
@@ -1132,7 +1003,6 @@ void CLabelHeader::calcAlignment( int iwide, int itall, int &x, int &y )
 		break;
 	}
 
-	// south
 	case Label::a_southwest:
 	case Label::a_south:
 	case Label::a_southeast:
@@ -1142,11 +1012,6 @@ void CLabelHeader::calcAlignment( int iwide, int itall, int &x, int &y )
 	}
 	}
 
-	// don't clip to Y
-	//	if (y < 0)
-	//	{
-	//		y = 0;
-	//	}
 	if ( x < 0 )
 	{
 		x = 0;

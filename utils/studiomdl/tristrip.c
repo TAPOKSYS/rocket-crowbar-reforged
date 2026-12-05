@@ -8,7 +8,6 @@
  *
  ****/
 
-// tristrip - convert triangle list into tristrips and fans
 
 #pragma warning( disable : 4244 )
 #pragma warning( disable : 4237 )
@@ -28,13 +27,9 @@
 
 int used[MAXSTUDIOTRIANGLES];
 
-// the command list holds counts and s/t values that are valid for
-// every frame
 short commands[MAXSTUDIOTRIANGLES * 13];
 int numcommands;
 
-// all frames will have their vertexes rearranged and expanded
-// so they are in the order expected by the command list
 
 int allverts, alltris;
 
@@ -55,7 +50,6 @@ void FindNeighbor( int starttri, int startv )
 	s_trianglevert_t *last, *check;
 	int k;
 
-	// used[starttri] |= (1 << startv);
 
 	last = &triangles[starttri][0];
 
@@ -86,11 +80,10 @@ void FindNeighbor( int starttri, int startv )
 	}
 }
 
-/*
-================
-StripLength
-================
-*/
+
+
+
+
 int StripLength( int starttri, int startv )
 {
 	int j;
@@ -134,7 +127,6 @@ int StripLength( int starttri, int startv )
 
 done:
 
-	// clear the temp used flags
 	for ( j = 0; j < pmesh->numtris; j++ )
 		if ( used[j] == 2 )
 			used[j] = 0;
@@ -142,11 +134,10 @@ done:
 	return stripcount;
 }
 
-/*
-===========
-FanLength
-===========
-*/
+
+
+
+
 int FanLength( int starttri, int startv )
 {
 	int j;
@@ -183,7 +174,6 @@ int FanLength( int starttri, int startv )
 
 done:
 
-	// clear the temp used flags
 	for ( j = 0; j < pmesh->numtris; j++ )
 		if ( used[j] == 2 )
 			used[j] = 0;
@@ -191,14 +181,13 @@ done:
 	return stripcount;
 }
 
-/*
-================
-BuildTris
 
-Generate a list of trifans or strips
-for the model, which holds for all frames
-================
-*/
+
+
+
+
+
+
 int numcommandnodes;
 
 int BuildTris( s_trianglevert_t ( *x )[3], s_mesh_t *y, byte **ppdata )
@@ -226,7 +215,6 @@ int BuildTris( s_trianglevert_t ( *x )[3], s_mesh_t *y, byte **ppdata )
 		peak[i]                                                   = pmesh->numtris;
 	}
 
-	// printf("finding neighbors\n");
 	for ( i = 0; i < pmesh->numtris; i++ )
 	{
 		for ( k = 0; k < 3; k++ )
@@ -236,20 +224,14 @@ int BuildTris( s_trianglevert_t ( *x )[3], s_mesh_t *y, byte **ppdata )
 
 			FindNeighbor( i, k );
 		}
-		// printf("%d", used[i] );
 	}
-	// printf("\n");
 
-	//
-	// build tristrips
-	//
 	numcommandnodes = 0;
 	numcommands     = 0;
 	memset( used, 0, sizeof( used ) );
 
 	for ( i = 0; i < pmesh->numtris; )
 	{
-		// pick an unused triangle and start the trifan
 		if ( used[i] )
 		{
 			i++;
@@ -280,7 +262,6 @@ int BuildTris( s_trianglevert_t ( *x )[3], s_mesh_t *y, byte **ppdata )
 						len = StripLength( k, startv );
 					if ( len > 127 )
 					{
-						// skip these, they are too long to encode
 					}
 					else if ( len > bestlen )
 					{
@@ -291,7 +272,6 @@ int BuildTris( s_trianglevert_t ( *x )[3], s_mesh_t *y, byte **ppdata )
 							besttris[j]  = striptris[j];
 							bestverts[j] = stripverts[j];
 						}
-						// printf("%d %d\n", k, bestlen );
 					}
 					if ( len > localpeak )
 						localpeak = len;
@@ -303,11 +283,9 @@ int BuildTris( s_trianglevert_t ( *x )[3], s_mesh_t *y, byte **ppdata )
 		}
 		total += ( bestlen - 2 );
 
-		// printf("%d (%d) %d\n", bestlen, pmesh->numtris - total, i );
 
 		maxlen = bestlen;
 
-		// mark the tris on the best strip as used
 		for ( j = 0; j < bestlen; j++ )
 			used[besttris[j]] = 1;
 
@@ -327,7 +305,6 @@ int BuildTris( s_trianglevert_t ( *x )[3], s_mesh_t *y, byte **ppdata )
 			commands[numcommands++] = tri->s;
 			commands[numcommands++] = tri->t;
 		}
-		// printf("%d ", bestlen - 2 );
 		numcommandnodes++;
 
 		if ( t != time( NULL ) )
@@ -337,10 +314,9 @@ int BuildTris( s_trianglevert_t ( *x )[3], s_mesh_t *y, byte **ppdata )
 		}
 	}
 
-	commands[numcommands++] = 0; // end of list marker
+	commands[numcommands++] = 0;
 
 	*ppdata = (byte *)commands;
 
-	// printf("%d %d %d\n", numcommandnodes, numcommands, pmesh->numtris  );
 	return numcommands * sizeof( short );
 }

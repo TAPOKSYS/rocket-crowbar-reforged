@@ -1,5 +1,4 @@
-﻿// This is an open source non-commercial project. Dear PVS-Studio, please check it.
-// PVS-Studio Static Code Analyzer for C, C++, C#, and Java: http://www.viva64.com
+﻿
 /*
  *    This file is part of RCBot.
  *
@@ -30,21 +29,6 @@
  *    version.
  *
  */
- //////////////////////////////////////////////////
- // RCBOT : Paul Murphy @ {cheeseh@rcbot.net}
- //
- // (http://www.rcbot.net)
- //
- // Based on botman's High Ping Bastard bot
- //
- // (http://planethalflife.com/botman/)
- //
- // engine.cpp
- //
- //////////////////////////////////////////////////
- //
- // engine functions from half-life
- //
 
 #include "extdll.h"
 
@@ -87,18 +71,17 @@ void DebugLogf(const char* fmt, ...)
 	va_end(ap);
 	std::fclose(f);
 }
-/*
-void pfnAlertMessage( ALERT_TYPE atype, char *szFmt, ... )
-{
-	assert ( atype != at_error );
 
-#ifdef RCBOT_META_BUILD
-	RETURN_META(MRES_IGNORED);
-#else
-	(*g_engfuncs.pfnAlertMessage)(atype,szFmt,...);
-#endif
-}
-*/
+
+
+
+
+
+
+
+
+
+
 int pfnPrecacheModel(const char* s)
 {
 	DebugLogf("pfnPrecacheModel: %s\n", s);
@@ -131,7 +114,6 @@ void pfnSetModel(edict_t* e, const char* m)
 }
 int pfnModelIndex(const char* m)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnModelIndex: %s\n",m); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META_VALUE(MRES_IGNORED, 0);
 #else
@@ -161,12 +143,11 @@ void pfnChangeLevel(char* s1, char* s2)
 {
 	DebugLogf("pfnChangeLevel:\n");
 
-	// kick any bot off of the server after time/frag limit...
 	for (CBot& m_Bot : gBotGlobals.m_Bots)
 	{
 		CBot* pBot = &m_Bot;
 
-		if (pBot->m_bIsUsed)  // is this slot used?
+		if (pBot->m_bIsUsed)
 		{
 			char cmd[40];
 
@@ -174,7 +155,7 @@ void pfnChangeLevel(char* s1, char* s2)
 
 			pBot->m_iRespawnState = RESPAWN_NEED_TO_RESPAWN;
 
-			SERVER_COMMAND(cmd);  // kick the bot using (kick "name")
+			SERVER_COMMAND(cmd);
 		}
 	}
 
@@ -204,7 +185,6 @@ void pfnSaveSpawnParms(edict_t* ent)
 }
 float pfnVecToYaw(const float* rgflVector)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnVecToYaw:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META_VALUE(MRES_IGNORED, 0);
 #else
@@ -213,7 +193,6 @@ float pfnVecToYaw(const float* rgflVector)
 }
 void pfnVecToAngles(const float* rgflVectorIn, float* rgflVectorOut)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnVecToAngles:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META(MRES_IGNORED);
 #else
@@ -231,7 +210,6 @@ void pfnMoveToOrigin(edict_t* ent, const float* pflGoal, float dist, int iMoveTy
 }
 void pfnChangeYaw(edict_t* ent)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnChangeYaw:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META(MRES_IGNORED);
 #else
@@ -240,7 +218,6 @@ void pfnChangeYaw(edict_t* ent)
 }
 void pfnChangePitch(edict_t* ent)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnChangePitch:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META(MRES_IGNORED);
 #else
@@ -249,7 +226,6 @@ void pfnChangePitch(edict_t* ent)
 }
 edict_t* pfnFindEntityByString(edict_t* pEdictStartSearchAfter, const char* pszField, const char* pszValue)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnFindEntityByString: %s\n",pszValue); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META_VALUE(MRES_IGNORED, NULL);
 #else
@@ -294,7 +270,6 @@ edict_t* pfnEntitiesInPVS(edict_t* pplayer)
 }
 void pfnMakeVectors(const float* rgflVector)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnMakeVectors:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META(MRES_IGNORED);
 #else
@@ -303,7 +278,6 @@ void pfnMakeVectors(const float* rgflVector)
 }
 void pfnAngleVectors(const float* rgflVector, float* forward, float* right, float* up)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnAngleVectors:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META(MRES_IGNORED);
 #else
@@ -322,7 +296,6 @@ edict_t* pfnCreateEntity()
 }
 void pfnRemoveEntity(edict_t* e)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnRemoveEntity: %x\n",e); std::fclose(fp); }
 	DebugLogf("pfnRemoveEntity: %x\n", unsigned(e));
 	if (e->v.model != 0)
 		DebugLogf(" model=%s\n", STRING(e->v.model));
@@ -391,7 +364,7 @@ void pfnSetOrigin(edict_t* e, const float* rgflOrigin)
 	(*g_engfuncs.pfnSetOrigin)(e, rgflOrigin);
 #endif
 }
-void pfnEmitSound(edict_t* entity, int channel, const char* sample, /*int*/float volume, float attenuation, int fFlags, int pitch)
+void pfnEmitSound(edict_t* entity, int channel, const char* sample, float volume, float attenuation, int fFlags, int pitch)
 {
 	if (entity != nullptr)
 	{
@@ -433,14 +406,12 @@ void pfnEmitSound(edict_t* entity, int channel, const char* sample, /*int*/float
 			{
 			case MOD_NS:
 			{
-				//NS sounds like gorges / taunts/ radio etc
 
-				// Starts with "vox/" ?? (Do it manually...)
 				if (sample[0] == 'v' && sample[1] == 'o' &&
 					sample[2] == 'x' && sample[3] == '/')
 				{
 					int sample_num;
-					if (!std::strncmp(&sample[4], "ssay", 4)) // Marine Said Something
+					if (!std::strncmp(&sample[4], "ssay", 4))
 					{
 						sample_num = std::atoi(&sample[8]);
 
@@ -463,14 +434,14 @@ void pfnEmitSound(edict_t* entity, int channel, const char* sample, /*int*/float
 						else if (sample_num < 100)
 							iSound = SOUND_ALLCLEAR;
 					}
-					else if (!std::strncmp(&sample[4], "asay", 4)) // Alien Sound?
+					else if (!std::strncmp(&sample[4], "asay", 4))
 					{
 						sample_num = std::atoi(&sample[8]);
 
 						if (sample_num < 20)
 							iSound = SOUND_UNKNOWN;
 
-						if (sample_num < 30) // healing sounds end in ..21, ..22.wav etc
+						if (sample_num < 30)
 							iSound = SOUND_NEEDHEALTH;
 						else if (sample_num < 40)
 							iSound = SOUND_NEEDBACKUP;
@@ -485,7 +456,6 @@ void pfnEmitSound(edict_t* entity, int channel, const char* sample, /*int*/float
 			}
 			break;
 			case MOD_BUMPERCARS:
-				// bumpercars sounds, like horns, taunts etc
 				break;
 			default:
 				break;
@@ -532,7 +502,6 @@ void pfnEmitAmbientSound(edict_t* entity, float* pos, const char* samp, float vo
 }
 void pfnTraceLine(const float* v1, const float* v2, int fNoMonsters, edict_t* pentToSkip, TraceResult* ptr)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnTraceLine:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META(MRES_IGNORED);
 #else
@@ -541,7 +510,6 @@ void pfnTraceLine(const float* v1, const float* v2, int fNoMonsters, edict_t* pe
 }
 void pfnTraceToss(edict_t* pent, edict_t* pentToIgnore, TraceResult* ptr)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnTraceToss:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META(MRES_IGNORED);
 #else
@@ -550,7 +518,6 @@ void pfnTraceToss(edict_t* pent, edict_t* pentToIgnore, TraceResult* ptr)
 }
 int pfnTraceMonsterHull(edict_t* pEdict, const float* v1, const float* v2, int fNoMonsters, edict_t* pentToSkip, TraceResult* ptr)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnTraceMonsterHull:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META_VALUE(MRES_IGNORED, 0);
 #else
@@ -559,7 +526,6 @@ int pfnTraceMonsterHull(edict_t* pEdict, const float* v1, const float* v2, int f
 }
 void pfnTraceHull(const float* v1, const float* v2, int fNoMonsters, int hullNumber, edict_t* pentToSkip, TraceResult* ptr)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnTraceHull:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META(MRES_IGNORED);
 #else
@@ -568,7 +534,6 @@ void pfnTraceHull(const float* v1, const float* v2, int fNoMonsters, int hullNum
 }
 void pfnTraceModel(const float* v1, const float* v2, int hullNumber, edict_t* pent, TraceResult* ptr)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnTraceModel:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META(MRES_IGNORED);
 #else
@@ -577,7 +542,6 @@ void pfnTraceModel(const float* v1, const float* v2, int hullNumber, edict_t* pe
 }
 const char* pfnTraceTexture(edict_t* pTextureEntity, const float* v1, const float* v2)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnTraceTexture:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META_VALUE(MRES_IGNORED, NULL);
 #else
@@ -586,7 +550,6 @@ const char* pfnTraceTexture(edict_t* pTextureEntity, const float* v1, const floa
 }
 void pfnTraceSphere(const float* v1, const float* v2, int fNoMonsters, float radius, edict_t* pentToSkip, TraceResult* ptr)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnTraceSphere:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META(MRES_IGNORED);
 #else
@@ -595,7 +558,6 @@ void pfnTraceSphere(const float* v1, const float* v2, int fNoMonsters, float rad
 }
 void pfnGetAimVector(edict_t* ent, float speed, float* rgflReturn)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnGetAimVector:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META(MRES_IGNORED);
 #else
@@ -633,7 +595,6 @@ void pfnClientCommand(edict_t* pEdict, char* szFmt, ...)
 }
 void pfnParticleEffect(const float* org, const float* dir, float color, float count)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnParticleEffect:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META(MRES_IGNORED);
 #else
@@ -642,7 +603,6 @@ void pfnParticleEffect(const float* org, const float* dir, float color, float co
 }
 void pfnLightStyle(int style, char* val)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnLightStyle:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META(MRES_IGNORED);
 #else
@@ -651,7 +611,6 @@ void pfnLightStyle(int style, char* val)
 }
 int pfnDecalIndex(const char* name)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnDecalIndex:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META_VALUE(MRES_IGNORED, 0);
 #else
@@ -660,7 +619,6 @@ int pfnDecalIndex(const char* name)
 }
 int pfnPointContents(const float* rgflVector)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnPointContents:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META_VALUE(MRES_IGNORED, 0);
 #else
@@ -670,12 +628,11 @@ int pfnPointContents(const float* rgflVector)
 
 void pfnMessageBegin(int msg_dest, int msg_type, const float* pOrigin, edict_t* ed)
 {
-	/*bool no_error =*/ gBotGlobals.NetMessageStarted(msg_dest, msg_type, pOrigin, ed); //Don't comment this line as this will make bots lame [APG]RoboCop[CL]
+	 gBotGlobals.NetMessageStarted(msg_dest, msg_type, pOrigin, ed);
 
 #ifdef RCBOT_META_BUILD
 	RETURN_META(MRES_IGNORED);
 #else
-	//if ( no_error )
 	(*g_engfuncs.pfnMessageBegin)(msg_dest, msg_type, pOrigin, ed);
 #endif
 }
@@ -688,17 +645,16 @@ void pfnMessageEnd()
 
 		if (gBotGlobals.m_CurrentMessage)
 		{
-			if (gBotGlobals.m_pDebugMessage == gBotGlobals.m_CurrentMessage)//gBotGlobals.IsDebugLevelOn(BOT_DEBUG_MESSAGE_LEVEL) )
+			if (gBotGlobals.m_pDebugMessage == gBotGlobals.m_CurrentMessage)
 				ALERT(at_console, "---------MESSAGE_END(\"%s\")-------\n", gBotGlobals.m_CurrentMessage->getMessageName());
 
 			if (gBotGlobals.m_CurrentMessage->isStateMsg())
 				static_cast<CBotStatedNetMessage*>(gBotGlobals.m_CurrentMessage)->messageEnd();
 			else
-				gBotGlobals.m_CurrentMessage->execute(nullptr, gBotGlobals.m_iBotMsgIndex);  // NULL indicated msg end
+				gBotGlobals.m_CurrentMessage->execute(nullptr, gBotGlobals.m_iBotMsgIndex);
 		}
 	}
 
-	// clear out the bot message function pointers...
 
 	gBotGlobals.m_CurrentMessage = nullptr;
 	gBotGlobals.m_iCurrentMessageState = 0;
@@ -718,10 +674,9 @@ void pfnWriteByte(int iValue)
 	{
 		DebugLogf("pfnWriteByte: %d\n", iValue);
 
-		// if this message is for a bot, call the client message function...
 		if (gBotGlobals.m_CurrentMessage)
 		{
-			if (gBotGlobals.m_pDebugMessage == gBotGlobals.m_CurrentMessage)//gBotGlobals.IsDebugLevelOn(BOT_DEBUG_MESSAGE_LEVEL) )
+			if (gBotGlobals.m_pDebugMessage == gBotGlobals.m_CurrentMessage)
 				ALERT(at_console, "WRITE_BYTE(%d)\n", iValue);
 
 			if (gBotGlobals.m_CurrentMessage->isStateMsg())
@@ -740,12 +695,10 @@ void pfnWriteChar(int iValue)
 {
 	if (gpGlobals->deathmatch)
 	{
-		//if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnWriteChar: %d\n",iValue); std::fclose(fp); }
 
-		// if this message is for a bot, call the client message function...
 		if (gBotGlobals.m_CurrentMessage)
 		{
-			if (gBotGlobals.m_pDebugMessage == gBotGlobals.m_CurrentMessage)//gBotGlobals.IsDebugLevelOn(BOT_DEBUG_MESSAGE_LEVEL) )
+			if (gBotGlobals.m_pDebugMessage == gBotGlobals.m_CurrentMessage)
 				ALERT(at_console, "WRITE_CHAR(%c)\n", static_cast<char>(iValue));
 
 			if (gBotGlobals.m_CurrentMessage->isStateMsg())
@@ -766,10 +719,9 @@ void pfnWriteShort(int iValue)
 	{
 		DebugLogf("pfnWriteShort: %d\n", iValue);
 
-		// if this message is for a bot, call the client message function...
 		if (gBotGlobals.m_CurrentMessage)
 		{
-			if (gBotGlobals.m_pDebugMessage == gBotGlobals.m_CurrentMessage)//gBotGlobals.IsDebugLevelOn(BOT_DEBUG_MESSAGE_LEVEL) )
+			if (gBotGlobals.m_pDebugMessage == gBotGlobals.m_CurrentMessage)
 				ALERT(at_console, "WRITE_SHORT(%d)\n", iValue);
 
 			if (gBotGlobals.m_CurrentMessage->isStateMsg())
@@ -790,11 +742,9 @@ void pfnWriteLong(int iValue)
 	{
 		DebugLogf("pfnWriteLong: %d\n", iValue);
 
-		// if this message is for a bot, call the client message function...
 		if (gBotGlobals.m_CurrentMessage)
 		{
 			if (gBotGlobals.m_pDebugMessage == gBotGlobals.m_CurrentMessage)
-				//gBotGlobals.IsDebugLevelOn(BOT_DEBUG_MESSAGE_LEVEL) )
 				ALERT(at_console, "WRITE_LONG(%d)\n", iValue);
 
 			if (gBotGlobals.m_CurrentMessage->isStateMsg())
@@ -815,11 +765,9 @@ void pfnWriteAngle(float flValue)
 	{
 		DebugLogf("pfnWriteAngle: %f\n", flValue);
 
-		// if this message is for a bot, call the client message function...
 		if (gBotGlobals.m_CurrentMessage)
 		{
 			if (gBotGlobals.m_pDebugMessage == gBotGlobals.m_CurrentMessage)
-				//gBotGlobals.IsDebugLevelOn(BOT_DEBUG_MESSAGE_LEVEL) )
 				ALERT(at_console, "WRITE_ANGLE(%0.3f)\n", flValue);
 
 			if (gBotGlobals.m_CurrentMessage->isStateMsg())
@@ -840,11 +788,9 @@ void pfnWriteCoord(float flValue)
 	{
 		DebugLogf("pfnWriteCoord: %f\n", flValue);
 
-		// if this message is for a bot, call the client message function...
 		if (gBotGlobals.m_CurrentMessage)
 		{
 			if (gBotGlobals.m_pDebugMessage == gBotGlobals.m_CurrentMessage)
-				//gBotGlobals.IsDebugLevelOn(BOT_DEBUG_MESSAGE_LEVEL) )
 				ALERT(at_console, "WRITE_COORD(%0.3f)\n", flValue);
 
 			if (gBotGlobals.m_CurrentMessage->isStateMsg())
@@ -865,11 +811,9 @@ void pfnWriteString(const char* sz)
 	{
 		DebugLogf("pfnWriteString: %s\n", sz);
 
-		// if this message is for a bot, call the client message function...
 		if (gBotGlobals.m_CurrentMessage)
 		{
 			if (gBotGlobals.m_pDebugMessage == gBotGlobals.m_CurrentMessage)
-				//gBotGlobals.IsDebugLevelOn(BOT_DEBUG_MESSAGE_LEVEL) )
 				ALERT(at_console, "WRITE_STRING(%s)\n", sz);
 
 			if (gBotGlobals.m_CurrentMessage->isStateMsg())
@@ -890,11 +834,9 @@ void pfnWriteEntity(int iValue)
 	{
 		DebugLogf("pfnWriteEntity: %d\n", iValue);
 
-		// if this message is for a bot, call the client message function...
 		if (gBotGlobals.m_CurrentMessage)
 		{
 			if (gBotGlobals.m_pDebugMessage == gBotGlobals.m_CurrentMessage)
-				//gBotGlobals.IsDebugLevelOn(BOT_DEBUG_MESSAGE_LEVEL) )
 				ALERT(at_console, "WRITE_ENTITY(%d)\n", iValue);
 
 			if (gBotGlobals.m_CurrentMessage->isStateMsg())
@@ -921,7 +863,6 @@ void pfnCVarRegister(cvar_t* pCvar)
 }
 float pfnCVarGetFloat(const char* szVarName)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnCVarGetFloat: %s\n",szVarName); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META_VALUE(MRES_IGNORED, 0);
 #else
@@ -930,7 +871,6 @@ float pfnCVarGetFloat(const char* szVarName)
 }
 const char* pfnCVarGetString(const char* szVarName)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnCVarGetString:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META_VALUE(MRES_IGNORED, NULL);
 #else
@@ -939,7 +879,6 @@ const char* pfnCVarGetString(const char* szVarName)
 }
 void pfnCVarSetFloat(const char* szVarName, float flValue)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnCVarSetFloat:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META(MRES_IGNORED);
 #else
@@ -948,7 +887,6 @@ void pfnCVarSetFloat(const char* szVarName, float flValue)
 }
 void pfnCVarSetString(const char* szVarName, const char* szValue)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnCVarSetString:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META(MRES_IGNORED);
 #else
@@ -1013,7 +951,6 @@ entvars_t* pfnGetVarsOfEnt(edict_t* pEdict)
 }
 edict_t* pfnPEntityOfEntOffset(int iEntOffset)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnPEntityOfEntOffset:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META_VALUE(MRES_IGNORED, NULL);
 #else
@@ -1022,7 +959,6 @@ edict_t* pfnPEntityOfEntOffset(int iEntOffset)
 }
 int pfnEntOffsetOfPEntity(const edict_t* pEdict)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnEntOffsetOfPEntity: %x\n",pEdict); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META_VALUE(MRES_IGNORED, 0);
 #else
@@ -1031,7 +967,6 @@ int pfnEntOffsetOfPEntity(const edict_t* pEdict)
 }
 int pfnIndexOfEdict(const edict_t* pEdict)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnIndexOfEdict: %x\n",pEdict); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META_VALUE(MRES_IGNORED, 0);
 #else
@@ -1040,7 +975,6 @@ int pfnIndexOfEdict(const edict_t* pEdict)
 }
 edict_t* pfnPEntityOfEntIndex(int iEntIndex)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnPEntityOfEntIndex:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META_VALUE(MRES_IGNORED, NULL);
 #else
@@ -1049,7 +983,6 @@ edict_t* pfnPEntityOfEntIndex(int iEntIndex)
 }
 edict_t* pfnFindEntityByVars(entvars_t* pvars)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnFindEntityByVars:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META_VALUE(MRES_IGNORED, NULL);
 #else
@@ -1058,7 +991,6 @@ edict_t* pfnFindEntityByVars(entvars_t* pvars)
 }
 void* pfnGetModelPtr(edict_t* pEdict)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnGetModelPtr: %x\n",pEdict); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META_VALUE(MRES_IGNORED, NULL);
 #else
@@ -1074,7 +1006,6 @@ int pfnRegUserMsg(const char* pszName, int iSize)
 
 	extern plugin_info_t Plugin_info;
 
-	//msg = GET_USER_MSG_ID(&Plugin_info, pszName, &iSize);
 #else
 
 	msg = (*g_engfuncs.pfnRegUserMsg)(pszName, iSize);
@@ -1099,7 +1030,6 @@ int pfnRegUserMsg(const char* pszName, int iSize)
 
 void pfnAnimationAutomove(const edict_t* pEdict, float flTime)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnAnimationAutomove:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META(MRES_IGNORED);
 #else
@@ -1109,7 +1039,6 @@ void pfnAnimationAutomove(const edict_t* pEdict, float flTime)
 
 void pfnGetBonePosition(const edict_t* pEdict, int iBone, float* rgflOrigin, float* rgflAngles)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnGetBonePosition:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META(MRES_IGNORED);
 #else
@@ -1158,7 +1087,6 @@ void pfnServerPrint(const char* szMsg)
 }
 void pfnGetAttachment(const edict_t* pEdict, int iAttachment, float* rgflOrigin, float* rgflAngles)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnGetAttachment:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META(MRES_IGNORED);
 #else
@@ -1204,7 +1132,6 @@ CRC32_t pfnCRC32_Final(CRC32_t pulCRC)
 }
 long pfnRandomLong(long lLow, long lHigh)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnRandomLong: lLow=%d lHigh=%d\n",lLow,lHigh); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META_VALUE(MRES_IGNORED, 0);
 #else
@@ -1213,7 +1140,6 @@ long pfnRandomLong(long lLow, long lHigh)
 }
 float pfnRandomFloat(float flLow, float flHigh)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnRandomFloat:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META_VALUE(MRES_IGNORED, 0);
 #else
@@ -1312,7 +1238,6 @@ void pfnFadeClientVolume(const edict_t* pEdict, int fadePercent, int fadeOutSeco
 }
 void pfnSetClientMaxspeed(const edict_t* pEdict, const float fNewMaxspeed)
 {
-	// Is this player a bot?
 
 	if (CBot* pBot = UTIL_GetBotPointer(pEdict))
 	{
@@ -1384,14 +1309,13 @@ void pfnSetClientKeyValue(int clientIndex, char* infobuffer, char* key, char* va
 {
 	edict_t* pEdict = INDEXENT(clientIndex);
 
-	// Copy a players reputation info to a new name
 	if (std::strcmp(key, "name") == 0)
 	{
 		if (pEdict)
 		{
 			const int iOldPlayerRepId = GetPlayerEdictRepId(pEdict);
 
-			if (iOldPlayerRepId != -1) // otherwise : error...
+			if (iOldPlayerRepId != -1)
 			{
 				CBotReputation* pRep;
 				for (CBot& m_Bot : gBotGlobals.m_Bots)
@@ -1409,7 +1333,6 @@ void pfnSetClientKeyValue(int clientIndex, char* infobuffer, char* key, char* va
 
 							if ((pRep = pBot->m_Profile.m_Rep.GetRep(iOldPlayerRepId)) != nullptr)
 							{
-								// New name = value
 
 								const int iNewPlayerRepId = GetPlayerRepId(value);
 
@@ -1418,7 +1341,6 @@ void pfnSetClientKeyValue(int clientIndex, char* infobuffer, char* key, char* va
 							}
 							else
 							{
-								//	ERROR!
 							}
 						}
 					}
@@ -1504,7 +1426,7 @@ const char* pfnGetPlayerAuthId(edict_t* e)
 #endif
 }
 
-void pfnBuildSoundMsg(edict_t* entity, int channel, const char* sample, /*int*/float volume, float attenuation, int fFlags, int pitch, int msg_dest, int msg_type, const float* pOrigin, edict_t* ed)
+void pfnBuildSoundMsg(edict_t* entity, int channel, const char* sample, float volume, float attenuation, int fFlags, int pitch, int msg_dest, int msg_type, const float* pOrigin, edict_t* ed)
 {
 	DebugLogf("pfnBuildSoundMsg:\n");
 #ifdef RCBOT_META_BUILD
@@ -1553,7 +1475,6 @@ unsigned pfnGetPlayerWONId(edict_t* e)
 #endif
 }
 
-// new stuff for SDK 2.0
 
 void pfnInfo_RemoveKey(char* s, const char* key)
 {
@@ -1630,7 +1551,6 @@ unsigned char* pfnSetFatPAS(float* org)
 }
 int pfnCheckVisibility(const edict_t* entity, unsigned char* pset)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnCheckVisibility:\n"); std::fclose(fp); }
 
 #ifdef RCBOT_META_BUILD
 	RETURN_META_VALUE(MRES_IGNORED, 0);
@@ -1640,7 +1560,6 @@ int pfnCheckVisibility(const edict_t* entity, unsigned char* pset)
 }
 void pfnDeltaSetField(delta_s* pFields, const char* fieldname)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnDeltaSetField:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META(MRES_IGNORED);
 #else
@@ -1649,7 +1568,6 @@ void pfnDeltaSetField(delta_s* pFields, const char* fieldname)
 }
 void pfnDeltaUnsetField(delta_s* pFields, const char* fieldname)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnDeltaUnsetField:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META(MRES_IGNORED);
 #else
@@ -1658,7 +1576,6 @@ void pfnDeltaUnsetField(delta_s* pFields, const char* fieldname)
 }
 void pfnDeltaAddEncoder(char* name, void (*conditionalencode)(delta_s* pFields, const unsigned char* from, const unsigned char* to))
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnDeltaAddEncoder:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META(MRES_IGNORED);
 #else
@@ -1685,7 +1602,6 @@ int pfnCanSkipPlayer(const edict_t* player)
 }
 int pfnDeltaFindField(delta_s* pFields, const char* fieldname)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnDeltaFindField:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META_VALUE(MRES_IGNORED, 0);
 #else
@@ -1703,7 +1619,6 @@ void pfnDeltaSetFieldByIndex(delta_s* pFields, int fieldNumber)
 }
 void pfnDeltaUnsetFieldByIndex(delta_s* pFields, int fieldNumber)
 {
-	//   if (debug_engine) { fp=std::fopen("bot.txt","a"); std::fprintf(fp,"pfnDeltaUnsetFieldByIndex:\n"); std::fclose(fp); }
 #ifdef RCBOT_META_BUILD
 	RETURN_META(MRES_IGNORED);
 #else
@@ -1758,74 +1673,52 @@ void pfnGetPlayerStats(const edict_t* pClient, int* ping, int* packet_loss)
 
 int pfnCmd_Argc()
 {
-	// this function returns the number of arguments the current client command string has. Since
-	// bots have no client DLL and we may want a bot to execute a client command, we had to
-	// implement a g_argv string in the bot DLL for holding the bots' commands, and also keep
-	// track of the argument count. Hence this hook not to let the engine ask an unexistent client
-	// DLL for a command we are holding here. Of course, real clients commands are still retrieved
-	// the normal way, by asking the engine.
 #ifdef RCBOT_META_BUILD
 	if (gBotGlobals.m_bIsFakeClientCommand)
 		RETURN_META_VALUE(MRES_SUPERCEDE, gBotGlobals.m_iFakeArgCount);
 
 	RETURN_META_VALUE(MRES_IGNORED, 0);
 #else
-	// is this a bot issuing that client command ?
 	if (gBotGlobals.m_bIsFakeClientCommand)
-		return (gBotGlobals.m_iFakeArgCount); // if so, then return the argument count we know
+		return (gBotGlobals.m_iFakeArgCount);
 
-	return ((*g_engfuncs.pfnCmd_Argc) ()); // ask the engine how many arguments there are
+	return ((*g_engfuncs.pfnCmd_Argc) ());
 #endif
 }
 
 const char* pfnCmd_Args()
 {
-	// this function returns a pointer to the whole current client command string. Since bots
-	// have no client DLL and we may want a bot to execute a client command, we had to implement
-	// a g_argv string in the bot DLL for holding the bots' commands, and also keep track of the
-	// argument count. Hence this hook not to let the engine ask an unexistent client DLL for a
-	// command we are holding here. Of course, real clients commands are still retrieved the
-	// normal way, by asking the engine.
 
 	extern char* g_argv;
 
-	// is this a bot issuing that client command ?
 	if (gBotGlobals.m_bIsFakeClientCommand)
 	{
 #ifdef RCBOT_META_BUILD
-		// is it a "say" or "say_team" client command ?
 		if (std::strncmp("say ", g_argv, 4) == 0)
-			RETURN_META_VALUE(MRES_SUPERCEDE, &g_argv[0] + 4); // skip the "say" bot client command (bug in HL engine)
+			RETURN_META_VALUE(MRES_SUPERCEDE, &g_argv[0] + 4);
 		else if (std::strncmp("say_team ", g_argv, 9) == 0)
-			RETURN_META_VALUE(MRES_SUPERCEDE, &g_argv[0] + 9); // skip the "say_team" bot client command (bug in HL engine)
+			RETURN_META_VALUE(MRES_SUPERCEDE, &g_argv[0] + 9);
 
-		RETURN_META_VALUE(MRES_SUPERCEDE, &g_argv[0]); // else return the whole bot client command string we know
+		RETURN_META_VALUE(MRES_SUPERCEDE, &g_argv[0]);
 #else
-		// is it a "say" or "say_team" client command ?
 		if (std::strncmp("say ", g_argv, 4) == 0)
-			return (&g_argv[0] + 4); // skip the "say" bot client command (bug in HL engine)
+			return (&g_argv[0] + 4);
 		else if (std::strncmp("say_team ", g_argv, 9) == 0)
-			return (&g_argv[0] + 9); // skip the "say_team" bot client command (bug in HL engine)
+			return (&g_argv[0] + 9);
 
-		return (&g_argv[0]); // else return the whole bot client command string we know
+		return (&g_argv[0]);
 #endif
 	}
 
 #ifdef RCBOT_META_BUILD
 	RETURN_META_VALUE(MRES_IGNORED, NULL);
 #else
-	return ((*g_engfuncs.pfnCmd_Args) ()); // ask the client command string to the engine
+	return ((*g_engfuncs.pfnCmd_Args) ());
 #endif
 }
 
 const char* pfnCmd_Argv(int argc)
 {
-	// this function returns a pointer to a certain argument of the current client command. Since
-	// bots have no client DLL and we may want a bot to execute a client command, we had to
-	// implement a g_argv string in the bot DLL for holding the bots' commands, and also keep
-	// track of the argument count. Hence this hook not to let the engine ask an unexistent client
-	// DLL for a command we are holding here. Of course, real clients commands are still retrieved
-	// the normal way, by asking the engine.
 
 	extern char* g_argv;
 
@@ -1837,72 +1730,60 @@ const char* pfnCmd_Argv(int argc)
 	else
 	{
 		RETURN_META_VALUE(MRES_IGNORED, NULL);
-		//return ((*g_engfuncs.pfnCmd_Argv) (argc));
 	}
 #else
-	// is this a bot issuing that client command ?
 	if (gBotGlobals.m_bIsFakeClientCommand)
-		return (GetArg(g_argv, argc)); // if so, then return the wanted argument we know
+		return (GetArg(g_argv, argc));
 
-	return ((*g_engfuncs.pfnCmd_Argv) (argc)); // ask the argument number "argc" to the engine
+	return ((*g_engfuncs.pfnCmd_Argv) (argc));
 #endif
 }
 
 const char* GetArg(const char* command, const unsigned arg_number)
 {
-	// the purpose of this function is to provide fakeclients (bots) with the same Cmd_Argv
-	// convenience the engine provides to real clients. This way the handling of real client
-	// commands and bot client commands is exactly the same, just have a look in engine.cpp
-	// for the hooking of pfnCmd_Argc, pfnCmd_Args and pfnCmd_Argv, which redirects the call
-	// either to the actual engine functions (when the caller is a real client), either on
-	// our function here, which does the same thing, when the caller is a bot.
 
 	unsigned i, index = 0, arg_count = 0, fieldstart, fieldstop;
 
 	static char arg[1024];
 
-	//	if ( arg_number == 0 )
-	arg[0] = 0; // reset arg
+	arg[0] = 0;
 
 	if (!command || !*command)
 		return nullptr;
 
-	const size_t length = std::strlen(command); // get length of command
+	const size_t length = std::strlen(command);
 
-	// while we have not reached end of line
 	while (index < length && arg_count <= arg_number)
 	{
 		while (index < length && command[index] == ' ')
-			index++; // ignore spaces
+			index++;
 
-		// is this field multi-word between quotes or single word ?
 		if (command[index] == '"')
 		{
-			index++; // move one step further to bypass the quote
-			fieldstart = index; // save field start position
+			index++;
+			fieldstart = index;
 			while (index < length && command[index] != '"')
-				index++; // reach end of field
-			fieldstop = index - 1; // save field stop position
-			index++; // move one step further to bypass the quote
+				index++;
+			fieldstop = index - 1;
+			index++;
 		}
 		else
 		{
-			fieldstart = index; // save field start position
+			fieldstart = index;
 			while (index < length && command[index] != ' ')
-				index++; // reach end of field
-			fieldstop = index - 1; // save field stop position
+				index++;
+			fieldstop = index - 1;
 		}
 
-		// is this argument we just processed the wanted one ?
 		if (arg_count == arg_number)
 		{
 			for (i = fieldstart; i <= fieldstop; i++)
-				arg[i - fieldstart] = command[i]; // store the field value in a string
-			arg[i - fieldstart] = 0; // terminate the string
+				arg[i - fieldstart] = command[i];
+			arg[i - fieldstart] = 0;
 		}
 
-		arg_count++; // we have processed one argument more
+		arg_count++;
 	}
 
-	return &arg[0]; // returns the wanted argument
+	return &arg[0];
 }

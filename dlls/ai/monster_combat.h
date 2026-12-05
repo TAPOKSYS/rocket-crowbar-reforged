@@ -21,4 +21,4 @@
 
 class CBaseMonster;
 
-#endif // MONSTER_COMBAT_H
+#endif

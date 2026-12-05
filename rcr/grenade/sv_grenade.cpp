@@ -23,7 +23,7 @@ extern int gmsgFlashRing;
 #define FLASH_TIME   3.0f
 
 #define LAUNCH_RADIUS 300.0f
-#define LAUNCH_SPEED  900.0f // the launched fall twice as hard, see sv_launch.cpp
+#define LAUNCH_SPEED  900.0f
 
 #define STICKY_RADIUS 500.0f
 #define STICKY_TIME   5.0f
@@ -43,7 +43,7 @@ extern int gmsgFlashRing;
 
 static int s_sSmoke, s_sRing, s_sFlash, s_sGlow, s_sTele;
 
-static cvar_t s_cvarSelf = { "rcr_grenade_self", "1" }; // 1: the grenades work on the one who threw them too
+static cvar_t s_cvarSelf = { "rcr_grenade_self", "1" };
 
 void Grenade_Register( void )
 {

@@ -35,21 +35,18 @@ float v_idlescale;
 float vJumpOrigin[3];
 float vJumpAngles[3];
 
-/*
-==================
-V_CalcIntermissionRefdef
 
-==================
-*/
+
+
+
+
 void V_CalcIntermissionRefdef( struct ref_params_s *pparams )
 {
 	cl_entity_t *ent, *view;
 	float old;
 
-	// ent is the player model ( visible when out of body )
 	ent = gEngfuncs.GetLocalPlayer();
 
-	// view is the weapon model (only visible from inside body )
 	view = gEngfuncs.GetViewModel();
 
 	VectorCopy( pparams->simorg, pparams->vieworg );
@@ -57,7 +54,6 @@ void V_CalcIntermissionRefdef( struct ref_params_s *pparams )
 
 	view->model = NULL;
 
-	// allways idle in intermission
 	old         = v_idlescale;
 	v_idlescale = 1;
 
@@ -65,7 +61,6 @@ void V_CalcIntermissionRefdef( struct ref_params_s *pparams )
 
 	if ( gEngfuncs.IsSpectateOnly() )
 	{
-		// in HLTV we must go to 'intermission' position by ourself
 		VectorCopy( gHUD.m_Spectator.m_cameraOrigin, pparams->vieworg );
 		VectorCopy( gHUD.m_Spectator.m_cameraAngles, pparams->viewangles );
 	}
@@ -92,12 +87,11 @@ typedef struct
 	int CurrentAngle;
 } viewinterp_t;
 
-/*
-==================
-V_CalcRefdef
 
-==================
-*/
+
+
+
+
 void V_CalcNormalRefdef( struct ref_params_s *pparams )
 {
 	cl_entity_t *ent, *view;
@@ -120,18 +114,13 @@ void V_CalcNormalRefdef( struct ref_params_s *pparams )
 	}
 	else
 	{
-		// ent is the player model ( visible when out of body )
 		ent = gEngfuncs.GetLocalPlayer();
 	}
 
-	// view is the weapon model (only visible from inside body )
 	view = gEngfuncs.GetViewModel();
 
-	// transform the view offset by the model's matrix to get the offset from
-	// model origin for the view
 	bob = V_CalcBob( pparams );
 
-	// refresh position
 	VectorCopy( pparams->simorg, pparams->vieworg );
 	pparams->vieworg[2] += ( bob );
 	VectorAdd( pparams->vieworg, pparams->viewheight, pparams->vieworg );
@@ -141,17 +130,11 @@ void V_CalcNormalRefdef( struct ref_params_s *pparams )
 	gEngfuncs.V_CalcShake();
 	gEngfuncs.V_ApplyShake( pparams->vieworg, pparams->viewangles, 1.0 );
 
-	// never let view origin sit exactly on a node line, because a water plane can
-	// dissapear when viewed with the eye exactly on it.
-	// Coordinate quantization precision verification
-	// the server protocol only specifies to 1/16 pixel, so add 1/32 in each axis
 
 	pparams->vieworg[0] += 1.0 / 32;
 	pparams->vieworg[1] += 1.0 / 32;
 	pparams->vieworg[2] += 1.0 / 32;
 
-	// Check for problems around water, move the viewer artificially if necessary
-	// -- this prevents drawing errors in GL due to waves
 
 	waterOffset = 0;
 	if ( pparams->waterlevel >= 2 )
@@ -168,18 +151,17 @@ void V_CalcNormalRefdef( struct ref_params_s *pparams )
 				pwater = gEngfuncs.GetEntityByIndex( waterEntity );
 				if ( pwater && ( pwater->model != NULL ) )
 				{
-					waterDist += ( pwater->curstate.scale * 16 ); // Add in wave height
+					waterDist += ( pwater->curstate.scale * 16 );
 				}
 			}
 		}
 		else
 		{
-			waterEntity = 0; // Don't need this in software
+			waterEntity = 0;
 		}
 
 		VectorCopy( pparams->vieworg, point );
 
-		// Eyes are above water, make sure we're above the waves
 		if ( pparams->waterlevel == 2 )
 		{
 			point[2] -= waterDist;
@@ -194,7 +176,6 @@ void V_CalcNormalRefdef( struct ref_params_s *pparams )
 		}
 		else
 		{
-			// eyes are under water.  Make sure we're far enough under
 			point[2] += waterDist;
 
 			for ( i = 0; i < waterDist; i++ )
@@ -214,12 +195,10 @@ void V_CalcNormalRefdef( struct ref_params_s *pparams )
 
 	V_AddIdle( pparams );
 
-	// offsets
 	VectorCopy( pparams->cl_viewangles, angles );
 
 	AngleVectors( angles, pparams->forward, pparams->right, pparams->up );
 
-	// don't allow cheats in multiplayer
 	if ( pparams->maxclients <= 1 )
 	{
 		for ( i = 0; i < 3; i++ )
@@ -228,7 +207,6 @@ void V_CalcNormalRefdef( struct ref_params_s *pparams )
 		}
 	}
 
-	// Treating cam_ofs[2] as the distance
 	if ( CL_IsThirdPerson() )
 	{
 		vec3_t ofs;
@@ -248,18 +226,14 @@ void V_CalcNormalRefdef( struct ref_params_s *pparams )
 		}
 	}
 
-	// Give gun our viewangles
 	VectorCopy( pparams->cl_viewangles, view->angles );
 
-	// set up gun position
 	V_CalcGunAngle( pparams );
 
-	// Use predicted origin as view origin.
 	VectorCopy( pparams->simorg, view->origin );
 	view->origin[2] += ( waterOffset );
 	VectorAdd( view->origin, pparams->viewheight, view->origin );
 
-	// Let the viewmodel shake at about 10% of the amplitude
 	gEngfuncs.V_ApplyShake( view->origin, view->angles, 0.9 );
 
 	for ( i = 0; i < 3; i++ )
@@ -268,18 +242,12 @@ void V_CalcNormalRefdef( struct ref_params_s *pparams )
 	}
 	view->origin[2] += bob;
 
-	// throw in a little tilt.
 	view->angles[YAW] -= bob * 0.5;
 	view->angles[ROLL] -= bob * 1;
 	view->angles[PITCH] -= bob * 0.3;
 
-	// pushing the view origin down off of the same X/Z plane as the ent's origin will give the
-	// gun a very nice 'shifting' effect when the player looks up/down. If there is a problem
-	// with view model distortion, this may be a cause. (SJB).
 	view->origin[2] -= 1;
 
-	// fudge position around to keep amount of weapon visible
-	// roughly equal with different FOV
 	if ( pparams->viewsize == 110 )
 	{
 		view->origin[2] += 1;
@@ -297,15 +265,12 @@ void V_CalcNormalRefdef( struct ref_params_s *pparams )
 		view->origin[2] += 0.5;
 	}
 
-	// Add in the punchangle, if any
 	VectorAdd( pparams->viewangles, pparams->punchangle, pparams->viewangles );
 
-	// Include client side punch, too
 	VectorAdd( pparams->viewangles, (float *)&ev_punchangle, pparams->viewangles );
 
 	V_DropPunchAngle( pparams->frametime, (float *)&ev_punchangle );
 
-	// smooth out stair step ups
 #if 1
 	if ( !pparams->smoothing && pparams->onground && pparams->simorg[2] - oldz > 0 )
 	{
@@ -313,7 +278,6 @@ void V_CalcNormalRefdef( struct ref_params_s *pparams )
 
 		steptime = pparams->time - lasttime;
 		if ( steptime < 0 )
-			// Verify positive steptime duration
 			steptime = 0;
 
 		oldz += steptime * 150;
@@ -346,7 +310,6 @@ void V_CalcNormalRefdef( struct ref_params_s *pparams )
 		}
 	}
 
-	// Smooth out whole view in multiplayer when on trains, lifts
 	if ( cl_vsmoothing && cl_vsmoothing->value &&
 	     ( pparams->smoothing && ( pparams->maxclients > 1 ) ) )
 	{
@@ -370,7 +333,6 @@ void V_CalcNormalRefdef( struct ref_params_s *pparams )
 
 		if ( i < ORIGIN_MASK && ViewInterp.OriginTime[foundidx & ORIGIN_MASK] != 0.0 )
 		{
-			// Interpolate
 			vec3_t delta;
 			double frac;
 			double dt;
@@ -384,7 +346,6 @@ void V_CalcNormalRefdef( struct ref_params_s *pparams )
 				VectorSubtract( ViewInterp.Origins[( foundidx + 1 ) & ORIGIN_MASK], ViewInterp.Origins[foundidx & ORIGIN_MASK], delta );
 				VectorMA( ViewInterp.Origins[foundidx & ORIGIN_MASK], frac, delta, neworg );
 
-				// Dont interpolate large changes
 				if ( Length( delta ) < 64 )
 				{
 					VectorSubtract( neworg, pparams->simorg, delta );
@@ -397,32 +358,26 @@ void V_CalcNormalRefdef( struct ref_params_s *pparams )
 		}
 	}
 
-	// Store off v_angles before munging for third person
 	v_angles     = pparams->viewangles;
 	v_lastAngles = pparams->viewangles;
-	//	v_cl_angles = pparams->cl_viewangles;	// keep old user mouse angles !
 	if ( CL_IsThirdPerson() )
 	{
 		VectorCopy( camAngles, pparams->viewangles );
 		float pitch = camAngles[0];
 
-		// Normalize angles
 		if ( pitch > 180 )
 			pitch -= 360.0;
 		else if ( pitch < -180 )
 			pitch += 360;
 
-		// Player pitch is inverted
 		pitch /= -3.0;
 
-		// Slam local player's pitch value
 		ent->angles[0]             = pitch;
 		ent->curstate.angles[0]    = pitch;
 		ent->prevstate.angles[0]   = pitch;
 		ent->latched.prevangles[0] = pitch;
 	}
 
-	// override all previous settings if the viewent isn't the client
 	if ( pparams->viewentity > pparams->maxclients )
 	{
 		cl_entity_t *viewentity;
@@ -432,15 +387,10 @@ void V_CalcNormalRefdef( struct ref_params_s *pparams )
 			VectorCopy( viewentity->origin, pparams->vieworg );
 			VectorCopy( viewentity->angles, pparams->viewangles );
 
-			// Store off overridden viewangles
 			v_angles = pparams->viewangles;
 		}
 	}
 
-	// Update the latched view origin/angles here, this was
-	// previously done in V_CalcGunAngle but that happens
-	// before a bunch of other stuff happens, which nukes
-	// a bunch of the viewbob fx.
 	static const int s_pulse[4] = { 1, 2, 3, 2 };
 	const int iPulse            = s_pulse[(int)( pparams->time * 6.0f ) & 3];
 	const WeaponHud *pHud = NULL;
@@ -465,15 +415,13 @@ void V_CalcNormalRefdef( struct ref_params_s *pparams )
 	v_origin = pparams->vieworg;
 }
 
-/*
-==================
-V_CalcRefdef
 
-==================
-*/
+
+
+
+
 extern "C" void CL_DLLEXPORT V_CalcRefdef( struct ref_params_s *pparams )
 {
-	// Intermission / finale scene view
 	if ( pparams->intermission )
 	{
 		V_CalcIntermissionRefdef( pparams );
@@ -493,7 +441,7 @@ int V_FindViewModelByWeaponModel( int weaponindex )
 
 	static char *modelmap[][2] = {
 
-#ifdef _TFC // TFC models override HL models
+#ifdef _TFC
 	    { "models/p_mini.mdl", "models/v_tfac.mdl" },
 	    { "models/p_sniper.mdl", "models/v_tfc_sniper.mdl" },
 	    { "models/p_umbrella.mdl", "models/v_umbrella.mdl" },
@@ -552,11 +500,10 @@ int V_FindViewModelByWeaponModel( int weaponindex )
 		return 0;
 }
 
-/*
-=============
-V_Init
-=============
-*/
+
+
+
+
 void V_Init( void )
 {
 	gEngfuncs.pfnAddCommand( "centerview", V_StartPitchDrift );
@@ -568,11 +515,10 @@ void V_Init( void )
 	v_centermove  = gEngfuncs.pfnRegisterVariable( "v_centermove", "0.15", 0 );
 	v_centerspeed = gEngfuncs.pfnRegisterVariable( "v_centerspeed", "500", 0 );
 
-	cl_bobcycle  = gEngfuncs.pfnRegisterVariable( "cl_bobcycle", "0.8", 0 );         // best default for my experimental gun wag (sjb)
-	cl_bob       = gEngfuncs.pfnRegisterVariable( "cl_bob", "0.01", FCVAR_ARCHIVE ); // best default for my experimental gun wag (sjb)
+	cl_bobcycle  = gEngfuncs.pfnRegisterVariable( "cl_bobcycle", "0.8", 0 );
+	cl_bob       = gEngfuncs.pfnRegisterVariable( "cl_bob", "0.01", FCVAR_ARCHIVE );
 	cl_bobup     = gEngfuncs.pfnRegisterVariable( "cl_bobup", "0.5", 0 );
 	cl_waterdist = gEngfuncs.pfnRegisterVariable( "cl_waterdist", "4", 0 );
 	cl_chasedist = gEngfuncs.pfnRegisterVariable( "cl_chasedist", "112", 0 );
 }
 
-// #define TRACE_TEST

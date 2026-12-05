@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_DAR_H
 #define VGUI_DAR_H
@@ -15,7 +10,6 @@
 namespace vgui
 {
 
-// Simple lightweight dynamic array implementation
 template < class ELEMTYPE >
 class VGUIAPI Dar
 {
@@ -43,8 +37,6 @@ class VGUIAPI Dar
 			return;
 		}
 
-		// double capacity until it is >= wantedCapacity
-		// this could be done with math, but iterative is just so much more fun
 		int newCapacity = _capacity;
 		if ( newCapacity == 0 )
 		{
@@ -55,7 +47,6 @@ class VGUIAPI Dar
 			newCapacity *= 2;
 		}
 
-		// allocate and zero newData
 		ELEMTYPE *newData = new ELEMTYPE[newCapacity];
 		if ( newData == null )
 		{
@@ -65,7 +56,6 @@ class VGUIAPI Dar
 		memset( newData, 0, sizeof( ELEMTYPE ) * newCapacity );
 		_capacity = newCapacity;
 
-		// copy data into newData
 		for ( int i = 0; i < _count; i++ )
 		{
 			newData[i] = _data[i];
@@ -123,7 +113,7 @@ class VGUIAPI Dar
 		}
 		else
 		{
-			addElement( elem ); // just to make sure it is big enough
+			addElement( elem );
 			for ( int i = _count - 1; i > index; i-- )
 			{
 				_data[i] = _data[i - 1];
@@ -146,7 +136,6 @@ class VGUIAPI Dar
 			return;
 		}
 
-		// slide everything to the right of index, left one.
 		for ( int i = index; i < ( _count - 1 ); i++ )
 		{
 			_data[i] = _data[i + 1];
@@ -184,7 +173,6 @@ class VGUIAPI Dar
 };
 
 #ifdef _WIN32
-// forward referencing all the template types used so they get exported
 template class VGUIAPI Dar< char >;
 template class VGUIAPI Dar< char * >;
 template class VGUIAPI Dar< int >;
@@ -205,6 +193,6 @@ template class VGUIAPI Dar< class Label * >;
 template class VGUIAPI Dar< class RepaintSignal * >;
 #endif
 
-} // namespace vgui
+}
 
 #endif

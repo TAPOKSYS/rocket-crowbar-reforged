@@ -5,8 +5,6 @@
 #include "core/player.h"
 #include "weapons/weapon_spraycan.h"
 
-// decal frame at a time. For PreAlpha CD
-//==============================================
 
 void CSprayCan::Spawn( entvars_t *pevOwner )
 {
@@ -35,12 +33,10 @@ void CSprayCan::Think( void )
 
 	playernum = ENTINDEX( pev->owner );
 
-	// ALERT(at_console, "Spray by player %i, %i of %i\n", playernum, (int)(pev->frame + 1), nFrames);
 
 	UTIL_MakeVectors( pev->angles );
 	UTIL_TraceLine( pev->origin, pev->origin + gpGlobals->v_forward * 128, ignore_monsters, pev->owner, &tr );
 
-	// No customization present.
 	if ( nFrames == -1 )
 	{
 		UTIL_DecalTrace( &tr, DECAL_LAMBDA6 );
@@ -49,7 +45,6 @@ void CSprayCan::Think( void )
 	else
 	{
 		UTIL_PlayerDecalTrace( &tr, playernum, pev->frame, TRUE );
-		// Just painted last custom frame.
 		if ( pev->frame++ >= ( nFrames - 1 ) )
 			UTIL_Remove( this );
 	}

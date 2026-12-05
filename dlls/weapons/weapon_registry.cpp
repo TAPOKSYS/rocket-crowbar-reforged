@@ -38,7 +38,7 @@ void WeaponRegistry::Register( const WeaponDescriptor &desc )
 		if ( existing.pszClassname && desc.pszClassname &&
 		     strcmp( existing.pszClassname, desc.pszClassname ) == 0 )
 		{
-			return; // Avoid duplicate registration
+			return;
 		}
 	}
 	storage.push_back( desc );

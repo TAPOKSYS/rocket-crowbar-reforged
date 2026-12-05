@@ -1,5 +1,4 @@
-﻿// This is an open source non-commercial project. Dear PVS-Studio, please check it.
-// PVS-Studio Static Code Analyzer for C, C++, C#, and Java: http://www.viva64.com
+﻿
 /*
  *    This file is part of RCBot.
  *
@@ -30,17 +29,6 @@
  *    version.
  *
  */
- //////////////////////////////////////////////////
- // RCBOT : Paul Murphy @ {cheeseh@rcbot.net}
- //
- // (http://www.rcbot.net)
- //
- // rc_compress.cpp
- //
- // Compression utilities using miniz for
- // visibility tables and learned data files
- //
- //////////////////////////////////////////////////
 
 #include "rc_compress.h"
 
@@ -94,7 +82,6 @@ bool RCZ_CompressToFileHandle(std::FILE* fp, const void* pData, const uint32_t d
 	if (!fp || !pData || dataSize == 0)
 		return false;
 
-	// Allocate worst-case compressed buffer
 	const mz_ulong compBound = mz_compressBound(dataSize);
 	unsigned char* pCompressed = static_cast<unsigned char*>(std::malloc(compBound));
 	if (!pCompressed)
@@ -111,7 +98,6 @@ bool RCZ_CompressToFileHandle(std::FILE* fp, const void* pData, const uint32_t d
 		return false;
 	}
 
-	// Write header
 	RCZHeader header;
 	std::memcpy(header.magic, RCZ_MAGIC, 4);
 	header.version = RCZ_VERSION;
@@ -124,7 +110,6 @@ bool RCZ_CompressToFileHandle(std::FILE* fp, const void* pData, const uint32_t d
 		return false;
 	}
 
-	// Write compressed data
 	if (std::fwrite(pCompressed, 1, compSize, fp) != compSize)
 	{
 		std::free(pCompressed);
@@ -140,24 +125,19 @@ bool RCZ_DecompressFromFileHandle(std::FILE* fp, void* pOutData, const uint32_t 
 	if (!fp || !pOutData || expectedSize == 0)
 		return false;
 
-	// Read header
 	RCZHeader header;
 	if (std::fread(&header, sizeof(RCZHeader), 1, fp) != 1)
 		return false;
 
-	// Validate magic
 	if (std::memcmp(header.magic, RCZ_MAGIC, 4) != 0)
 		return false;
 
-	// Validate version
 	if (header.version != RCZ_VERSION)
 		return false;
 
-	// Validate uncompressed size matches expected
 	if (header.uncompressedSize != expectedSize)
 		return false;
 
-	// Read compressed data
 	unsigned char* pCompressed = static_cast<unsigned char*>(std::malloc(header.compressedSize));
 	if (!pCompressed)
 		return false;
@@ -168,7 +148,6 @@ bool RCZ_DecompressFromFileHandle(std::FILE* fp, void* pOutData, const uint32_t 
 		return false;
 	}
 
-	// Decompress
 	mz_ulong destLen = expectedSize;
 	const int status = mz_uncompress(
 		static_cast<unsigned char*>(pOutData), &destLen,
@@ -194,7 +173,6 @@ bool RCZ_DecompressFileToMemory(const char* filename, unsigned char** ppOutData,
 	if (!fp)
 		return false;
 
-	// Read header
 	RCZHeader header;
 	if (std::fread(&header, sizeof(RCZHeader), 1, fp) != 1)
 	{
@@ -202,7 +180,6 @@ bool RCZ_DecompressFileToMemory(const char* filename, unsigned char** ppOutData,
 		return false;
 	}
 
-	// Validate magic
 	if (std::memcmp(header.magic, RCZ_MAGIC, 4) != 0)
 	{
 		std::fclose(fp);
@@ -215,7 +192,6 @@ bool RCZ_DecompressFileToMemory(const char* filename, unsigned char** ppOutData,
 		return false;
 	}
 
-	// Read compressed data
 	unsigned char* pCompressed = static_cast<unsigned char*>(std::malloc(header.compressedSize));
 	if (!pCompressed)
 	{
@@ -232,7 +208,6 @@ bool RCZ_DecompressFileToMemory(const char* filename, unsigned char** ppOutData,
 
 	std::fclose(fp);
 
-	// Allocate output buffer
 	unsigned char* pDecompressed = static_cast<unsigned char*>(std::malloc(header.uncompressedSize));
 	if (!pDecompressed)
 	{
@@ -240,7 +215,6 @@ bool RCZ_DecompressFileToMemory(const char* filename, unsigned char** ppOutData,
 		return false;
 	}
 
-	// Decompress
 	mz_ulong destLen = header.uncompressedSize;
 	const int status = mz_uncompress(pDecompressed, &destLen,
 		pCompressed, header.compressedSize);

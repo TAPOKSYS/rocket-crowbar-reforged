@@ -20,17 +20,14 @@
 
 #define SF_BUTTON_DONTMOVE 1
 #define SF_ROTBUTTON_NOTSOLID 1
-#define SF_BUTTON_TOGGLE 32       // button stays pushed until reactivated
-#define SF_BUTTON_SPARK_IF_OFF 64 // button sparks in OFF state
-#define SF_BUTTON_TOUCH_ONLY 256  // button only fires as a result of USE key.
+#define SF_BUTTON_TOGGLE 32
+#define SF_BUTTON_SPARK_IF_OFF 64
+#define SF_BUTTON_TOUCH_ONLY 256
 
 #define SF_MOMENTARY_DOOR 0x0001
 
-char *ButtonSound( int sound ); // get string of button sound number
+char *ButtonSound( int sound );
 
-//
-// Generic Button
-//
 class CBaseButton : public CBaseToggle
 {
   public:
@@ -62,20 +59,17 @@ class CBaseButton : public CBaseToggle
 	BUTTON_CODE ButtonResponseToTouch( void );
 
 	static TYPEDESCRIPTION m_SaveData[];
-	// Buttons that don't take damage can be IMPULSE used
 	virtual int ObjectCaps( void ) { return ( CBaseToggle::ObjectCaps() & ~FCAP_ACROSS_TRANSITION ) | ( pev->takedamage ? 0 : FCAP_IMPULSE_USE ); }
 	virtual BOOL IsAllowedToSpeak() { return TRUE; }
 
-	BOOL m_fStayPushed; // button stays pushed in until touched again?
-	BOOL m_fRotating;   // a rotating button?  default is a sliding button.
+	BOOL m_fStayPushed;
+	BOOL m_fRotating;
 
-	string_t m_strChangeTarget; // if this field is not null, this is an index into the engine string array.
-	                            // when this button is touched, it's target entity's TARGET field will be set
-	                            // to the button's ChangeTarget. This allows you to make a func_train switch paths, etc.
+	string_t m_strChangeTarget;
 
-	locksound_t m_ls; // door lock sounds
+	locksound_t m_ls;
 
-	BYTE m_bLockedSound; // ordinals from entity selection
+	BYTE m_bLockedSound;
 	BYTE m_bLockedSentence;
 	BYTE m_bUnlockedSound;
 	BYTE m_bUnlockedSentence;
@@ -138,4 +132,4 @@ class CButtonTarget : public CBaseEntity
 
 void DoSpark( entvars_t *pev, const Vector &location );
 
-#endif // BUTTONS_H
+#endif

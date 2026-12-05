@@ -37,4 +37,4 @@ void SpawnBlood( Vector vecSpot, int bloodColor, float flDamage );
 int DamageDecal( CBaseEntity *pEntity, int bitsDamageType );
 void RadiusDamage( Vector vecSrc, entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, float flRadius, int iClassIgnore, int bitsDamageType );
 
-#endif // WEAPON_DAMAGE_H
+#endif

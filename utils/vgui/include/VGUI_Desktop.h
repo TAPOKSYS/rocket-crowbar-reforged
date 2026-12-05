@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_DESKTOP_H
 #define VGUI_DESKTOP_H
@@ -39,6 +34,6 @@ class VGUIAPI Desktop : public Panel
 	int _cascade[2];
 };
 
-} // namespace vgui
+}
 
 #endif

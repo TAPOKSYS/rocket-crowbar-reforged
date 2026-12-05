@@ -18,9 +18,6 @@
 #include "ai/squadmonster.h"
 #include "systems/effects.h"
 
-//=========================================================
-// Monster's Anim Events Go Here
-//=========================================================
 #define ISLAVE_AE_CLAW ( 1 )
 #define ISLAVE_AE_CLAWRAKE ( 2 )
 #define ISLAVE_AE_ZAP_POWERUP ( 3 )
@@ -84,4 +81,4 @@ class CISlave : public CSquadMonster
 	static const char *pDeathSounds[];
 };
 
-#endif // MONSTERS_ISLAVE_H
+#endif

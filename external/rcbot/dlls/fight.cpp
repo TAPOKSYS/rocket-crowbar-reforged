@@ -1,11 +1,3 @@
-// hlrefactor: difficulty levels of the bots, their moves in a fight and what they learn.
-//
-// The level is the cvar rcbot_difficulty (1..4, 2 by default); it is chosen in the
-// "Game Difficulty" window (rcr/difficulty). In a fight the bot makes short moves
-// (stand, step left or right, duck, jump). After a move with shooting it compares the
-// damage dealt with the damage taken: what pays off it picks more often. Each level
-// learns on its own and only among its own moves, so an easy bot never gets to jump.
-// What is learned stays in rcbot/fight_learn.txt.
 
 #include "extdll.h"
 #include "util.h"
@@ -25,40 +17,32 @@
 
 namespace
 {
-	// the first five keep their numbers: older fight_learn.txt files stay valid
 	enum { MOVE_STAND, MOVE_LEFT, MOVE_RIGHT, MOVE_DUCK, MOVE_JUMP, MOVE_BACK, MOVE_CLOSE, MOVE_ZIGZAG, MOVES };
 	constexpr int LEVELS = 4, RANGES = 3;
 	const char* const MOVE_NAME[MOVES] = { "stand", "left", "right", "duck", "jump", "back", "close", "zigzag" };
 
 	const FightLevel LEVEL[LEVELS] = {
-		// skill time turn  lead viewCos velErr period  stand left   right  duck   jump   back   close  zigzag
-		{ 0.10f, 1.4f, 0.25f, 0.0f, 0.766f, true,  1.0f, { 1.00f, 0,     0,     0,     0,     0,     0,     0 } },     // easy, 80 deg
-		{ 0.20f, 1.0f, 0.50f, 0.4f, 0.707f, false, 1.2f, { 0.28f, 0.30f, 0.30f, 0,     0,     0.06f, 0.06f, 0 } },     // medium, 90
-		{ 0.50f, 0.7f, 0.65f, 0.7f, 0.574f, false, 0.7f, { 0.16f, 0.28f, 0.28f, 0.06f, 0.04f, 0.05f, 0.05f, 0.08f } }, // hard, 110
-		{ 0.75f, 0.4f, 0.80f, 1.0f, 0.423f, false, 0.5f, { 0.05f, 0.26f, 0.26f, 0.10f, 0.10f, 0.05f, 0.05f, 0.13f } }, // hardcore, 130
+		{ 0.10f, 1.4f, 0.25f, 0.0f, 0.766f, true,  1.0f, { 1.00f, 0,     0,     0,     0,     0,     0,     0 } },
+		{ 0.20f, 1.0f, 0.50f, 0.4f, 0.707f, false, 1.2f, { 0.28f, 0.30f, 0.30f, 0,     0,     0.06f, 0.06f, 0 } },
+		{ 0.50f, 0.7f, 0.65f, 0.7f, 0.574f, false, 0.7f, { 0.16f, 0.28f, 0.28f, 0.06f, 0.04f, 0.05f, 0.05f, 0.08f } },
+		{ 0.75f, 0.4f, 0.80f, 1.0f, 0.423f, false, 0.5f, { 0.05f, 0.26f, 0.26f, 0.10f, 0.10f, 0.05f, 0.05f, 0.13f } },
 	};
 
 	constexpr float FIGHT_RANGE = 1500.0f;
-	// no RPG with the enemy closer than this. It is learned: after every RPG_SHOTS shots of
-	// all bots, if any of them has died from his own RPG meanwhile, they keep further away,
-	// otherwise they come a little closer again. Back is the smaller step, so that the range
-	// settles where own deaths are rare (at about 3 tens of 10 with a death)
 	constexpr float RPG_START_RANGE = 600.0f, RPG_AWAY_STEP = 25.0f, RPG_BACK_STEP = 10.0f;
 	constexpr float RPG_MIN_RANGE = 300.0f, RPG_MAX_RANGE = 1000.0f;
 	constexpr int RPG_SHOTS = 10;
 	float s_rpgRange = RPG_START_RANGE;
-	int s_rpgShots = 0, s_rpgSelf = 0; // in the current ten
-	int s_rpgAmmo[33];                 // of every bot with the RPG in hand, 0 otherwise
-	constexpr float SCORE_DAMAGE = 50.0f;    // damage that makes a full point of score
-	constexpr float LEARN_POWER = 1.5f;      // how sharply a better score raises the chance
-	constexpr float FACTOR_MIN = 0.35f, FACTOR_MAX = 3.0f; // the level stays the level
+	int s_rpgShots = 0, s_rpgSelf = 0;
+	int s_rpgAmmo[33];
+	constexpr float SCORE_DAMAGE = 50.0f;
+	constexpr float LEARN_POWER = 1.5f;
+	constexpr float FACTOR_MIN = 0.35f, FACTOR_MAX = 3.0f;
 	constexpr int TRIED_ENOUGH = 5;
 
 	cvar_t s_cvar = { "rcbot_difficulty", "2", FCVAR_SERVER };
-	cvar_t s_attack = { "rcbot_attack", "1", FCVAR_SERVER }; // 0 = they only hit back
+	cvar_t s_attack = { "rcbot_attack", "1", FCVAR_SERVER };
 
-	// what a move earned in its own short window (score: damage dealt minus taken) and what
-	// it led to in the whole fight (result: +1 the foe fell after it, -1 the bot fell)
 	struct Learned
 	{
 		int n = 0;
@@ -67,23 +51,21 @@ namespace
 		float result = 0;
 	};
 	Learned s_learned[LEVELS][RANGES][MOVES];
-	constexpr float RESULT_WEIGHT = 1.0f; // the end of the fight counts as much as the damage
-	constexpr float FIGHT_GONE = 4.0f;    // seconds without the foe in sight: the fight is over, nothing counts
-	constexpr int FIGHT_MOVES = 24;       // moves of one fight that are remembered
+	constexpr float RESULT_WEIGHT = 1.0f;
+	constexpr float FIGHT_GONE = 4.0f;
+	constexpr int FIGHT_MOVES = 24;
 	bool s_loaded = false, s_dirty = false;
 	float s_nextSave = 0;
 
-	// aiming ahead (projectile weapons): the bot tries several leads and keeps what hits
 	constexpr int WEAPONS = 64, LEADS = 5;
 	const float LEAD_MUL[LEADS] = { 0.5f, 0.75f, 1.0f, 1.25f, 1.5f };
 	struct Aim
 	{
 		int n = 0;
-		float score = 0; // damage in a move window, 50 = 1
+		float score = 0;
 	};
 	Aim s_lead[WEAPONS][LEADS];
 
-	// what a weapon does at a range: damage per second of shooting, 40 = 1
 	constexpr float WEAPON_DPS = 40.0f, WEAPON_POWER = 1.2f;
 	constexpr float WEAPON_BIAS_MIN = 0.6f, WEAPON_BIAS_MAX = 1.6f;
 	constexpr int WEAPON_TRIED = 20;
@@ -100,7 +82,6 @@ namespace
 	};
 	Move s_move[33];
 
-	// one fight of a bot with one foe: the moves that counted, to be given the end of it
 	struct Fight
 	{
 		bool active = false, fired = false;
@@ -122,7 +103,6 @@ namespace
 		return v.health > 0 && v.deadflag == DEAD_NO ? v.health + std::max(0.0f, v.armorvalue) : 0.0f;
 	}
 
-	// the worth of a move: its own window and the end of the fights it was in
 	float Worth(const Learned& l)
 	{
 		return l.score + (l.nResult >= TRIED_ENOUGH ? RESULT_WEIGHT * l.result : 0.0f);
@@ -151,7 +131,7 @@ namespace
 			sum += out[m];
 		}
 		for (float& chance : out)
-			chance /= sum; // every level has at least one move
+			chance /= sum;
 	}
 
 	void FileName(char* name)
@@ -204,7 +184,6 @@ namespace
 				}
 				continue;
 			}
-			// "level range move tries score" and, since the fights count, "... | nResult result" after the bar
 			if (std::sscanf(line, "%d %d %d %d %f", &level, &range, &move, &n, &score) == 5 &&
 				level >= 1 && level <= LEVELS && range >= 0 && range < RANGES && move >= 0 && move < MOVES &&
 				n >= 0 && score >= -1.0f && score <= 1.0f)
@@ -229,18 +208,14 @@ namespace
 		w.active = false;
 		const float dealt = std::max(0.0f, w.foeStart - foeNow);
 		const float taken = std::max(0.0f, w.selfStart - selfNow);
-		// without a shot of his and without a hit on him the move has shown nothing
 		if (!w.fired && taken <= 0)
 			return;
 		const float reward = std::max(-1.0f, std::min(1.0f, ((w.fired ? dealt : 0.0f) - taken) / SCORE_DAMAGE));
 		Learned& l = s_learned[w.level][w.range][w.move];
 		l.n++;
-		// about the last thousand count, one by one it is mostly chance; the newest still
-		// count for at least 0.1%, so that he can change his mind
 		l.score += std::max(0.001f, 1.0f / l.n) * (reward - l.score);
 		s_dirty = true;
 
-		// the move goes into the list of its fight, which is given its end later
 		Fight& e = s_fight[w.bot];
 		if (e.active && e.n < FIGHT_MOVES)
 		{
@@ -250,7 +225,6 @@ namespace
 			e.n++;
 		}
 
-		// the same window teaches the weapon in hand and, for what flies, the lead
 		if (w.fired && w.weapon >= 0 && w.weapon < WEAPONS)
 		{
 			const float seconds = std::max(0.5f, std::min(w.end, gpGlobals->time) - w.start);
@@ -266,7 +240,6 @@ namespace
 		}
 	}
 
-	// the fight is over: a kill or his own death goes back to every move of it
 	void EndFight(Fight& e, const float outcome)
 	{
 		for (int i = 0; i < e.n; i++)
@@ -284,12 +257,10 @@ namespace
 	{
 		if (!w.active)
 			return;
-		// the foe gone or dead is seen on the edict, otherwise what was seen last counts
 		const float foeNow = w.foe->free ? w.foeLast : Strength(w.foe->v);
 		Score(w, std::min(foeNow, w.foeLast), w.selfLast);
 	}
 
-	// no wall, pit, beam or hurt this way for so far
 	bool Safe(CBot* pBot, const Vector& dir, const float far)
 	{
 		return NavSafeWay(pBot, dir, far);
@@ -305,7 +276,6 @@ namespace
 			chance[MOVE_LEFT] = 0;
 		if (!Safe(pBot, right, 64.0f))
 			chance[MOVE_RIGHT] = 0;
-		// no backing away from a far foe, no coming closer to a near one; and not into a wall or a pit
 		const Vector forward = gpGlobals->v_forward;
 		if (range == 2 || !Safe(pBot, forward * -1.0f, 96.0f))
 			chance[MOVE_BACK] = 0;
@@ -317,7 +287,7 @@ namespace
 		run.z = 0;
 		const Vector up = pBot->pev->origin + Vector(0, 0, 44);
 		TraceResult tr;
-		(*g_engfuncs.pfnTraceHull)(pBot->pev->origin, up, 1 /*ignore monsters*/, 1 /*human hull*/, pBot->m_pEdict, &tr);
+		(*g_engfuncs.pfnTraceHull)(pBot->pev->origin, up, 1 , 1 , pBot->m_pEdict, &tr);
 		if (tr.fStartSolid || tr.flFraction < 1.0f || (run.Length() > 30.0f && !Safe(pBot, run.Normalize(), 160.0f)))
 			chance[MOVE_JUMP] = 0;
 		float sum = 0;
@@ -338,10 +308,9 @@ namespace
 	bool Projectile(const int weapon)
 	{
 		return weapon == VALVE_WEAPON_CROSSBOW || weapon == VALVE_WEAPON_SHOTGUN || weapon == VALVE_WEAPON_RPG ||
-			weapon == VALVE_WEAPON_HORNETGUN; // the same that FightLead leads
+			weapon == VALVE_WEAPON_HORNETGUN;
 	}
 
-	// which lead to try with this weapon: what hit more is taken more often, all are tried a little
 	int ChooseLead(const int weapon)
 	{
 		if (weapon < 0 || weapon >= WEAPONS)
@@ -362,7 +331,7 @@ namespace
 			const Aim& a = s_lead[weapon][i];
 			chance[i] = a.n >= TRIED_ENOUGH ? std::max(FACTOR_MIN, std::min(FACTOR_MAX, std::exp(LEARN_POWER * (a.score - mean)))) : 1.0f;
 			if (i == 2)
-				chance[i] *= 1.5f; // the lead of the level is the favourite until the others show better
+				chance[i] *= 1.5f;
 			sum += chance[i];
 		}
 		float roll = RANDOM_FLOAT(0.0f, sum);
@@ -376,7 +345,6 @@ namespace
 	}
 }
 
-// how much better or worse than the priority in the weapon table a weapon has done at this range
 float FightWeaponBias(const int weaponId, const float distance)
 {
 	if (!s_loaded)
@@ -394,7 +362,7 @@ float FightWeaponBias(const int weaponId, const float distance)
 			mean += s_weapon[i][range].score;
 			known++;
 		}
-	mean /= known; // known >= 1: this weapon itself
+	mean /= known;
 	return std::max(WEAPON_BIAS_MIN, std::min(WEAPON_BIAS_MAX, std::exp(WEAPON_POWER * (s_weapon[weaponId][range].score - mean))));
 }
 
@@ -409,9 +377,8 @@ bool FightFreeFire()
 	return CVAR_GET_FLOAT("rcbot_attack") != 0;
 }
 
-bool RcrAllied(edict_t* pOne, edict_t* pOther); // host.cpp
+bool RcrAllied(edict_t* pOne, edict_t* pOther);
 
-// the one who has hurt him, and with free fire any player; nothing else
 bool FightMayShoot(entvars_t* pev, const edict_t* pEnemy)
 {
 	if (pEnemy != nullptr && RcrAllied(ENT(pev), const_cast<edict_t*>(pEnemy)))
@@ -419,7 +386,6 @@ bool FightMayShoot(entvars_t* pev, const edict_t* pEnemy)
 	return pEnemy != nullptr && (pEnemy == NavFoe(pev) || (FightFreeFire() && (pEnemy->v.flags & FL_CLIENT)));
 }
 
-// the sky right above him: anything else over his head is indoors
 bool FightUnderSky(const edict_t* pEdict)
 {
 	const Vector from = pEdict->v.origin + pEdict->v.view_ofs;
@@ -435,7 +401,6 @@ bool FightRpgBanned(CBot* pBot, const edict_t* pEnemy)
 	return pEnemy != nullptr && ((pEnemy->v.origin - pBot->pev->origin).Length() < s_rpgRange || !FightUnderSky(pEnemy));
 }
 
-// a shot is seen on the ammo getting less while the RPG stays in hand
 static void CountRpgShots(CBot* pBot)
 {
 	const int index = ENTINDEX(pBot->m_pEdict);
@@ -444,7 +409,7 @@ static void CountRpgShots(CBot* pBot)
 	const CBotWeapon* pWeapon = pBot->m_pCurrentWeapon;
 	if (pWeapon == nullptr || pWeapon->GetID() != VALVE_WEAPON_RPG || pBot->pev->deadflag != DEAD_NO || pWeapon->PrimaryAmmo() < 0)
 	{
-		s_rpgAmmo[index] = 0; // nothing to compare with: ammo never gets below it
+		s_rpgAmmo[index] = 0;
 		return;
 	}
 	const int ammo = pWeapon->Clip() + pWeapon->PrimaryAmmo();
@@ -470,7 +435,6 @@ static void CountRpgShots(CBot* pBot)
 	s_rpgAmmo[index] = ammo;
 }
 
-// his own mine, shot or rocket has dealt the last damage (their euser4 is the thrower)
 static void CountRpgDeath(CBot* pBot)
 {
 	const edict_t* pBy = pBot->pev->dmg_inflictor;
@@ -485,7 +449,6 @@ static void CountRpgDeath(CBot* pBot)
 	NavLog(text);
 }
 
-// before his move goes to the engine: both RPG buttons off, and another weapon for the fight
 void FightRpgGuard(CBot* pBot)
 {
 	CountRpgShots(pBot);
@@ -508,7 +471,6 @@ const FightLevel& FightCurrent()
 	return LEVEL[LevelIndex()];
 }
 
-// aiming ahead: only what flies for a while, a bullet or a beam hits at once
 Vector FightLead(CBot* pBot, const edict_t* pEnemy)
 {
 	float speed = 0;
@@ -516,7 +478,7 @@ Vector FightLead(CBot* pBot, const edict_t* pEnemy)
 		switch (pBot->m_pCurrentWeapon->GetID())
 		{
 		case VALVE_WEAPON_CROSSBOW: speed = 2000.0f; break;
-		case VALVE_WEAPON_SHOTGUN: // it throws scientists
+		case VALVE_WEAPON_SHOTGUN:
 		case VALVE_WEAPON_RPG:
 		case VALVE_WEAPON_HORNETGUN: speed = 1000.0f; break;
 		default: break;
@@ -532,7 +494,6 @@ Vector FightLead(CBot* pBot, const edict_t* pEnemy)
 	return run * (flight * FightCurrent().lead * learned);
 }
 
-// after NavFrame: only his keys and his sideways step, and only while navigation leaves him free
 void FightFrame(CBot* pBot)
 {
 	const int index = ENTINDEX(pBot->m_pEdict);
@@ -544,11 +505,10 @@ void FightFrame(CBot* pBot)
 	entvars_t* pev = pBot->pev;
 	const float now = gpGlobals->time;
 	if (w.active && (now < w.start || now - w.seen > 0.5f))
-		w.active = false; // a new map or a long gap
+		w.active = false;
 	if (w.active)
-		w.selfLast = Strength(*pev); // with the hit of this very frame
+		w.selfLast = Strength(*pev);
 
-	// the fight of this bot: ends with the foe falling (+1) or with his own death (FightDied, -1)
 	Fight& e = s_fight[index];
 	if (e.active)
 	{
@@ -560,7 +520,7 @@ void FightFrame(CBot* pBot)
 				e = Fight();
 		}
 		else if (now < e.seen || now - e.seen > FIGHT_GONE)
-			e = Fight(); // out of sight for long, or a new map: no end to give
+			e = Fight();
 	}
 
 	edict_t* foe = pBot->m_pEnemy;
@@ -612,7 +572,7 @@ void FightFrame(CBot* pBot)
 	w.seen = now;
 	if (!e.active || e.foe != foe)
 	{
-		e = Fight(); // another foe: the old fight has no end to give
+		e = Fight();
 		e.active = true;
 		e.foe = foe;
 	}
@@ -620,7 +580,7 @@ void FightFrame(CBot* pBot)
 	const int inHand = pBot->m_pCurrentWeapon != nullptr ? pBot->m_pCurrentWeapon->GetID() : -1;
 	if (inHand != w.weapon)
 	{
-		w.weapon = -1; // changed in the middle of the move: nothing is learned about the weapon
+		w.weapon = -1;
 		w.lead = -1;
 	}
 	w.foeLast = std::min(w.foeLast, Strength(foe->v));
@@ -628,7 +588,6 @@ void FightFrame(CBot* pBot)
 	if (pev->button & (IN_ATTACK | IN_ATTACK2))
 		w.fired = e.fired = true;
 
-	// ducking: his own only, except where the way itself is a crawl
 	if (!(pBot->m_iCurrentWaypointFlags & W_FL_CROUCH))
 		pev->button &= ~IN_DUCK;
 	if (w.move == MOVE_DUCK)
@@ -637,11 +596,10 @@ void FightFrame(CBot* pBot)
 		pev->button |= IN_JUMP;
 
 	float side = w.move == MOVE_LEFT ? -1.0f : w.move == MOVE_RIGHT ? 1.0f : 0.0f;
-	if (w.move == MOVE_ZIGZAG) // the side changes every third of a second
+	if (w.move == MOVE_ZIGZAG)
 		side = ((static_cast<int>((now - w.start) / 0.35f) + w.zig) & 1) ? 1.0f : -1.0f;
 	if ((w.move == MOVE_BACK || w.move == MOVE_CLOSE) && (pev->flags & FL_ONGROUND))
 	{
-		// checked every frame: a step back or on toward the foe only where the way is safe
 		UTIL_MakeVectors(Vector(0, pev->angles.y, 0));
 		const float dir = w.move == MOVE_BACK ? -1.0f : 1.0f;
 		if (Safe(pBot, gpGlobals->v_forward * dir, 64.0f))
@@ -649,7 +607,6 @@ void FightFrame(CBot* pBot)
 	}
 	if (side != 0 && (pev->flags & FL_ONGROUND))
 	{
-		// checked every frame, together with the way forward or back
 		UTIL_MakeVectors(Vector(0, pev->angles.y, 0));
 		Vector way = gpGlobals->v_forward * pBot->m_fMoveSpeed + gpGlobals->v_right * (side * pBot->m_fMaxSpeed);
 		way.z = 0;
@@ -677,13 +634,12 @@ void FightDied(CBot* pBot)
 		EndFight(s_fight[index], -1.0f);
 }
 
-// once a frame, with bots or without
 void FightServerFrame()
 {
 	const float now = gpGlobals->time;
 
 	if (s_nextSave > now + 60.0f)
-		s_nextSave = 0; // new map, the clock restarted
+		s_nextSave = 0;
 	if (s_dirty && s_nextSave < now)
 	{
 		s_nextSave = now + 60.0f;
@@ -721,8 +677,6 @@ namespace
 		std::fprintf(f, "rpg %.0f %d %d\n", s_rpgRange, s_rpgShots, s_rpgSelf);
 	}
 
-	// once an hour the same table is added to fight_history.log, to see whether what is
-	// learned holds or only jumps about
 	void Snapshot()
 	{
 		static std::time_t s_last = 0;
@@ -745,7 +699,6 @@ namespace
 	}
 }
 
-// lines "level range move tries score chance%"; what is after the score is only to read
 void FightFlush()
 {
 	if (!s_loaded || !s_dirty)

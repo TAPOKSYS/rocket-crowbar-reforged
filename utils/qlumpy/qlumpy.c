@@ -11,7 +11,7 @@
 #define VERSION "2.2"
 #include "qlumpy.h"
 
-#define MAXLUMP 0x50000 // biggest possible lump
+#define MAXLUMP 0x50000
 
 extern char qproject[];
 
@@ -33,13 +33,12 @@ qboolean outputcreated;
 qboolean do16bit;
 qboolean fTransparent255;
 
-/*
-=============================================================================
 
-                            MAIN
 
-=============================================================================
-*/
+
+
+
+
 
 void GrabRaw( void );
 void GrabPalette( void );
@@ -66,21 +65,19 @@ command_t commands[] =
         { "colormap2", GrabColormap2 },
         { "font", GrabFont },
 
-        { NULL, NULL } // list terminator
+        { NULL, NULL }
 };
 
 #define TRANSPARENT_R 0x0
 #define TRANSPARENT_G 0x0
 #define TRANSPARENT_B 0xFF
 #define IS_TRANSPARENT( p ) ( p[0] == TRANSPARENT_R && p[1] == TRANSPARENT_G && p[2] == TRANSPARENT_B )
-/*
-==============
-TransparentByteImage
-==============
-*/
+
+
+
+
 void TransparentByteImage( void )
 {
-	// Remap all pixels of color 0,0,255 to index 255 and remap index 255 to something else
 	byte transtable[256], *image;
 	int i, j, firsttrans;
 
@@ -97,7 +94,6 @@ void TransparentByteImage( void )
 			transtable[i] = i;
 	}
 
-	// If there is some transparency, translate it
 	if ( firsttrans >= 0 )
 	{
 		if ( !IS_TRANSPARENT( ( lbmpalette + ( 255 * 3 ) ) ) )
@@ -111,7 +107,6 @@ void TransparentByteImage( void )
 				image++;
 			}
 		}
-		// Move palette entry for pixels previously mapped to entry 255
 		lbmpalette[firsttrans * 3 + 0] = lbmpalette[255 * 3 + 0];
 		lbmpalette[firsttrans * 3 + 1] = lbmpalette[255 * 3 + 1];
 		lbmpalette[firsttrans * 3 + 2] = lbmpalette[255 * 3 + 2];
@@ -121,11 +116,10 @@ void TransparentByteImage( void )
 	}
 }
 
-/*
-==============
-LoadScreen
-==============
-*/
+
+
+
+
 void LoadScreen( char *name )
 {
 	char *expanded;
@@ -139,11 +133,10 @@ void LoadScreen( char *name )
 	byteimageheight = bmhd.h;
 }
 
-/*
-==============
-LoadScreenBMP
-==============
-*/
+
+
+
+
 void LoadScreenBMP( char *pszName )
 {
 	char *pszExpanded;
@@ -160,33 +153,28 @@ void LoadScreenBMP( char *pszName )
 	byteimagewidth  = bmhd.w;
 	byteimageheight = bmhd.h;
 
-	ExtractFileBase( token, basename ); // Files that start with '$' have color (0,0,255) transparent,
+	ExtractFileBase( token, basename );
 	if ( basename[0] == '{' )
-	{ // move to last palette entry.
+	{
 		fTransparent255 = true;
 		TransparentByteImage();
 	}
 }
 
-/*
-================
-CreateOutput
-================
-*/
+
+
+
+
 void CreateOutput( void )
 {
 	outputcreated = true;
-	//
-	// create the output wadfile file
-	//
-	NewWad( destfile, false ); // create a new wadfile
+	NewWad( destfile, false );
 }
 
-/*
-===============
-WriteLump
-===============
-*/
+
+
+
+
 void WriteLump( int type, int compression )
 {
 	int size;
@@ -194,9 +182,6 @@ void WriteLump( int type, int compression )
 	if ( !outputcreated )
 		CreateOutput();
 
-	//
-	// dword align the size
-	//
 	while ( (int)lump_p & 3 )
 		*lump_p++ = 0;
 
@@ -204,19 +189,15 @@ void WriteLump( int type, int compression )
 	if ( size > MAXLUMP )
 		Error( "Lump size exceeded %d, memory corrupted!", MAXLUMP );
 
-	//
-	// write the grabbed lump to the wadfile
-	//
 	AddLump( lumpname, lumpbuffer, size, type, compression );
 }
 
-/*
-===========
-WriteFile
 
-Save as a seperate file instead of as a wadfile lump
-===========
-*/
+
+
+
+
+
 void WriteFile( void )
 {
 	char filename[1024];
@@ -228,11 +209,10 @@ void WriteFile( void )
 	SaveFile( exp, lumpbuffer, lump_p - lumpbuffer );
 }
 
-/*
-================
-ParseScript
-================
-*/
+
+
+
+
 void ParseScript( void )
 {
 	int cmd;
@@ -241,9 +221,6 @@ void ParseScript( void )
 	fTransparent255 = false;
 	do
 	{
-		//
-		// get a command / lump name
-		//
 		GetToken( true );
 		if ( endofscript )
 			break;
@@ -277,9 +254,6 @@ void ParseScript( void )
 			continue;
 		}
 
-		//
-		// new lump
-		//
 		if ( strlen( token ) >= sizeof( lumpname ) )
 			Error( "\"%s\" is too long to be a lump name", token );
 		memset( lumpname, 0, sizeof( lumpname ) );
@@ -287,17 +261,10 @@ void ParseScript( void )
 		for ( size = 0; size < sizeof( lumpname ); size++ )
 			lumpname[size] = tolower( lumpname[size] );
 
-		//
-		// get the grab command
-		//
 		lump_p = lumpbuffer;
 
 		GetToken( false );
 
-		//
-		// call a routine to grab some data and put it in lumpbuffer
-		// with lump_p pointing after the last byte to be saved
-		//
 		for ( cmd = 0; commands[cmd].name; cmd++ )
 			if ( !Q_strcasecmp( token, commands[cmd].name ) )
 			{
@@ -318,58 +285,47 @@ void ParseScript( void )
 	} while ( !endofscript );
 }
 
-/*
-=================
-ProcessLumpyScript
 
-Loads a script file, then grabs everything from it
-=================
-*/
+
+
+
+
+
 void ProcessLumpyScript( char *basename )
 {
 	char script[256];
 
 	printf( "qlumpy script: %s\n", basename );
 
-	//
-	// create default destination directory
-	//
 	strcpy( destfile, ExpandPath( basename ) );
 	StripExtension( destfile );
-	strcat( destfile, ".wad" ); // unless the script overrides, save in cwd
+	strcat( destfile, ".wad" );
 
-	//
-	// save in a wadfile by default
-	//
 	savesingle    = false;
 	grabbed       = 0;
 	outputcreated = false;
 
-	//
-	// read in the script file
-	//
 	strcpy( script, basename );
 	DefaultExtension( script, ".ls" );
 	LoadScriptFile( script );
 
 	strcpy( basepath, basename );
 
-	ParseScript(); // execute load / grab commands
+	ParseScript();
 
 	if ( !savesingle )
 	{
-		WriteWad( do16bit ); // write out the wad directory
+		WriteWad( do16bit );
 		printf( "%i lumps grabbed in a wad file\n", grabbed );
 	}
 	else
 		printf( "%i lumps written seperately\n", grabbed );
 }
 
-/*
-==============================
-main
-==============================
-*/
+
+
+
+
 int main( int argc, char **argv )
 {
 	int i;
@@ -405,16 +361,14 @@ int main( int argc, char **argv )
 			break;
 	}
 
-	// rest of arguments are script files
 	for ( ; i < argc; i++ )
 	{
 		char szTemp[1024];
 		char *pszPath = argv[i];
 
-		// Fully qualify the path names before using them
 
 		if ( !( pszPath[0] == '/' || pszPath[0] == '\\' || pszPath[1] == ':' ) )
-		{ // path is partial
+		{
 			Q_getwd( szTemp );
 			strcat( szTemp, pszPath );
 			pszPath = szTemp;

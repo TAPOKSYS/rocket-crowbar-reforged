@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// types_meta.h - common internal type, etc definitions
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -37,38 +34,35 @@
 #ifndef TYPES_META_H
 #define TYPES_META_H
 
- // Our own boolean type, for stricter type matching.
 typedef enum mBOOL : std::uint8_t
 {
 	mFALSE = 0,
 	mTRUE = 1,
 } mBOOL;
 
-// Like C's errno, for our various functions; describes causes of failure
-// or mFALSE returns.
 typedef enum : std::uint8_t
 {
 	ME_NOERROR = 0,
-	ME_FORMAT,			// invalid format
-	ME_COMMENT,			// ignored comment
-	ME_ALREADY,			// request had already been done
-	ME_DELAYED,			// request is delayed
-	ME_NOTALLOWED,		// request not allowed
-	ME_SKIPPED,			// request is being skipped for whatever reason
-	ME_BADREQ,			// invalid request for this <whatever>
-	ME_ARGUMENT,		// invalid arguments
-	ME_NULLRESULT,		// resulting data was empty or null
-	ME_MAXREACHED,		// reached max/limit
-	ME_NOTUNIQ,			// not unique (ambigious match)
-	ME_NOTFOUND,		// in find operation, match not found
-	ME_NOFILE,			// file empty or missing
-	ME_NOMEM,			// malloc failed
-	ME_BADMEMPTR,		// invalid memory address
-	ME_OSNOTSUP,		// OS doesn't support this operation
-	ME_DLOPEN,			// failed to open shared lib/dll
-	ME_DLMISSING,		// symbol missing in lib/dll
-	ME_DLERROR,			// some other error encountered calling functions from dll
-	ME_IFVERSION,		// incompatible interface version
+	ME_FORMAT,
+	ME_COMMENT,
+	ME_ALREADY,
+	ME_DELAYED,
+	ME_NOTALLOWED,
+	ME_SKIPPED,
+	ME_BADREQ,
+	ME_ARGUMENT,
+	ME_NULLRESULT,
+	ME_MAXREACHED,
+	ME_NOTUNIQ,
+	ME_NOTFOUND,
+	ME_NOFILE,
+	ME_NOMEM,
+	ME_BADMEMPTR,
+	ME_OSNOTSUP,
+	ME_DLOPEN,
+	ME_DLMISSING,
+	ME_DLERROR,
+	ME_IFVERSION,
 } META_ERRNO;
 extern META_ERRNO meta_errno;
 
@@ -78,4 +72,4 @@ extern META_ERRNO meta_errno;
 #define RETURN_LOGERR_ERRNO(errargs, retval, errval) \
 	do { META_ERROR errargs ; meta_errno=errval; return(retval); } while(0)
 
-#endif /* TYPES_META_H */
+#endif

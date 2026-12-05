@@ -20,4 +20,4 @@
 class CBaseMonster;
 class CSound;
 
-#endif // MONSTER_SENSORS_H
+#endif

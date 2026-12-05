@@ -1,5 +1,3 @@
-// This is an open source non-commercial project. Dear PVS-Studio, please check it.
-// PVS-Studio Static Code Analyzer for C, C++, C#, and Java: http://www.viva64.com
 /*
  *    This file is part of RCBot.
  *
@@ -71,7 +69,7 @@ void CPerceptron::setWeights(const CBotGAValues* vals, const int iFrom, const in
 {
     m_weights.clear();
     m_weights.reserve(iNum + 1);
-    m_weights.emplace_back(m_Bias); // or vals->get(0) if bias is stored in vals
+    m_weights.emplace_back(m_Bias);
 
     for (int i = iFrom; i < iFrom + iNum; i++)
     {
@@ -83,7 +81,7 @@ void CPerceptron::setWeights(const std::vector<ga_value>& weights, const int iFr
 {
     if (iFrom < 0 || iNum < 0 || iFrom + iNum > static_cast<int>(weights.size())) {
         BotMessage(nullptr, 0, "Invalid range for setWeights");
-        return; // Add early return to prevent undefined behavior
+        return;
     }
     m_weights.assign(weights.begin() + iFrom, weights.begin() + iFrom + iNum);
 }
@@ -109,10 +107,9 @@ ga_value CPerceptron::execute()
 {
     if (m_weights.size() != m_inputs.size() + 1) {
         BotMessage(nullptr, 0, "Weights and inputs size mismatch");
-        return 0.0f; // Add early return with default value
+        return 0.0f;
     }
 
-    // bias weight
     ga_value fNetInput = m_weights[0];
 
     fNetInput += std::inner_product(m_inputs.begin(), m_inputs.end(), m_weights.begin() + 1, 0.0f);
@@ -147,10 +144,8 @@ void CPerceptron::train(const ga_value expectedOutput)
     const ga_value error = expectedOutput - m_output;
     const ga_value delta = m_LearnRate * error;
 
-    // Update bias weight
     m_weights[0] += delta * m_Bias;
 
-    // Update weights for inputs using transform
     std::transform(m_weights.begin() + 1, m_weights.end(), m_inputs.begin(),
         m_weights.begin() + 1,
         [delta](ga_value w, ga_value inp) { return w + delta * inp; });
@@ -161,37 +156,31 @@ void CPerceptron::save(std::FILE* bfp) const
     if (!bfp)
     {
         BotMessage(nullptr, 0, "File pointer is null");
-        return; // don't write through a null file pointer
+        return;
     }
 
     const CGenericHeader header = CGenericHeader(LEARNTYPE_PERCEPTRON, m_iInputs);
 
-    // Write header
     header.write(bfp);
 
-    // Helper lambda for fwrite with error checking
     auto safe_write = [](const void* data, const size_t size, const size_t count, std::FILE* file) {
         if (std::fwrite(data, size, count, file) != count) {
             BotMessage(nullptr, 0, "Error writing to file");
         }
     };
 
-    // Write perceptron data
     safe_write(&m_iInputs, sizeof(decltype(m_iInputs)), 1, bfp);
     safe_write(&m_Bias, sizeof(decltype(m_Bias)), 1, bfp);
     safe_write(&m_LearnRate, sizeof(decltype(m_LearnRate)), 1, bfp);
 
-    // Write inputs
     const unsigned inputCount = m_inputs.size();
     safe_write(&inputCount, sizeof(unsigned), 1, bfp);
     safe_write(m_inputs.data(), sizeof(ga_value), inputCount, bfp);
 
-    // Write weights
     const unsigned weightCount = m_weights.size();
     safe_write(&weightCount, sizeof(unsigned), 1, bfp);
     safe_write(m_weights.data(), sizeof(ga_value), weightCount, bfp);
 
-    // Write remaining data
     safe_write(&m_output, sizeof(decltype(m_output)), 1, bfp);
     safe_write(&m_bTrained, sizeof(decltype(m_bTrained)), 1, bfp);
 }
@@ -209,7 +198,6 @@ void CPerceptron::load(std::FILE* bfp)
         return;
     }
 
-    // Helper lambda for fread with error checking
     auto safe_read = [](void* data, const size_t size, const size_t count, std::FILE* file) {
         if (std::fread(data, size, count, file) != count) {
             BotMessage(nullptr, 0, "Error reading from file");
@@ -218,7 +206,6 @@ void CPerceptron::load(std::FILE* bfp)
         return true;
         };
 
-    // Read perceptron data
     if (!safe_read(&m_iInputs, sizeof(decltype(m_iInputs)), 1, bfp) ||
         !safe_read(&m_Bias, sizeof(decltype(m_Bias)), 1, bfp) ||
         !safe_read(&m_LearnRate, sizeof(decltype(m_LearnRate)), 1, bfp))
@@ -226,23 +213,19 @@ void CPerceptron::load(std::FILE* bfp)
         return;
     }
 
-    // Read inputs
     unsigned inputCount = 0;
     if (!safe_read(&inputCount, sizeof(unsigned), 1, bfp)) return;
     m_inputs.resize(inputCount);
     if (!safe_read(m_inputs.data(), sizeof(ga_value), inputCount, bfp)) return;
 
-    // Read weights
     unsigned weightCount = 0;
     if (!safe_read(&weightCount, sizeof(unsigned), 1, bfp)) return;
     m_weights.resize(weightCount);
     if (!safe_read(m_weights.data(), sizeof(ga_value), weightCount, bfp)) return;
 
-    // Read remaining data
     if (!safe_read(&m_output, sizeof(decltype(m_output)), 1, bfp) ||
         !safe_read(&m_bTrained, sizeof(decltype(m_bTrained)), 1, bfp))
     {
-        // Error reading remaining data
     }
 }
 

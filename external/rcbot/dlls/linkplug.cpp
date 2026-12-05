@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// linkplug.cpp - export entities from plugins back to the HL engine
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -34,9 +31,8 @@
  *
  */
 
-#include <extdll.h>		// always
+#include <extdll.h>
 
-#include "linkent.h"	// LINK_ENTITY_TO_PLUGIN
+#include "linkent.h"
 
-// Entity lists for plugins
 LINK_ENTITY_TO_PLUGIN(adminmod_timer, "adminmod");

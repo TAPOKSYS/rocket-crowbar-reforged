@@ -8,7 +8,6 @@
  *
  ****/
 
-// vis.h
 
 #include "cmdlib.h"
 #include "mathlib.h"
@@ -18,7 +17,6 @@
 
 #define PORTALFILE "PRT1"
 
-// #define	ON_EPSILON	0.1
 
 typedef struct
 {
@@ -31,9 +29,9 @@ typedef struct
 
 typedef struct
 {
-	qboolean original; // don't free, it's part of the portal
+	qboolean original;
 	int numpoints;
-	vec3_t points[MAX_POINTS_ON_FIXED_WINDING]; // variable sized
+	vec3_t points[MAX_POINTS_ON_FIXED_WINDING];
 } winding_t;
 
 winding_t *NewWinding( int points );
@@ -49,8 +47,8 @@ typedef enum
 } vstatus_t;
 typedef struct
 {
-	plane_t plane; // normal pointing into neighbor
-	int leaf;      // neighbor
+	plane_t plane;
+	int leaf;
 	winding_t *winding;
 	vstatus_t status;
 	byte *visbits;
@@ -62,13 +60,13 @@ typedef struct
 typedef struct seperating_plane_s
 {
 	struct seperating_plane_s *next;
-	plane_t plane; // from portal is on positive side
+	plane_t plane;
 } sep_t;
 
 typedef struct passage_s
 {
 	struct passage_s *next;
-	int from, to; // leaf numbers
+	int from, to;
 	sep_t *planes;
 } passage_t;
 
@@ -82,14 +80,14 @@ typedef struct leaf_s
 
 typedef struct pstack_s
 {
-	byte mightsee[MAX_MAP_LEAFS / 8]; // bit string
+	byte mightsee[MAX_MAP_LEAFS / 8];
 	struct pstack_s *next;
 	leaf_t *leaf;
-	portal_t *portal; // portal exiting
+	portal_t *portal;
 	winding_t *source;
 	winding_t *pass;
 
-	winding_t windings[3]; // source, pass, temp in any order
+	winding_t windings[3];
 	int freewindings[3];
 
 	plane_t portalplane;
@@ -97,8 +95,7 @@ typedef struct pstack_s
 
 typedef struct
 {
-	byte *leafvis; // bit string
-	               //	byte		fullportal[MAX_PORTALS/8];		// bit string
+	byte *leafvis;
 	portal_t *base;
 	pstack_t pstack_head;
 } threaddata_t;
@@ -124,7 +121,7 @@ extern int c_portalskip, c_leafskip;
 extern int c_vistest, c_mighttest;
 extern int c_chains;
 
-extern byte *vismap, *vismap_p, *vismap_end; // past visfile
+extern byte *vismap, *vismap_p, *vismap_end;
 
 extern qboolean showgetleaf;
 

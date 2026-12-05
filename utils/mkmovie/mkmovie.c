@@ -8,17 +8,15 @@
  *
  ****/
 
-/*
-    mkmovie.c
 
-    converts a movie file from the game engine to a collection of bitmaps
-*/
+
+
+
 
 #include "windows.h"
 #include "cmdlib.h"
 #include "movie.h"
 
-//------------------------------------------------------------ Globals
 
 #define MAJOR_VERSION 1
 #define MINOR_VERSION 0
@@ -29,7 +27,6 @@ int framecnt;
 
 const char *const formatStr = "Format: mkmovie [-basename <name>] <filename>";
 
-//------------------------------------------------------------ Types
 
 typedef struct
 {
@@ -38,7 +35,6 @@ typedef struct
 	byte r;
 } winColor24;
 
-//------------------------------------------------------------ Functions
 
 void PrintError( const char *pStr )
 {
@@ -59,13 +55,11 @@ void ProcessMFRMBlock( HANDLE hf, movieblockheader_t *pHeader )
 	winColor24 *pRGB;
 	char outfilename[MAX_FILE];
 
-	// Read in header
 	if ( !ReadFile( hf, (void *)&frame, sizeof( movieframe_t ), &bytesread, NULL ) )
 		PrintError( "Error reading MFRM header." );
 	if ( !bytesread )
 		PrintError( "Unexpected EOF found." );
 
-	// Read in data
 	datasize = pHeader->size - sizeof( movieframe_t );
 	data     = (byte *)LocalAlloc( LPTR, datasize );
 
@@ -74,10 +68,8 @@ void ProcessMFRMBlock( HANDLE hf, movieblockheader_t *pHeader )
 	if ( !bytesread )
 		PrintError( "Unexpected EOF found." );
 
-	// NOTE:  Writing 24bpp images
 	imagesize = frame.width * frame.height * 3;
 
-	// make the new data
 	movie = (byte *)LocalAlloc( LPTR, imagesize );
 	pRGB  = (winColor24 *)movie;
 
@@ -86,7 +78,6 @@ void ProcessMFRMBlock( HANDLE hf, movieblockheader_t *pHeader )
 	else
 		pelsize = 2;
 
-	// the 24 bit images from gl are already reversed
 
 	if ( frame.depth == 24 )
 	{
@@ -100,18 +91,15 @@ void ProcessMFRMBlock( HANDLE hf, movieblockheader_t *pHeader )
 		hp       = (byte *)data + datasize;
 	}
 
-	// Flip the bitmap vertically while we write it.
 	for ( row = 0; row < frame.height; row++ )
 	{
 		int i;
 
-		// back the pointer up a row;
 		if ( frame.depth != 24 )
 		{
 			hp -= rowbytes;
 			for ( i = 0; i < frame.width; i++, hp += pelsize, pRGB++ )
 			{
-				// Convert to 24bpp, swap r and b
 				if ( frame.depth == 15 )
 				{
 					unsigned short nc = *(short *)hp;
@@ -129,26 +117,24 @@ void ProcessMFRMBlock( HANDLE hf, movieblockheader_t *pHeader )
 			}
 			hp -= rowbytes;
 		}
-		else // 24-bit frames, just swap & copy
+		else
 		{
 			for ( i = 0; i < frame.width; i++, hp += pelsize, pRGB++ )
 			{
-				pRGB->r = hp[0]; // winColor24 is declared in reverse, so swapping is automatic
+				pRGB->r = hp[0];
 				pRGB->g = hp[1];
 				pRGB->b = hp[2];
 			}
 		}
 	}
 
-	// Create the output file
 	sprintf( outfilename, "%s%04d.bmp", basename, framecnt++ );
 	printf( "Creating bitmap %s.\n", outfilename );
 	hout = CreateFile( outfilename, GENERIC_READ | GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL );
 	if ( hout == INVALID_HANDLE_VALUE )
 		PrintError( "Couldn't create bitmap file for frame." );
 
-	// create file header
-	hdr.bfType      = 0x4d42; // 'BM'
+	hdr.bfType      = 0x4d42;
 	hdr.bfSize      = (DWORD)( sizeof( BITMAPFILEHEADER ) + sizeof( BITMAPINFOHEADER ) + imagesize );
 	hdr.bfReserved1 = 0;
 	hdr.bfReserved2 = 0;
@@ -157,7 +143,6 @@ void ProcessMFRMBlock( HANDLE hf, movieblockheader_t *pHeader )
 	if ( !WriteFile( hout, (LPVOID)&hdr, sizeof( BITMAPFILEHEADER ), (LPDWORD)&bytesread, NULL ) )
 		PrintError( "Couldn't write file header to framebitmap." );
 
-	// bitmap header
 	bi.biSize          = sizeof( BITMAPINFOHEADER );
 	bi.biWidth         = frame.width;
 	bi.biHeight        = frame.height;
@@ -173,11 +158,9 @@ void ProcessMFRMBlock( HANDLE hf, movieblockheader_t *pHeader )
 	if ( !WriteFile( hout, (LPVOID)&bi, sizeof( BITMAPINFOHEADER ), (LPDWORD)&bytesread, NULL ) )
 		PrintError( "Couldn't write bitmap header to frame bitmap." );
 
-	// bitmap data
 	if ( !WriteFile( hout, (LPVOID)movie, imagesize, (LPDWORD)&bytesread, NULL ) )
 		PrintError( "Couldn't write bitmap data to frame bitmap." );
 
-	// clean up
 	if ( !CloseHandle( hout ) )
 		PrintError( "Couldn't close bitmap file for frame." );
 
@@ -203,7 +186,6 @@ void ProcessMovieFile( const char *pFilename )
 		if ( !ReadFile( hf, (void *)&header, sizeof( movieblockheader_t ), &bytesread, NULL ) )
 			PrintError( "Error reading from movie file.\n" );
 
-		// Check for end of file
 		if ( !bytesread )
 			eof = true;
 		else

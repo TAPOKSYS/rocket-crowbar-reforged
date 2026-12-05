@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_BUTTON_H
 #define VGUI_BUTTON_H
@@ -20,7 +15,6 @@ class ButtonController;
 class ButtonGroup;
 class ActionSignal;
 
-// TODO: Button should be derived from an AbstractButton
 class VGUIAPI Button : public Label
 {
   public:
@@ -60,6 +54,6 @@ class VGUIAPI Button : public Label
 	ButtonController *_buttonController;
 };
 
-} // namespace vgui
+}
 
 #endif

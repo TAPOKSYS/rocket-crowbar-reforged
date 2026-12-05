@@ -32,7 +32,7 @@ void CEnvGlobal::KeyValue( KeyValueData *pkvd )
 {
 	pkvd->fHandled = TRUE;
 
-	if ( FStrEq( pkvd->szKeyName, "globalstate" ) ) // State name
+	if ( FStrEq( pkvd->szKeyName, "globalstate" ) )
 		m_globalstate = ALLOC_STRING( pkvd->szValue );
 	else if ( FStrEq( pkvd->szKeyName, "triggermode" ) )
 		m_triggermode = atoi( pkvd->szValue );

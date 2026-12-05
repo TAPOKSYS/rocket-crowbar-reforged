@@ -1,8 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// vers_meta.h - version info, intended to be common among DLLs distributed
-// with metamod.
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -45,11 +41,11 @@
 #  define OPT_TYPE		"msc optimized"
 # else
 #  define OPT_TYPE		"default"
-# endif /* _MSC_VER */
-#endif /* not OPT_TYPE */
+# endif
+#endif
 
 #define VDATE			"2003/11/15"
 #define VVERSION		"1.17"
-#define RC_VERS_DWORD	1,17,0,0	// Version Windows DLL Resources in res_meta.rc
+#define RC_VERS_DWORD	1,17,0,0
 
-#endif /* VERS_META_H */
+#endif

@@ -165,4 +165,4 @@ class CTargetCDAudio : public CPointEntity
 	void Play( void );
 };
 
-#endif // TRIGGERS_POINT_H
+#endif

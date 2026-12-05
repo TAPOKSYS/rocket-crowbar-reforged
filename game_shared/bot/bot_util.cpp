@@ -1,11 +1,5 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
-// Author: Michael S. Booth (mike@turtlerockstudios.com), 2003
 
 #include "extdll.h"
 #include "util.h"
@@ -19,10 +13,8 @@
 
 static short s_iBeamSprite = 0;
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return true if given name is already in use by another player
- */
+
+
 bool UTIL_IsNameTaken( const char *name, bool ignoreHumans )
 {
 	for ( int i = 1; i <= gpGlobals->maxClients; ++i )
@@ -40,8 +32,6 @@ bool UTIL_IsNameTaken( const char *name, bool ignoreHumans )
 
 		if ( player->IsPlayer() && ( ( (CBasePlayer *)player )->IsBot() == TRUE ) )
 		{
-			// bots can have prefixes so we need to check the name
-			// against the profile name instead.
 			CBot *bot = (CBot *)player;
 			if ( FStrEq( name, bot->GetProfile()->GetName() ) )
 			{
@@ -61,7 +51,6 @@ bool UTIL_IsNameTaken( const char *name, bool ignoreHumans )
 	return false;
 }
 
-//--------------------------------------------------------------------------------------------------------------
 int UTIL_ClientsInGame( void )
 {
 	int iCount = 0;
@@ -85,10 +74,8 @@ int UTIL_ClientsInGame( void )
 	return iCount;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return number of active players (not spectators) in the game
- */
+
+
 int UTIL_ActivePlayersInGame( void )
 {
 	int iCount = 0;
@@ -108,7 +95,6 @@ int UTIL_ActivePlayersInGame( void )
 
 		CBasePlayer *player = static_cast< CBasePlayer * >( entity );
 
-		// ignore spectators
 		if ( player->m_iTeam != TERRORIST && player->m_iTeam != CT )
 			continue;
 
@@ -121,7 +107,6 @@ int UTIL_ActivePlayersInGame( void )
 	return iCount;
 }
 
-//--------------------------------------------------------------------------------------------------------------
 int UTIL_HumansInGame( bool ignoreSpectators )
 {
 	int iCount = 0;
@@ -153,21 +138,18 @@ int UTIL_HumansInGame( bool ignoreSpectators )
 		iCount++;
 	}
 
-	/*
-	if ( IS_DEDICATED_SERVER() && !ignoreSpectators )
-	{
-	    // If we're counting humans, including spectators, don't count the dedicated server
-	    --iCount;
-	}
-	*/
+
+
+
+
+
+
 
 	return iCount;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return the number of non-bots on the given team
- */
+
+
 int UTIL_HumansOnTeam( int teamID, bool isAlive )
 {
 	int iCount = 0;
@@ -202,7 +184,6 @@ int UTIL_HumansOnTeam( int teamID, bool isAlive )
 	return iCount;
 }
 
-//--------------------------------------------------------------------------------------------------------------
 int UTIL_BotsInGame( void )
 {
 	int iCount = 0;
@@ -229,15 +210,12 @@ int UTIL_BotsInGame( void )
 	return iCount;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Kick a bot from the given team. If no bot exists on the team, return false.
- */
+
+
 bool UTIL_KickBotFromTeam( TeamName kickTeam )
 {
 	int i;
 
-	// try to kick a dead bot first
 	for ( i = 1; i <= gpGlobals->maxClients; ++i )
 	{
 		CBasePlayer *player = static_cast< CBasePlayer * >( UTIL_PlayerByIndex( i ) );
@@ -257,14 +235,12 @@ bool UTIL_KickBotFromTeam( TeamName kickTeam )
 
 		if ( !player->IsAlive() && player->m_iTeam == kickTeam )
 		{
-			// its a bot on the right team - kick it
 			SERVER_COMMAND( UTIL_VarArgs( "kick \"%s\"\n", STRING( player->pev->netname ) ) );
 
 			return true;
 		}
 	}
 
-	// no dead bots, kick any bot on the given team
 	for ( i = 1; i <= gpGlobals->maxClients; ++i )
 	{
 		CBasePlayer *player = static_cast< CBasePlayer * >( UTIL_PlayerByIndex( i ) );
@@ -284,7 +260,6 @@ bool UTIL_KickBotFromTeam( TeamName kickTeam )
 
 		if ( player->m_iTeam == kickTeam )
 		{
-			// its a bot on the right team - kick it
 			SERVER_COMMAND( UTIL_VarArgs( "kick \"%s\"\n", STRING( player->pev->netname ) ) );
 
 			return true;
@@ -294,10 +269,8 @@ bool UTIL_KickBotFromTeam( TeamName kickTeam )
 	return false;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return true if all of the members of the given team are bots
- */
+
+
 bool UTIL_IsTeamAllBots( int team )
 {
 	int botCount = 0;
@@ -309,7 +282,6 @@ bool UTIL_IsTeamAllBots( int team )
 		if ( player == NULL )
 			continue;
 
-		// skip players on other teams
 		if ( player->m_iTeam != team )
 			continue;
 
@@ -319,23 +291,18 @@ bool UTIL_IsTeamAllBots( int team )
 		if ( FStrEq( STRING( player->pev->netname ), "" ) )
 			continue;
 
-		// if not a bot, fail the test
 		if ( !FBitSet( player->pev->flags, FL_FAKECLIENT ) )
 			return false;
 
-		// is a bot on given team
 		++botCount;
 	}
 
-	// if team is empty, there are no bots
 	return ( botCount ) ? true : false;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return the closest active player to the given position.
- * If 'distance' is non-NULL, the distance to the closest player is returned in it.
- */
+
+
+
 extern CBasePlayer *UTIL_GetClosestPlayer( const Vector *pos, float *distance )
 {
 	CBasePlayer *closePlayer = NULL;
@@ -365,11 +332,9 @@ extern CBasePlayer *UTIL_GetClosestPlayer( const Vector *pos, float *distance )
 	return closePlayer;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return the closest active player on the given team to the given position.
- * If 'distance' is non-NULL, the distance to the closest player is returned in it.
- */
+
+
+
 extern CBasePlayer *UTIL_GetClosestPlayer( const Vector *pos, int team, float *distance )
 {
 	CBasePlayer *closePlayer = NULL;
@@ -402,15 +367,11 @@ extern CBasePlayer *UTIL_GetClosestPlayer( const Vector *pos, int team, float *d
 	return closePlayer;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-// returns the string to be used for the bot name prefix.
 const char *UTIL_GetBotPrefix()
 {
 	return cv_bot_prefix.string;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-// Takes the bot pointer and constructs the net name using the current bot name prefix.
 void UTIL_ConstructBotNetName( char *name, int nameLength, const BotProfile *profile )
 {
 	if ( profile == NULL )
@@ -419,7 +380,6 @@ void UTIL_ConstructBotNetName( char *name, int nameLength, const BotProfile *pro
 		return;
 	}
 
-	// if there is no bot prefix just use the profile name.
 	if ( ( UTIL_GetBotPrefix() == NULL ) || ( strlen( UTIL_GetBotPrefix() ) == 0 ) )
 	{
 		strncpy( name, profile->GetName(), nameLength );
@@ -429,10 +389,8 @@ void UTIL_ConstructBotNetName( char *name, int nameLength, const BotProfile *pro
 	_snprintf( name, nameLength, "%s %s", UTIL_GetBotPrefix(), profile->GetName() );
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return true if anyone on the given team can see the given spot
- */
+
+
 bool UTIL_IsVisibleToTeam( const Vector &spot, int team, float maxRange )
 {
 	for ( int i = 1; i <= gpGlobals->maxClients; ++i )
@@ -467,10 +425,8 @@ bool UTIL_IsVisibleToTeam( const Vector &spot, int team, float maxRange )
 	return false;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return the local player
- */
+
+
 CBasePlayer *UTIL_GetLocalPlayer( void )
 {
 	if ( IS_DEDICATED_SERVER() )
@@ -480,8 +436,6 @@ CBasePlayer *UTIL_GetLocalPlayer( void )
 	return static_cast< CBasePlayer * >( UTIL_PlayerByIndex( 1 ) );
 }
 
-//------------------------------------------------------------------------------------------------------------
-// Some types of entities have no origin set, so we use this instead.
 Vector UTIL_ComputeOrigin( entvars_t *pevVars )
 {
 	if ( ( pevVars->origin.x == 0.0 ) && ( pevVars->origin.y == 0.0 ) && ( pevVars->origin.z == 0.0 ) )
@@ -500,30 +454,28 @@ Vector UTIL_ComputeOrigin( edict_t *pentEdict )
 	return UTIL_ComputeOrigin( VARS( pentEdict ) );
 }
 
-//------------------------------------------------------------------------------------------------------------
 void UTIL_DrawBeamFromEnt( int iIndex, Vector vecEnd, int iLifetime, byte bRed, byte bGreen, byte bBlue )
 {
-	MESSAGE_BEGIN( MSG_PVS, SVC_TEMPENTITY, vecEnd ); // vecEnd = origin???
+	MESSAGE_BEGIN( MSG_PVS, SVC_TEMPENTITY, vecEnd );
 	WRITE_BYTE( TE_BEAMENTPOINT );
 	WRITE_SHORT( iIndex );
 	WRITE_COORD( vecEnd.x );
 	WRITE_COORD( vecEnd.y );
 	WRITE_COORD( vecEnd.z );
 	WRITE_SHORT( s_iBeamSprite );
-	WRITE_BYTE( 0 );         // startframe
-	WRITE_BYTE( 0 );         // framerate
-	WRITE_BYTE( iLifetime ); // life
-	WRITE_BYTE( 10 );        // width
-	WRITE_BYTE( 0 );         // noise
-	WRITE_BYTE( bRed );      // r, g, b
-	WRITE_BYTE( bGreen );    // r, g, b
-	WRITE_BYTE( bBlue );     // r, g, b
-	WRITE_BYTE( 255 );       // brightness
-	WRITE_BYTE( 0 );         // speed
+	WRITE_BYTE( 0 );
+	WRITE_BYTE( 0 );
+	WRITE_BYTE( iLifetime );
+	WRITE_BYTE( 10 );
+	WRITE_BYTE( 0 );
+	WRITE_BYTE( bRed );
+	WRITE_BYTE( bGreen );
+	WRITE_BYTE( bBlue );
+	WRITE_BYTE( 255 );
+	WRITE_BYTE( 0 );
 	MESSAGE_END();
 }
 
-//------------------------------------------------------------------------------------------------------------
 void UTIL_DrawBeamPoints( Vector vecStart, Vector vecEnd, int iLifetime, byte bRed, byte bGreen, byte bBlue )
 {
 	MESSAGE_BEGIN( MSG_PVS, SVC_TEMPENTITY, vecStart );
@@ -535,20 +487,19 @@ void UTIL_DrawBeamPoints( Vector vecStart, Vector vecEnd, int iLifetime, byte bR
 	WRITE_COORD( vecEnd.y );
 	WRITE_COORD( vecEnd.z );
 	WRITE_SHORT( s_iBeamSprite );
-	WRITE_BYTE( 0 );         // startframe
-	WRITE_BYTE( 0 );         // framerate
-	WRITE_BYTE( iLifetime ); // life
-	WRITE_BYTE( 10 );        // width
-	WRITE_BYTE( 0 );         // noise
-	WRITE_BYTE( bRed );      // r, g, b
-	WRITE_BYTE( bGreen );    // r, g, b
-	WRITE_BYTE( bBlue );     // r, g, b
-	WRITE_BYTE( 255 );       // brightness
-	WRITE_BYTE( 0 );         // speed
+	WRITE_BYTE( 0 );
+	WRITE_BYTE( 0 );
+	WRITE_BYTE( iLifetime );
+	WRITE_BYTE( 10 );
+	WRITE_BYTE( 0 );
+	WRITE_BYTE( bRed );
+	WRITE_BYTE( bGreen );
+	WRITE_BYTE( bBlue );
+	WRITE_BYTE( 255 );
+	WRITE_BYTE( 0 );
 	MESSAGE_END();
 }
 
-//------------------------------------------------------------------------------------------------------------
 void CONSOLE_ECHO( char *pszMsg, ... )
 {
 	va_list argptr;
@@ -562,7 +513,6 @@ void CONSOLE_ECHO( char *pszMsg, ... )
 	( *g_engfuncs.pfnServerPrint )( szStr );
 }
 
-//------------------------------------------------------------------------------------------------------------
 void CONSOLE_ECHO_LOGGED( char *pszMsg, ... )
 {
 	va_list argptr;
@@ -577,7 +527,6 @@ void CONSOLE_ECHO_LOGGED( char *pszMsg, ... )
 	UTIL_LogPrintf( szStr );
 }
 
-//------------------------------------------------------------------------------------------------------------
 void BotPrecache( void )
 {
 	s_iBeamSprite = PRECACHE_MODEL( "sprites/smoke.spr" );
@@ -589,16 +538,13 @@ void BotPrecache( void )
 	PRECACHE_SOUND( "buttons/lightswitch2.wav" );
 	PRECACHE_SOUND( "ambience/quail1.wav" );
 
-	/// Tutor hint system notification
 	PRECACHE_SOUND( "events/tutor_msg.wav" );
 	PRECACHE_SOUND( "events/enemy_died.wav" );
 	PRECACHE_SOUND( "events/friend_died.wav" );
 
-	/// Career mode UI interface bridge
 	PRECACHE_SOUND( "events/task_complete.wav" );
 
 #ifdef TERRORSTRIKE
-	/// Zombie game mode parameter verification
 	PRECACHE_SOUND( "zombie/attack1.wav" );
 	PRECACHE_SOUND( "zombie/attack2.wav" );
 	PRECACHE_SOUND( "zombie/attack3.wav" );
@@ -645,10 +591,9 @@ void BotPrecache( void )
 	PRECACHE_SOUND( "zombie/fear2.wav" );
 	PRECACHE_SOUND( "zombie/fear3.wav" );
 	PRECACHE_SOUND( "zombie/fear4.wav" );
-#endif // TERRORSTRIKE
+#endif
 }
 
-//------------------------------------------------------------------------------------------------------------
 #define COS_TABLE_SIZE 256
 static float cosTable[COS_TABLE_SIZE];
 
@@ -675,10 +620,8 @@ float BotSIN( float angle )
 	return cosTable[i];
 }
 
-//------------------------------------------------------------------------------------------------------------
-/**
- * Determine if this event is audible, and if so, return its audible range and priority
- */
+
+
 bool IsGameEventAudible( GameEventType event, CBaseEntity *entity, CBaseEntity *other, float *range, PriorityType *priority, bool *isHostile )
 {
 	CBasePlayer *player = static_cast< CBasePlayer * >( entity );
@@ -689,7 +632,6 @@ bool IsGameEventAudible( GameEventType event, CBaseEntity *entity, CBaseEntity *
 	const float NormalRange = 2000.0f;
 	switch ( event )
 	{
-	/// Verify weapon profile and suppression characteristics
 	case EVENT_WEAPON_FIRED:
 	{
 		if ( player->m_pActiveItem == NULL )
@@ -697,7 +639,6 @@ bool IsGameEventAudible( GameEventType event, CBaseEntity *entity, CBaseEntity *
 
 		switch ( player->m_pActiveItem->m_iId )
 		{
-		// silent "firing"
 		case WEAPON_HEGRENADE:
 		case WEAPON_SMOKEGRENADE:
 		case WEAPON_FLASHBANG:
@@ -705,13 +646,11 @@ bool IsGameEventAudible( GameEventType event, CBaseEntity *entity, CBaseEntity *
 		case WEAPON_C4:
 			return false;
 
-		// quiet
 		case WEAPON_KNIFE:
 		case WEAPON_TMP:
 			*range = ShortRange;
 			break;
 
-		// M4A1 - check for silencer
 		case WEAPON_M4A1:
 		{
 			CBasePlayerWeapon *pWeapon = static_cast< CBasePlayerWeapon * >( player->m_pActiveItem );
@@ -726,7 +665,6 @@ bool IsGameEventAudible( GameEventType event, CBaseEntity *entity, CBaseEntity *
 		}
 		break;
 
-		// USP - check for silencer
 		case WEAPON_USP:
 		{
 			CBasePlayerWeapon *pWeapon = static_cast< CBasePlayerWeapon * >( player->m_pActiveItem );
@@ -741,12 +679,10 @@ bool IsGameEventAudible( GameEventType event, CBaseEntity *entity, CBaseEntity *
 		}
 		break;
 
-		// loud
 		case WEAPON_AWP:
 			*range = 99999.0f;
 			break;
 
-		// normal
 		default:
 			*range = NormalRange;
 			break;
@@ -818,10 +754,8 @@ bool IsGameEventAudible( GameEventType event, CBaseEntity *entity, CBaseEntity *
 	return false;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Send a "hint" message to all players, dead or alive.
- */
+
+
 void HintMessageToAllPlayers( const char *message )
 {
 	hudtextparms_t textParms;

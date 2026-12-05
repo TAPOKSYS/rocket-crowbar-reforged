@@ -1,5 +1,3 @@
-// This is an open source non-commercial project. Dear PVS-Studio, please check it.
-// PVS-Studio Static Code Analyzer for C, C++, C#, and Java: http://www.viva64.com
 /*
  *    This file is part of RCBot.
  *
@@ -30,11 +28,6 @@
  *    version.
  *
  */
- //////////////////////
- // Directory code
- //
- // from botman's HPB_Bot
- //
 #include "extdll.h"
 
 #ifndef RCBOT_META_BUILD
@@ -48,15 +41,10 @@
 #include "dir.h"
 #include <cstring>
 
-/////////////////////////////////////////////
-// DIRECTORY ROUTINES...
 
 #ifndef __linux__
 
-// Windows OS Routine...
-// MS-DOS directory wildcard routines...
 
-// Helper function to find next directory entry
 static bool FindNextDirectoryEntry(HANDLE hFile, WIN32_FIND_DATA* pFindFileData)
 {
 	while (FindNextFile(hFile, pFindFileData) != 0)
@@ -67,7 +55,6 @@ static bool FindNextDirectoryEntry(HANDLE hFile, WIN32_FIND_DATA* pFindFileData)
 	return false;
 }
 
-// Call Find Directory with dirspec = the starting directory you want to look in
 HANDLE FindDirectory(HANDLE hFile, char* dirname, const char* dirspec)
 {
 	WIN32_FIND_DATA FindFileData;
@@ -81,7 +68,6 @@ HANDLE FindDirectory(HANDLE hFile, char* dirname, const char* dirspec)
 		if (hFile == INVALID_HANDLE_VALUE)
 			return nullptr;
 
-		// Check if the first entry is a directory
 		if ((FindFileData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != FILE_ATTRIBUTE_DIRECTORY)
 		{
 			if (!FindNextDirectoryEntry(hFile, &FindFileData))
@@ -106,7 +92,6 @@ HANDLE FindDirectory(HANDLE hFile, char* dirname, const char* dirspec)
 
 #else
 
-// Linux directory wildcard routines...
 
 constexpr size_t MAX_PATHNAME_LENGTH = 256;
 
@@ -132,12 +117,11 @@ DIR* FindDirectory(DIR* directory, char* dirname, const char* dirspec)
 			return nullptr;
 		}
 
-		// Build full pathname safely
 		const size_t dirspec_len = std::strlen(dirspec);
 		const size_t name_len = std::strlen(entry->d_name);
 		
 		if (dirspec_len + 1 + name_len >= MAX_PATHNAME_LENGTH)
-			continue; // Skip entries that would overflow
+			continue;
 
 		std::strcpy(pathname, dirspec);
 		std::strcat(pathname, "/");
@@ -153,18 +137,6 @@ DIR* FindDirectory(DIR* directory, char* dirname, const char* dirspec)
 
 #endif
 
-/// <summary>
-/// Returns true if the path has at least one sub-directory.
-///
-/// Self-contained on purpose: it does NOT reuse the stateful FindDirectory()
-/// iterator. The previous version walked FindDirectory() and bailed out early,
-/// which on dedicated servers conflated "directory I couldn't read" with
-/// "directory is empty" and risked leaving shared iteration state dangling.
-/// Here we own the opendir/closedir (or FindFirstFile/FindClose) pair, always
-/// close it, and a directory we can't open simply reports "no subdirs". The
-/// real safety net for an empty result is the fallback + empty-list guard in
-/// CBotGlobals::LoadBotModels(). [APG]RoboCop[CL]
-/// </summary>
 bool HasSubDirectories(const char* path)
 {
 #ifndef __linux__
@@ -209,8 +181,6 @@ bool HasSubDirectories(const char* path)
 		if (std::strcmp(entry->d_name, ".") == 0 || std::strcmp(entry->d_name, "..") == 0)
 			continue;
 
-		// Confirm it's actually a sub-directory. Some filesystems don't populate
-		// dirent::d_type, so stat() the full path rather than trusting d_type.
 		if (std::strlen(path) + 1 + std::strlen(entry->d_name) >= MAX_PATHNAME_LENGTH)
 			continue;
 

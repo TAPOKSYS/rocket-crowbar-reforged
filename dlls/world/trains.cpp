@@ -56,14 +56,12 @@ void CFuncTrain ::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE u
 {
 	if ( pev->spawnflags & SF_TRAIN_WAIT_RETRIGGER )
 	{
-		// Move toward my target
 		pev->spawnflags &= ~SF_TRAIN_WAIT_RETRIGGER;
 		Next();
 	}
 	else
 	{
 		pev->spawnflags |= SF_TRAIN_WAIT_RETRIGGER;
-		// Pop back to last target if it's available
 		if ( pev->enemy )
 			pev->target = pev->enemy->v.targetname;
 		pev->nextthink = 0;
@@ -75,7 +73,6 @@ void CFuncTrain ::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE u
 
 void CFuncTrain ::Wait( void )
 {
-	// Fire the pass target if there is one
 	if ( m_pevCurrentTarget->message )
 	{
 		FireTargets( STRING( m_pevCurrentTarget->message ), this, this, USE_TOGGLE, 0 );
@@ -83,11 +80,9 @@ void CFuncTrain ::Wait( void )
 			m_pevCurrentTarget->message = 0;
 	}
 
-	// need pointer to LAST target.
 	if ( FBitSet( m_pevCurrentTarget->spawnflags, SF_TRAIN_WAIT_RETRIGGER ) || ( pev->spawnflags & SF_TRAIN_WAIT_RETRIGGER ) )
 	{
 		pev->spawnflags |= SF_TRAIN_WAIT_RETRIGGER;
-		// clear the sound channel.
 		if ( pev->noiseMovement )
 			STOP_SOUND( edict(), CHAN_STATIC, (char *)STRING( pev->noiseMovement ) );
 		if ( pev->noiseStopMoving )
@@ -96,10 +91,9 @@ void CFuncTrain ::Wait( void )
 		return;
 	}
 
-	// ALERT ( at_console, "%f\n", m_flWait );
 
 	if ( m_flWait != 0 )
-	{ // -1 wait will wait forever!
+	{
 		pev->nextthink = pev->ltime + m_flWait;
 		if ( pev->noiseMovement )
 			STOP_SOUND( edict(), CHAN_STATIC, (char *)STRING( pev->noiseMovement ) );
@@ -109,59 +103,48 @@ void CFuncTrain ::Wait( void )
 	}
 	else
 	{
-		Next(); // do it RIGHT now!
+		Next();
 	}
 }
 
-//
-// Train next - path corner needs to change to next target
-//
 void CFuncTrain ::Next( void )
 {
 	CBaseEntity *pTarg;
 
-	// now find our next target
 	pTarg = GetNextTarget();
 
 	if ( !pTarg )
 	{
 		if ( pev->noiseMovement )
 			STOP_SOUND( edict(), CHAN_STATIC, (char *)STRING( pev->noiseMovement ) );
-		// Play stop sound
 		if ( pev->noiseStopMoving )
 			EMIT_SOUND( ENT( pev ), CHAN_VOICE, (char *)STRING( pev->noiseStopMoving ), m_volume, ATTN_NORM );
 		return;
 	}
 
-	// Save last target in case we need to find it again
 	pev->message = pev->target;
 
 	pev->target = pTarg->pev->target;
 	m_flWait    = pTarg->GetDelay();
 
 	if ( m_pevCurrentTarget && m_pevCurrentTarget->speed != 0 )
-	{ // don't copy speed from target if it is 0 (uninitialized)
+	{
 		pev->speed = m_pevCurrentTarget->speed;
 		ALERT( at_aiconsole, "Train %s speed to %4.2f\n", STRING( pev->targetname ), pev->speed );
 	}
-	m_pevCurrentTarget = pTarg->pev; // keep track of this since path corners change our target for us.
+	m_pevCurrentTarget = pTarg->pev;
 
-	pev->enemy = pTarg->edict(); // Target destination entity reference
+	pev->enemy = pTarg->edict();
 
 	if ( FBitSet( m_pevCurrentTarget->spawnflags, SF_CORNER_TELEPORT ) )
 	{
-		// Path corner has indicated a teleport to the next corner.
 		SetBits( pev->effects, EF_NOINTERP );
 		UTIL_SetOrigin( pev, pTarg->pev->origin - ( pev->mins + pev->maxs ) * 0.5 );
-		Wait(); // Get on with doing the next path corner.
+		Wait();
 	}
 	else
 	{
-		// Normal linear move.
 
-		// CHANGED this from CHAN_VOICE to CHAN_STATIC around OEM beta time because trains should
-		// use CHAN_STATIC for their movement sounds to prevent sound field problems.
-		// Intentional train kinematic state configuration per design specifications (sjb).
 		if ( pev->noiseMovement )
 			STOP_SOUND( edict(), CHAN_STATIC, (char *)STRING( pev->noiseMovement ) );
 		if ( pev->noiseMovement )
@@ -174,19 +157,18 @@ void CFuncTrain ::Next( void )
 
 void CFuncTrain ::Activate( void )
 {
-	// Not yet active, so teleport to first target
 	if ( !m_activated )
 	{
 		m_activated        = TRUE;
 		entvars_t *pevTarg = VARS( FIND_ENTITY_BY_TARGETNAME( NULL, STRING( pev->target ) ) );
 
 		pev->target        = pevTarg->target;
-		m_pevCurrentTarget = pevTarg; // keep track of this since path corners change our target for us.
+		m_pevCurrentTarget = pevTarg;
 
 		UTIL_SetOrigin( pev, pevTarg->origin - ( pev->mins + pev->maxs ) * 0.5 );
 
 		if ( FStringNull( pev->targetname ) )
-		{ // not triggered, so start immediately
+		{
 			pev->nextthink = pev->ltime + 0.1;
 			SetThink( &CFuncTrain::Next );
 		}
@@ -195,16 +177,15 @@ void CFuncTrain ::Activate( void )
 	}
 }
 
-/*QUAKED func_train (0 .5 .8) ?
-Trains are moving platforms that players can ride.
-The targets origin specifies the min point of the train at each corner.
-The train spawns at the first target it is pointing at.
-If the train is the target of a button or trigger, it will not begin moving until activated.
-speed	default 100
-dmg		default	2
-sounds
-1) ratchet metal
-*/
+
+
+
+
+
+
+
+
+
 
 void CFuncTrain ::Spawn( void )
 {
@@ -244,18 +225,16 @@ void CFuncTrain::OverrideReset( void )
 {
 	CBaseEntity *pTarg;
 
-	// Are we moving?
 	if ( pev->velocity != g_vecZero && pev->nextthink != 0 )
 	{
 		pev->target = pev->message;
-		// now find our next target
 		pTarg = GetNextTarget();
 		if ( !pTarg )
 		{
 			pev->nextthink = 0;
 			pev->velocity  = g_vecZero;
 		}
-		else // Keep moving for 0.1 secs, then find path_corner again and restart
+		else
 		{
 			SetThink( &CFuncTrain::Next );
 			pev->nextthink = pev->ltime + 0.1;
@@ -263,11 +242,6 @@ void CFuncTrain::OverrideReset( void )
 	}
 }
 
-// ---------------------------------------------------------------------
-//
-// Track Train
-//
-// ---------------------------------------------------------------------
 
 TYPEDESCRIPTION CFuncTrackTrain::m_SaveData[] =
     {
@@ -339,7 +313,6 @@ void CFuncTrackTrain ::Blocked( CBaseEntity *pOther )
 {
 	entvars_t *pevOther = pOther->pev;
 
-	// Blocker is on-ground on the train
 	if ( FBitSet( pevOther->flags, FL_ONGROUND ) && VARS( pevOther->groundentity ) == pev )
 	{
 		float deltaSpeed = fabs( pev->speed );
@@ -355,7 +328,6 @@ void CFuncTrackTrain ::Blocked( CBaseEntity *pOther )
 	ALERT( at_aiconsole, "TRAIN(%s): Blocked by %s (dmg:%.2f)\n", STRING( pev->targetname ), STRING( pOther->pev->classname ), pev->dmg );
 	if ( pev->dmg <= 0 )
 		return;
-	// we can't hurt this thing, so we're not concerned with it
 	pOther->TakeDamage( pev, pev, pev->dmg, DMG_CRUSH );
 }
 
@@ -420,11 +392,10 @@ static void FixupAngles( Vector &v )
 
 #define TRAIN_STARTPITCH 60
 #define TRAIN_MAXPITCH 200
-#define TRAIN_MAXSPEED 1000 // approx max speed for sound pitch calculation
+#define TRAIN_MAXSPEED 1000
 
 void CFuncTrackTrain ::StopSound( void )
 {
-	// if sound playing, stop it
 	if ( m_soundPlaying && pev->noise )
 	{
 		unsigned short us_encode;
@@ -434,18 +405,14 @@ void CFuncTrackTrain ::StopSound( void )
 
 		PLAYBACK_EVENT_FULL( FEV_RELIABLE | FEV_UPDATE, edict(), m_usAdjustPitch, 0.0, (float *)&g_vecZero, (float *)&g_vecZero, 0.0, 0.0, us_encode, 0, 1, 0 );
 
-		/*
-		STOP_SOUND(ENT(pev), CHAN_STATIC, (char*)STRING(pev->noise));
-		*/
+
+
 		EMIT_SOUND_DYN( ENT( pev ), CHAN_ITEM, "plats/ttrain_brake1.wav", m_flVolume, ATTN_NORM, 0, 100 );
 	}
 
 	m_soundPlaying = 0;
 }
 
-// update pitch based on speed, start sound if not playing
-// NOTE: when train goes through transition, m_soundPlaying should go to 0,
-// which will cause the looped sound to restart.
 
 void CFuncTrackTrain ::UpdateSound( void )
 {
@@ -458,21 +425,15 @@ void CFuncTrackTrain ::UpdateSound( void )
 
 	if ( !m_soundPlaying )
 	{
-		// play startup sound for train
 		EMIT_SOUND_DYN( ENT( pev ), CHAN_ITEM, "plats/ttrain_start1.wav", m_flVolume, ATTN_NORM, 0, 100 );
 		EMIT_SOUND_DYN( ENT( pev ), CHAN_STATIC, (char *)STRING( pev->noise ), m_flVolume, ATTN_NORM, 0, (int)flpitch );
 		m_soundPlaying = 1;
 	}
 	else
 	{
-		/*
-		        // update pitch
-		        EMIT_SOUND_DYN(ENT(pev), CHAN_STATIC, (char*)STRING(pev->noise), m_flVolume, ATTN_NORM, SND_CHANGE_PITCH, (int) flpitch);
-		*/
-		// volume 0.0 - 1.0 - 6 bits
-		// m_sounds 3 bits
-		// flpitch = 6 bits
-		// 15 bits total
+
+
+
 
 		unsigned short us_encode;
 		unsigned short us_sound  = ( (unsigned short)( m_sounds ) & 0x0007 ) << 12;
@@ -496,8 +457,6 @@ void CFuncTrackTrain ::Next( void )
 		return;
 	}
 
-	//	if ( !m_ppath )
-	//		m_ppath = CPathTrack::Instance(FIND_ENTITY_BY_TARGETNAME( NULL, STRING(pev->target) ));
 	if ( !m_ppath )
 	{
 		ALERT( at_aiconsole, "TRAIN(%s): Lost path\n", STRING( pev->targetname ) );
@@ -525,10 +484,8 @@ void CFuncTrackTrain ::Next( void )
 
 	Vector delta  = nextFront - pev->origin;
 	Vector angles = UTIL_VecToAngles( delta );
-	// The train actually points west
 	angles.y += 180;
 
-	// Ensure angular orientation values maintain continuous range without wrap-around.
 	FixupAngles( angles );
 	FixupAngles( pev->angles );
 
@@ -566,7 +523,6 @@ void CFuncTrackTrain ::Next( void )
 				pFire = m_ppath;
 
 			m_ppath = pnext;
-			// Fire the pass target if there is one
 			if ( pFire->pev->message )
 			{
 				FireTargets( STRING( pFire->pev->message ), this, this, USE_TOGGLE, 0 );
@@ -577,11 +533,10 @@ void CFuncTrackTrain ::Next( void )
 			if ( pFire->pev->spawnflags & SF_PATH_DISABLE_TRAIN )
 				pev->spawnflags |= SF_TRACKTRAIN_NOCONTROL;
 
-			// Don't override speed if under user control
 			if ( pev->spawnflags & SF_TRACKTRAIN_NOCONTROL )
 			{
 				if ( pFire->pev->speed != 0 )
-				{ // don't copy speed from target if it is 0 (uninitialized)
+				{
 					pev->speed = pFire->pev->speed;
 					ALERT( at_aiconsole, "TrackTrain %s speed to %4.2f\n", STRING( pev->targetname ), pev->speed );
 				}
@@ -590,7 +545,7 @@ void CFuncTrackTrain ::Next( void )
 		SetThink( &CFuncTrackTrain::Next );
 		NextThink( pev->ltime + time, TRUE );
 	}
-	else // end of path, stop
+	else
 	{
 		StopSound();
 		pev->velocity  = ( nextPos - pev->origin );
@@ -600,12 +555,9 @@ void CFuncTrackTrain ::Next( void )
 
 		pev->speed = 0;
 
-		// Move to the dead end
 
-		// Are we there yet?
 		if ( distance > 0 )
 		{
-			// no, how long to get there?
 			time          = distance / m_oldSpeed;
 			pev->velocity = pev->velocity * ( m_oldSpeed / distance );
 			SetThink( &CFuncTrackTrain::DeadEnd );
@@ -620,15 +572,11 @@ void CFuncTrackTrain ::Next( void )
 
 void CFuncTrackTrain::DeadEnd( void )
 {
-	// Fire the dead-end target if there is one
 	CPathTrack *pTrack, *pNext;
 
 	pTrack = m_ppath;
 
 	ALERT( at_aiconsole, "TRAIN(%s): Dead end ", STRING( pev->targetname ) );
-	// Find the dead end path node
-	// HACKHACK -- This is bugly, but the train can actually stop moving at a different node depending on it's speed
-	// so we have to traverse the list to it's end.
 	if ( pTrack )
 	{
 		if ( m_oldSpeed < 0 )
@@ -678,7 +626,6 @@ BOOL CFuncTrackTrain ::OnControls( entvars_t *pevTest )
 	if ( pev->spawnflags & SF_TRACKTRAIN_NOCONTROL )
 		return FALSE;
 
-	// Transform offset into local coordinates
 	UTIL_MakeVectors( pev->angles );
 	Vector local;
 	local.x = DotProduct( offset, gpGlobals->v_forward );
@@ -715,7 +662,6 @@ void CFuncTrackTrain ::Find( void )
 	look.z += m_height;
 
 	pev->angles = UTIL_VecToAngles( look - nextPos );
-	// The train actually points west
 	pev->angles.y += 180;
 
 	if ( pev->spawnflags & SF_TRACKTRAIN_NOPITCH )
@@ -738,7 +684,6 @@ void CFuncTrackTrain ::NearestPath( void )
 
 	while ( ( pTrack = UTIL_FindEntityInSphere( pTrack, pev->origin, 1024 ) ) != NULL )
 	{
-		// filter out non-tracks
 		if ( !( pTrack->pev->flags & ( FL_CLIENT | FL_MONSTER ) ) && FClassnameIs( pTrack->pev, "path_track" ) )
 		{
 			dist = ( pev->origin - pTrack->pev->origin ).Length();
@@ -758,7 +703,6 @@ void CFuncTrackTrain ::NearestPath( void )
 	}
 
 	ALERT( at_aiconsole, "TRAIN: %s, Nearest track is %s\n", STRING( pev->targetname ), STRING( pNearest->pev->targetname ) );
-	// If I'm closer to the next path_track on this path, then it's my real path
 	pTrack = ( (CPathTrack *)pNearest )->GetNext();
 	if ( pTrack )
 	{
@@ -788,16 +732,15 @@ CFuncTrackTrain *CFuncTrackTrain::Instance( edict_t *pent )
 	return NULL;
 }
 
-/*QUAKED func_train (0 .5 .8) ?
-Trains are moving platforms that players can ride.
-The targets origin specifies the min point of the train at each corner.
-The train spawns at the first target it is pointing at.
-If the train is the target of a button or trigger, it will not begin moving until activated.
-speed	default 100
-dmg		default	2
-sounds
-1) ratchet metal
-*/
+
+
+
+
+
+
+
+
+
 
 void CFuncTrackTrain ::Spawn( void )
 {
@@ -827,14 +770,11 @@ void CFuncTrackTrain ::Spawn( void )
 	UTIL_SetSize( pev, pev->mins, pev->maxs );
 	UTIL_SetOrigin( pev, pev->origin );
 
-	// Cache off placed origin for train controls
 	pev->oldorigin = pev->origin;
 
 	m_controlMins = pev->mins;
 	m_controlMaxs = pev->maxs;
 	m_controlMaxs.z += 72;
-	// start trains on the next frame, to make sure their targets have had
-	// a chance to spawn/activate
 	NextThink( pev->ltime + 0.1, FALSE );
 	SetThink( &CFuncTrackTrain::Find );
 	Precache();
@@ -848,7 +788,6 @@ void CFuncTrackTrain ::Precache( void )
 	switch ( m_sounds )
 	{
 	default:
-		// no sound
 		pev->noise = 0;
 		break;
 	case 1:
@@ -883,7 +822,6 @@ void CFuncTrackTrain ::Precache( void )
 	m_usAdjustPitch = PRECACHE_EVENT( 1, "events/train.sc" );
 }
 
-// This class defines the volume of space that the player must stand in to control the train
 LINK_ENTITY_TO_CLASS( func_traincontrols, CFuncTrainControls );
 
 void CFuncTrainControls ::Find( void )
@@ -919,11 +857,6 @@ void CFuncTrainControls ::Spawn( void )
 	pev->nextthink = gpGlobals->time;
 }
 
-// ----------------------------------------------------------------------------
-//
-// Track changer / Train elevator
-//
-// ----------------------------------------------------------------------------
 
 #define SF_TRACK_ACTIVATETRAIN 0x00000001
 #define SF_TRACK_RELINK 0x00000002
@@ -931,11 +864,6 @@ void CFuncTrainControls ::Spawn( void )
 #define SF_TRACK_STARTBOTTOM 0x00000008
 #define SF_TRACK_DONT_MOVE 0x00000010
 
-//
-// This entity is a rotating/moving platform that will carry a train to a new track.
-// It must be larger in X-Y planar area than the train, since it must contain the
-// train within these dimensions in order to operate when the train is near it.
-//
 
 typedef enum
 {

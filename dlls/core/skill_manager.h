@@ -29,38 +29,27 @@ struct SkillTierDefaults
 class SkillManager
 {
   public:
-	// Dynamic on-demand query for any difficulty-scaled parameter (e.g. "sk_agrunt_health").
-	// Evaluates the active skill level (1, 2, or 3), queries the engine cvar ("<base><level>"),
-	// falls back to base name, registered defaults, and flDefault. Caches resolved results.
 	static float Query( const char *pszBaseCvarName, float flDefault = 0.0f );
 
-	// Alias for Query()
 	static float GetValue( const char *pszBaseCvarName, float flDefault = 0.0f )
 	{
 		return Query( pszBaseCvarName, flDefault );
 	}
 
-	// Register default tier values [easy, medium, hard] for custom parameters
 	static void RegisterDefault( const char *pszBaseCvarName, float flEasy, float flMedium, float flHard );
 	static void RegisterBuiltinDefaults( void );
 
-	// Direct runtime override for a base parameter name
 	static void SetOverride( const char *pszBaseCvarName, float flValue );
 
-	// Clear all runtime overrides
 	static void ClearOverrides( void );
 
-	// Invalidate query cache when skill level or map changes
 	static void InvalidateCache( void );
 
-	// Returns number of cached parameters
 	static size_t GetCacheSize( void );
 
-	// Active difficulty level (clamped 1..3)
 	static int GetSkillLevel( void );
 	static void SetSkillLevel( int iLevel );
 
-	// Reset all cache, overrides, and registered defaults (for test isolation)
 	static void Reset( void );
 
   private:

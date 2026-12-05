@@ -1,11 +1,5 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// sdk_util.cpp - utility routines from HL SDK util.cpp
 
-// Selected portions of dlls/util.cpp from SDK 2.1.
-// Functions copied from there as needed...
-// And modified to avoid buffer overflows (argh).
 
 /***
 *
@@ -21,21 +15,20 @@
 *   without written permission from Valve LLC.
 *
 ****/
-/*
 
-===== util.cpp ========================================================
 
-  Utility code.  Really not optional after all.
 
-*/
+
+
+
 
 #include <extdll.h>
 #include "sdk_util.h"
 #include <cbase.h>
 
-#include <string.h>			// for strncpy(), etc
+#include <string.h>
 
-#include "osdep.h"			// win32 vsnprintf, etc
+#include "osdep.h"
 
 char* UTIL_VarArgs( char *format, ... )
 {
@@ -50,10 +43,6 @@ char* UTIL_VarArgs( char *format, ... )
 }
 	
 
-//=========================================================
-// UTIL_LogPrintf - Prints a logged message to console.
-// Preceded by LOG: ( timestamp ) < message >
-//=========================================================
 void UTIL_LogPrintf( char *fmt, ... )
 {
 	va_list			argptr;
@@ -63,7 +52,6 @@ void UTIL_LogPrintf( char *fmt, ... )
 	vsnprintf ( string, sizeof(string), fmt, argptr );
 	va_end   ( argptr );
 
-	// Print to server console
 	ALERT( at_logged, "%s", string );
 }
 

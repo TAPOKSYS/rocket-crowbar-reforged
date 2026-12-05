@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// commands_meta.h - prototypes for console commands
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -38,24 +35,22 @@
 #define COMMANDS_META_H
 
 #include "const.h"
-#include "types_meta.h"			// mBOOL
+#include "types_meta.h"
 
 #include <cstdint>
 
-// Flags to use for meta_cmd_doplug(), to operate on existing plugins; note
-// "load" operates on a non-existing plugin thus isn't included here.
 typedef enum : std::uint8_t
 {
 	PC_NULL = 0,
-	PC_PAUSE,		// pause the plugin
-	PC_UNPAUSE,		// unpause the plugin
-	PC_UNLOAD,		// unload the plugin
-	PC_RELOAD,		// unload the plugin and load it again
-	PC_RETRY,		// retry a failed operation (usually load/attach)
-	PC_INFO,		// show all info about the plugin
-	PC_CLEAR,		// remove a failed plugin from the list
-	PC_FORCE_UNLOAD,	// forcibly unload the plugin
-	PC_REQUIRE,		// require that this plugin is loaded/running
+	PC_PAUSE,
+	PC_UNPAUSE,
+	PC_UNLOAD,
+	PC_RELOAD,
+	PC_RETRY,
+	PC_INFO,
+	PC_CLEAR,
+	PC_FORCE_UNLOAD,
+	PC_REQUIRE,
 } PLUG_CMD;
 
 void meta_register_cmdcvar();
@@ -82,4 +77,4 @@ void client_meta_usage(edict_t *pEntity);
 void client_meta_version(edict_t *pEntity);
 void client_meta_pluginlist(edict_t *pEntity);
 
-#endif /* COMMANDS_META_H */
+#endif

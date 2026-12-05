@@ -1,6 +1,3 @@
-// hud_benchtrace.cpp
-// Functions for spawning a thread to get a hopcount to a particular ip address and returning the result in a specified
-//  variable
 
 #ifdef _WIN32
 #include "winsani_in.h"
@@ -11,26 +8,20 @@
 #include <dlfcn.h>
 #endif
 
-// For tracking the trace threads
 typedef struct
 {
-	// Inputs
 	char server[256];
 
-	// Outputs
 	int *p_nresults;
 	int *p_ndone;
 
-	// Local variables
 	DWORD hThreadId;
 	HANDLE hThread;
 	HANDLE hEventDone;
 } trace_params_t;
 
-// Static forces it to be zeroed out
 static trace_params_t tp;
 
-// For doing the actual traceroute
 struct trace_options_s
 {
 	unsigned char ucTTL;
@@ -45,24 +36,22 @@ struct
 	struct trace_options_s Options;
 } traceReturn;
 
-/*
-==============
-Trace_GetHopCount
 
-Performs a synchronous hopcount on the specified server
-==============
-*/
+
+
+
+
+
 int Trace_GetHopCount( char *pServer, int nMaxHops )
 {
 #ifdef _WIN32
-	HMODULE hICMP;                       // Handle to ICMP .dll
-	HANDLE hIP;                          // Handle to icmp session
-	DWORD *dwIPAddr;                     // remote IP Address as a DWORD
-	struct hostent *pHostEnt;            // Name of remote host
-	struct trace_options_s traceOptions; // Input options
-	int c;                               // Hop counter
+	HMODULE hICMP;
+	HANDLE hIP;
+	DWORD *dwIPAddr;
+	struct hostent *pHostEnt;
+	struct trace_options_s traceOptions;
+	int c;
 
-	// Prototypes
 	HANDLE( WINAPI * pfnICMPCreateFile )
 	( VOID );
 	BOOL( WINAPI * pfnICMPCloseFile )
@@ -89,46 +78,36 @@ int Trace_GetHopCount( char *pServer, int nMaxHops )
 		return -1;
 	}
 
-	// DNS lookup on remote host
 	pHostEnt = gethostbyname( pServer );
 	if ( !pHostEnt )
 	{
 		return -1;
 	}
 
-	// Take first IP address returned
 	dwIPAddr = (DWORD *)( *pHostEnt->h_addr_list );
 
-	// Binary search pathing route optimization
 	for ( c = 1; c <= nMaxHops; c++ )
 	{
-		// Set TTL correctly
 		traceOptions.ucTTL = (unsigned char)c;
 
-		// Clear out return structure
 		memset( &traceReturn, 0, sizeof( traceReturn ) );
 
-		// Send echo request, 2000 milliseconds maximum waiting time
 		pfnICMPSendEcho( hIP, *dwIPAddr, 0, 0, &traceOptions, &traceReturn, sizeof( traceReturn ), 2000 );
 
-		// Found requrested remote address, c contains the correct hopcount
 		if ( traceReturn.dwAddress == *dwIPAddr )
 			break;
 	}
 
-	/*
-	// This is how you do a raw ping
-	npings = 1;
-	pfnICMPSendEcho( hIP, *dwIPAddr, 0, 0, NULL, &E, sizeof( E ), 2000 );
-	*ping = (double)E.RoundTripTime / 1000.0;
-	*/
 
-	// Clean up file and dll handles
+
+
+
+
+
 	pfnICMPCloseFile( hIP );
 
 	::FreeLibrary( hICMP );
 
-	// Failure?
 	if ( c > nMaxHops )
 	{
 		return -1;
@@ -140,13 +119,12 @@ int Trace_GetHopCount( char *pServer, int nMaxHops )
 #endif
 }
 
-/*
-==============
-Trace_Cleanup
 
-Destroys thread and event handle when trace is done, or when restarting a new trace
-==============
-*/
+
+
+
+
+
 void Trace_Cleanup( void )
 {
 #ifdef _WIN32
@@ -167,13 +145,12 @@ void Trace_Cleanup( void )
 
 #ifdef _WIN32
 
-/*
-==============
-Trace_ThreadFunction
 
-Performs a trace, sets finish event and exits
-==============
-*/
+
+
+
+
+
 DWORD WINAPI Trace_ThreadFunction( LPVOID p )
 {
 	int *results;
@@ -187,13 +164,12 @@ DWORD WINAPI Trace_ThreadFunction( LPVOID p )
 }
 #endif
 
-/*
-==============
-Trace_StartTrace
 
-Create finish event, sets up data, and starts thread to do a traceroute.
-==============
-*/
+
+
+
+
+
 void Trace_StartTrace( int *results, int *finished, const char *server )
 {
 #ifdef _WIN32
@@ -218,13 +194,12 @@ void Trace_StartTrace( int *results, int *finished, const char *server )
 #endif
 }
 
-/*
-==============
-Trace_Think
 
-Invoked by general frame loop on client to periodically check if the traceroute thread has completed.
-==============
-*/
+
+
+
+
+
 void Trace_Think( void )
 {
 #ifdef _WIN32

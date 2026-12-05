@@ -8,7 +8,6 @@
  *
  ****/
 
-// lbmlib.c
 
 #include <WINDOWS.H>
 #include <STDIO.H>
@@ -16,13 +15,12 @@
 #include "cmdlib.h"
 #include "lbmlib.h"
 
-/*
-============================================================================
 
-                        LBM STUFF
 
-============================================================================
-*/
+
+
+
+
 
 #define FORMID ( 'F' + ( 'O' << 8 ) + ( (int)'R' << 16 ) + ( (int)'M' << 24 ) )
 #define ILBMID ( 'I' + ( 'L' << 8 ) + ( (int)'B' << 16 ) + ( (int)'M' << 24 ) )
@@ -40,15 +38,14 @@ int Align( int l )
 	return l;
 }
 
-/*
-================
-=
-= LBMRLEdecompress
-=
-= Source must be evenly aligned!
-=
-================
-*/
+
+
+
+
+
+
+
+
 
 byte *LBMRLEDecompress( byte *source, byte *unpacked, int bpwidth )
 {
@@ -76,7 +73,7 @@ byte *LBMRLEDecompress( byte *source, byte *unpacked, int bpwidth )
 			source += rept;
 		}
 		else
-			rept = 0; // rept of 0x80 is NOP
+			rept = 0;
 
 		count += rept;
 
@@ -89,21 +86,20 @@ byte *LBMRLEDecompress( byte *source, byte *unpacked, int bpwidth )
 }
 
 #define BPLANESIZE 128
-byte bitplanes[9][BPLANESIZE]; // max size 1024 by 9 bit planes
+byte bitplanes[9][BPLANESIZE];
 
-/*
-=================
-=
-= MungeBitPlanes8
-=
-= This destroys the bit plane data!
-=
-=================
-*/
+
+
+
+
+
+
+
+
 
 void MungeBitPlanes8( int width, byte *dest )
 {
-	*dest = width; // shut up the compiler warning
+	*dest = width;
 	Error( "MungeBitPlanes8 not rewritten!" );
 #if 0
 asm     les     di,[dest]
@@ -142,7 +138,7 @@ done:
 
 void MungeBitPlanes4( int width, byte *dest )
 {
-	*dest = width; // shut up the compiler warning
+	*dest = width;
 	Error( "MungeBitPlanes4 not rewritten!" );
 #if 0
 
@@ -175,7 +171,7 @@ done:
 
 void MungeBitPlanes2( int width, byte *dest )
 {
-	*dest = width; // shut up the compiler warning
+	*dest = width;
 	Error( "MungeBitPlanes2 not rewritten!" );
 #if 0
 asm     les     di,[dest]
@@ -203,7 +199,7 @@ done:
 
 void MungeBitPlanes1( int width, byte *dest )
 {
-	*dest = width; // shut up the compiler warning
+	*dest = width;
 	Error( "MungeBitPlanes1 not rewritten!" );
 #if 0
 asm     les     di,[dest]
@@ -240,7 +236,6 @@ int LoadBMP( const char *szFile, BYTE **ppbBits, BYTE **ppbPalette )
 	ULONG cbPalBytes;
 	ULONG biTrueWidth;
 
-	// Bogus parameter check
 	if ( !( ppbPalette != NULL && ppbBits != NULL ) )
 	{
 		fprintf( stderr, "invalid BMP file\n" );
@@ -248,7 +243,6 @@ int LoadBMP( const char *szFile, BYTE **ppbBits, BYTE **ppbPalette )
 		goto GetOut;
 	}
 
-	// File exists?
 	if ( ( pfile = fopen( szFile, "rb" ) ) == NULL )
 	{
 		fprintf( stderr, "unable to open BMP file\n" );
@@ -256,28 +250,24 @@ int LoadBMP( const char *szFile, BYTE **ppbBits, BYTE **ppbPalette )
 		goto GetOut;
 	}
 
-	// Read file header
-	if ( fread( &bmfh, sizeof bmfh, 1 /*count*/, pfile ) != 1 )
+	if ( fread( &bmfh, sizeof bmfh, 1 , pfile ) != 1 )
 	{
 		rc = -2;
 		goto GetOut;
 	}
 
-	// Bogus file header check
 	if ( !( bmfh.bfReserved1 == 0 && bmfh.bfReserved2 == 0 ) )
 	{
 		rc = -2000;
 		goto GetOut;
 	}
 
-	// Read info header
-	if ( fread( &bmih, sizeof bmih, 1 /*count*/, pfile ) != 1 )
+	if ( fread( &bmih, sizeof bmih, 1 , pfile ) != 1 )
 	{
 		rc = -3;
 		goto GetOut;
 	}
 
-	// Bogus info header check
 	if ( !( bmih.biSize == sizeof bmih && bmih.biPlanes == 1 ) )
 	{
 		fprintf( stderr, "invalid BMP file header\n" );
@@ -285,7 +275,6 @@ int LoadBMP( const char *szFile, BYTE **ppbBits, BYTE **ppbPalette )
 		goto GetOut;
 	}
 
-	// Bogus bit depth?  Only 8-bit supported.
 	if ( bmih.biBitCount != 8 )
 	{
 		fprintf( stderr, "BMP file not 8 bit\n" );
@@ -293,7 +282,6 @@ int LoadBMP( const char *szFile, BYTE **ppbBits, BYTE **ppbPalette )
 		goto GetOut;
 	}
 
-	// Bogus compression?  Only non-compressed supported.
 	if ( bmih.biCompression != BI_RGB )
 	{
 		fprintf( stderr, "invalid BMP compression type\n" );
@@ -301,7 +289,6 @@ int LoadBMP( const char *szFile, BYTE **ppbBits, BYTE **ppbPalette )
 		goto GetOut;
 	}
 
-	// Figure out how many entires are actually in the table
 	if ( bmih.biClrUsed == 0 )
 	{
 		bmih.biClrUsed = 256;
@@ -312,14 +299,12 @@ int LoadBMP( const char *szFile, BYTE **ppbBits, BYTE **ppbPalette )
 		cbPalBytes = bmih.biClrUsed * sizeof( RGBQUAD );
 	}
 
-	// Read palette (bmih.biClrUsed entries)
-	if ( fread( rgrgbPalette, cbPalBytes, 1 /*count*/, pfile ) != 1 )
+	if ( fread( rgrgbPalette, cbPalBytes, 1 , pfile ) != 1 )
 	{
 		rc = -6;
 		goto GetOut;
 	}
 
-	// convert to a packed 768 byte palette
 	pbPal = malloc( 768 );
 	if ( pbPal == NULL )
 	{
@@ -329,7 +314,6 @@ int LoadBMP( const char *szFile, BYTE **ppbBits, BYTE **ppbPalette )
 
 	pb = pbPal;
 
-	// Copy over used entries
 	for ( i = 0; i < (int)bmih.biClrUsed; i++ )
 	{
 		*pb++ = rgrgbPalette[i].rgbRed;
@@ -337,7 +321,6 @@ int LoadBMP( const char *szFile, BYTE **ppbBits, BYTE **ppbPalette )
 		*pb++ = rgrgbPalette[i].rgbBlue;
 	}
 
-	// Fill in unused entires will 0,0,0
 	for ( i = bmih.biClrUsed; i < 256; i++ )
 	{
 		*pb++ = 0;
@@ -345,10 +328,9 @@ int LoadBMP( const char *szFile, BYTE **ppbBits, BYTE **ppbPalette )
 		*pb++ = 0;
 	}
 
-	// Read bitmap bits (remainder of file)
 	cbBmpBits = bmfh.bfSize - ftell( pfile );
 	pb        = malloc( cbBmpBits );
-	if ( fread( pb, cbBmpBits, 1 /*count*/, pfile ) != 1 )
+	if ( fread( pb, cbBmpBits, 1 , pfile ) != 1 )
 	{
 		rc = -7;
 		goto GetOut;
@@ -356,10 +338,8 @@ int LoadBMP( const char *szFile, BYTE **ppbBits, BYTE **ppbPalette )
 
 	pbBmpBits = malloc( cbBmpBits );
 
-	// data is actually stored with the width being rounded up to a multiple of 4
 	biTrueWidth = ( bmih.biWidth + 3 ) & ~3;
 
-	// reverse the order of the data.
 	pb += ( bmih.biHeight - 1 ) * biTrueWidth;
 	for ( i = 0; i < bmih.biHeight; i++ )
 	{
@@ -372,7 +352,6 @@ int LoadBMP( const char *szFile, BYTE **ppbBits, BYTE **ppbPalette )
 
 	bmhd.w = (WORD)bmih.biWidth;
 	bmhd.h = (WORD)bmih.biHeight;
-	// Set output parameters
 	*ppbPalette = pbPal;
 	*ppbBits    = pbBmpBits;
 
@@ -396,14 +375,12 @@ int WriteBMPfile( char *szFile, byte *pbBits, int width, int height, byte *pbPal
 	ULONG cbPalBytes;
 	ULONG biTrueWidth;
 
-	// Bogus parameter check
 	if ( !( pbPalette != NULL && pbBits != NULL ) )
 	{
 		rc = -1000;
 		goto GetOut;
 	}
 
-	// File exists?
 	if ( ( pfile = fopen( szFile, "wb" ) ) == NULL )
 	{
 		rc = -1;
@@ -414,53 +391,40 @@ int WriteBMPfile( char *szFile, byte *pbBits, int width, int height, byte *pbPal
 	cbBmpBits   = biTrueWidth * height;
 	cbPalBytes  = 256 * sizeof( RGBQUAD );
 
-	// Bogus file header check
 	bmfh.bfType      = MAKEWORD( 'B', 'M' );
 	bmfh.bfSize      = sizeof bmfh + sizeof bmih + cbBmpBits + cbPalBytes;
 	bmfh.bfReserved1 = 0;
 	bmfh.bfReserved2 = 0;
 	bmfh.bfOffBits   = sizeof bmfh + sizeof bmih + cbPalBytes;
 
-	// Write file header
-	if ( fwrite( &bmfh, sizeof bmfh, 1 /*count*/, pfile ) != 1 )
+	if ( fwrite( &bmfh, sizeof bmfh, 1 , pfile ) != 1 )
 	{
 		rc = -2;
 		goto GetOut;
 	}
 
-	// Size of structure
 	bmih.biSize = sizeof bmih;
-	// Width
 	bmih.biWidth = biTrueWidth;
-	// Height
 	bmih.biHeight = height;
-	// Only 1 plane
 	bmih.biPlanes = 1;
-	// Only 8-bit supported.
 	bmih.biBitCount = 8;
-	// Only non-compressed supported.
 	bmih.biCompression = BI_RGB;
 	bmih.biSizeImage   = 0;
 
-	// huh?
 	bmih.biXPelsPerMeter = 0;
 	bmih.biYPelsPerMeter = 0;
 
-	// Always full palette
 	bmih.biClrUsed      = 256;
 	bmih.biClrImportant = 0;
 
-	// Write info header
-	if ( fwrite( &bmih, sizeof bmih, 1 /*count*/, pfile ) != 1 )
+	if ( fwrite( &bmih, sizeof bmih, 1 , pfile ) != 1 )
 	{
 		rc = -3;
 		goto GetOut;
 	}
 
-	// convert to expanded palette
 	pb = pbPalette;
 
-	// Copy over used entries
 	for ( i = 0; i < (int)bmih.biClrUsed; i++ )
 	{
 		rgrgbPalette[i].rgbRed      = *pb++;
@@ -469,9 +433,8 @@ int WriteBMPfile( char *szFile, byte *pbBits, int width, int height, byte *pbPal
 		rgrgbPalette[i].rgbReserved = 0;
 	}
 
-	// Write palette (bmih.biClrUsed entries)
 	cbPalBytes = bmih.biClrUsed * sizeof( RGBQUAD );
-	if ( fwrite( rgrgbPalette, cbPalBytes, 1 /*count*/, pfile ) != 1 )
+	if ( fwrite( rgrgbPalette, cbPalBytes, 1 , pfile ) != 1 )
 	{
 		rc = -6;
 		goto GetOut;
@@ -480,7 +443,6 @@ int WriteBMPfile( char *szFile, byte *pbBits, int width, int height, byte *pbPal
 	pbBmpBits = malloc( cbBmpBits );
 
 	pb = pbBits;
-	// reverse the order of the data.
 	pb += ( height - 1 ) * width;
 	for ( i = 0; i < bmih.biHeight; i++ )
 	{
@@ -488,8 +450,7 @@ int WriteBMPfile( char *szFile, byte *pbBits, int width, int height, byte *pbPal
 		pb -= width;
 	}
 
-	// Write bitmap bits (remainder of file)
-	if ( fwrite( pbBmpBits, cbBmpBits, 1 /*count*/, pfile ) != 1 )
+	if ( fwrite( pbBmpBits, cbBmpBits, 1 , pfile ) != 1 )
 	{
 		rc = -7;
 		goto GetOut;
@@ -504,13 +465,12 @@ GetOut:
 	return rc;
 }
 
-/*
-=================
-=
-= LoadLBM
-=
-=================
-*/
+
+
+
+
+
+
 
 void LoadLBM( char *filename, byte **picture, byte **palette )
 {
@@ -525,19 +485,12 @@ void LoadLBM( char *filename, byte **picture, byte **palette )
 	int chunktype, chunklength;
 	void ( *mungecall )( int, byte * );
 
-	// qiet compiler warnings
 	picbuffer  = NULL;
 	cmapbuffer = NULL;
 	mungecall  = NULL;
 
-	//
-	// load the LBM
-	//
 	LoadFile( filename, (void **)&LBMbuffer );
 
-	//
-	// parse the LBM header
-	//
 	LBM_P = LBMbuffer;
 	if ( *(int *)LBMbuffer != LittleLong( FORMID ) )
 		Error( "No FORM ID at start of file!\n" );
@@ -554,9 +507,6 @@ void LoadLBM( char *filename, byte **picture, byte **palette )
 
 	LBM_P += 4;
 
-	//
-	// parse chunks
-	//
 
 	while ( LBM_P < LBMEND_P )
 	{
@@ -589,9 +539,6 @@ void LoadLBM( char *filename, byte **picture, byte **palette )
 			pic_p = picbuffer = malloc( bmhd.w * bmhd.h );
 			if ( formtype == PBMID )
 			{
-				//
-				// unpack PBM
-				//
 				for ( y = 0; y < bmhd.h; y++, pic_p += bmhd.w )
 				{
 					if ( bmhd.compression == cm_rle1 )
@@ -605,9 +552,6 @@ void LoadLBM( char *filename, byte **picture, byte **palette )
 			}
 			else
 			{
-				//
-				// unpack ILBM
-				//
 				planes = bmhd.nPlanes;
 				if ( bmhd.masking == ms_mask )
 					planes++;
@@ -656,21 +600,19 @@ void LoadLBM( char *filename, byte **picture, byte **palette )
 	*palette = cmapbuffer;
 }
 
-/*
-============================================================================
 
-                            WRITE LBM
 
-============================================================================
-*/
 
-/*
-==============
-=
-= WriteLBMfile
-=
-==============
-*/
+
+
+
+
+
+
+
+
+
+
 
 void WriteLBMfile( char *filename, byte *data, int width, int height, byte *palette )
 {
@@ -681,32 +623,26 @@ void WriteLBMfile( char *filename, byte *data, int width, int height, byte *pale
 
 	lbm = lbmptr = malloc( width * height + 1000 );
 
-	//
-	// start FORM
-	//
 	*lbmptr++ = 'F';
 	*lbmptr++ = 'O';
 	*lbmptr++ = 'R';
 	*lbmptr++ = 'M';
 
 	formlength = (int *)lbmptr;
-	lbmptr += 4; // leave space for length
+	lbmptr += 4;
 
 	*lbmptr++ = 'P';
 	*lbmptr++ = 'B';
 	*lbmptr++ = 'M';
 	*lbmptr++ = ' ';
 
-	//
-	// write BMHD
-	//
 	*lbmptr++ = 'B';
 	*lbmptr++ = 'M';
 	*lbmptr++ = 'H';
 	*lbmptr++ = 'D';
 
 	bmhdlength = (int *)lbmptr;
-	lbmptr += 4; // leave space for length
+	lbmptr += 4;
 
 	memset( &basebmhd, 0, sizeof( basebmhd ) );
 	basebmhd.w          = BigShort( (short)width );
@@ -723,18 +659,15 @@ void WriteLBMfile( char *filename, byte *data, int width, int height, byte *pale
 	length      = lbmptr - (byte *)bmhdlength - 4;
 	*bmhdlength = BigLong( length );
 	if ( length & 1 )
-		*lbmptr++ = 0; // pad chunk to even offset
+		*lbmptr++ = 0;
 
-	//
-	// write CMAP
-	//
 	*lbmptr++ = 'C';
 	*lbmptr++ = 'M';
 	*lbmptr++ = 'A';
 	*lbmptr++ = 'P';
 
 	cmaplength = (int *)lbmptr;
-	lbmptr += 4; // leave space for length
+	lbmptr += 4;
 
 	memcpy( lbmptr, palette, 768 );
 	lbmptr += 768;
@@ -742,18 +675,15 @@ void WriteLBMfile( char *filename, byte *data, int width, int height, byte *pale
 	length      = lbmptr - (byte *)cmaplength - 4;
 	*cmaplength = BigLong( length );
 	if ( length & 1 )
-		*lbmptr++ = 0; // pad chunk to even offset
+		*lbmptr++ = 0;
 
-	//
-	// write BODY
-	//
 	*lbmptr++ = 'B';
 	*lbmptr++ = 'O';
 	*lbmptr++ = 'D';
 	*lbmptr++ = 'Y';
 
 	bodylength = (int *)lbmptr;
-	lbmptr += 4; // leave space for length
+	lbmptr += 4;
 
 	memcpy( lbmptr, data, width * height );
 	lbmptr += width * height;
@@ -761,19 +691,13 @@ void WriteLBMfile( char *filename, byte *data, int width, int height, byte *pale
 	length      = lbmptr - (byte *)bodylength - 4;
 	*bodylength = BigLong( length );
 	if ( length & 1 )
-		*lbmptr++ = 0; // pad chunk to even offset
+		*lbmptr++ = 0;
 
-	//
-	// done
-	//
 	length      = lbmptr - (byte *)formlength - 4;
 	*formlength = BigLong( length );
 	if ( length & 1 )
-		*lbmptr++ = 0; // pad chunk to even offset
+		*lbmptr++ = 0;
 
-	//
-	// write output file
-	//
 	SaveFile( filename, lbm, lbmptr - lbm );
 	free( lbm );
 }

@@ -12,11 +12,6 @@
  *   without written permission from Valve LLC.
  *
  ****/
-//
-//  cdll_int.c
-//
-// this implementation handles the linking of the engine to the DLL
-//
 
 #include "hud/hud.h"
 #include "input/mouse_log.h"
@@ -25,7 +20,6 @@
 #include "studio/studio_death_angles.h"
 #undef INTERFACE_H
 #include "../public/interface.h"
-// #include "vgui_SchemeManager.h"
 
 extern "C"
 {
@@ -66,32 +60,30 @@ void InitInput( void );
 void EV_HookEvents( void );
 void IN_Commands( void );
 
-/*
-================================
-HUD_GetHullBounds
 
-  Engine calls this to enumerate player collision hulls, for prediction.  Return 0 if the hullnumber doesn't exist.
-================================
-*/
+
+
+
+
+
 int CL_DLLEXPORT HUD_GetHullBounds( int hullnumber, float *mins, float *maxs )
 {
-	//	RecClGetHullBounds(hullnumber, mins, maxs);
 
 	int iret = 0;
 
 	switch ( hullnumber )
 	{
-	case 0: // Normal player
+	case 0:
 		mins = Vector( -16, -16, -36 );
 		maxs = Vector( 16, 16, 36 );
 		iret = 1;
 		break;
-	case 1: // Crouched player
+	case 1:
 		mins = Vector( -16, -16, -18 );
 		maxs = Vector( 16, 16, 18 );
 		iret = 1;
 		break;
-	case 2: // Point based hull
+	case 2:
 		mins = Vector( 0, 0, 0 );
 		maxs = Vector( 0, 0, 0 );
 		iret = 1;
@@ -101,47 +93,37 @@ int CL_DLLEXPORT HUD_GetHullBounds( int hullnumber, float *mins, float *maxs )
 	return iret;
 }
 
-/*
-================================
-HUD_ConnectionlessPacket
 
- Return 1 if the packet is valid.  Set response_buffer_size if you want to send a response packet.  Incoming, it holds the max
-  size of the response_buffer, so you must zero it out if you choose not to respond.
-================================
-*/
+
+
+
+
+
+
 int CL_DLLEXPORT HUD_ConnectionlessPacket( const struct netadr_s *net_from, const char *args, char *response_buffer, int *response_buffer_size )
 {
-	//	RecClConnectionlessPacket(net_from, args, response_buffer, response_buffer_size);
 
-	// Parse stuff from args
 	int max_buffer_size = *response_buffer_size;
 
-	// Zero it out since we aren't going to respond.
-	// If we wanted to response, we'd write data into response_buffer
 	*response_buffer_size = 0;
 
-	// Since we don't listen for anything here, just respond that it's a bogus message
-	// If we didn't reject the message, we'd return 1 for success instead.
 	return 0;
 }
 
 void CL_DLLEXPORT HUD_PlayerMoveInit( struct playermove_s *ppmove )
 {
-	//	RecClClientMoveInit(ppmove);
 
 	PM_Init( ppmove );
 }
 
 char CL_DLLEXPORT HUD_PlayerMoveTexture( char *name )
 {
-	//	RecClClientTextureType(name);
 
 	return PM_FindTextureType( name );
 }
 
 void CL_DLLEXPORT HUD_PlayerMove( struct playermove_s *ppmove, int server )
 {
-	//	RecClClientMove(ppmove, server);
 
 	PM_Move( ppmove, server );
 }
@@ -150,7 +132,6 @@ int CL_DLLEXPORT Initialize( cl_enginefunc_t *pEnginefuncs, int iVersion )
 {
 	gEngfuncs = *pEnginefuncs;
 
-	//	RecClInitialize(pEnginefuncs, iVersion);
 
 	if ( iVersion != CLDLL_INTERFACE_VERSION )
 		return 0;
@@ -160,23 +141,20 @@ int CL_DLLEXPORT Initialize( cl_enginefunc_t *pEnginefuncs, int iVersion )
 	EV_HookEvents();
 	CL_LoadParticleMan();
 
-	// get tracker interface, if any
 	return 1;
 }
 
-/*
-==========================
-    HUD_VidInit
 
-Called when the game initializes
-and whenever the vid_mode is changed
-so the HUD can reinitialize itself.
-==========================
-*/
+
+
+
+
+
+
+
 
 int CL_DLLEXPORT HUD_VidInit( void )
 {
-	//	RecClHudVidInit();
 	gHUD.VidInit();
 
 	VGui_Startup();
@@ -188,37 +166,33 @@ int CL_DLLEXPORT HUD_VidInit( void )
 	return 1;
 }
 
-/*
-==========================
-    HUD_Init
 
-Called whenever the client connects
-to a server.  Reinitializes all
-the hud variables.
-==========================
-*/
+
+
+
+
+
+
+
 
 void CL_DLLEXPORT HUD_Init( void )
 {
-	//	RecClHudInit();
 	InitInput();
 	gHUD.Init();
 	Scheme_Init();
 	StudioResetDeadPlayerAngles();
 }
 
-/*
-==========================
-    HUD_Redraw
 
-called every screen frame to
-redraw the HUD.
-===========================
-*/
+
+
+
+
+
+
 
 int CL_DLLEXPORT HUD_Redraw( float time, int intermission )
 {
-	//	RecClHudRedraw(time, intermission);
 
 	Buttons_Frame();
 
@@ -229,54 +203,48 @@ int CL_DLLEXPORT HUD_Redraw( float time, int intermission )
 	return 1;
 }
 
-/*
-==========================
-    HUD_UpdateClientData
 
-called every time shared client
-dll/engine data gets changed,
-and gives the cdll a chance
-to modify the data.
 
-returns 1 if anything has been changed, 0 otherwise.
-==========================
-*/
+
+
+
+
+
+
+
+
+
 
 int CL_DLLEXPORT HUD_UpdateClientData( client_data_t *pcldata, float flTime )
 {
-	//	RecClHudUpdateClientData(pcldata, flTime);
 
 	IN_Commands();
 
 	return gHUD.UpdateClientData( pcldata, flTime );
 }
 
-/*
-==========================
-    HUD_Reset
 
-Called at start and end of demos to restore to "non"HUD state.
-==========================
-*/
+
+
+
+
+
 
 void CL_DLLEXPORT HUD_Reset( void )
 {
-	//	RecClHudReset();
 
 	gHUD.VidInit();
 }
 
-/*
-==========================
-HUD_Frame
 
-Called by engine every frame that client .dll is loaded
-==========================
-*/
+
+
+
+
+
 
 void CL_DLLEXPORT HUD_Frame( double time )
 {
-	//	RecClHudFrame(time);
 
 	ServersThink( time );
 
@@ -285,32 +253,28 @@ void CL_DLLEXPORT HUD_Frame( double time )
 	IN_MouseLogFrame();
 }
 
-/*
-==========================
-HUD_VoiceStatus
 
-Called when a player starts or stops talking.
-==========================
-*/
+
+
+
+
+
 
 void CL_DLLEXPORT HUD_VoiceStatus( int entindex, qboolean bTalking )
 {
-	////	RecClVoiceStatus(entindex, bTalking);
 
 	GetClientVoiceMgr()->UpdateSpeakerStatus( entindex, bTalking );
 }
 
-/*
-==========================
-HUD_DirectorMessage
 
-Called when a director event message was received
-==========================
-*/
+
+
+
+
+
 
 void CL_DLLEXPORT HUD_DirectorMessage( int iSize, void *pbuf )
 {
-	//	RecClDirectorMessage(iSize, pbuf);
 
 	gHUD.m_Spectator.DirectorMessage( iSize, pbuf );
 }
@@ -350,7 +314,6 @@ void CL_LoadParticleMan( void )
 	{
 		g_pParticleMan->SetUp( &gEngfuncs );
 
-		// Add custom particle classes here BEFORE calling anything else or you will die.
 		g_pParticleMan->AddCustomParticleClassSize( sizeof( CBaseParticle ) );
 	}
 }
@@ -361,7 +324,6 @@ extern "C" void CL_DLLEXPORT F( void *pv )
 {
 	cldll_func_t *pcldll_func = (cldll_func_t *)pv;
 
-	// View model entity index assignment
 	g_pcldstAddrs = ( (cldll_func_dst_t *)pcldll_func->pHudVidInitFunc );
 
 	cldll_func_t cldll_func =
@@ -414,23 +376,17 @@ extern "C" void CL_DLLEXPORT F( void *pv )
 
 #include "cl_dll/IGameClientExports.h"
 
-//-----------------------------------------------------------------------------
-// Purpose: Exports functions that are used by the gameUI for UI dialogs
-//-----------------------------------------------------------------------------
 class CClientExports : public IGameClientExports
 {
   public:
-	// returns the name of the server the user is connected to, if any
 	virtual const char *GetServerHostName()
 	{
-		/*if (gViewPortInterface)
-		{
-		    return gViewPortInterface->GetServerName();
-		}*/
+
+
+
 		return "";
 	}
 
-	// ingame voice manipulation
 	virtual bool IsPlayerGameVoiceMuted( int playerIndex )
 	{
 		if ( GetClientVoiceMgr() )

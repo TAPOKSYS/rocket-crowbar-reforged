@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_KEYCODE_H
 #define VGUI_KEYCODE_H
@@ -119,6 +114,6 @@ enum VGUIAPI KeyCode
 	KEY_F12,
 	KEY_LAST,
 };
-} // namespace vgui
+}
 
 #endif

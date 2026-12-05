@@ -8,11 +8,7 @@
  *
  ****/
 
-//
-// spritegen.c: generates a .spr file from a series of .lbm frame files.
-// Result is stored in /raid/quake/id1/sprites/<scriptname>.spr.
-//
-#pragma warning( disable : 4244 ) // type conversion warning.
+#pragma warning( disable : 4244 )
 #define INCLUDELIBS
 
 #ifdef NeXT
@@ -37,10 +33,10 @@ qboolean do16bit = true;
 
 typedef struct
 {
-	spriteframetype_t type; // single frame or group of frames
-	void *pdata;            // either a dspriteframe_t or group info
-	float interval;         // only used for frames in groups
-	int numgroupframes;     // only used by group headers
+	spriteframetype_t type;
+	void *pdata;
+	float interval;
+	int numgroupframes;
 } spritepackage_t;
 
 spritepackage_t frames[MAX_FRAMES];
@@ -48,11 +44,10 @@ spritepackage_t frames[MAX_FRAMES];
 void FinishSprite( void );
 void Cmd_Spritename( void );
 
-/*
-============
-WriteFrame
-============
-*/
+
+
+
+
 void WriteFrame( FILE *spriteouthandle, int framenum )
 {
 	dspriteframe_t *pframe;
@@ -70,11 +65,10 @@ void WriteFrame( FILE *spriteouthandle, int framenum )
 	           pframe->height * pframe->width );
 }
 
-/*
-============
-WriteSprite
-============
-*/
+
+
+
+
 void WriteSprite( FILE *spriteouthandle )
 {
 	int i, groupframe, curframe;
@@ -85,9 +79,6 @@ void WriteSprite( FILE *spriteouthandle )
 	                              ( ( framesmaxs[1] >> 1 ) *
 	                                ( framesmaxs[1] >> 1 ) ) );
 
-	//
-	// write out the sprite header
-	//
 	spritetemp.type           = LittleLong( sprite.type );
 	spritetemp.texFormat      = LittleLong( sprite.texFormat );
 	spritetemp.boundingradius = LittleFloat( sprite.boundingradius );
@@ -103,15 +94,11 @@ void WriteSprite( FILE *spriteouthandle )
 
 	if ( do16bit )
 	{
-		// Write out palette in 16bit mode
 		short cnt = 256;
 		SafeWrite( spriteouthandle, (void *)&cnt, sizeof( cnt ) );
 		SafeWrite( spriteouthandle, lbmpalette, cnt * 3 );
 	}
 
-	//
-	// write out the frames
-	//
 	curframe = 0;
 
 	for ( i = 0; i < sprite.numframes; i++ )
@@ -120,9 +107,6 @@ void WriteSprite( FILE *spriteouthandle )
 
 		if ( frames[curframe].type == SPR_SINGLE )
 		{
-			//
-			// single (non-grouped) frame
-			//
 			WriteFrame( spriteouthandle, curframe );
 			curframe++;
 		}
@@ -136,16 +120,10 @@ void WriteSprite( FILE *spriteouthandle )
 			curframe++;
 			numframes = frames[groupframe].numgroupframes;
 
-			//
-			// set and write the group header
-			//
 			dsgroup.numframes = LittleLong( numframes );
 
 			SafeWrite( spriteouthandle, &dsgroup, sizeof( dsgroup ) );
 
-			//
-			// write the interval array
-			//
 			totinterval = 0.0;
 
 			for ( j = 0; j < numframes; j++ )
@@ -167,11 +145,10 @@ void WriteSprite( FILE *spriteouthandle )
 	}
 }
 
-/*
-============
-ExecCommand
-============
-*/
+
+
+
+
 int cmdsrun;
 
 void ExecCommand( char *cmd, ... )
@@ -186,21 +163,17 @@ void ExecCommand( char *cmd, ... )
 	vsprintf( cmdline, cmd, argptr );
 	va_end( argptr );
 
-	//	printf ("=============================================================\n");
-	//	printf ("spritegen: %s\n",cmdline);
 	fflush( stdout );
 	ret = system( cmdline );
-	//	printf ("=============================================================\n");
 
 	if ( ret )
 		Error( "spritegen: exiting due to error" );
 }
 
-/*
-==============
-LoadScreen
-==============
-*/
+
+
+
+
 void LoadScreen( char *name )
 {
 	static byte origpalette[256 * 3];
@@ -222,11 +195,10 @@ void LoadScreen( char *name )
 	}
 }
 
-/*
-===============
-Cmd_Type
-===============
-*/
+
+
+
+
 void Cmd_Type( void )
 {
 	GetToken( false );
@@ -244,11 +216,10 @@ void Cmd_Type( void )
 		Error( "Bad sprite type\n" );
 }
 
-/*
-===============
-Cmd_Texture
-===============
-*/
+
+
+
+
 void Cmd_Texture( void )
 {
 	GetToken( false );
@@ -265,33 +236,30 @@ void Cmd_Texture( void )
 		Error( "Bad sprite texture type\n" );
 }
 
-/*
-===============
-Cmd_Beamlength
-===============
-*/
+
+
+
+
 void Cmd_Beamlength()
 {
 	GetToken( false );
 	sprite.beamlength = atof( token );
 }
 
-/*
-===============
-Cmd_Load
-===============
-*/
+
+
+
+
 void Cmd_Load( void )
 {
 	GetToken( false );
 	LoadScreen( ExpandPathAndArchive( token ) );
 }
 
-/*
-===============
-Cmd_Frame
-===============
-*/
+
+
+
+
 void Cmd_Frame()
 {
 	int x, y, xl, yl, xh, yh, w, h;
@@ -369,8 +337,6 @@ void Cmd_Frame()
 		{
 			pix         = *screen_p;
 			*screen_p++ = 0;
-			//			if (pix == 255)
-			//				pix = 0;
 			*plump++ = pix;
 		}
 		screen_p += linedelta;
@@ -381,11 +347,10 @@ void Cmd_Frame()
 		Error( "Too many frames; increase MAX_FRAMES\n" );
 }
 
-/*
-===============
-Cmd_GroupStart
-===============
-*/
+
+
+
+
 void Cmd_GroupStart( void )
 {
 	int groupframe;
@@ -424,11 +389,10 @@ void Cmd_GroupStart( void )
 		Error( "Empty group\n" );
 }
 
-/*
-===============
-ParseScript
-===============
-*/
+
+
+
+
 void ParseScript( void )
 {
 	while ( 1 )
@@ -478,11 +442,10 @@ void ParseScript( void )
 	}
 }
 
-/*
-==============
-Cmd_Spritename
-==============
-*/
+
+
+
+
 void Cmd_Spritename( void )
 {
 	if ( sprite.numframes )
@@ -497,20 +460,19 @@ void Cmd_Spritename( void )
 	framesmaxs[1] = -9999999;
 
 	if ( !lumpbuffer )
-		lumpbuffer = malloc( MAX_BUFFER_SIZE * 2 ); // *2 for padding
+		lumpbuffer = malloc( MAX_BUFFER_SIZE * 2 );
 
 	if ( !lumpbuffer )
 		Error( "Couldn't get buffer memory" );
 
 	plump           = lumpbuffer;
-	sprite.synctype = ST_RAND; // default
+	sprite.synctype = ST_RAND;
 }
 
-/*
-==============
-FinishSprite
-==============
-*/
+
+
+
+
 void FinishSprite( void )
 {
 	FILE *spriteouthandle;
@@ -533,15 +495,14 @@ void FinishSprite( void )
 	printf( "%d frame(s)\n", sprite.numframes );
 	printf( "%d ungrouped frame(s), including group headers\n", framecount );
 
-	spriteoutname[0] = 0; // clear for a new sprite
+	spriteoutname[0] = 0;
 }
 
-/*
-==============
-main
 
-==============
-*/
+
+
+
+
 extern char qproject[];
 
 int main( int argc, char **argv )
@@ -587,12 +548,8 @@ int main( int argc, char **argv )
 			break;
 	}
 
-	// SetQdirFromPath (argv[i]);
-	ExtractFilePath( argv[i], spritedir ); // chop the filename
+	ExtractFilePath( argv[i], spritedir );
 
-	//
-	// load the script
-	//
 	LoadScriptFile( argv[i] );
 
 	ParseScript();

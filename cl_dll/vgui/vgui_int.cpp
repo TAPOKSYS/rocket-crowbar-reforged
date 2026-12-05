@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #include "vgui_int.h"
 #include <VGUI_Label.h>
@@ -72,7 +67,7 @@ class TexturePanel : public Panel, public ActionSignal
 	}
 };
 
-} // namespace
+}
 
 using namespace vgui;
 
@@ -90,19 +85,12 @@ void VGui_Startup()
 {
 	Panel *root = (Panel *)VGui_GetPanel();
 	root->setBgColor( 128, 128, 0, 0 );
-	// root->setNonPainted(false);
-	// root->setBorder(new LineBorder());
 	root->setLayout( new BorderLayout( 0 ) );
 
-	// root->getSurfaceBase()->setEmulatedCursorVisible(true);
 
 	if ( gViewPort != NULL )
 	{
-		//		root->removeChild(gViewPort);
 
-		// free the memory
-		//		delete gViewPort;
-		//		gViewPort = NULL;
 
 		gViewPort->Initialize();
 	}
@@ -112,10 +100,9 @@ void VGui_Startup()
 		gViewPort->setParent( root );
 	}
 
-	/*
-	TexturePanel* texturePanel=new TexturePanel();
-	texturePanel->setParent(gViewPort);
-	*/
+
+
+
 }
 
 void VGui_Shutdown()

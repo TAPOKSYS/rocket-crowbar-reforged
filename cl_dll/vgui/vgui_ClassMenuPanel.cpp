@@ -1,20 +1,6 @@
 //=========== (C) Copyright 1996-2002 Valve, L.L.C. All rights reserved. ===========
-//
 // The copyright to the contents herein is the property of Valve, L.L.C.
 // The contents may be used and/or copied only with the written permission of
-// Valve, L.L.C., or in accordance with the terms and conditions stipulated in
-// the agreement/contract under which the contents have been supplied.
-//
-// Purpose: TFC Class Menu
-//
-// $Workfile:     $
-// $Date:         $
-//
-//-----------------------------------------------------------------------------
-// $Log: $
-//
-// $NoKeywords: $
-//=============================================================================
 
 #include "VGUI_Font.h"
 #include <VGUI_TextImage.h>
@@ -37,7 +23,6 @@
 #include "vgui_CommandMenuPanel.h"
 #include "vgui_ServerBrowser.h"
 
-// Class Menu Dimensions
 #define CLASSMENU_TITLE_X XRES( 40 )
 #define CLASSMENU_TITLE_Y YRES( 32 )
 #define CLASSMENU_TOPLEFT_BUTTON_X XRES( 40 )
@@ -55,16 +40,13 @@
 #define CLASSMENU_WINDOW_NAME_Y YRES( 8 )
 #define CLASSMENU_WINDOW_PLAYERS_Y YRES( 42 )
 
-// Creation
 CClassMenuPanel::CClassMenuPanel( int iTrans, int iRemoveMe, int x, int y, int wide, int tall )
     : CMenuPanel( iTrans, iRemoveMe, x, y, wide, tall )
 {
-	// Get the scheme used for the Titles
 	CSchemeManager *pSchemes    = gViewPort->GetSchemeManager();
 	SchemeHandle_t hTitleScheme = pSchemes->getSchemeHandle( "Title Font" );
 	int r, g, b, a;
 
-	// Create the title
 	Label *pLabel = new Label( "", CLASSMENU_TITLE_X, CLASSMENU_TITLE_Y );
 	pLabel->setParent( this );
 	pLabel->setFont( pSchemes->getFont( hTitleScheme ) );
@@ -75,7 +57,6 @@ CClassMenuPanel::CClassMenuPanel( int iTrans, int iRemoveMe, int x, int y, int w
 	pLabel->setContentAlignment( vgui::Label::a_west );
 	pLabel->setText( gHUD.m_TextMessage.BufferedLocaliseTextString( "#Title_SelectYourClass" ) );
 
-	// Create the Scroll panel
 	m_pScrollPanel = new CTFScrollPanel( CLASSMENU_WINDOW_X, CLASSMENU_WINDOW_Y, CLASSMENU_WINDOW_SIZE_X, CLASSMENU_WINDOW_SIZE_Y );
 	m_pScrollPanel->setParent( this );
 	m_pScrollPanel->setScrollBarAutoVisible( false, false );
@@ -106,10 +87,8 @@ CClassMenuPanel::CClassMenuPanel( int iTrans, int iRemoveMe, int x, int y, int w
 	m_iCurrentInfo = 0;
 }
 
-// Update
 void CClassMenuPanel::Update()
 {
-	// Don't allow the player to join a team if they're not in a team
 	if ( !g_iTeamNumber )
 		return;
 
@@ -122,20 +101,18 @@ void CClassMenuPanel::Update()
 	{
 		bool bCivilian = ( gViewPort->GetValidClasses( g_iTeamNumber ) == -1 );
 
-		// Now count the number of teammembers of this class
 		int iTotal = 0;
 		for ( int j = 1; j < MAX_PLAYERS; j++ )
 		{
 			if ( g_PlayerInfoList[j].name == NULL )
-				continue; // empty player slot, skip
+				continue;
 			if ( g_PlayerExtraInfo[j].teamname[0] == 0 )
-				continue; // skip over players who are not in a team
+				continue;
 			if ( g_PlayerInfoList[j].thisplayer )
-				continue; // skip this player
+				continue;
 			if ( g_PlayerExtraInfo[j].teamnumber != g_iTeamNumber )
-				continue; // skip over players in other teams
+				continue;
 
-			// If this team is forced to be civilians, just count the number of teammates
 			if ( g_PlayerExtraInfo[j].playerclass != i && !bCivilian )
 				continue;
 
@@ -149,35 +126,25 @@ void CClassMenuPanel::Update()
 #endif
 }
 
-//======================================
-// Key inputs for the Class Menu
 bool CClassMenuPanel::SlotInput( int iSlot )
 {
 	return m_pSelectionPanel->SlotInput( iSlot );
 }
 
-//======================================
-// Update the Class menu before opening it
 void CClassMenuPanel::Open( void )
 {
 	Update();
 	CMenuPanel::Open();
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: Called each time a new level is started.
-//-----------------------------------------------------------------------------
 void CClassMenuPanel::Initialize( void )
 {
 	setVisible( false );
 	m_pScrollPanel->setScrollValue( 0, 0 );
 }
 
-//======================================
-// Mouse is over a class button, bring up the class info
 void CClassMenuPanel::SetActiveInfo( int iInput )
 {
-	// Remove all the Info panels and bring up the specified one
 #ifdef _TFC
 	for ( int i = 0; i <= PC_RANDOM; i++ )
 	{
@@ -216,13 +183,13 @@ CClassMenuDescriptionPanel::CClassMenuDescriptionPanel( int iClass, int x, int y
 	int textOffs = XRES( 8 );
 	if ( bShowClassGraphic )
 	{
-		textOffs = XRES( 150 ); // CLASSMENU_WINDOW_NAME_X
+		textOffs = XRES( 150 );
 	}
 
 	char sz[256];
 	snprintf( sz, sizeof( sz ), "#Title_%s", sTFClassSelection[iClass] );
 	char *localName   = CHudTextMessage::BufferedLocaliseTextString( sz );
-	Label *pNameLabel = new Label( "", textOffs, YRES( 8 ) ); // CLASSMENU_WINDOW_NAME_Y
+	Label *pNameLabel = new Label( "", textOffs, YRES( 8 ) );
 	pNameLabel->setFont( pSchemes->getFont( hTitleScheme ) );
 	pNameLabel->setParent( this );
 	pSchemes->getFgColor( hTitleScheme, r, g, b, a );
@@ -245,7 +212,7 @@ CClassMenuDescriptionPanel::CClassMenuDescriptionPanel( int iClass, int x, int y
 				snprintf( sz, sizeof( sz ), "%sblue", sTFClassSelection[iClass] );
 			}
 
-			m_pClassImages[team] = new CImageLabel( sz, 0, 0, XRES( 150 ), YRES( 80 ) ); // CLASSMENU_WINDOW_TEXT_X, CLASSMENU_WINDOW_TEXT_Y
+			m_pClassImages[team] = new CImageLabel( sz, 0, 0, XRES( 150 ), YRES( 80 ) );
 
 			CImageLabel *pLabel = m_pClassImages[team];
 			pLabel->setParent( this );
@@ -261,7 +228,7 @@ CClassMenuDescriptionPanel::CClassMenuDescriptionPanel( int iClass, int x, int y
 		}
 	}
 
-	m_pPlayers = new Label( "", textOffs, YRES( 42 ) ); // CLASSMENU_WINDOW_PLAYERS_Y
+	m_pPlayers = new Label( "", textOffs, YRES( 42 ) );
 	m_pPlayers->setParent( this );
 	m_pPlayers->setBgColor( 0, 0, 0, 255 );
 	m_pPlayers->setContentAlignment( vgui::Label::a_west );
@@ -275,7 +242,7 @@ CClassMenuDescriptionPanel::CClassMenuDescriptionPanel( int iClass, int x, int y
 		cText = pfile;
 	}
 
-	TextPanel *pTextWindow = new TextPanel( cText, textOffs, YRES( 80 ), ( XRES( 424 ) - textOffs ) - 5, tall - YRES( 80 ) ); // CLASSMENU_WINDOW_TEXT_Y, CLASSMENU_WINDOW_SIZE_X
+	TextPanel *pTextWindow = new TextPanel( cText, textOffs, YRES( 80 ), ( XRES( 424 ) - textOffs ) - 5, tall - YRES( 80 ) );
 	pTextWindow->setParent( this );
 	pTextWindow->setFont( pSchemes->getFont( hClassWindowText ) );
 	pSchemes->getFgColor( hClassWindowText, r, g, b, a );

@@ -14,9 +14,6 @@
  ****/
 #ifndef OEM_BUILD
 
-//=========================================================
-// Gargantua
-//=========================================================
 #include "core/extdll.h"
 #include "core/util.h"
 #include "core/cbase.h"
@@ -129,8 +126,6 @@ const char *CGargantua::pBreatheSounds[] =
         "garg/gar_breathe2.wav",
         "garg/gar_breathe3.wav",
 };
-//=========================================================
-// AI Schedules Specific to this monster
 enum
 {
 	TASK_SOUND_ATTACK = LAST_COMMON_TASK + 1,
@@ -142,7 +137,6 @@ Task_t tlGargFlame[] =
         { TASK_STOP_MOVING, (float)0 },
         { TASK_FACE_ENEMY, (float)0 },
         { TASK_SOUND_ATTACK, (float)0 },
-        // { TASK_PLAY_SEQUENCE,		(float)ACT_SIGNAL1	},
         { TASK_SET_ACTIVITY, (float)ACT_MELEE_ATTACK2 },
         { TASK_FLAME_SWEEP, (float)4.5 },
         { TASK_SET_ACTIVITY, (float)ACT_IDLE },
@@ -157,7 +151,6 @@ Schedule_t slGargFlame[] =
           "GargFlame" },
 };
 
-// primary melee attack
 Task_t tlGargSwipe[] =
     {
         { TASK_STOP_MOVING, 0 },
@@ -240,7 +233,6 @@ void CGargantua ::FlameCreate( void )
 		if ( m_pFlame[i] )
 		{
 			int attach = i % 2;
-			// attachment is 0 based in GetAttachment
 			GetAttachment( attach + 1, posGun, angleGun );
 
 			Vector vecEnd = ( gpGlobals->v_forward * GARG_FLAME_LENGTH ) + posGun;
@@ -254,7 +246,6 @@ void CGargantua ::FlameCreate( void )
 			m_pFlame[i]->SetBrightness( 190 );
 			m_pFlame[i]->SetFlags( BEAM_FSHADEIN );
 			m_pFlame[i]->SetScrollRate( 20 );
-			// attachment is 1 based in SetEndAttachment
 			m_pFlame[i]->SetEndAttachment( attach + 2 );
 			CSoundEnt::InsertSound( bits_SOUND_COMBAT, posGun, 384, 0.3 );
 		}
@@ -300,7 +291,7 @@ void CGargantua ::FlameUpdate( void )
 			UTIL_MakeVectors( vecAim );
 
 			GetAttachment( i + 1, vecStart, angleGun );
-			Vector vecEnd = vecStart + ( gpGlobals->v_forward * GARG_FLAME_LENGTH ); //  - offset[i] * gpGlobals->v_right;
+			Vector vecEnd = vecStart + ( gpGlobals->v_forward * GARG_FLAME_LENGTH );
 
 			UTIL_TraceLine( vecStart, vecEnd, dont_ignore_monsters, edict(), &trace );
 
@@ -313,21 +304,20 @@ void CGargantua ::FlameUpdate( void )
 				streaks = TRUE;
 				UTIL_DecalTrace( &trace, DECAL_SMALLSCORCH1 + RANDOM_LONG( 0, 2 ) );
 			}
-			// RadiusDamage( trace.vecEndPos, pev, pev, gSkillData.gargantuaDmgFire, CLASS_ALIEN_MONSTER, DMG_BURN );
 			FlameDamage( vecStart, trace.vecEndPos, pev, pev, gSkillData.gargantuaDmgFire, CLASS_ALIEN_MONSTER, DMG_BURN );
 
 			MESSAGE_BEGIN( MSG_BROADCAST, SVC_TEMPENTITY );
 			WRITE_BYTE( TE_ELIGHT );
-			WRITE_SHORT( entindex() + 0x1000 * ( i + 2 ) ); // entity, attachment
-			WRITE_COORD( vecStart.x );                      // origin
+			WRITE_SHORT( entindex() + 0x1000 * ( i + 2 ) );
+			WRITE_COORD( vecStart.x );
 			WRITE_COORD( vecStart.y );
 			WRITE_COORD( vecStart.z );
-			WRITE_COORD( RANDOM_FLOAT( 32, 48 ) ); // radius
-			WRITE_BYTE( 255 );                     // R
-			WRITE_BYTE( 255 );                     // G
-			WRITE_BYTE( 255 );                     // B
-			WRITE_BYTE( 2 );                       // life * 10
-			WRITE_COORD( 0 );                      // decay
+			WRITE_COORD( RANDOM_FLOAT( 32, 48 ) );
+			WRITE_BYTE( 255 );
+			WRITE_BYTE( 255 );
+			WRITE_BYTE( 255 );
+			WRITE_BYTE( 2 );
+			WRITE_COORD( 0 );
 			MESSAGE_END();
 		}
 	}
@@ -348,14 +338,12 @@ void CGargantua ::FlameDamage( Vector vecStart, Vector vecEnd, entvars_t *pevInf
 
 	Vector vecAim = ( vecEnd - vecStart ).Normalize();
 
-	// iterate on all entities in the vicinity.
 	while ( ( pEntity = UTIL_FindEntityInSphere( pEntity, vecMid, searchRadius ) ) != NULL )
 	{
 		if ( pEntity->pev->takedamage != DAMAGE_NO )
 		{
-			// Verify damage eligibility against damage mask
 			if ( iClassIgnore != CLASS_NONE && pEntity->Classify() == iClassIgnore )
-			{ // houndeyes don't hurt other houndeyes with their attack
+			{
 				continue;
 			}
 
@@ -372,8 +360,7 @@ void CGargantua ::FlameDamage( Vector vecStart, Vector vecEnd, entvars_t *pevInf
 			UTIL_TraceLine( vecSrc, vecSpot, dont_ignore_monsters, ENT( pev ), &tr );
 
 			if ( tr.flFraction == 1.0 || tr.pHit == pEntity->edict() )
-			{ // the explosion can 'see' this entity, so hurt them!
-				// decrease damage for an ent that's farther from the flame.
+			{
 				dist = ( vecSrc - tr.vecEndPos ).Length();
 
 				if ( dist > 64 )
@@ -387,7 +374,6 @@ void CGargantua ::FlameDamage( Vector vecStart, Vector vecEnd, entvars_t *pevInf
 					flAdjustedDamage = flDamage;
 				}
 
-				// ALERT( at_console, "hit %s\n", STRING( pEntity->pev->classname ) );
 				if ( tr.flFraction != 1.0 )
 				{
 					ClearMultiDamage();
@@ -431,19 +417,11 @@ void CGargantua ::PrescheduleThink( void )
 	EyeUpdate();
 }
 
-//=========================================================
-// Classify - indicates this monster's place in the
-// relationship table.
-//=========================================================
 int CGargantua ::Classify( void )
 {
 	return CLASS_ALIEN_MONSTER;
 }
 
-//=========================================================
-// SetYawSpeed - allows each sequence to have a different
-// turn rate associated with it.
-//=========================================================
 void CGargantua ::SetYawSpeed( void )
 {
 	int ys;
@@ -470,9 +448,6 @@ void CGargantua ::SetYawSpeed( void )
 	pev->yaw_speed = ys;
 }
 
-//=========================================================
-// Spawn
-//=========================================================
 void CGargantua ::Spawn()
 {
 	Precache();
@@ -484,8 +459,7 @@ void CGargantua ::Spawn()
 	pev->movetype = MOVETYPE_STEP;
 	m_bloodColor  = BLOOD_COLOR_GREEN;
 	pev->health   = gSkillData.gargantuaHealth;
-	// pev->view_ofs		= Vector ( 0, 0, 96 );// taken from mdl file
-	m_flFieldOfView = -0.2; // width of forward view cone ( as a dotproduct result )
+	m_flFieldOfView = -0.2;
 	m_MonsterState  = MONSTERSTATE_NONE;
 
 	MonsterInit();
@@ -498,9 +472,6 @@ void CGargantua ::Spawn()
 	m_flameTime = gpGlobals->time + 2;
 }
 
-//=========================================================
-// Precache - precaches all resources this monster needs
-//=========================================================
 void CGargantua ::Precache()
 {
 	int i;
@@ -557,7 +528,6 @@ void CGargantua::TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vec
 		return;
 	}
 
-	// Hitgroup specific damage distribution
 	if ( bitsDamageType & ( GARG_DAMAGE | DMG_BLAST ) )
 	{
 		if ( m_painSoundTime < gpGlobals->time )
@@ -575,8 +545,6 @@ void CGargantua::TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vec
 		{
 			UTIL_Ricochet( ptr->vecEndPos, RANDOM_FLOAT( 0.5, 1.5 ) );
 			pev->dmgtime = gpGlobals->time;
-			//			if ( RANDOM_LONG(0,100) < 25 )
-			//				EMIT_SOUND_DYN( ENT(pev), CHAN_BODY, pRicSounds[ RANDOM_LONG(0,ARRAYSIZE(pRicSounds)-1) ], 1.0, ATTN_NORM, 0, PITCH_NORM );
 		}
 		flDamage = 0;
 	}
@@ -605,7 +573,6 @@ void CGargantua::DeathEffect( void )
 	UTIL_MakeVectors( pev->angles );
 	Vector deathPos = pev->origin + gpGlobals->v_forward * 100;
 
-	// Create a spiral of streaks
 	CSpiral::Create( deathPos, ( pev->absmax.z - pev->absmin.z ) * 0.6, 125, 1.5 );
 
 	Vector position = pev->origin;
@@ -617,10 +584,10 @@ void CGargantua::DeathEffect( void )
 	}
 
 	CBaseEntity *pSmoker    = CBaseEntity::Create( "env_smoker", pev->origin, g_vecZero, NULL );
-	pSmoker->pev->health    = 1;                     // 1 smoke balls
-	pSmoker->pev->scale     = 46;                    // 4.6X normal size
-	pSmoker->pev->dmg       = 0;                     // 0 radial distribution
-	pSmoker->pev->nextthink = gpGlobals->time + 2.5; // Start in 2.5 seconds
+	pSmoker->pev->health    = 1;
+	pSmoker->pev->scale     = 46;
+	pSmoker->pev->dmg       = 0;
+	pSmoker->pev->nextthink = gpGlobals->time + 2.5;
 }
 
 void CGargantua::Killed( entvars_t *pevAttacker, int iGib )
@@ -642,14 +609,8 @@ void CGargantua::UpdateOnRemove( void )
 	CBaseMonster::UpdateOnRemove();
 }
 
-//=========================================================
-// CheckMeleeAttack1
-// Garg swipe attack
-//
-//=========================================================
 BOOL CGargantua::CheckMeleeAttack1( float flDot, float flDist )
 {
-	//	ALERT(at_aiconsole, "CheckMelee(%f, %f)\n", flDot, flDist);
 
 	if ( flDot >= 0.7 )
 	{
@@ -659,10 +620,8 @@ BOOL CGargantua::CheckMeleeAttack1( float flDot, float flDist )
 	return FALSE;
 }
 
-// Flame thrower madness!
 BOOL CGargantua::CheckMeleeAttack2( float flDot, float flDist )
 {
-	//	ALERT(at_aiconsole, "CheckMelee(%f, %f)\n", flDot, flDist);
 
 	if ( gpGlobals->time > m_flameTime )
 	{
@@ -675,15 +634,6 @@ BOOL CGargantua::CheckMeleeAttack2( float flDot, float flDist )
 	return FALSE;
 }
 
-//=========================================================
-// CheckRangeAttack1
-// flDot is the cos of the angle of the cone within which
-// the attack can occur.
-//=========================================================
-//
-// Stomp attack
-//
-//=========================================================
 BOOL CGargantua::CheckRangeAttack1( float flDot, float flDist )
 {
 	if ( gpGlobals->time > m_seeTime )
@@ -696,31 +646,25 @@ BOOL CGargantua::CheckRangeAttack1( float flDot, float flDist )
 	return FALSE;
 }
 
-//=========================================================
-// HandleAnimEvent - catches the monster-specific messages
-// that occur when tagged animation frames are played.
-//=========================================================
 void CGargantua::HandleAnimEvent( MonsterEvent_t *pEvent )
 {
 	switch ( pEvent->event )
 	{
 	case GARG_AE_SLASH_LEFT:
 	{
-		// HACKHACK!!!
 		CBaseEntity *pHurt = GargantuaCheckTraceHullAttack( GARG_ATTACKDIST + 10.0, gSkillData.gargantuaDmgSlash, DMG_SLASH );
 		if ( pHurt )
 		{
 			if ( pHurt->pev->flags & ( FL_MONSTER | FL_CLIENT ) )
 			{
-				pHurt->pev->punchangle.x = -30; // pitch
-				pHurt->pev->punchangle.y = -30; // yaw
-				pHurt->pev->punchangle.z = 30;  // roll
-				// UTIL_MakeVectors(pev->angles);	// called by CheckTraceHullAttack
+				pHurt->pev->punchangle.x = -30;
+				pHurt->pev->punchangle.y = -30;
+				pHurt->pev->punchangle.z = 30;
 				pHurt->pev->velocity = pHurt->pev->velocity - gpGlobals->v_right * 100;
 			}
 			EMIT_SOUND_DYN( edict(), CHAN_WEAPON, pAttackHitSounds[RANDOM_LONG( 0, ARRAYSIZE( pAttackHitSounds ) - 1 )], 1.0, ATTN_NORM, 0, 50 + RANDOM_LONG( 0, 15 ) );
 		}
-		else // Play a random attack miss sound
+		else
 			EMIT_SOUND_DYN( edict(), CHAN_WEAPON, pAttackMissSounds[RANDOM_LONG( 0, ARRAYSIZE( pAttackMissSounds ) - 1 )], 1.0, ATTN_NORM, 0, 50 + RANDOM_LONG( 0, 15 ) );
 
 		Vector forward;
@@ -749,17 +693,7 @@ void CGargantua::HandleAnimEvent( MonsterEvent_t *pEvent )
 	}
 }
 
-//=========================================================
-// CheckTraceHullAttack - expects a length to trace, amount
-// of damage to do, and damage type. Returns a pointer to
-// the damaged entity in case the monster wishes to do
-// other stuff to the victim (punchangle, etc)
-// Used for many contact-range melee attacks. Bites, claws, etc.
 
-// Overridden for Gargantua because his swing starts lower as
-// a percentage of his height (otherwise he swings over the
-// players head)
-//=========================================================
 CBaseEntity *CGargantua::GargantuaCheckTraceHullAttack( float flDist, int iDamage, int iDmgType )
 {
 	TraceResult tr;
@@ -788,7 +722,6 @@ CBaseEntity *CGargantua::GargantuaCheckTraceHullAttack( float flDist, int iDamag
 
 Schedule_t *CGargantua::GetScheduleOfType( int Type )
 {
-	// HACKHACK - turn off the flames if they are on and garg goes scripted / dead
 	if ( FlameIsOn() )
 		FlameDestroy();
 
@@ -825,16 +758,12 @@ void CGargantua::StartTask( Task_t *pTask )
 	case TASK_DIE:
 		m_flWaitFinished = gpGlobals->time + 1.6;
 		DeathEffect();
-		// FALL THROUGH
 	default:
 		CBaseMonster::StartTask( pTask );
 		break;
 	}
 }
 
-//=========================================================
-// RunTask
-//=========================================================
 void CGargantua::RunTask( Task_t *pTask )
 {
 	switch ( pTask->iTask )
@@ -872,34 +801,26 @@ void CGargantua::RunTask( Task_t *pTask )
 			MESSAGE_BEGIN( MSG_PVS, SVC_TEMPENTITY, pev->origin );
 			WRITE_BYTE( TE_BREAKMODEL );
 
-			// position
 			WRITE_COORD( pev->origin.x );
 			WRITE_COORD( pev->origin.y );
 			WRITE_COORD( pev->origin.z );
 
-			// size
 			WRITE_COORD( 200 );
 			WRITE_COORD( 200 );
 			WRITE_COORD( 128 );
 
-			// velocity
 			WRITE_COORD( 0 );
 			WRITE_COORD( 0 );
 			WRITE_COORD( 0 );
 
-			// randomization
 			WRITE_BYTE( 200 );
 
-			// Model
-			WRITE_SHORT( gGargGibModel ); // model id#
+			WRITE_SHORT( gGargGibModel );
 
-			// # of shards
 			WRITE_BYTE( 50 );
 
-			// duration
-			WRITE_BYTE( 20 ); // 3.0 seconds
+			WRITE_BYTE( 20 );
 
-			// flags
 
 			WRITE_BYTE( BREAK_FLESH );
 			MESSAGE_END();
@@ -946,7 +867,6 @@ void CGargantua::RunTask( Task_t *pTask )
 				m_flWaitFinished -= 0.5;
 				m_flameTime -= 0.5;
 			}
-			// FlameControls( angles.x + 2 * sin(gpGlobals->time*8), angles.y + 28 * sin(gpGlobals->time*8.5) );
 			FlameControls( angles.x, angles.y );
 		}
 		break;
@@ -957,7 +877,6 @@ void CGargantua::RunTask( Task_t *pTask )
 	}
 }
 
-// HACKHACK Cut and pasted from explode.cpp
 void SpawnExplosion( Vector center, float randomRange, float time, int magnitude )
 {
 	KeyValueData kvd;
@@ -978,9 +897,6 @@ void SpawnExplosion( Vector center, float randomRange, float time, int magnitude
 	pExplosion->pev->nextthink = gpGlobals->time + time;
 }
 
-//=========================================================
-// Gargantua Effects implementations
-//=========================================================
 LINK_ENTITY_TO_CLASS( streak_spiral, CSpiral );
 LINK_ENTITY_TO_CLASS( garg_stomp, CStomp );
 LINK_ENTITY_TO_CLASS( env_smoker, CSmoker );
@@ -989,16 +905,16 @@ void StreakSplash( const Vector &origin, const Vector &direction, int color, int
 {
 	MESSAGE_BEGIN( MSG_PVS, SVC_TEMPENTITY, origin );
 	WRITE_BYTE( TE_STREAK_SPLASH );
-	WRITE_COORD( origin.x ); // origin
+	WRITE_COORD( origin.x );
 	WRITE_COORD( origin.y );
 	WRITE_COORD( origin.z );
-	WRITE_COORD( direction.x ); // direction
+	WRITE_COORD( direction.x );
 	WRITE_COORD( direction.y );
 	WRITE_COORD( direction.z );
-	WRITE_BYTE( color );  // Streak color 6
-	WRITE_SHORT( count ); // count
+	WRITE_BYTE( color );
+	WRITE_SHORT( count );
 	WRITE_SHORT( speed );
-	WRITE_SHORT( velocityRange ); // Random velocity modifier
+	WRITE_SHORT( velocityRange );
 	MESSAGE_END();
 }
 
@@ -1037,7 +953,6 @@ void CStomp::Think( void )
 
 	pev->nextthink = gpGlobals->time + 0.1;
 
-	// Do damage for this frame
 	Vector vecStart = pev->origin;
 	vecStart.z += 30;
 	Vector vecEnd = vecStart + ( pev->movedir * pev->speed * gpGlobals->frametime );
@@ -1055,11 +970,9 @@ void CStomp::Think( void )
 			pEntity->TakeDamage( pev, pevOwner, gSkillData.gargantuaDmgStomp, DMG_SONIC );
 	}
 
-	// Accelerate the effect
 	pev->speed     = pev->speed + ( gpGlobals->frametime ) * pev->framerate;
 	pev->framerate = pev->framerate + ( gpGlobals->frametime ) * 1500;
 
-	// Move and spawn trails
 	while ( gpGlobals->time - pev->dmgtime > STOMP_INTERVAL )
 	{
 		pev->origin = pev->origin + pev->movedir * pev->speed * STOMP_INTERVAL;
@@ -1071,18 +984,15 @@ void CStomp::Think( void )
 				UTIL_TraceLine( pev->origin, pev->origin - Vector( 0, 0, 500 ), ignore_monsters, edict(), &tr );
 				pSprite->pev->origin   = tr.vecEndPos;
 				pSprite->pev->velocity = Vector( RANDOM_FLOAT( -200, 200 ), RANDOM_FLOAT( -200, 200 ), 175 );
-				// pSprite->AnimateAndDie( RANDOM_FLOAT( 8.0, 12.0 ) );
 				pSprite->pev->nextthink = gpGlobals->time + 0.3;
 				pSprite->SetThink( &CSprite::SUB_Remove );
 				pSprite->SetTransparency( kRenderTransAdd, 255, 255, 255, 255, kRenderFxFadeFast );
 			}
 		}
 		pev->dmgtime += STOMP_INTERVAL;
-		// Scale has the "life" of this effect
 		pev->scale -= STOMP_INTERVAL * pev->speed;
 		if ( pev->scale <= 0 )
 		{
-			// Life has run out
 			UTIL_Remove( this );
 			STOP_SOUND( edict(), CHAN_BODY, GARG_STOMP_BUZZ_SOUND );
 		}
@@ -1101,7 +1011,6 @@ void CSmoker::Spawn( void )
 
 void CSmoker::Think( void )
 {
-	// lots of smoke
 	MESSAGE_BEGIN( MSG_PVS, SVC_TEMPENTITY, pev->origin );
 	WRITE_BYTE( TE_SMOKE );
 	WRITE_COORD( pev->origin.x + RANDOM_FLOAT( -pev->dmg, pev->dmg ) );
@@ -1109,7 +1018,7 @@ void CSmoker::Think( void )
 	WRITE_COORD( pev->origin.z );
 	WRITE_SHORT( g_sModelIndexSmoke );
 	WRITE_BYTE( RANDOM_LONG( pev->scale, pev->scale * 1.1 ) );
-	WRITE_BYTE( RANDOM_LONG( 8, 14 ) ); // framerate
+	WRITE_BYTE( RANDOM_LONG( 8, 14 ) );
 	MESSAGE_END();
 
 	pev->health--;
@@ -1147,7 +1056,7 @@ CSpiral *CSpiral::Create( const Vector &origin, float height, float radius, floa
 	return pSpiral;
 }
 
-#define SPIRAL_INTERVAL 0.1 // 025
+#define SPIRAL_INTERVAL 0.1
 
 void CSpiral::Think( void )
 {
@@ -1170,7 +1079,6 @@ void CSpiral::Think( void )
 
 		StreakSplash( position, Vector( 0, 0, 1 ), RANDOM_LONG( 8, 11 ), 20, RANDOM_LONG( 50, 150 ), 400 );
 
-		// Jeez, how many counters should this take ? :)
 		pev->dmgtime += SPIRAL_INTERVAL;
 		pev->health += SPIRAL_INTERVAL;
 		time -= SPIRAL_INTERVAL;

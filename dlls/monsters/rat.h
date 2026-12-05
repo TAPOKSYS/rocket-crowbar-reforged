@@ -26,4 +26,4 @@ class CRat : public CBaseMonster
 	int Classify( void );
 };
 
-#endif // MONSTERS_RAT_H
+#endif

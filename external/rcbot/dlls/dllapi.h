@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// dllapi.h - prototypes and typedefs for Half-Life DLL API routines
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -37,28 +34,21 @@
 #ifndef DLLAPI_H
 #define DLLAPI_H
 
-#include "sdk_util.h"	// bool
-#include "osdep.h"		// DLLEXPORT, etc
+#include "sdk_util.h"
+#include "osdep.h"
 
-// Typedefs for these are provided in SDK engine/eiface.h, but I didn't
-// like the names (APIFUNCTION, APIFUNCTION2, NEW_DLL_FUNCTIONS_FN).
 typedef int (*GETENTITYAPI_FN) (DLL_FUNCTIONS *pFunctionTable, int interfaceVersion);
 typedef int (*GETENTITYAPI2_FN) (DLL_FUNCTIONS *pFunctionTable, int *interfaceVersion);
 typedef int (*GETNEWDLLFUNCTIONS_FN) (NEW_DLL_FUNCTIONS *pFunctionTable, int *interfaceVersion);
 
-// From SDK dlls/cbase.h:
 C_DLLEXPORT int GetEntityAPI( DLL_FUNCTIONS *pFunctionTable, int interfaceVersion );
 C_DLLEXPORT int GetEntityAPI2( DLL_FUNCTIONS *pFunctionTable, int *interfaceVersion );
 
-// No example in SDK..
-// From Adminmod dll.cpp:
 C_DLLEXPORT int GetNewDLLFunctions( NEW_DLL_FUNCTIONS *pNewFunctionTable, int *interfaceVersion );
 
 
-// From SDK dlls/game.h:
 extern void mm_GameDLLInit();
 
-// From SDK dlls/cbase.h:
 extern int mm_DispatchSpawn( edict_t *pent );
 extern void mm_DispatchThink( edict_t *pent );
 extern void mm_DispatchUse( edict_t *pentUsed, edict_t *pentOther );
@@ -74,7 +64,6 @@ extern void mm_SaveGlobalState( SAVERESTOREDATA *pSaveData );
 extern void mm_RestoreGlobalState( SAVERESTOREDATA *pSaveData );
 extern void mm_ResetGlobalState();
 
-// From SDK dlls/client.h:
 extern bool mm_ClientConnect( edict_t *pEntity, const char *pszName, const char *pszAddress, char szRejectReason[ 128 ] );
 extern void mm_ClientDisconnect( edict_t *pEntity );
 extern void mm_ClientKill( edict_t *pEntity );
@@ -95,12 +84,10 @@ extern void mm_SpectatorDisconnect ( edict_t *pEntity );
 extern void mm_SpectatorThink ( edict_t *pEntity );
 extern void mm_Sys_Error( const char *error_string );
 
-// From SDK pm_shared/pm_shared.h:
 extern void mm_PM_Move ( struct playermove_s *ppmove, int server );
 extern void mm_PM_Init ( struct playermove_s *ppmove );
 extern char mm_PM_FindTextureType ( char *name );
 
-// From SDK dlls/client.h:
 extern void mm_SetupVisibility( edict_t *pViewEntity, edict_t *pClient, unsigned char **pvs, unsigned char **pas );
 extern void mm_UpdateClientData ( const struct edict_s *ent, int sendweapons, struct clientdata_s *cd );
 extern int mm_AddToFullPack( struct entity_state_s *state, int e, edict_t *ent, edict_t *host, int hostflags, int player, unsigned char *pSet );
@@ -115,13 +102,11 @@ extern void mm_CreateInstancedBaselines ();
 extern int mm_InconsistentFile( const edict_t *player, const char *filename, char *disconnect_message );
 extern int mm_AllowLagCompensation();
 
-// No example from SDK...
 extern void mm_OnFreeEntPrivateData(edict_t pEnt);
 extern void mm_GameShutdown();
 extern int mm_ShouldCollide(edict_t *pentTouched, edict_t *pentOther);
 
 
-// Typedefs for the above functions:
 
 typedef void (*FN_GAMEINIT) ();
 typedef int (*FN_DISPATCHSPAWN) ( edict_t *pent );
@@ -181,4 +166,4 @@ typedef void (*FN_ONFREEENTPRIVATEDATA) (edict_t *pEnt);
 typedef void (*FN_GAMESHUTDOWN) ();
 typedef int (*FN_SHOULDCOLLIDE) (edict_t *pentTouched, edict_t *pentOther);
 
-#endif /* DLLAPI_H */
+#endif

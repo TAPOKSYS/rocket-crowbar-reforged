@@ -40,12 +40,8 @@
 #endif
 #define MM_CDECL
 
-// We use these macros to hide our internal globals from being exported 
-// on ELF .so
 #if defined(__GNUC__) && !defined(_WIN32) && __GNUC__ >= 3 && __GNUC_MINOR__ >= 3
-	// Hidden data/function.
 	#define DLLHIDDEN __attribute__((visibility("hidden")))
-	// Hidden internal function.
 	#if defined(__x86_64__) || defined(__amd64__)
 		#define DLLINTERNAL __attribute__((visibility("internal")))
 		#define DLLINTERNAL_NOVIS
@@ -71,10 +67,9 @@
 			#define DLLINTERNAL_NOVIS 
 			#define DLLINTERNAL 
 		#endif
-	#endif //defined WIN32
+	#endif
 #endif
 
-// Manual branch optimization for GCC 3.0.0 and newer
 #if !defined(__GNUC__) || __GNUC__ < 3
 	#define likely(x) (x)
 	#define unlikely(x) (x)
@@ -83,4 +78,4 @@
 	#define unlikely(x) __builtin_expect((long int)(x), false)
 #endif
 
-#endif /*COMP_DEP_H*/
+#endif

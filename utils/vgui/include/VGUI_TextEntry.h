@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_TEXTENTRY_H
 #define VGUI_TEXTENTRY_H
@@ -55,7 +50,7 @@ class VGUIAPI TextEntry : public Panel, public InputSignal
 	virtual int cursorToPixelSpace( int cursorPos );
 	virtual void selectCheck();
 
-  protected: // InputSignal
+  protected:
 	virtual void cursorMoved( int x, int y, Panel *panel );
 	virtual void cursorEntered( Panel *panel );
 	virtual void cursorExited( Panel *panel );
@@ -80,6 +75,6 @@ class VGUIAPI TextEntry : public Panel, public InputSignal
 	Font *_font;
 };
 
-} // namespace vgui
+}
 
 #endif

@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// vdate.h - compile-time version date
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -39,4 +36,4 @@
 
 extern char const *COMPILE_TIME;
 
-#endif /* VDATE_H */
+#endif

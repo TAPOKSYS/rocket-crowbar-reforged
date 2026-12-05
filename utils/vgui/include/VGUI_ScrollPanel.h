@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_SCROLLPANEL_H
 #define VGUI_SCROLLPANEL_H
@@ -11,7 +6,6 @@
 #include <VGUI.h>
 #include <VGUI_Panel.h>
 
-// NOTE: You need to call validate anytime you change a scrollbar
 
 namespace vgui
 {
@@ -45,10 +39,10 @@ class VGUIAPI ScrollPanel : public Panel
 	virtual ScrollBar *getVerticalScrollBar();
 	virtual void validate();
 
-  public: // bullshit public
+  public:
 	virtual void recomputeScroll();
 };
 
-} // namespace vgui
+}
 
 #endif

@@ -9,7 +9,6 @@
 #include <windows.h>
 #endif
 
-// Forward declarations for Half-Life engine types
 struct edict_s;
 typedef struct edict_s edict_t;
 
@@ -35,16 +34,13 @@ struct TraceEvent
 	char targetname[48];
 	float origin[3];
 
-	// Target / Other / Blocker entity
 	int target_entindex;
 	char target_classname[48];
 	char target_targetname[48];
 
-	// Caller / Activator entity
 	int caller_entindex;
 	char caller_classname[48];
 
-	// Contextual fields
 	int use_type;
 	float value1;
 	float value2;
@@ -60,19 +56,16 @@ class CrashHandler
 	CrashHandler();
 	~CrashHandler();
 
-	// Lifecycle
 	void Init( void );
 	void Shutdown( void );
 	bool IsInitialized( void ) const { return m_bInitialized; }
 
-	// Live file tracing
 	bool StartTraceLog( const char *pszFilename );
 	void StopTraceLog( void );
 	void FlushTraceLog( void );
 	bool IsLiveTracingActive( void ) const { return m_pTraceFile != NULL; }
 	const char *GetTraceLogFilename( void ) const { return m_szTraceFilename; }
 
-	// Dispatch instrumentation logging
 	void LogThink( edict_t *pent, float flNextThink );
 	void LogTouch( edict_t *pentTouched, edict_t *pentOther );
 	void LogUse( edict_t *pentUsed, edict_t *pentOther, edict_t *pentActivator, int useType, float value );
@@ -82,20 +75,17 @@ class CrashHandler
 	void LogAnimEvent( edict_t *pent, int iEventId, const char *pszOptions );
 	void LogCustom( const char *pszFmt, ... );
 
-	// Ring buffer inspection
 	int GetTotalEventsLogged( void ) const { return m_nTotalEvents; }
 	int GetRingBufferSize( void ) const { return RING_BUFFER_SIZE; }
 	int GetActiveEventCount( void ) const;
 	bool GetEvent( int indexFromNewest, TraceEvent *pOutEvent ) const;
 	void Reset( void );
 
-	// Output & post-mortem dumps
 	void DumpRingBuffer( FILE *pOut, int maxEntries = 50 );
 	bool DumpRingBufferToFile( const char *pszFilename, int maxEntries = 100 );
 	void WriteCrashReport( void *pExceptionInfoPtr );
 	void WriteMiniDump( void *pExceptionInfoPtr );
 
-	// Console command processing (returns response message in outBuffer)
 	bool ExecuteCommand( int argc, const char *argv[], char *outBuffer, size_t outBufferSize );
 
   private:
@@ -119,4 +109,4 @@ class CrashHandler
 
 extern CrashHandler g_CrashHandler;
 
-#endif // CRASH_HANDLER_H
+#endif

@@ -17,27 +17,25 @@
 
 void Aircraft_FallingEffects( const Vector &vecOrigin, int modelIndexFireball, int modelIndexSmoke, int msgType )
 {
-	// Random explosion dynamic light
 	MESSAGE_BEGIN( msgType, SVC_TEMPENTITY, vecOrigin );
 	WRITE_BYTE( TE_EXPLOSION );
 	WRITE_COORD( vecOrigin.x + RANDOM_FLOAT( -150, 150 ) );
 	WRITE_COORD( vecOrigin.y + RANDOM_FLOAT( -150, 150 ) );
 	WRITE_COORD( vecOrigin.z + RANDOM_FLOAT( -150, -50 ) );
 	WRITE_SHORT( modelIndexFireball );
-	WRITE_BYTE( RANDOM_LONG( 0, 29 ) + 30 ); // scale * 10
-	WRITE_BYTE( 12 );                        // framerate
+	WRITE_BYTE( RANDOM_LONG( 0, 29 ) + 30 );
+	WRITE_BYTE( 12 );
 	WRITE_BYTE( TE_EXPLFLAG_NONE );
 	MESSAGE_END();
 
-	// Smoke puff
 	MESSAGE_BEGIN( msgType, SVC_TEMPENTITY, vecOrigin );
 	WRITE_BYTE( TE_SMOKE );
 	WRITE_COORD( vecOrigin.x + RANDOM_FLOAT( -150, 150 ) );
 	WRITE_COORD( vecOrigin.y + RANDOM_FLOAT( -150, 150 ) );
 	WRITE_COORD( vecOrigin.z + RANDOM_FLOAT( -150, -50 ) );
 	WRITE_SHORT( modelIndexSmoke );
-	WRITE_BYTE( 100 ); // scale * 10
-	WRITE_BYTE( 10 );  // framerate
+	WRITE_BYTE( 100 );
+	WRITE_BYTE( 10 );
 	MESSAGE_END();
 }
 
@@ -72,18 +70,18 @@ void Aircraft_CrashBlastCylinder( const Vector &vecOrigin, int iSpriteTexture, i
 	WRITE_COORD( vecOrigin.z );
 	WRITE_COORD( vecOrigin.x );
 	WRITE_COORD( vecOrigin.y );
-	WRITE_COORD( vecOrigin.z + 2000 ); // reach damage radius over .2 seconds
+	WRITE_COORD( vecOrigin.z + 2000 );
 	WRITE_SHORT( iSpriteTexture );
-	WRITE_BYTE( 0 );   // startframe
-	WRITE_BYTE( 0 );   // framerate
-	WRITE_BYTE( 4 );   // life
-	WRITE_BYTE( 32 );  // width
-	WRITE_BYTE( 0 );   // noise
-	WRITE_BYTE( 255 ); // r
-	WRITE_BYTE( 255 ); // g
-	WRITE_BYTE( 192 ); // b
-	WRITE_BYTE( 128 ); // brightness
-	WRITE_BYTE( 0 );   // speed
+	WRITE_BYTE( 0 );
+	WRITE_BYTE( 0 );
+	WRITE_BYTE( 4 );
+	WRITE_BYTE( 32 );
+	WRITE_BYTE( 0 );
+	WRITE_BYTE( 255 );
+	WRITE_BYTE( 255 );
+	WRITE_BYTE( 192 );
+	WRITE_BYTE( 128 );
+	WRITE_BYTE( 0 );
 	MESSAGE_END();
 }
 

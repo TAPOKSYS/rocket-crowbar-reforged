@@ -14,44 +14,40 @@
  *   without written permission from Valve LLC.
  *
  ****/
-/*
 
-Class Hierachy
 
-CBaseEntity
-    CBaseDelay
-        CBaseToggle
-            CBaseItem
-            CBaseMonster
-                CBaseCycler
-                CBasePlayer
-                CBaseGroup
-*/
 
-#define MAX_PATH_SIZE 10 // max number of nodes available for a path.
 
-// These are caps bits to indicate what an object's capabilities (currently used for save/restore and level transitions)
+
+
+
+
+
+
+
+
+
+#define MAX_PATH_SIZE 10
+
 #define FCAP_CUSTOMSAVE 0x00000001
-#define FCAP_ACROSS_TRANSITION 0x00000002 // should transfer between transitions
-#define FCAP_MUST_SPAWN 0x00000004        // Spawn after restore
-#define FCAP_DONT_SAVE 0x80000000         // Don't save this
-#define FCAP_IMPULSE_USE 0x00000008       // can be used by the player
-#define FCAP_CONTINUOUS_USE 0x00000010    // can be used by the player
-#define FCAP_ONOFF_USE 0x00000020         // can be used by the player
-#define FCAP_DIRECTIONAL_USE 0x00000040   // Player sends +/- 1 when using (currently only tracktrains)
-#define FCAP_MASTER 0x00000080            // Can be used to "master" other entities (like multisource)
+#define FCAP_ACROSS_TRANSITION 0x00000002
+#define FCAP_MUST_SPAWN 0x00000004
+#define FCAP_DONT_SAVE 0x80000000
+#define FCAP_IMPULSE_USE 0x00000008
+#define FCAP_CONTINUOUS_USE 0x00000010
+#define FCAP_ONOFF_USE 0x00000020
+#define FCAP_DIRECTIONAL_USE 0x00000040
+#define FCAP_MASTER 0x00000080
 
-// Transition volume and PVS boundary filtering
-#define FCAP_FORCE_TRANSITION 0x00000080 // ALWAYS goes across transitions
+#define FCAP_FORCE_TRANSITION 0x00000080
 
-#include "archtypes.h" // DAL
+#include "archtypes.h"
 #include "core/saverestore.h"
 
 #ifndef MONSTEREVENT_H
 #include "ai/monsterevent.h"
 #endif
 
-// C functions for external declarations that call the appropriate C++ methods
 
 #ifndef CBASE_DLLEXPORT
 #ifdef _WIN32
@@ -99,7 +95,6 @@ typedef void ( CBaseEntity::*BASEPTR )( void );
 typedef void ( CBaseEntity::*ENTITYFUNCPTR )( CBaseEntity *pOther );
 typedef void ( CBaseEntity::*USEPTR )( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
 
-// For CLASSIFY
 #define CLASS_NONE 0
 #define CLASS_MACHINE 1
 #define CLASS_PLAYER 2
@@ -112,9 +107,9 @@ typedef void ( CBaseEntity::*USEPTR )( CBaseEntity *pActivator, CBaseEntity *pCa
 #define CLASS_ALIEN_PREDATOR 9
 #define CLASS_INSECT 10
 #define CLASS_PLAYER_ALLY 11
-#define CLASS_PLAYER_BIOWEAPON 12 // hornets and snarks.launched by players
-#define CLASS_ALIEN_BIOWEAPON 13  // hornets and snarks.launched by the alien menace
-#define CLASS_BARNACLE 99         // special because no one pays attention to it, and it eats a wide cross-section of creatures.
+#define CLASS_PLAYER_BIOWEAPON 12
+#define CLASS_ALIEN_BIOWEAPON 13
+#define CLASS_BARNACLE 99
 
 #define CLASS_VEHICLE 14
 
@@ -124,11 +119,8 @@ class CBaseMonster;
 class CBasePlayerItem;
 class CSquadMonster;
 
-#define SF_NORESPAWN ( 1 << 30 ) // !!!set this bit on guns and stuff that should never respawn.
+#define SF_NORESPAWN ( 1 << 30 )
 
-//
-// EHANDLE. Safe way to point to CBaseEntities who may die between frames
-//
 class EHANDLE
 {
   private:
@@ -147,21 +139,14 @@ class EHANDLE
 	CBaseEntity *operator->();
 };
 
-//
-// Base Entity.  All entity types derive from this
-//
 class CBaseEntity
 {
   public:
-	// Constructor.  Set engine to use C/C++ callback functions
-	// pointers to engine data
-	entvars_t *pev; // Don't need to save/restore this pointer, the engine resets it
+	entvars_t *pev;
 
-	// path corners
-	CBaseEntity *m_pGoalEnt; // path corner we are heading towards
-	CBaseEntity *m_pLink;    // used for temporary link-list operations.
+	CBaseEntity *m_pGoalEnt;
+	CBaseEntity *m_pLink;
 
-	// initialization functions
 	virtual void Spawn( void ) { return; }
 	virtual void Precache( void ) { return; }
 	virtual void KeyValue( KeyValueData *pkvd ) { pkvd->fHandled = FALSE; }
@@ -170,13 +155,10 @@ class CBaseEntity
 	virtual int ObjectCaps( void ) { return FCAP_ACROSS_TRANSITION; }
 	virtual void Activate( void ) {}
 
-	// Setup the object->object collision box (pev->mins / pev->maxs is the object->world collision box)
 	virtual void SetObjectCollisionBox( void );
 
-	// Classify - returns the type of group (i.e, "houndeye", or "human military" so that monsters with different classnames
-	// still realize that they are teammates. (overridden for monsters that form groups)
 	virtual int Classify( void ) { return CLASS_NONE; };
-	virtual void DeathNotice( entvars_t *pevChild ) {} // monster maker children use this to tell the monster maker that they have died.
+	virtual void DeathNotice( entvars_t *pevChild ) {}
 
 	static TYPEDESCRIPTION m_SaveData[];
 
@@ -200,7 +182,6 @@ class CBaseEntity
 	virtual int IsMoving( void ) { return pev->velocity != g_vecZero; }
 	virtual void OverrideReset( void ) {}
 	virtual int DamageDecal( int bitsDamageType );
-	// This is ONLY used by the node graph to test movement through a door
 	virtual void SetToggleState( int state ) {}
 	virtual void StartSneaking( void ) {}
 	virtual void StopSneaking( void ) {}
@@ -215,10 +196,8 @@ class CBaseEntity
 	virtual BOOL IsNetClient( void ) { return FALSE; }
 	virtual const char *TeamID( void ) { return ""; }
 
-	//	virtual void	SetActivator( CBaseEntity *pActivator ) {}
 	virtual CBaseEntity *GetNextTarget( void );
 
-	// fundamental callbacks
 	void ( CBaseEntity ::*m_pfnThink )( void );
 	void ( CBaseEntity ::*m_pfnTouch )( CBaseEntity *pOther );
 	void ( CBaseEntity ::*m_pfnUse )( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
@@ -245,14 +224,12 @@ class CBaseEntity
 			( this->*m_pfnBlocked )( pOther );
 	};
 
-	// allow engine to allocate instance data
 	void *operator new( size_t stAllocateBlock, entvars_t *pev )
 	{
 		return (void *)ALLOC_PRIVATE( ENT( pev ), stAllocateBlock );
 	};
 
-	// don't use this.
-#if _MSC_VER >= 1200 // only build this code if MSVC++ 6.0 or higher
+#if _MSC_VER >= 1200
 	void operator delete( void *pMem, entvars_t *pev )
 	{
 		pev->flags |= FL_KILLME;
@@ -261,7 +238,6 @@ class CBaseEntity
 
 	virtual void UpdateOnRemove( void );
 
-	// common member functions
 	void EXPORT SUB_Remove( void );
 	void EXPORT SUB_DoNothing( void );
 	void EXPORT SUB_StartFadeOut( void );
@@ -274,7 +250,6 @@ class CBaseEntity
 	virtual CBaseEntity *Respawn( void ) { return NULL; }
 
 	void SUB_UseTargets( CBaseEntity *pActivator, USE_TYPE useType, float value );
-	// Do the bounding boxes of these two intersect?
 	int Intersects( CBaseEntity *pOther );
 	void MakeDormant( void );
 	int IsDormant( void );
@@ -306,7 +281,6 @@ class CBaseEntity
 		return NULL;
 	}
 
-	// Ugly code to lookup all functions to make sure they are exported when set.
 #ifdef _DEBUG
 	void FunctionCheck( void *pFunction, char *name )
 	{
@@ -341,12 +315,9 @@ class CBaseEntity
 
 #endif
 
-	// virtual functions used by a few classes
 
-	// used by monsters that are created by the MonsterMaker
 	virtual void UpdateOwner( void ) { return; };
 
-	//
 	static CBaseEntity *Create( char *szName, const Vector &vecOrigin, const Vector &vecAngles, edict_t *pentOwner = NULL );
 
 	virtual BOOL FBecomeProne( void ) { return FALSE; };
@@ -354,17 +325,16 @@ class CBaseEntity
 	EOFFSET eoffset() { return OFFSET( pev ); };
 	int entindex() { return ENTINDEX( edict() ); };
 
-	virtual Vector Center() { return ( pev->absmax + pev->absmin ) * 0.5; }; // center point of entity
-	virtual Vector EyePosition() { return pev->origin + pev->view_ofs; };    // position of eyes
-	virtual Vector EarPosition() { return pev->origin + pev->view_ofs; };    // position of ears
-	virtual Vector BodyTarget( const Vector &posSrc ) { return Center(); };  // position to shoot at
+	virtual Vector Center() { return ( pev->absmax + pev->absmin ) * 0.5; };
+	virtual Vector EyePosition() { return pev->origin + pev->view_ofs; };
+	virtual Vector EarPosition() { return pev->origin + pev->view_ofs; };
+	virtual Vector BodyTarget( const Vector &posSrc ) { return Center(); };
 
 	virtual int Illumination() { return GETENTITYILLUM( ENT( pev ) ); };
 
 	virtual BOOL FVisible( CBaseEntity *pEntity );
 	virtual BOOL FVisible( const Vector &vecOrigin );
 
-	// We use this variables to store each ammo count.
 	int ammo_9mm;
 	int ammo_357;
 	int ammo_bolts;
@@ -373,7 +343,6 @@ class CBaseEntity
 	int ammo_uranium;
 	int ammo_hornets;
 	int ammo_argrens;
-	// Special stuff for grenades and satchels.
 	float m_flStartThrow;
 	float m_flReleaseThrow;
 	int m_chargeReady;
@@ -387,9 +356,6 @@ class CBaseEntity
 	int m_fireState;
 };
 
-// Ugly technique to override base member functions
-// Normally it's illegal to cast a pointer to a member function of a derived class to a pointer to a
-// member function of a base class.  static_cast is a sleezy way around that problem.
 
 #ifdef _DEBUG
 
@@ -416,9 +382,6 @@ class CPointEntity : public CBaseEntity
   private:
 };
 
-//
-// generic Delay entity.
-//
 class CBaseDelay : public CBaseEntity
 {
   public:
@@ -430,7 +393,6 @@ class CBaseDelay : public CBaseEntity
 	virtual int Restore( CRestore &restore );
 
 	static TYPEDESCRIPTION m_SaveData[];
-	// common member functions
 	void SUB_UseTargets( CBaseEntity *pActivator, USE_TYPE useType, float value );
 	void EXPORT DelayThink( void );
 };
@@ -443,14 +405,13 @@ class CBaseAnimating : public CBaseDelay
 
 	static TYPEDESCRIPTION m_SaveData[];
 
-	// Basic Monster Animation functions
-	float StudioFrameAdvance( float flInterval = 0.0 ); // accumulate animation frame time from last time called until now
+	float StudioFrameAdvance( float flInterval = 0.0 );
 	int GetSequenceFlags( void );
 	int LookupActivity( int activity );
 	int LookupActivityHeaviest( int activity );
 	int LookupSequence( const char *label );
 	void ResetSequenceInfo();
-	void DispatchAnimEvents( float flFutureInterval = 0.1 ); // Handle events that have happend since last time called up until X seconds into the future
+	void DispatchAnimEvents( float flFutureInterval = 0.1 );
 	virtual void HandleAnimEvent( MonsterEvent_t *pEvent ) { return; };
 	float SetBoneController( int iController, float flValue );
 	void InitBoneControllers( void );
@@ -464,18 +425,14 @@ class CBaseAnimating : public CBaseDelay
 	int ExtractBbox( int sequence, float *mins, float *maxs );
 	void SetSequenceBox( void );
 
-	// animation needs
-	float m_flFrameRate;      // computed FPS for current sequence
-	float m_flGroundSpeed;    // computed linear movement rate for current sequence
-	float m_flLastEventCheck; // last time the event list was checked
-	BOOL m_fSequenceFinished; // flag set when StudioAdvanceFrame moves across a frame boundry
-	BOOL m_fSequenceLoops;    // true if the sequence loops
+	float m_flFrameRate;
+	float m_flGroundSpeed;
+	float m_flLastEventCheck;
+	BOOL m_fSequenceFinished;
+	BOOL m_fSequenceLoops;
 };
 
-//
-// generic Toggle entity.
-//
-#define SF_ITEM_USE_ONLY 256 //  ITEM_USE_ONLY = BUTTON_USE_ONLY = DOOR_USE_ONLY!!!
+#define SF_ITEM_USE_ONLY 256
 
 class CBaseToggle : public CBaseAnimating
 {
@@ -483,26 +440,26 @@ class CBaseToggle : public CBaseAnimating
 	void KeyValue( KeyValueData *pkvd );
 
 	TOGGLE_STATE m_toggle_state;
-	float m_flActivateFinished; // like attack_finished, but for doors
-	float m_flMoveDistance;     // how far a door should slide or rotate
+	float m_flActivateFinished;
+	float m_flMoveDistance;
 	float m_flWait;
 	float m_flLip;
-	float m_flTWidth;  // for plats
-	float m_flTLength; // for plats
+	float m_flTWidth;
+	float m_flTLength;
 
 	Vector m_vecPosition1;
 	Vector m_vecPosition2;
 	Vector m_vecAngle1;
 	Vector m_vecAngle2;
 
-	int m_cTriggersLeft; // trigger_counter only, # of activations remaining
+	int m_cTriggersLeft;
 	float m_flHeight;
 	EHANDLE m_hActivator;
 	void ( CBaseToggle::*m_pfnCallWhenMoveDone )( void );
 	Vector m_vecFinalDest;
 	Vector m_vecFinalAngle;
 
-	int m_bitsDamageInflict; // DMG_ damage type that the door or tigger does
+	int m_bitsDamageInflict;
 
 	virtual int Save( CSave &save );
 	virtual int Restore( CRestore &restore );
@@ -512,7 +469,6 @@ class CBaseToggle : public CBaseAnimating
 	virtual int GetToggleState( void ) { return m_toggle_state; }
 	virtual float GetDelay( void ) { return m_flWait; }
 
-	// common member functions
 	void LinearMove( Vector vecDest, float flSpeed );
 	void EXPORT LinearMoveDone( void );
 	void AngularMove( Vector vecDestAngle, float flSpeed );
@@ -521,7 +477,6 @@ class CBaseToggle : public CBaseAnimating
 
 	virtual CBaseToggle *MyTogglePointer( void ) { return this; }
 
-	// monsters use this, but so could buttons for instance
 	virtual void PlaySentence( const char *pszSentence, float duration, float volume, float attenuation );
 	virtual void PlayScriptedSentence( const char *pszSentence, float duration, float volume, float attenuation, BOOL bConcurrent, CBaseEntity *pListener );
 	virtual void SentenceStop( void );
@@ -531,38 +486,33 @@ class CBaseToggle : public CBaseAnimating
 	static void AxisDir( entvars_t *pev );
 	static float AxisDelta( int flags, const Vector &angle1, const Vector &angle2 );
 
-	string_t m_sMaster; // If this button has a master switch, this is the targetname.
-	                    // A master switch must be of the multisource type. If all
-	                    // of the switches in the multisource have been triggered, then
-	                    // the button will be allowed to operate. Otherwise, it will be
-	                    // deactivated.
+	string_t m_sMaster;
 };
 #define SetMoveDone( a ) m_pfnCallWhenMoveDone = static_cast< void ( CBaseToggle::* )( void ) >( a )
 
-// people gib if their health is <= this at the time of death
 #define GIB_HEALTH_VALUE -30
 
-#define ROUTE_SIZE 8      // how many waypoints a monster can store at one time
-#define MAX_OLD_ENEMIES 4 // how many old enemies to remember
+#define ROUTE_SIZE 8
+#define MAX_OLD_ENEMIES 4
 
-#define bits_CAP_DUCK ( 1 << 0 )       // crouch
-#define bits_CAP_JUMP ( 1 << 1 )       // jump/leap
-#define bits_CAP_STRAFE ( 1 << 2 )     // strafe ( walk/run sideways)
-#define bits_CAP_SQUAD ( 1 << 3 )      // can form squads
-#define bits_CAP_SWIM ( 1 << 4 )       // proficiently navigate in water
-#define bits_CAP_CLIMB ( 1 << 5 )      // climb ladders/ropes
-#define bits_CAP_USE ( 1 << 6 )        // open doors/push buttons/pull levers
-#define bits_CAP_HEAR ( 1 << 7 )       // can hear forced sounds
-#define bits_CAP_AUTO_DOORS ( 1 << 8 ) // can trigger auto doors
-#define bits_CAP_OPEN_DOORS ( 1 << 9 ) // can open manual doors
-#define bits_CAP_TURN_HEAD ( 1 << 10 ) // can turn head, always bone controller 0
+#define bits_CAP_DUCK ( 1 << 0 )
+#define bits_CAP_JUMP ( 1 << 1 )
+#define bits_CAP_STRAFE ( 1 << 2 )
+#define bits_CAP_SQUAD ( 1 << 3 )
+#define bits_CAP_SWIM ( 1 << 4 )
+#define bits_CAP_CLIMB ( 1 << 5 )
+#define bits_CAP_USE ( 1 << 6 )
+#define bits_CAP_HEAR ( 1 << 7 )
+#define bits_CAP_AUTO_DOORS ( 1 << 8 )
+#define bits_CAP_OPEN_DOORS ( 1 << 9 )
+#define bits_CAP_TURN_HEAD ( 1 << 10 )
 
-#define bits_CAP_RANGE_ATTACK1 ( 1 << 11 ) // can do a range attack 1
-#define bits_CAP_RANGE_ATTACK2 ( 1 << 12 ) // can do a range attack 2
-#define bits_CAP_MELEE_ATTACK1 ( 1 << 13 ) // can do a melee attack 1
-#define bits_CAP_MELEE_ATTACK2 ( 1 << 14 ) // can do a melee attack 2
+#define bits_CAP_RANGE_ATTACK1 ( 1 << 11 )
+#define bits_CAP_RANGE_ATTACK2 ( 1 << 12 )
+#define bits_CAP_MELEE_ATTACK1 ( 1 << 13 )
+#define bits_CAP_MELEE_ATTACK2 ( 1 << 14 )
 
-#define bits_CAP_FLY ( 1 << 15 ) // can fly, move all around
+#define bits_CAP_FLY ( 1 << 15 )
 
 #define bits_CAP_DOORS_GROUP ( bits_CAP_USE | bits_CAP_AUTO_DOORS | bits_CAP_OPEN_DOORS )
 
@@ -578,67 +528,54 @@ class CBaseToggle : public CBaseAnimating
 #define itbd_SlowFreeze 7
 #define CDMG_TIMEBASED 8
 
-// when calling KILLED(), a value that governs gib behavior is expected to be
-// one of these three values
-#define GIB_NORMAL 0 // gib if entity was overkilled
-#define GIB_NEVER 1  // never gib, no matter how much death damage is done ( freezing, etc )
-#define GIB_ALWAYS 2 // always gib ( Houndeye Shock, Barnacle Bite )
+#define GIB_NORMAL 0
+#define GIB_NEVER 1
+#define GIB_ALWAYS 2
 
-//
-// Weapons
-//
 
 #define BAD_WEAPON 0x00007FFF
 
-//
-// Converts a entvars_t * to a class pointer
-// It will allocate the class and entity if necessary
-//
 template < class T >
 T *GetClassPtr( T *a )
 {
 	entvars_t *pev = (entvars_t *)a;
 
-	// allocate entity if necessary
 	if ( pev == NULL )
 		pev = VARS( CREATE_ENTITY() );
 
-	// get the private data
 	a = (T *)GET_PRIVATE( ENT( pev ) );
 
 	if ( a == NULL )
 	{
-		// allocate private data
 		a      = new( pev ) T;
 		a->pev = pev;
 	}
 	return a;
 }
 
-/*
-bit_PUSHBRUSH_DATA | bit_TOGGLE_DATA
-bit_MONSTER_DATA
-bit_DELAY_DATA
-bit_TOGGLE_DATA | bit_DELAY_DATA | bit_MONSTER_DATA
-bit_PLAYER_DATA | bit_MONSTER_DATA
-bit_MONSTER_DATA | CYCLER_DATA
-bit_LIGHT_DATA
-path_corner_data
-bit_MONSTER_DATA | wildcard_data
-bit_MONSTER_DATA | bit_GROUP_DATA
-boid_flock_data
-boid_data
-CYCLER_DATA
-bit_ITEM_DATA
-bit_ITEM_DATA | func_hud_data
-bit_TOGGLE_DATA | bit_ITEM_DATA
-EOFFSET
-env_sound_data
-env_sound_data
-push_trigger_data
-*/
 
-#define TRACER_FREQ 4 // Tracers fire every 4 bullets
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#define TRACER_FREQ 4
 
 typedef struct _SelAmmo
 {
@@ -648,4 +585,4 @@ typedef struct _SelAmmo
 	BYTE Ammo2;
 } SelAmmo;
 
-#endif // CBASE_H
+#endif

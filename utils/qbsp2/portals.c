@@ -10,15 +10,13 @@
 
 #include "bsp5.h"
 
-node_t outside_node; // portals outside the world face this
+node_t outside_node;
 
-//=============================================================================
 
-/*
-=============
-AddPortalToNodes
-=============
-*/
+
+
+
+
 void AddPortalToNodes( portal_t *p, node_t *front, node_t *back )
 {
 	if ( p->nodes[0] || p->nodes[1] )
@@ -33,16 +31,14 @@ void AddPortalToNodes( portal_t *p, node_t *front, node_t *back )
 	back->portals = p;
 }
 
-/*
-=============
-RemovePortalFromNode
-=============
-*/
+
+
+
+
 void RemovePortalFromNode( portal_t *portal, node_t *l )
 {
 	portal_t **pp, *t;
 
-	// remove reference to the current portal
 	pp = &l->portals;
 	while ( 1 )
 	{
@@ -73,7 +69,6 @@ void RemovePortalFromNode( portal_t *portal, node_t *l )
 	}
 }
 
-//============================================================================
 
 void PrintPortal( portal_t *p )
 {
@@ -85,13 +80,12 @@ void PrintPortal( portal_t *p )
 		printf( "(%5.0f,%5.0f,%5.0f)\n", w->points[i][0], w->points[i][1], w->points[i][2] );
 }
 
-/*
-================
-MakeHeadnodePortals
 
-The created portals will face the global outside_node
-================
-*/
+
+
+
+
+
 void MakeHeadnodePortals( node_t *node, vec3_t mins, vec3_t maxs )
 {
 	vec3_t bounds[2];
@@ -101,7 +95,6 @@ void MakeHeadnodePortals( node_t *node, vec3_t mins, vec3_t maxs )
 
 	Draw_ClearWindow();
 
-	// pad with some space so there will never be null volume leafs
 	for ( i = 0; i < 3; i++ )
 	{
 		bounds[0][i] = mins[i] - SIDESPACE;
@@ -136,7 +129,6 @@ void MakeHeadnodePortals( node_t *node, vec3_t mins, vec3_t maxs )
 			AddPortalToNodes( p, node, &outside_node );
 		}
 
-	// clip the basewindings by all the other planes
 	for ( i = 0; i < 6; i++ )
 	{
 		for ( j = 0; j < 6; j++ )
@@ -148,7 +140,6 @@ void MakeHeadnodePortals( node_t *node, vec3_t mins, vec3_t maxs )
 	}
 }
 
-//============================================================================
 
 void CheckWindingInNode( winding_t *w, node_t *node )
 {
@@ -189,13 +180,12 @@ void PlaneFromWinding( winding_t *w, dplane_t *plane )
 	vec3_t v1, v2;
 	vec3_t plane_normal;
 
-	// calc plane
 	VectorSubtract( w->points[2], w->points[1], v1 );
 	VectorSubtract( w->points[0], w->points[1], v2 );
 
 	CrossProduct( v2, v1, plane_normal );
 	VectorNormalize( plane_normal );
-	VectorCopy( plane_normal, plane->normal ); // change from vec_t
+	VectorCopy( plane_normal, plane->normal );
 	plane->dist = DotProduct( w->points[0], plane->normal );
 }
 
@@ -208,7 +198,7 @@ void CheckLeafPortalConsistancy( node_t *node )
 	winding_t *w;
 	float dist;
 
-	side = side2 = 0; // quiet compiler warning
+	side = side2 = 0;
 
 	for ( p = node->portals; p; p = p->next[side] )
 	{
@@ -221,7 +211,6 @@ void CheckLeafPortalConsistancy( node_t *node )
 		CheckWindingInNode( p->winding, node );
 		CheckWindingArea( p->winding );
 
-		// check that the side orders are correct
 		plane = p->plane;
 		PlaneFromWinding( p->winding, &plane2 );
 
@@ -247,18 +236,17 @@ void CheckLeafPortalConsistancy( node_t *node )
 	}
 }
 
-/*
-==============================================================================
 
-PORTAL FILE GENERATION
 
-==============================================================================
-*/
+
+
+
+
 
 #define PORTALFILE "PRT1"
 
 FILE *pf;
-int num_visleafs; // leafs the player can be in
+int num_visleafs;
 int num_visportals;
 
 void WriteFloat( FILE *f, vec_t v )
@@ -293,14 +281,10 @@ void WritePortalFile_r( node_t *node )
 		{
 			if ( ( watervis && p->nodes[0]->contents != CONTENTS_SOLID && p->nodes[1]->contents != CONTENTS_SOLID ) || ( p->nodes[0]->contents == p->nodes[1]->contents ) )
 			{
-				// write out to the file
 
-				// sometimes planes get turned around when they are very near
-				// the changeover point between different axis.  interpret the
-				// plane the same way vis will, and flip the side orders if needed
 				PlaneFromWinding( w, &plane2 );
 				if ( DotProduct( p->plane.normal, plane2.normal ) < 1.0 - ON_EPSILON )
-				{ // backwards...
+				{
 					fprintf( pf, "%i %i %i ", w->numpoints, p->nodes[1]->visleafnum, p->nodes[0]->visleafnum );
 				}
 				else
@@ -324,17 +308,16 @@ void WritePortalFile_r( node_t *node )
 	}
 }
 
-/*
-================
-NumberLeafs_r
-================
-*/
+
+
+
+
 void NumberLeafs_r( node_t *node )
 {
 	portal_t *p;
 
 	if ( !node->contents )
-	{ // decision node
+	{
 		node->visleafnum = -99;
 		NumberLeafs_r( node->children[0] );
 		NumberLeafs_r( node->children[1] );
@@ -345,7 +328,7 @@ void NumberLeafs_r( node_t *node )
 	DrawLeaf( node, 1 );
 
 	if ( node->contents == CONTENTS_SOLID )
-	{ // solid block, viewpoint never inside
+	{
 		node->visleafnum = -1;
 		return;
 	}
@@ -354,7 +337,7 @@ void NumberLeafs_r( node_t *node )
 
 	for ( p = node->portals; p; )
 	{
-		if ( p->nodes[0] == node ) // only write out from first leaf
+		if ( p->nodes[0] == node )
 		{
 			if ( ( watervis && p->nodes[0]->contents != CONTENTS_SOLID && p->nodes[1]->contents != CONTENTS_SOLID ) || ( p->nodes[0]->contents == p->nodes[1]->contents ) )
 				num_visportals++;
@@ -365,19 +348,16 @@ void NumberLeafs_r( node_t *node )
 	}
 }
 
-/*
-================
-WritePortalfile
-================
-*/
+
+
+
+
 void WritePortalfile( node_t *headnode )
 {
-	// set the visleafnum field in every leaf and count the total number of portals
 	num_visleafs   = 0;
 	num_visportals = 0;
 	NumberLeafs_r( headnode );
 
-	// write the file
 	printf( "writing %s\n", portfilename );
 	pf = fopen( portfilename, "w" );
 	if ( !pf )
@@ -392,7 +372,6 @@ void WritePortalfile( node_t *headnode )
 	fclose( pf );
 }
 
-//===================================================
 
 void FreePortals( node_t *node )
 {

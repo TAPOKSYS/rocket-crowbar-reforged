@@ -17,7 +17,6 @@
 
 #include "core/cbase.h"
 
-// Spark emitter
 class CEnvSpark : public CBaseEntity
 {
   public:
@@ -36,4 +35,4 @@ class CEnvSpark : public CBaseEntity
 	float m_flDelay;
 };
 
-#endif // ENV_SPARK_H
+#endif

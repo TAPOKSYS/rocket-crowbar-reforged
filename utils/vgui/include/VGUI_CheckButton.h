@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_CHECKBUTTON_H
 #define VGUI_CHECKBUTTON_H
@@ -24,6 +19,6 @@ class VGUIAPI CheckButton : public ToggleButton
 	virtual void paintBackground();
 };
 
-} // namespace vgui
+}
 
 #endif

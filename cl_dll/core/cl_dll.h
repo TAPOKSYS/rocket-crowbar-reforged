@@ -12,19 +12,8 @@
  *   without written permission from Valve LLC.
  *
  ****/
-//
-//  cl_dll.h
-//
 
-// 4-23-98  JOHN
 
-//
-//  This DLL is linked by the client when they first initialize.
-// This DLL is responsible for the following tasks:
-//		- Loading the HUD graphics upon initialization
-//		- Drawing the HUD graphics every frame
-//		- Handling the custum HUD-update packets
-//
 typedef unsigned char byte;
 typedef unsigned short word;
 typedef float vec_t;

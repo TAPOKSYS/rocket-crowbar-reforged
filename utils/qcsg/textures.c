@@ -12,7 +12,7 @@
 
 typedef struct
 {
-	char identification[4]; // should be WAD2/WAD3
+	char identification[4];
 	int numlumps;
 	int infotableofs;
 } wadinfo_t;
@@ -21,13 +21,13 @@ typedef struct
 {
 	int filepos;
 	int disksize;
-	int size; // uncompressed
+	int size;
 	char type;
 	char compression;
 	char pad1, pad2;
-	char name[16]; // must be null terminated
+	char name[16];
 
-	int iTexFile; // index of the wad this texture is located in
+	int iTexFile;
 
 } lumpinfo_t;
 
@@ -42,7 +42,7 @@ FILE *texfiles[128];
 
 int nWadInclude;
 char *pszWadInclude[128];
-qboolean wadInclude[128]; // include the textures from this WAD in the BSP
+qboolean wadInclude[128];
 
 void CleanupName( char *in, char *out )
 {
@@ -60,11 +60,10 @@ void CleanupName( char *in, char *out )
 		out[i] = 0;
 }
 
-/*
-=================
-lump_sorters
-=================
-*/
+
+
+
+
 
 int lump_sorter_by_wad_and_name( const void *lump1, const void *lump2 )
 {
@@ -83,11 +82,10 @@ int lump_sorter_by_name( const void *lump1, const void *lump2 )
 	return strcmp( plump1->name, plump2->name );
 }
 
-/*
-=================
-TEX_InitFromWad
-=================
-*/
+
+
+
+
 qboolean TEX_InitFromWad( char *path )
 {
 	int i;
@@ -97,8 +95,6 @@ qboolean TEX_InitFromWad( char *path )
 
 	strcpy( szTmpPath, path );
 
-	// temporary kludge so we don't have to deal with no occurances of a semicolon
-	//  in the path name ..
 	if ( strchr( szTmpPath, ';' ) == NULL )
 		strcat( szTmpPath, ";" );
 
@@ -106,15 +102,14 @@ qboolean TEX_InitFromWad( char *path )
 
 	while ( pszWadFile )
 	{
-		FILE *texfile; // temporary used in this loop
+		FILE *texfile;
 
 		texfiles[nTexFiles] = fopen( pszWadFile, "rb" );
 		if ( !texfiles[nTexFiles] )
 		{
-			// maybe this wad file has a hard code drive
 			if ( pszWadFile[1] == ':' )
 			{
-				pszWadFile += 2; // skip past the file
+				pszWadFile += 2;
 				texfiles[nTexFiles] = fopen( pszWadFile, "rb" );
 			}
 		}
@@ -127,7 +122,6 @@ qboolean TEX_InitFromWad( char *path )
 
 		++nTexFiles;
 
-		// look and see if we're supposed to include the textures from this WAD in the bsp.
 		for ( i = 0; i < nWadInclude; i++ )
 		{
 			if ( stricmp( pszWadInclude[i], pszWadFile ) == 0 )
@@ -136,7 +130,6 @@ qboolean TEX_InitFromWad( char *path )
 			}
 		}
 
-		// temp assignment to make things cleaner:
 		texfile = texfiles[nTexFiles - 1];
 
 		printf( "Using WAD File: %s\n", pszWadFile );
@@ -152,7 +145,7 @@ qboolean TEX_InitFromWad( char *path )
 
 		for ( i = 0; i < wadinfo.numlumps; i++ )
 		{
-			SafeRead( texfile, &lumpinfo[nTexLumps], sizeof( lumpinfo_t ) - sizeof( int ) ); // iTexFile is NOT read from file
+			SafeRead( texfile, &lumpinfo[nTexLumps], sizeof( lumpinfo_t ) - sizeof( int ) );
 			CleanupName( lumpinfo[nTexLumps].name, lumpinfo[nTexLumps].name );
 			lumpinfo[nTexLumps].filepos  = LittleLong( lumpinfo[nTexLumps].filepos );
 			lumpinfo[nTexLumps].disksize = LittleLong( lumpinfo[nTexLumps].disksize );
@@ -161,7 +154,6 @@ qboolean TEX_InitFromWad( char *path )
 			++nTexLumps;
 		}
 
-		// next wad file
 		pszWadFile = strtok( NULL, ";" );
 	}
 
@@ -170,11 +162,10 @@ qboolean TEX_InitFromWad( char *path )
 	return true;
 }
 
-/*
-==================
-FindTexture
-==================
-*/
+
+
+
+
 
 lumpinfo_t *
     FindTexture( lumpinfo_t *source )
@@ -186,11 +177,10 @@ lumpinfo_t *
 	return found;
 }
 
-/*
-==================
-LoadLump
-==================
-*/
+
+
+
+
 int LoadLump( lumpinfo_t *source, byte *dest, int *texsize )
 {
 	*texsize = 0;
@@ -199,11 +189,8 @@ int LoadLump( lumpinfo_t *source, byte *dest, int *texsize )
 		fseek( texfiles[source->iTexFile], source->filepos, SEEK_SET );
 		*texsize = source->disksize;
 
-		// Should we just load the texture header w/o the palette & bitmap?
 		if ( wadtextures && !wadInclude[source->iTexFile] )
 		{
-			// Just read the miptex header and zero out the data offsets.
-			// We will load the entire texture from the WAD at engine runtime
 			int i;
 			miptex_t *miptex = (miptex_t *)dest;
 			SafeRead( texfiles[source->iTexFile], dest, sizeof( miptex_t ) );
@@ -213,7 +200,6 @@ int LoadLump( lumpinfo_t *source, byte *dest, int *texsize )
 		}
 		else
 		{
-			// Load the entire texture here so the BSP contains the texture
 			SafeRead( texfiles[source->iTexFile], dest, source->disksize );
 			return source->disksize;
 		}
@@ -223,11 +209,10 @@ int LoadLump( lumpinfo_t *source, byte *dest, int *texsize )
 	return 0;
 }
 
-/*
-==================
-AddAnimatingTextures
-==================
-*/
+
+
+
+
 void AddAnimatingTextures( void )
 {
 	int base;
@@ -247,13 +232,12 @@ void AddAnimatingTextures( void )
 			if ( j < 10 )
 				name[1] = '0' + j;
 			else
-				name[1] = 'A' + j - 10; // alternate animation
+				name[1] = 'A' + j - 10;
 
-			// see if this name exists in the wadfile
 			for ( k = 0; k < nTexLumps; k++ )
 				if ( !strcmp( name, lumpinfo[k].name ) )
 				{
-					FindMiptex( name ); // add to the miptex list
+					FindMiptex( name );
 					break;
 				}
 		}
@@ -263,11 +247,10 @@ void AddAnimatingTextures( void )
 		printf( "added %i additional animating textures.\n", nummiptex - base );
 }
 
-/*
-==================
-WriteMiptex
-==================
-*/
+
+
+
+
 void WriteMiptex( void )
 {
 	int i, len, texsize, totaltexsize = 0;
@@ -320,16 +303,13 @@ void WriteMiptex( void )
 		int final_miptex, i;
 		texinfo_t *tx = texinfo;
 
-		// Sort them FIRST by wadfile and THEN by name for most efficient loading in the engine.
 		qsort( (void *)miptex, (size_t)nummiptex, sizeof( miptex[0] ), lump_sorter_by_wad_and_name );
 
-		// Sleazy Hack 104 Pt 2 - After sorting the miptex array, reset the texinfos to point to the right miptexs
 		for ( i = 0; i < numtexinfo; i++, tx++ )
 		{
 			char *miptex_name = (char *)tx->miptex;
 			tx->miptex        = FindMiptex( miptex_name );
 
-			// Free up the originally strdup()'ed miptex_name
 			free( miptex_name );
 		}
 	}
@@ -337,7 +317,6 @@ void WriteMiptex( void )
 
 	start = GetTickCount();
 	{
-		// Now setup to get the miptex data (or just the headers if using -wadtextures) from the wadfile
 		l            = (dmiptexlump_t *)dtexdata;
 		data         = (byte *)&l->dataofs[nummiptex];
 		l->nummiptex = nummiptex;
@@ -348,7 +327,7 @@ void WriteMiptex( void )
 			if ( data + len - dtexdata >= MAX_MAP_MIPTEX )
 				Error( "Textures exceeded MAX_MAP_MIPTEX" );
 			if ( !len )
-				l->dataofs[i] = -1; // didn't find the texture
+				l->dataofs[i] = -1;
 			else
 			{
 				totaltexsize += texsize;
@@ -362,7 +341,6 @@ void WriteMiptex( void )
 	qprintf( "LoadLump() elapsed time = %ldms\n", GetTickCount() - start );
 }
 
-//==========================================================================
 
 int FindMiptex( char *name )
 {
@@ -394,13 +372,9 @@ int TexinfoForBrushTexture( plane_t *plane, brush_texture_t *bt, vec3_t origin )
 
 	memset( &tx, 0, sizeof( tx ) );
 	tx.miptex = FindMiptex( bt->name );
-	// Note: FindMiptex() still needs to be called here to add it to the global miptex array
 
-	// Very Sleazy Hack 104 - since the tx.miptex index will be bogus after we sort the miptex array later
-	// Put the string name of the miptex in this "index" until after we are done sorting it in WriteMiptex().
 	tx.miptex = (int)strdup( bt->name );
 
-	// set the special flag
 	if ( bt->name[0] == '*' || !Q_strncasecmp( bt->name, "sky", 3 ) || !Q_strncasecmp( bt->name, "clip", 4 ) || !Q_strncasecmp( bt->name, "origin", 6 ) || !Q_strncasecmp( bt->name, "aaatrigger", 10 ) )
 		tx.flags |= TEX_SPECIAL;
 
@@ -416,7 +390,6 @@ int TexinfoForBrushTexture( plane_t *plane, brush_texture_t *bt, vec3_t origin )
 
 	if ( g_nMapFileVersion < 220 )
 	{
-		// rotate axis
 		if ( bt->rotate == 0 )
 		{
 			sinv = 0;
@@ -484,14 +457,10 @@ int TexinfoForBrushTexture( plane_t *plane, brush_texture_t *bt, vec3_t origin )
 	tx.vecs[0][3] = bt->shift[0] + DotProduct( origin, tx.vecs[0] );
 	tx.vecs[1][3] = bt->shift[1] + DotProduct( origin, tx.vecs[1] );
 
-	//
-	// find the texinfo
-	//
 	ThreadLock();
 	tc = texinfo;
 	for ( i = 0; i < numtexinfo; i++, tc++ )
 	{
-		// Sleazy hack 104, Pt 3 - Use strcmp on names to avoid dups
 		if ( strcmp( (char *)( tc->miptex ), (char *)( tx.miptex ) ) != 0 )
 			continue;
 		if ( tc->flags != tx.flags )

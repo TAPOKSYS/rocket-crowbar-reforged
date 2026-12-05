@@ -8,20 +8,18 @@
  *
  ****/
 
-// brush.c
 
 #include "csg.h"
 
 plane_t mapplanes[MAX_MAP_PLANES];
 int nummapplanes;
 
-/*
-=============================================================================
 
-PLANE FINDING
 
-=============================================================================
-*/
+
+
+
+
 
 void FindGCD( int *v )
 {
@@ -45,7 +43,7 @@ void FindGCD( int *v )
 		for ( i = 0; i < 3; i++ )
 			rem[i] = val[i] % smallest;
 		if ( rem[0] + rem[1] + rem[2] == 0 )
-			break; // smallest == gcd
+			break;
 		for ( i = 0; i < 3; i++ )
 			if ( !rem[i] )
 				val[i] = smallest;
@@ -61,7 +59,6 @@ int PlaneTypeForNormal( vec3_t normal )
 {
 	vec_t ax, ay, az;
 
-	// NOTE: should these have an epsilon around 1.0?
 	if ( normal[0] == 1.0 || normal[0] == -1.0 )
 		return PLANE_X;
 	if ( normal[1] == 1.0 || normal[1] == -1.0 )
@@ -80,14 +77,13 @@ int PlaneTypeForNormal( vec3_t normal )
 	return PLANE_ANYZ;
 }
 
-/*
-=============
-FindIntPlane
 
-Returns which plane number to use for a given integer defined plane.
 
-=============
-*/
+
+
+
+
+
 int FindIntPlane( int *inormal, int *iorigin )
 {
 	int i, j;
@@ -109,20 +105,18 @@ int FindIntPlane( int *inormal, int *iorigin )
 			if ( !locked )
 			{
 				locked = true;
-				ThreadLock(); // make sure we don't race
+				ThreadLock();
 			}
 			if ( i == nummapplanes )
-				break; // we didn't race
+				break;
 		}
 
-		// see if origin is on plane
 		t = 0;
 		for ( j = 0; j < 3; j++ )
 			t += ( iorigin[j] - p->iorigin[j] ) * inormal[j];
 		if ( !t )
-		{ // on plane
+		{
 
-			// see if the normal is forward, backwards, or off
 			for ( j = 0; j < 3; j++ )
 				if ( inormal[j] != p->inormal[j] )
 					break;
@@ -141,7 +135,6 @@ int FindIntPlane( int *inormal, int *iorigin )
 	if ( !locked )
 		Error( "not locked" );
 
-	// create a new plane
 	for ( j = 0; j < 3; j++ )
 	{
 		p->inormal[j]         = inormal[j];
@@ -164,12 +157,10 @@ int FindIntPlane( int *inormal, int *iorigin )
 	VectorSubtract( vec3_origin, p->normal, ( p + 1 )->normal );
 	( p + 1 )->dist = -p->dist;
 
-	// allways put axial planes facing positive first
 	if ( p->type < 3 )
 	{
 		if ( inormal[0] < 0 || inormal[1] < 0 || inormal[2] < 0 )
 		{
-			// flip order
 			temp       = *p;
 			*p         = *( p + 1 );
 			*( p + 1 ) = temp;
@@ -190,7 +181,6 @@ int PlaneFromPoints( int *p0, int *p1, int *p2 )
 	int t1[3], t2[3];
 	int normal[3];
 
-	// convert to a vector / dist plane
 	for ( j = 0; j < 3; j++ )
 	{
 		t1[j] = p0[j] - p1[j];
@@ -210,13 +200,12 @@ int PlaneFromPoints( int *p0, int *p1, int *p2 )
 	return FindIntPlane( normal, p0 );
 }
 
-/*
-=============================================================================
 
-            TURN BRUSHES INTO GROUPS OF FACES
 
-=============================================================================
-*/
+
+
+
+
 
 void ScaleUpIVector( int *iv, int min )
 {
@@ -235,11 +224,10 @@ void ScaleUpIVector( int *iv, int min )
 		iv[i] *= scale;
 }
 
-/*
-=================
-BaseWindingForIPlane
-=================
-*/
+
+
+
+
 winding_t *BaseWindingForIPlane( plane_t *p )
 {
 	int i, x;
@@ -303,14 +291,13 @@ winding_t *BaseWindingForIPlane( plane_t *p )
 	return w;
 }
 
-/*
-==============================================================================
 
-BEVELED CLIPPING HULL GENERATION
 
-This is done by brute force, and could easily get a lot faster if anyone cares.
-==============================================================================
-*/
+
+
+
+
+
 
 #if 0
 vec3_t	hull_size[NUM_HULLS][2] = {
@@ -322,9 +309,9 @@ vec3_t	hull_size[NUM_HULLS][2] = {
 #if 1
 vec3_t hull_size[NUM_HULLS][2] = {
     { { 0, 0, 0 }, { 0, 0, 0 } },
-    { { -16, -16, -36 }, { 16, 16, 36 } }, // 32x32x72
-    { { -32, -32, -32 }, { 32, 32, 32 } }, // 64x64x64
-    { { -16, -16, -18 }, { 16, 16, 18 } }  // 32x32x36
+    { { -16, -16, -36 }, { 16, 16, 36 } },
+    { { -32, -32, -32 }, { 32, 32, 32 } },
+    { { -16, -16, -18 }, { 16, 16, 18 } }
 };
 #endif
 
@@ -342,25 +329,22 @@ typedef struct
 	int hull_edges[MAX_HULL_EDGES][2];
 } expand_t;
 
-/*
-=============
-IPlaneEquiv
 
-=============
-*/
+
+
+
+
 qboolean IPlaneEquiv( plane_t *p1, plane_t *p2 )
 {
 	int t;
 	int j;
 
-	// see if origin is on plane
 	t = 0;
 	for ( j = 0; j < 3; j++ )
 		t += ( p2->iorigin[j] - p1->iorigin[j] ) * p2->inormal[j];
 	if ( t )
 		return false;
 
-	// see if the normal is forward, backwards, or off
 	for ( j = 0; j < 3; j++ )
 		if ( p2->inormal[j] != p1->inormal[j] )
 			break;
@@ -376,11 +360,10 @@ qboolean IPlaneEquiv( plane_t *p1, plane_t *p2 )
 	return false;
 }
 
-/*
-============
-AddBrushPlane
-=============
-*/
+
+
+
+
 void AddBrushPlane( expand_t *ex, plane_t *plane )
 {
 	int i;
@@ -389,7 +372,6 @@ void AddBrushPlane( expand_t *ex, plane_t *plane )
 	brushhull_t *h;
 
 	h = &ex->b->hulls[ex->hullnum];
-	// see if the plane has allready been added
 	for ( f = h->faces; f; f = f->next )
 	{
 		pl = f->plane;
@@ -404,17 +386,16 @@ void AddBrushPlane( expand_t *ex, plane_t *plane )
 	nf->next     = h->faces;
 	nf->contents = CONTENTS_EMPTY;
 	h->faces     = nf;
-	nf->texinfo  = 0; // all clip hulls have same texture
+	nf->texinfo  = 0;
 }
 
-/*
-============
-TestAddPlane
 
-Adds the given plane to the brush description if all of the original brush
-vertexes can be put on the front side
-=============
-*/
+
+
+
+
+
+
 void TestAddPlane( expand_t *ex, plane_t *plane )
 {
 	int i, j, c, t;
@@ -427,7 +408,6 @@ void TestAddPlane( expand_t *ex, plane_t *plane )
 	bface_t *f, *nf;
 	brushhull_t *h;
 
-	// see if the plane has allready been added
 	h = &ex->b->hulls[ex->hullnum];
 	for ( f = h->faces; f; f = f->next )
 	{
@@ -436,7 +416,6 @@ void TestAddPlane( expand_t *ex, plane_t *plane )
 			return;
 	}
 
-	// check all the corner points
 	counts[0] = counts[1] = counts[2] = 0;
 	c                                 = ex->num_hull_points * 8;
 
@@ -462,7 +441,6 @@ void TestAddPlane( expand_t *ex, plane_t *plane )
 			counts[2]++;
 	}
 
-	// the plane is a seperator
 
 	if ( counts[0] )
 	{
@@ -478,16 +456,15 @@ void TestAddPlane( expand_t *ex, plane_t *plane )
 	nf->next     = h->faces;
 	nf->contents = CONTENTS_EMPTY;
 	h->faces     = nf;
-	nf->texinfo  = 0; // all clip hulls have same texture
+	nf->texinfo  = 0;
 }
 
-/*
-============
-AddHullPoint
 
-Doesn't add if duplicated
-=============
-*/
+
+
+
+
+
 int AddHullPoint( expand_t *ex, vec3_t p )
 {
 	int i, j;
@@ -504,7 +481,7 @@ int AddHullPoint( expand_t *ex, vec3_t p )
 			if ( r[j] != ex->hull_points[i][j] )
 				break;
 		if ( j == 3 )
-			return i; // allready added
+			return i;
 	}
 
 	if ( ex->num_hull_points == MAX_HULL_POINTS )
@@ -528,14 +505,12 @@ int AddHullPoint( expand_t *ex, vec3_t p )
 	return i;
 }
 
-/*
-============
-AddHullEdge
 
-Creates all of the hull planes around the given edge, if not done allready
-=============
-*/
-// #define	ANGLEEPSILON	0.00001
+
+
+
+
+
 
 #define ANGLEEPSILON ON_EPSILON
 
@@ -551,13 +526,12 @@ void AddHullEdge( expand_t *ex, vec3_t p1, vec3_t p2 )
 	pt1 = AddHullPoint( ex, p1 );
 	pt2 = AddHullPoint( ex, p2 );
 
-	// now use the rounded values
 	p1 = ex->hull_points[pt1];
 	p2 = ex->hull_points[pt2];
 
 	for ( i = 0; i < ex->num_hull_edges; i++ )
 		if ( ( ex->hull_edges[i][0] == pt1 && ex->hull_edges[i][1] == pt2 ) || ( ex->hull_edges[i][0] == pt2 && ex->hull_edges[i][1] == pt1 ) )
-			return; // allread added
+			return;
 
 	if ( ex->num_hull_edges == MAX_HULL_EDGES )
 		Error( "MAX_HULL_EDGES" );
@@ -588,17 +562,16 @@ void AddHullEdge( expand_t *ex, vec3_t p1, vec3_t p2 )
 				plane.inormal[2] = planevec[0] * edgevec[1] - planevec[1] * edgevec[0];
 
 				if ( !plane.inormal[0] && !plane.inormal[1] && !plane.inormal[2] )
-					continue; // degenerate
+					continue;
 				TestAddPlane( ex, &plane );
 			}
 	}
 }
 
-/*
-============
-ExpandBrush
-=============
-*/
+
+
+
+
 void ExpandBrush( brush_t *b, int hullnum )
 {
 	int i, x, s;
@@ -618,13 +591,12 @@ void ExpandBrush( brush_t *b, int hullnum )
 	ex.num_hull_points = 0;
 	ex.num_hull_edges  = 0;
 
-	// expand all of the planes
 	axial = true;
 	for ( f = brush_faces; f; f = f->next )
 	{
 		p = f->plane;
 		if ( p->type > PLANE_Z )
-			axial = false; // not an xyz axial plane
+			axial = false;
 
 		VectorCopy( p->iorigin, iorigin );
 		VectorCopy( p->inormal, inormal );
@@ -647,19 +619,16 @@ void ExpandBrush( brush_t *b, int hullnum )
 		nf->next     = h->faces;
 		nf->contents = CONTENTS_EMPTY;
 		h->faces     = nf;
-		nf->texinfo  = 0; // all clip hulls have same texture
+		nf->texinfo  = 0;
 	}
 
-	// if this was an axial brush, we are done
 	if ( axial )
 		return;
 
 #if 1
-	// add any axis planes not contained in the brush to bevel off corners
 	for ( x = 0; x < 3; x++ )
 		for ( s = -1; s <= 1; s += 2 )
 		{
-			// add the plane
 			VectorCopy( vec3_origin, plane.inormal );
 			plane.inormal[x] = s;
 			if ( s == -1 )
@@ -675,25 +644,21 @@ void ExpandBrush( brush_t *b, int hullnum )
 #endif
 
 #if 0
-// create all the hull points
 	for (f=brush_faces ; f ; f=f->next)
 		for (i=0 ; i<f->w->numpoints ; i++)
 			AddHullPoint (&ex, f->w->p[i]);
 
-// add all of the edge bevels
 	for (f=brush_faces ; f ; f=f->next)
 		for (i=0 ; i<f->w->numpoints ; i++)
 			AddHullEdge (&ex, f->w->p[i], f->w->p[(i+1)%f->w->numpoints]);
 #endif
 }
 
-//============================================================================
 
-/*
-===========
-MakeHullFaces
-===========
-*/
+
+
+
+
 void MakeHullFaces( brush_t *b, brushhull_t *h )
 {
 	bface_t *f, *f2;
@@ -709,7 +674,6 @@ restart:
 
 	for ( f = h->faces; f; f = f->next )
 	{
-		//		w = BaseWindingForIPlane (f->plane);
 		w = BaseWindingForPlane( f->plane->normal, f->plane->dist );
 		for ( f2 = h->faces; f2 && w; f2 = f2->next )
 		{
@@ -723,7 +687,6 @@ restart:
 		if ( area < 0.1 )
 		{
 			qprintf( "Entity %i, Brush %i: plane with area %4.2f\n", b->entitynum, b->brushnum, area );
-			// remove the face and regenerate the hull
 			if ( h->faces == f )
 				h->faces = f->next;
 			else
@@ -743,7 +706,6 @@ restart:
 				for ( j = 0; j < 3; j++ )
 				{
 					v = w->p[i][j];
-					//					w->p[i][j] = floor (v+0.5);	// round to int
 					if ( v < h->mins[j] )
 						h->mins[j] = v;
 					if ( v > h->maxs[j] )
@@ -786,11 +748,10 @@ restart:
 	}
 }
 
-/*
-===========
-MakeBrushPlanes
-===========
-*/
+
+
+
+
 qboolean MakeBrushPlanes( brush_t *b )
 {
 	int i, j;
@@ -800,14 +761,8 @@ qboolean MakeBrushPlanes( brush_t *b )
 	bface_t *f;
 	vec3_t origin;
 
-	//
-	// if the origin key is set (by an origin brush), offset all of the values
-	//
 	GetVectorForKey( &entities[b->entitynum], "origin", origin );
 
-	//
-	// convert to mapplanes
-	//
 	for ( i = 0; i < b->numsides; i++ )
 	{
 		s = &brushsides[b->firstside + i];
@@ -822,9 +777,6 @@ qboolean MakeBrushPlanes( brush_t *b )
 			continue;
 		}
 
-		//
-		// see if the plane has been used already
-		//
 		for ( f = b->hulls[0].faces; f; f = f->next )
 		{
 			if ( f->planenum == planenum || f->planenum == ( planenum ^ 1 ) )
@@ -864,11 +816,10 @@ qboolean MakeBrushPlanes( brush_t *b )
 	return true;
 }
 
-/*
-===========
-TextureContents
-===========
-*/
+
+
+
+
 int TextureContents( char *name )
 {
 	if ( !Q_strncasecmp( name, "sky", 3 ) )
@@ -911,11 +862,10 @@ int TextureContents( char *name )
 	return CONTENTS_SOLID;
 }
 
-/*
-===========
-BrushContents
-===========
-*/
+
+
+
+
 int BrushContents( brush_t *b )
 {
 	char *name;
@@ -938,11 +888,10 @@ int BrushContents( brush_t *b )
 	return contents;
 }
 
-/*
-===========
-CreateBrush
-===========
-*/
+
+
+
+
 void CreateBrush( int brushnum )
 {
 	brush_t *b;
@@ -957,14 +906,9 @@ void CreateBrush( int brushnum )
 	if ( contents == CONTENTS_ORIGIN )
 		return;
 
-	//
-	// convert brush sides to planes
-	//
 	MakeBrushPlanes( b );
 	MakeHullFaces( b, &b->hulls[0] );
 
-	// water brushes are not solid, so are not represented in
-	// the clipping hull
 	if ( contents == CONTENTS_LAVA || contents == CONTENTS_SLIME || contents == CONTENTS_WATER || contents == CONTENTS_TRANSLUCENT )
 		return;
 
@@ -977,7 +921,6 @@ void CreateBrush( int brushnum )
 		}
 	}
 
-	// clip brushes don't stay in the drawing hull
 	if ( contents == CONTENTS_CLIP )
 	{
 		b->hulls[0].faces = NULL;

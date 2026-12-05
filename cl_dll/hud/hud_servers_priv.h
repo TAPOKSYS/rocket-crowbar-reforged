@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #if !defined( HUD_SERVERS_PRIVH )
 #define HUD_SERVERS_PRIVH
@@ -72,7 +67,6 @@ class CHudServers
   private:
 	server_t *GetServer( int server );
 
-	//
 	char m_szToken[1024];
 	int m_nRequesting;
 	int m_nDone;
@@ -95,4 +89,4 @@ class CHudServers
 	request_t *m_pPlayersRequest;
 };
 
-#endif // HUD_SERVERS_PRIVH
+#endif

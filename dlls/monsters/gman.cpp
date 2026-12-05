@@ -12,9 +12,6 @@
  *   use or distribution of this code by or to any unlicensed person is illegal.
  *
  ****/
-//=========================================================
-// GMan - misunderstood servant of the people
-//=========================================================
 #include "core/extdll.h"
 #include "core/util.h"
 #include "core/cbase.h"
@@ -33,19 +30,11 @@ TYPEDESCRIPTION CGMan::m_SaveData[] =
 };
 IMPLEMENT_SAVERESTORE( CGMan, CBaseMonster );
 
-//=========================================================
-// Classify - indicates this monster's place in the
-// relationship table.
-//=========================================================
 int CGMan ::Classify( void )
 {
 	return CLASS_NONE;
 }
 
-//=========================================================
-// SetYawSpeed - allows each sequence to have a different
-// turn rate associated with it.
-//=========================================================
 void CGMan ::SetYawSpeed( void )
 {
 	int ys;
@@ -60,10 +49,6 @@ void CGMan ::SetYawSpeed( void )
 	pev->yaw_speed = ys;
 }
 
-//=========================================================
-// HandleAnimEvent - catches the monster-specific messages
-// that occur when tagged animation frames are played.
-//=========================================================
 void CGMan ::HandleAnimEvent( MonsterEvent_t *pEvent )
 {
 	switch ( pEvent->event )
@@ -75,17 +60,11 @@ void CGMan ::HandleAnimEvent( MonsterEvent_t *pEvent )
 	}
 }
 
-//=========================================================
-// ISoundMask - generic monster can't hear.
-//=========================================================
 int CGMan ::ISoundMask( void )
 {
 	return NULL;
 }
 
-//=========================================================
-// Spawn
-//=========================================================
 void CGMan ::Spawn()
 {
 	Precache();
@@ -97,23 +76,17 @@ void CGMan ::Spawn()
 	pev->movetype   = MOVETYPE_STEP;
 	m_bloodColor    = DONT_BLEED;
 	pev->health     = 100;
-	m_flFieldOfView = 0.5; // indicates the width of this monster's forward view cone ( as a dotproduct result )
+	m_flFieldOfView = 0.5;
 	m_MonsterState  = MONSTERSTATE_NONE;
 
 	MonsterInit();
 }
 
-//=========================================================
-// Precache - precaches all resources this monster needs
-//=========================================================
 void CGMan ::Precache()
 {
 	PRECACHE_MODEL( "models/gman.mdl" );
 }
 
-//=========================================================
-// AI Schedules Specific to this monster
-//=========================================================
 
 void CGMan ::StartTask( Task_t *pTask )
 {
@@ -134,7 +107,6 @@ void CGMan ::RunTask( Task_t *pTask )
 	switch ( pTask->iTask )
 	{
 	case TASK_WAIT:
-		// look at who I'm talking to
 		if ( m_flTalkTime > gpGlobals->time && m_hTalkTarget != NULL )
 		{
 			float yaw = VecToYaw( m_hTalkTarget->pev->origin - pev->origin ) - pev->angles.y;
@@ -144,10 +116,8 @@ void CGMan ::RunTask( Task_t *pTask )
 			if ( yaw < -180 )
 				yaw += 360;
 
-			// turn towards vector
 			SetBoneController( 0, yaw );
 		}
-		// look at player, but only if playing a "safe" idle animation
 		else if ( m_hPlayer != NULL && pev->sequence == 0 )
 		{
 			float yaw = VecToYaw( m_hPlayer->pev->origin - pev->origin ) - pev->angles.y;
@@ -157,7 +127,6 @@ void CGMan ::RunTask( Task_t *pTask )
 			if ( yaw < -180 )
 				yaw += 360;
 
-			// turn towards vector
 			SetBoneController( 0, yaw );
 		}
 		else
@@ -173,12 +142,9 @@ void CGMan ::RunTask( Task_t *pTask )
 	}
 }
 
-//=========================================================
-// Override all damage
-//=========================================================
 int CGMan ::TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType )
 {
-	pev->health = pev->max_health / 2; // always trigger the 50% damage aitrigger
+	pev->health = pev->max_health / 2;
 
 	if ( flDamage > 0 )
 	{

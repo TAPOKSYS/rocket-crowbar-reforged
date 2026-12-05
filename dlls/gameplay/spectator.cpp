@@ -12,25 +12,20 @@
  *   without written permission from Valve LLC.
  *
  ****/
-// CBaseSpectator
 
-// Spectator subsystem implementation
 
-// Spectator functions
-//
 #include "core/extdll.h"
 #include "core/util.h"
 #include "core/cbase.h"
 #include "ai/monsters.h"
 #include "gameplay/spectator.h"
 
-/*
-===========
-SpectatorConnect
 
-called when a spectator connects to a server
-============
-*/
+
+
+
+
+
 void CBaseSpectator::SpectatorConnect( void )
 {
 	pev->flags    = FL_SPECTATOR;
@@ -40,24 +35,22 @@ void CBaseSpectator::SpectatorConnect( void )
 	m_pGoalEnt = NULL;
 }
 
-/*
-===========
-SpectatorDisconnect
 
-called when a spectator disconnects from a server
-============
-*/
+
+
+
+
+
 void CBaseSpectator::SpectatorDisconnect( void )
 {
 }
 
-/*
-================
-SpectatorImpulseCommand
 
-Called by SpectatorThink if the spectator entered an impulse
-================
-*/
+
+
+
+
+
 void CBaseSpectator::SpectatorImpulseCommand( void )
 {
 	static edict_t *pGoal = NULL;
@@ -68,25 +61,18 @@ void CBaseSpectator::SpectatorImpulseCommand( void )
 	switch ( pev->impulse )
 	{
 	case 1:
-		// teleport the spectator to the next spawn point
-		// note that if the spectator is tracking, this doesn't do
-		// much
 		pPreviousGoal = pGoal;
 		pCurrentGoal  = pGoal;
-		// Start at the current goal, skip the world, and stop if we looped
-		//  back around
 
 		bFound = FALSE;
 		while ( 1 )
 		{
 			pCurrentGoal = FIND_ENTITY_BY_CLASSNAME( pCurrentGoal, "info_player_deathmatch" );
-			// Looped around, failure
 			if ( pCurrentGoal == pPreviousGoal )
 			{
 				ALERT( at_console, "Could not find a spawn spot.\n" );
 				break;
 			}
-			// Found a non-world entity, set success, otherwise, look for the next one.
 			if ( !FNullEnt( pCurrentGoal ) )
 			{
 				bFound = TRUE;
@@ -94,7 +80,7 @@ void CBaseSpectator::SpectatorImpulseCommand( void )
 			}
 		}
 
-		if ( !bFound ) // Didn't find a good spot.
+		if ( !bFound )
 			break;
 
 		pGoal = pCurrentGoal;
@@ -110,13 +96,12 @@ void CBaseSpectator::SpectatorImpulseCommand( void )
 	pev->impulse = 0;
 }
 
-/*
-================
-SpectatorThink
 
-Called every frame after physics are run
-================
-*/
+
+
+
+
+
 void CBaseSpectator::SpectatorThink( void )
 {
 	if ( !( pev->flags & FL_SPECTATOR ) )
@@ -131,14 +116,13 @@ void CBaseSpectator::SpectatorThink( void )
 		SpectatorImpulseCommand();
 }
 
-/*
-===========
-Spawn
 
-  Called when spectator is initialized:
-  Spectator entity lifecycle allocation and release management
-============
-*/
+
+
+
+
+
+
 void CBaseSpectator::Spawn()
 {
 	pev->flags    = FL_SPECTATOR;

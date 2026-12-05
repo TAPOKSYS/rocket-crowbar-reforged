@@ -38,18 +38,12 @@ class CRuleEntity : public CBaseEntity
 	string_t m_iszMaster;
 };
 
-//
-// CRulePointEntity -- base class for all rule "point" entities (not brushes)
-//
 class CRulePointEntity : public CRuleEntity
 {
   public:
 	void Spawn( void );
 };
 
-//
-// CRuleBrushEntity -- base class for all rule "brush" entities
-//
 class CRuleBrushEntity : public CRuleEntity
 {
   public:
@@ -201,4 +195,4 @@ class CGamePlayerZone : public CRuleBrushEntity
 	string_t m_iszOutCount;
 };
 
-#endif // MAPRULES_H
+#endif

@@ -18,29 +18,22 @@
 #pragma once
 #endif
 
-// For entityType below
 enum : std::uint8_t
 {
 	ENTITY_NORMAL = (1<<0),
 	ENTITY_BEAM = (1<<1)
 };
 
-// Entity state is used for the baseline and for delta compression of a packet of
-//  entities that is sent to a client.
 typedef entity_state_s entity_state_t;
 
 struct entity_state_s
 {
-	// Fields which are filled in by routines outside of delta compression
 	int			entityType;
-	// Index into cl_entities array for this entity.
 	int			number;
 	float		msg_time;
 
-	// Message number last time the player/entity state was updated.
 	int			messagenum;
 
-	// Fields which can be transitted and reconstructed over the network stream
 	vec3_t		origin;
 	vec3_t		angles;
 
@@ -55,7 +48,6 @@ struct entity_state_s
 
 	byte		eflags;
 
-	// Render information
 	int			rendermode;
 	int			renderamt;
 	color24		rendercolor;
@@ -69,48 +61,36 @@ struct entity_state_s
 	byte		blending[4];
 	vec3_t		velocity;
 
-	// Send bbox down to client for use during prediction.
 	vec3_t		mins;
 	vec3_t		maxs;
 
 	int			aiment;
-	// If owned by a player, the index of that player ( for projectiles ).
 	int			owner;
 
-	// Friction, for prediction.
 	float		friction;
-	// Gravity multiplier
 	float		gravity;
 
-	// PLAYER SPECIFIC
 	int			team;
 	int			playerclass;
 	int			health;
 	qboolean	spectator;
 	int         weaponmodel;
 	int			gaitsequence;
-	// If standing on conveyor, e.g.
 	vec3_t		basevelocity;
-	// Use the crouched hull, or the regular player hull.
 	int			usehull;
-	// Latched buttons last time state updated.
 	int			oldbuttons;
-	// -1 = in air, else pmove entity number
 	int			onground;
 	int			iStepLeft;
-	// How fast we are falling
 	float		flFallVelocity;
 
 	float		fov;
 	int			weaponanim;
 
-	// Parametric movement overrides
 	vec3_t				startpos;
 	vec3_t				endpos;
 	float				impacttime;
 	float				starttime;
 
-	// For mods
 	int			iuser1;
 	int			iuser2;
 	int			iuser3;
@@ -142,7 +122,7 @@ typedef struct clientdata_s
 
 	int					bInDuck;
 
-	int					weapons; // remove?
+	int					weapons;
 
 	int					flTimeStepSound;
 	int					flDuckTime;
@@ -169,7 +149,6 @@ typedef struct clientdata_s
 
 	char				physinfo[MAX_PHYSINFO_STRING];
 
-	// For mods
 	int					iuser1;
 	int					iuser2;
 	int					iuser3;
@@ -193,4 +172,4 @@ typedef struct local_state_s
 	weapon_data_t  weapondata[32];
 } local_state_t;
 
-#endif // !ENTITY_STATEH
+#endif

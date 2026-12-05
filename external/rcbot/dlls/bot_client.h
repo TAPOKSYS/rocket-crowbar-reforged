@@ -28,21 +28,6 @@
  *    version.
  *
  */
- //////////////////////////////////////////////////
- // RCBOT : Paul Murphy @ {cheeseh@rcbot.net}
- //
- // (http://www.rcbot.net)
- //
- // Based on botman's High Ping Bastard bot
- //
- // (http://planethalflife.com/botman/)
- //
- // bot_client.h
- //
- //////////////////////////////////////////////////
- //
- // Prototypes for network message functions
- //
 
 #ifndef __BOT_CLIENT_H__
 #define __BOT_CLIENT_H__
@@ -50,7 +35,6 @@
 #include "generic_class.h"
 #include "bot_const.h"
 
-// net message write types
 typedef enum : std::uint8_t
 {
 	NET_MSG_TYPE_NONE = 0,
@@ -64,13 +48,8 @@ typedef enum : std::uint8_t
 	NET_MSG_TYPE_ANGLE
 }eNetMessageTypes;
 
-// make functions with same paramaters to make more client message functions
 
-/////////////////////////////////////////////////////
-// NETWORK MESSAGES
 
-// collection of valid network messages
-// catchable by the bot
 
 class CBotNetMessage
 {
@@ -83,7 +62,6 @@ public:
 		m_iSize = 0;
 		m_iMessage = 0;
 		m_szMessageName = nullptr;
-		//m_fpMsgFunction = NULL;
 		m_bAllowHumans = false;
 	}
 
@@ -94,7 +72,7 @@ public:
 		return m_bAllowHumans;
 	}
 
-	CBotNetMessage(/*void (*fpBotFunction)(void *, int),*/const char* szMessageName, int iModId, bool bAllowHumans = false);
+	CBotNetMessage( const char* szMessageName, int iModId, bool bAllowHumans = false);
 
 	bool MessageForMod(const int iModId) const
 	{
@@ -106,19 +84,17 @@ public:
 		return;
 	}
 
-	/*void *GetFunction ( void )
-	{
-		return ( (void*)m_fpMsgFunction );
-	}*/
 
-	/*void CallFunction ( void *p, int i )
-	{
-		//assert(m_fpMsgFunction != NULL);
 
-		// may allow null functions for now
-		if ( m_fpMsgFunction )
-			(*m_fpMsgFunction)(p,i);
-	}*/
+
+
+
+
+
+
+
+
+
 
 	const char* getMessageName() const
 	{
@@ -168,10 +144,8 @@ private:
 
 	bool m_bAllowHumans;
 
-	//void (*m_fpMsgFunction)(void *, int);
 };
 
-/////////////////////////////////////
 class CBotNetMessages
 {
 public:
@@ -183,7 +157,6 @@ public:
 
 	void execute(int iMessage, void* p, int i) const;
 
-	//void *GetFunction ( int iMessage );
 
 	CBotNetMessage* GetMessage(int iMessage, const char* szName) const;
 
@@ -205,7 +178,6 @@ private:
 	dataStack<CBotNetMessage*> m_NetMessages;
 };
 
-///////////////////////
 class BotClient_TS_ClipInfo : public CBotNetMessage
 {
 public:
@@ -215,7 +187,7 @@ public:
 		setMod(MOD_TS);
 	}
 
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_TS_DelObj : public CBotNetMessage
@@ -227,7 +199,7 @@ public:
 		setMod(MOD_TS);
 	}
 
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_TS_WStatus : public CBotNetMessage
@@ -239,7 +211,7 @@ public:
 		setMod(MOD_TS);
 	}
 
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_TS_WeaponInfo : public CBotNetMessage
@@ -251,7 +223,7 @@ public:
 		setMod(MOD_TS);
 	}
 
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_Generic_WeaponList : public CBotNetMessage
@@ -262,7 +234,7 @@ public:
 		setName("WeaponList");
 		setMod(MOD_ANY);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_Generic_CurrentWeapon : public CBotNetMessage
@@ -273,7 +245,7 @@ public:
 		setName("CurWeapon");
 		setMod(MOD_ANY);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_Generic_AmmoX : public CBotNetMessage
@@ -284,7 +256,7 @@ public:
 		setName("AmmoX");
 		setMod(MOD_ANY);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_Generic_AmmoPickup : public CBotNetMessage
@@ -295,7 +267,7 @@ public:
 		setName("AmmoPickup");
 		setMod(MOD_ANY);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_Generic_WeaponPickup : public CBotNetMessage
@@ -306,7 +278,7 @@ public:
 		setName("WeapPickup");
 		setMod(MOD_ANY);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_Generic_ItemPickup : public CBotNetMessage
@@ -317,7 +289,7 @@ public:
 		setName("ItemPickup");
 		setMod(MOD_ANY);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_Generic_Health : public CBotNetMessage
@@ -328,7 +300,7 @@ public:
 		setName("Health");
 		setMod(MOD_ANY);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_Generic_Battery : public CBotNetMessage
@@ -339,7 +311,7 @@ public:
 		setName("Battery");
 		setMod(MOD_ANY);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_Generic_Damage : public CBotNetMessage
@@ -350,7 +322,7 @@ public:
 		setName("Damage");
 		setMod(MOD_ANY);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_TS_TeamInfo : public CBotNetMessage
@@ -361,7 +333,7 @@ public:
 		setName("TeamInfo");
 		setMod(MOD_ANY);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_Generic_ScreenFade : public CBotNetMessage
@@ -372,9 +344,8 @@ public:
 		setName("ScreenFade");
 		setMod(MOD_ANY);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
-// DMC Items
 class BotClient_DMC_QuakeItem : public CBotNetMessage
 {
 public:
@@ -383,9 +354,8 @@ public:
 		setName("QItems");
 		setMod(MOD_DMC);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
-// get vgui message
 class BotClient_Generic_VGUIMenu : public CBotNetMessage
 {
 public:
@@ -394,10 +364,8 @@ public:
 		setName("VGUIMenu");
 		setMod(MOD_ANY);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
-// Wizard Wars VGUIMenu: class menu sends 2 args (menu ID, then team),
-// only the first arg (menu type) should update the bot's VGUI state.
 class BotClient_WW_VGUIMenu : public CBotNetMessage
 {
 public:
@@ -411,7 +379,6 @@ public:
 private:
 	int m_iState;
 };
-// ns 3.0 tech upgrades??
 class BotClient_NS_TechSlots : public CBotNetMessage
 {
 public:
@@ -420,9 +387,8 @@ public:
 		setName("TechSlots");
 		setMod(MOD_NS);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
-// need to catch message to show a menu
 class BotClient_Generic_ShowMenu : public CBotNetMessage
 {
 public:
@@ -431,7 +397,6 @@ public:
 		setName("ShowMenu");
 		setMod(MOD_ANY);
 	}
-	//void execute ( void *p, int iIndex); // override base function
 };
 
 class BotClient_TS_PTakeDam : public CBotNetMessage
@@ -443,7 +408,7 @@ public:
 		setMod(MOD_TS);
 	}
 
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_TS_Health : public CBotNetMessage
@@ -455,7 +420,7 @@ public:
 		setMod(MOD_TS);
 	}
 
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_TS_State : public CBotNetMessage
@@ -467,7 +432,7 @@ public:
 		setMod(MOD_TS);
 	}
 
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_TS_Frags : public CBotNetMessage
@@ -479,7 +444,7 @@ public:
 		setMod(MOD_TS);
 	}
 
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_TS_Objective : public CBotNetMessage
@@ -491,7 +456,7 @@ public:
 		setMod(MOD_TS);
 	}
 
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_TS_TSMessage : public CBotNetMessage
@@ -503,7 +468,7 @@ public:
 		setMod(MOD_TS);
 	}
 
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_TS_RoundTime : public CBotNetMessage
@@ -515,7 +480,7 @@ public:
 		setMod(MOD_TS);
 	}
 
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_Generic_TeamScore : public CBotNetMessage
@@ -527,7 +492,7 @@ public:
 		setMod(MOD_ANY);
 	}
 
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_NS_Commndr : public CBotNetMessage
@@ -538,7 +503,7 @@ public:
 		setName("Commndr");
 		setMod(MOD_NS);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_NS_HudText : public CBotNetMessage
@@ -549,7 +514,7 @@ public:
 		setName("HudText");
 		setMod(MOD_NS);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_NS_SetOrder : public CBotNetMessage
@@ -560,7 +525,7 @@ public:
 		setName("SetOrder");
 		setMod(MOD_NS);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_NS_SetTech : public CBotNetMessage
@@ -571,7 +536,7 @@ public:
 		setName("SetTech");
 		setMod(MOD_NS);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_NS_AlienInfo : public CBotNetMessage
@@ -582,7 +547,7 @@ public:
 		setName("AlienInfo");
 		setMod(MOD_NS);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_BG_MakeMessage : public CBotNetMessage
@@ -593,10 +558,9 @@ public:
 		setName("MakeMessage");
 		setMod(MOD_BG);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
-//TODO: Science and Industry - Experimental [APG]RoboCop[CL]
 class BotClient_SI_WeaponList : public CBotNetMessage
 {
 public:
@@ -605,7 +569,7 @@ public:
 		setName("WeaponList");
 		setMod(MOD_SI);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_SI_TeamCash : public CBotNetMessage
@@ -616,7 +580,7 @@ public:
 		setName("TeamCash");
 		setMod(MOD_SI);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_SI_SciCount : public CBotNetMessage
@@ -627,7 +591,7 @@ public:
 		setName("SciCount");
 		setMod(MOD_SI);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_SI_CarryInfo : public CBotNetMessage
@@ -638,7 +602,7 @@ public:
 		setName("CarryInfo");
 		setMod(MOD_SI);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_SI_Goal : public CBotNetMessage
@@ -649,7 +613,7 @@ public:
 		setName("Goal");
 		setMod(MOD_SI);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_SI_Notice : public CBotNetMessage
@@ -660,7 +624,7 @@ public:
 		setName("Notice");
 		setMod(MOD_SI);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_SI_VoteInfo : public CBotNetMessage
@@ -671,7 +635,7 @@ public:
 		setName("VoteInfo");
 		setMod(MOD_SI);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_SI_Battery : public CBotNetMessage
@@ -682,7 +646,7 @@ public:
 		setName("Battery");
 		setMod(MOD_SI);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_Generic_ScreenShake : public CBotNetMessage
@@ -693,7 +657,6 @@ public:
 		setName("ScreenShake");
 		setMod(MOD_ANY);
 	}
-	//void execute ( void *p, int iIndex); // override base function
 };
 
 class BotClient_Generic_TextMessage : public CBotNetMessage
@@ -705,9 +668,8 @@ public:
 		setMod(MOD_ANY);
 		allowHumans();
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
-// say to team etc.?
 class BotClient_Generic_SayText : public CBotNetMessage
 {
 public:
@@ -716,11 +678,9 @@ public:
 		setName("SayText");
 		setMod(MOD_ANY);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
-//////////////////////////
-// MESSAGES to all players
 class BotClient_All_Generic_SayText : public CBotNetMessage
 {
 public:
@@ -729,7 +689,7 @@ public:
 		setName("SayText");
 		setMod(MOD_ANY);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 
 class BotClient_Generic_DeathMessage : public CBotNetMessage
@@ -740,7 +700,7 @@ public:
 		setName("DeathMsg");
 		setMod(MOD_ANY);
 	}
-	void execute(void* p, int iIndex) override; // override base function
+	void execute(void* p, int iIndex) override;
 };
 void SetupNetMessages();
 
@@ -778,7 +738,7 @@ private:
 	virtual void message_end() {}
 
 protected:
-	edict_t* m_pEdict; // player receiving message
+	edict_t* m_pEdict;
 	int iState;
 };
 
@@ -803,7 +763,6 @@ public:
 			m_ReceivedPlayers.emplace_back(INDEXENT(s));
 		else if (!m_iOrderType)
 			m_iOrderType = static_cast<AvHOrderType>(s);
-		//else if ( m_iOrderType == )
 	}
 
 	void write_byte(int b) override

@@ -14,11 +14,10 @@
  ****/
 #if !defined( OEM_BUILD ) && !defined( HLDEMO_BUILD )
 
-/*
 
-    h_tentacle.cpp - silo of death tentacle monster (half life)
 
-*/
+
+
 
 #include "core/extdll.h"
 #include "core/util.h"
@@ -78,18 +77,11 @@ TYPEDESCRIPTION CTentacle::m_SaveData[] =
 };
 IMPLEMENT_SAVERESTORE( CTentacle, CBaseMonster );
 
-//=========================================================
-// Classify - indicates this monster's place in the
-// relationship table.
-//=========================================================
 int CTentacle ::Classify( void )
 {
 	return CLASS_ALIEN_MONSTER;
 }
 
-//
-// Tentacle Spawn
-//
 void CTentacle ::Spawn()
 {
 	Precache();
@@ -131,7 +123,6 @@ void CTentacle ::Spawn()
 
 	m_MonsterState = MONSTERSTATE_IDLE;
 
-	// SetThink( Test );
 	UTIL_SetOrigin( pev, pev->origin );
 }
 
@@ -287,15 +278,10 @@ void CTentacle ::Test( void )
 	pev->nextthink = gpGlobals->time + 0.1;
 }
 
-//
-// TentacleThink
-//
 void CTentacle ::Cycle( void )
 {
-	// ALERT( at_console, "%s %.2f %d %d\n", STRING( pev->targetname ), pev->origin.z, m_MonsterState, m_IdealMonsterState );
 	pev->nextthink = gpGlobals->time + 0.1;
 
-	// ALERT( at_console, "%s %d %d %d %f %f\n", STRING( pev->targetname ), pev->sequence, m_iGoalAnim, m_iDir, pev->framerate, pev->health );
 
 	if ( m_MonsterState == MONSTERSTATE_SCRIPT || m_IdealMonsterState == MONSTERSTATE_SCRIPT )
 	{
@@ -316,7 +302,6 @@ void CTentacle ::Cycle( void )
 
 	Listen();
 
-	// Listen will set this if there's something in my sound list
 	if ( HasConditions( bits_COND_HEAR_SOUND ) )
 		pSound = PBestSound();
 	else
@@ -345,10 +330,8 @@ void CTentacle ::Cycle( void )
 		if ( m_flSoundYaw > 180 )
 			m_flSoundYaw -= 360;
 
-		// ALERT( at_console, "sound %d %.0f\n", m_iSoundLevel, m_flSoundYaw );
 		if ( m_flSoundTime < gpGlobals->time )
 		{
-			// play "I hear new something" sound
 			char *sound;
 
 			switch ( RANDOM_LONG( 0, 1 ) )
@@ -361,12 +344,10 @@ void CTentacle ::Cycle( void )
 				break;
 			}
 
-			// UTIL_EmitAmbientSound(ENT(pev), pev->origin + Vector( 0, 0, MyHeight()), sound, 1.0, ATTN_NORM, 0, 100);
 		}
 		m_flSoundTime = gpGlobals->time + RANDOM_FLOAT( 5.0, 10.0 );
 	}
 
-	// clip ideal_yaw
 	float dy = m_flSoundYaw;
 	switch ( pev->sequence )
 	{
@@ -393,7 +374,6 @@ void CTentacle ::Cycle( void )
 
 	if ( m_fSequenceFinished )
 	{
-		// ALERT( at_console, "%s done %d %d\n", STRING( pev->targetname ), pev->sequence, m_iGoalAnim );
 		if ( pev->health <= 1 )
 		{
 			m_iGoalAnim = TENTACLE_ANIM_Pit_Idle;
@@ -406,23 +386,19 @@ void CTentacle ::Cycle( void )
 		{
 			if ( m_flSoundYaw >= -( m_flMaxYaw + 30 ) && m_flSoundYaw <= ( m_flMaxYaw + 30 ) )
 			{
-				// strike
 				m_iGoalAnim = LookupActivity( ACT_T_STRIKE + m_iSoundLevel );
 			}
 			else if ( m_flSoundYaw >= -m_flMaxYaw * 2 && m_flSoundYaw <= m_flMaxYaw * 2 )
 			{
-				// tap
 				m_iGoalAnim = LookupActivity( ACT_T_TAP + m_iSoundLevel );
 			}
 			else
 			{
-				// go into rear idle
 				m_iGoalAnim = LookupActivity( ACT_T_REARIDLE + m_iSoundLevel );
 			}
 		}
 		else if ( pev->sequence == TENTACLE_ANIM_Pit_Idle )
 		{
-			// stay in pit until hear noise
 			m_iGoalAnim = TENTACLE_ANIM_Pit_Idle;
 		}
 		else if ( pev->sequence == m_iGoalAnim )
@@ -431,12 +407,10 @@ void CTentacle ::Cycle( void )
 			{
 				if ( RANDOM_LONG( 0, 9 ) < m_flSoundTime - gpGlobals->time )
 				{
-					// continue stike
 					m_iGoalAnim = LookupActivity( ACT_T_STRIKE + m_iSoundLevel );
 				}
 				else
 				{
-					// tap
 					m_iGoalAnim = LookupActivity( ACT_T_TAP + m_iSoundLevel );
 				}
 			}
@@ -448,7 +422,6 @@ void CTentacle ::Cycle( void )
 			{
 				if ( m_flNextSong < gpGlobals->time )
 				{
-					// play "I hear new something" sound
 					char *sound;
 
 					switch ( RANDOM_LONG( 0, 1 ) )
@@ -468,17 +441,14 @@ void CTentacle ::Cycle( void )
 
 				if ( RANDOM_LONG( 0, 15 ) == 0 )
 				{
-					// idle on new level
 					m_iGoalAnim = LookupActivity( ACT_T_IDLE + RANDOM_LONG( 0, 3 ) );
 				}
 				else if ( RANDOM_LONG( 0, 3 ) == 0 )
 				{
-					// tap
 					m_iGoalAnim = LookupActivity( ACT_T_TAP + MyLevel() );
 				}
 				else
 				{
-					// idle
 					m_iGoalAnim = LookupActivity( ACT_T_IDLE + MyLevel() );
 				}
 			}
@@ -496,7 +466,7 @@ void CTentacle ::Cycle( void )
 		}
 		else
 		{
-			m_iDir     = -1; // just to safe
+			m_iDir     = -1;
 			pev->frame = 255;
 		}
 		ResetSequenceInfo();
@@ -522,34 +492,29 @@ void CTentacle ::Cycle( void )
 			vecSrc = pev->origin + Vector( 0, 0, MyHeight() + 8 );
 			UTIL_TraceLine( vecSrc, vecSrc + gpGlobals->v_forward * 512, ignore_monsters, ENT( pev ), &tr2 );
 
-			// ALERT( at_console, "%f %f\n", tr1.flFraction * 512, tr2.flFraction * 512 );
 
 			m_flTapRadius = SetBlending( 0, RANDOM_FLOAT( tr1.flFraction * 512, tr2.flFraction * 512 ) );
 		}
 		break;
 		default:
-			m_flTapRadius = 336; // 400 - 64
+			m_flTapRadius = 336;
 			break;
 		}
 		pev->view_ofs.z = MyHeight();
-		// ALERT( at_console, "seq %d\n", pev->sequence );
 	}
 
 	if ( m_flPrevSoundTime + 2.0 > gpGlobals->time )
 	{
-		// 1.5 normal speed if hears sounds
 		pev->framerate = m_iDir * 1.5 + m_flFramerateAdj;
 	}
 	else if ( m_flPrevSoundTime + 5.0 > gpGlobals->time )
 	{
-		// slowdown to normal
 		pev->framerate = m_iDir + m_iDir * ( 5 - ( gpGlobals->time - m_flPrevSoundTime ) ) / 2 + m_flFramerateAdj;
 	}
 }
 
 void CTentacle::CommandUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
 {
-	// ALERT( at_console, "%s triggered %d\n", STRING( pev->targetname ), useType );
 	switch ( useType )
 	{
 	case USE_OFF:
@@ -560,7 +525,6 @@ void CTentacle::CommandUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_T
 	case USE_ON:
 		if ( pActivator )
 		{
-			// ALERT( at_console, "insert sound\n");
 			CSoundEnt::InsertSound( bits_SOUND_WORLD, pActivator->pev->origin, 1024, 1.0 );
 		}
 		break;
@@ -603,9 +567,7 @@ void CTentacle ::DieThink( void )
 			}
 		}
 
-		// ALERT( at_console, "%d : %d => ", pev->sequence, m_iGoalAnim );
 		pev->sequence = FindTransition( pev->sequence, m_iGoalAnim, &m_iDir );
-		// ALERT( at_console, "%d\n", pev->sequence );
 
 		if ( m_iDir > 0 )
 		{
@@ -653,14 +615,12 @@ void CTentacle ::HandleAnimEvent( MonsterEvent_t *pEvent )
 
 	switch ( pEvent->event )
 	{
-	case 1: // bang
+	case 1:
 	{
 		Vector vecSrc, vecAngles;
 		GetAttachment( 0, vecSrc, vecAngles );
 
-		// Vector vecSrc = pev->origin + m_flTapRadius * Vector( cos( pev->angles.y * (3.14192653 / 180.0) ), sin( pev->angles.y * (M_PI / 180.0) ), 0.0 );
 
-		// vecSrc.z += MyHeight( );
 
 		switch ( m_iTapSound )
 		{
@@ -680,21 +640,19 @@ void CTentacle ::HandleAnimEvent( MonsterEvent_t *pEvent )
 	}
 	break;
 
-	case 3: // start killing swing
+	case 3:
 		m_iHitDmg = 200;
-		// UTIL_EmitAmbientSound(ENT(pev), pev->origin + Vector( 0, 0, MyHeight()), "tentacle/te_swing1.wav", 1.0, ATTN_NORM, 0, 100);
 		break;
 
-	case 4: // end killing swing
+	case 4:
 		m_iHitDmg = 25;
 		break;
 
-	case 5: // just "whoosh" sound
-		// UTIL_EmitAmbientSound(ENT(pev), pev->origin + Vector( 0, 0, MyHeight()), "tentacle/te_swing2.wav", 1.0, ATTN_NORM, 0, 100);
+	case 5:
 		break;
 
-	case 2: // tap scrape
-	case 6: // light tap
+	case 2:
+	case 6:
 	{
 		Vector vecSrc = pev->origin + m_flTapRadius * Vector( cos( pev->angles.y * ( M_PI / 180.0 ) ), sin( pev->angles.y * ( M_PI / 180.0 ) ), 0.0 );
 
@@ -719,7 +677,7 @@ void CTentacle ::HandleAnimEvent( MonsterEvent_t *pEvent )
 	}
 	break;
 
-	case 7: // roar
+	case 7:
 		switch ( RANDOM_LONG( 0, 1 ) )
 		{
 		case 0:
@@ -733,7 +691,7 @@ void CTentacle ::HandleAnimEvent( MonsterEvent_t *pEvent )
 		UTIL_EmitAmbientSound( ENT( pev ), pev->origin + Vector( 0, 0, MyHeight() ), sound, 1.0, ATTN_NORM, 0, 100 );
 		break;
 
-	case 8: // search
+	case 8:
 		switch ( RANDOM_LONG( 0, 1 ) )
 		{
 		case 0:
@@ -747,7 +705,7 @@ void CTentacle ::HandleAnimEvent( MonsterEvent_t *pEvent )
 		UTIL_EmitAmbientSound( ENT( pev ), pev->origin + Vector( 0, 0, MyHeight() ), sound, 1.0, ATTN_NORM, 0, 100 );
 		break;
 
-	case 9: // swing
+	case 9:
 		switch ( RANDOM_LONG( 0, 1 ) )
 		{
 		case 0:
@@ -766,10 +724,6 @@ void CTentacle ::HandleAnimEvent( MonsterEvent_t *pEvent )
 	}
 }
 
-//
-// TentacleStart
-//
-// void CTentacle :: Start( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
 void CTentacle ::Start( void )
 {
 	SetThink( &CTentacle::Cycle );
@@ -778,7 +732,6 @@ void CTentacle ::Start( void )
 	{
 		EMIT_SOUND( ENT( pev ), CHAN_BODY, "ambience/flies.wav", 1, ATTN_NORM );
 		g_fFlySound = TRUE;
-		//		pev->nextthink = gpGlobals-> time + 0.1;
 	}
 	else if ( !g_fSquirmSound )
 	{
@@ -799,30 +752,25 @@ void CTentacle ::HitTouch( CBaseEntity *pOther )
 	if ( m_flHitTime > gpGlobals->time )
 		return;
 
-	// only look at the ones where the player hit me
 	if ( tr.pHit == NULL || tr.pHit->v.modelindex != pev->modelindex )
 		return;
 
 	if ( tr.iHitgroup >= 3 )
 	{
 		pOther->TakeDamage( pev, pev, m_iHitDmg, DMG_CRUSH );
-		// ALERT( at_console, "wack %3d : ", m_iHitDmg );
 	}
 	else if ( tr.iHitgroup != 0 )
 	{
 		pOther->TakeDamage( pev, pev, 20, DMG_CRUSH );
-		// ALERT( at_console, "tap  %3d : ", 20 );
 	}
 	else
 	{
-		return; // Huh?
+		return;
 	}
 
 	m_flHitTime = gpGlobals->time + 0.5;
 
-	// ALERT( at_console, "%s : ", STRING( tr.pHit->v.classname ) );
 
-	// ALERT( at_console, "%.0f : %s : %d\n", pev->angles.y, STRING( pOther->pev->classname ), tr.iHitgroup );
 }
 
 int CTentacle::TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType )
@@ -844,9 +792,6 @@ void CTentacle ::Killed( entvars_t *pevAttacker, int iGib )
 	return;
 }
 
-//=========================================================
-// CTentacleMaw implementation
-//=========================================================
 LINK_ENTITY_TO_CLASS( monster_tentaclemaw, CTentacleMaw );
 
 void CTentacleMaw ::Spawn()

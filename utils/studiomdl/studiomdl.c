@@ -8,10 +8,6 @@
  *
  ****/
 
-//
-// studiomdl.c: generates a studio .mdl file from a .qc script
-// models/<scriptname>.mdl.
-//
 
 #pragma warning( disable : 4244 )
 #pragma warning( disable : 4237 )
@@ -41,31 +37,26 @@ void clip_rotations( vec3_t rot );
 
 #define strcpyn( a, b ) strncpy( a, b, sizeof( a ) )
 
-/*
-=================
-=================
-*/
+
+
+
 
 int k_memtotal;
 void *kalloc( int num, int size )
 {
-	// printf( "calloc( %d, %d )\n", num, size );
-	// printf( "%d ", num * size );
 	k_memtotal += num * size;
 	return calloc( num, size );
 }
 
 void kmemset( void *ptr, int value, int size )
 {
-	// printf( "kmemset( %x, %d, %d )\n", ptr, value, size );
 	memset( ptr, value, size );
 	return;
 }
 
-/*
-=================
-=================
-*/
+
+
+
 
 void ClearModel( void )
 {
@@ -76,12 +67,10 @@ void ExtractMotion()
 	int i, j, k;
 	int q;
 
-	// extract linear motion
 	for ( i = 0; i < numseq; i++ )
 	{
 		if ( sequence[i].numframes > 1 )
 		{
-			// assume 0 for now.
 			int type;
 			vec3_t *ppos;
 			vec3_t motion = { 0, 0, 0 };
@@ -97,7 +86,6 @@ void ExtractMotion()
 			if ( type & STUDIO_LZ )
 				motion[2] = ppos[k][2] - ppos[0][2];
 
-			// printf("%f %f %f\n", motion[0], motion[1], motion[2] );
 			for ( j = 0; j < sequence[i].numframes; j++ )
 			{
 				vec3_t adj;
@@ -108,7 +96,6 @@ void ExtractMotion()
 						ppos = sequence[i].panim[0]->pos[k];
 
 						VectorScale( motion, j * 1.0 / ( sequence[i].numframes - 1 ), adj );
-						// printf("  %f %f %f\n", adj[0], adj[1], adj[2] );
 						for ( q = 0; q < sequence[i].numblends; q++ )
 						{
 							VectorSubtract( sequence[i].panim[q]->pos[k][j], adj, sequence[i].panim[q]->pos[k][j] );
@@ -125,7 +112,6 @@ void ExtractMotion()
 		}
 	}
 
-	// extract unused motion
 	for ( i = 0; i < numseq; i++ )
 	{
 		int type;
@@ -146,14 +132,13 @@ void ExtractMotion()
 
 					for ( j = 0; j < sequence[i].numframes; j++ )
 					{
-						/*
-						if (type & STUDIO_X)
-						    sequence[i].panim[q]->pos[k][j][0] = motion[0];
-						if (type & STUDIO_Y)
-						    sequence[i].panim[q]->pos[k][j][1] = motion[1];
-						if (type & STUDIO_Z)
-						    sequence[i].panim[q]->pos[k][j][2] = motion[2];
-						*/
+
+
+
+
+
+
+
 						if ( type & STUDIO_XR )
 							sequence[i].panim[q]->rot[k][j][0] = motion[3];
 						if ( type & STUDIO_YR )
@@ -166,10 +151,8 @@ void ExtractMotion()
 		}
 	}
 
-	// extract auto motion
 	for ( i = 0; i < numseq; i++ )
 	{
-		// assume 0 for now.
 		int type;
 		vec3_t *ppos;
 		vec3_t *prot;
@@ -177,7 +160,6 @@ void ExtractMotion()
 		vec3_t angles = { 0, 0, 0 };
 
 		type = sequence[i].motiontype;
-		// printf("%f %f %f\n", motion[0], motion[1], motion[2] );
 		for ( j = 0; j < sequence[i].numframes; j++ )
 		{
 			ppos = sequence[i].panim[0]->pos[0];
@@ -203,11 +185,8 @@ void ExtractMotion()
 			{
 				if ( sequence[i].panim[0]->node[k].parent == -1 )
 				{
-					// printf("  %f %f %f\n", adj[0], adj[1], adj[2] );
 					for ( q = 0; q < sequence[i].numblends; q++ )
 					{
-						// VectorSubtract( sequence[i].panim[q]->pos[k][j], motion, sequence[i].panim[q]->pos[k][j] );
-						// VectorSubtract( sequence[i].panim[q]->rot[k][j], angles, sequence[i].panim[q]->pos[k][j] );
 					}
 				}
 			}
@@ -223,12 +202,10 @@ void OptimizeAnimations( void )
 	int q;
 	int iError = 0;
 
-	// optimize animations
 	for ( i = 0; i < numseq; i++ )
 	{
 		sequence[i].numframes = sequence[i].panim[0]->endframe - sequence[i].panim[0]->startframe + 1;
 
-		// force looping animations to be looping
 		if ( sequence[i].flags & STUDIO_LOOPING )
 		{
 			for ( j = 0; j < sequence[i].panim[0]->numbones; j++ )
@@ -238,8 +215,8 @@ void OptimizeAnimations( void )
 					vec3_t *ppos = sequence[i].panim[q]->pos[j];
 					vec3_t *prot = sequence[i].panim[q]->rot[j];
 
-					n = 0;                         // sequence[i].panim[q]->startframe;
-					m = sequence[i].numframes - 1; // sequence[i].panim[q]->endframe;
+					n = 0;
+					m = sequence[i].numframes - 1;
 
 					type = sequence[i].motiontype;
 					if ( !( type & STUDIO_LX ) )
@@ -273,12 +250,10 @@ void OptimizeAnimations( void )
 		}
 
 		sequence[i].frameoffset = sequence[i].panim[0]->startframe;
-		// printf("\n");
 	}
-	/*
-	if (iError)
-	    exit(1);
-	*/
+
+
+
 }
 
 int findNode( char *name )
@@ -313,7 +288,6 @@ void MakeTransitions()
 	int i, j, k;
 	int iHit;
 
-	// add in direct node transitions
 	for ( i = 0; i < numseq; i++ )
 	{
 		if ( sequence[i].entrynode != sequence[i].exitnode )
@@ -328,7 +302,6 @@ void MakeTransitions()
 			numxnodes = sequence[i].entrynode;
 	}
 
-	// add multi-stage transitions
 	do
 	{
 		iHit = 0;
@@ -336,15 +309,12 @@ void MakeTransitions()
 		{
 			for ( j = 1; j <= numxnodes; j++ )
 			{
-				// if I can't go there directly
 				if ( i != j && xnode[i - 1][j - 1] == 0 )
 				{
 					for ( k = 1; k < numxnodes; k++ )
 					{
-						// but I found someone who knows how that I can get to
 						if ( xnode[k - 1][j - 1] > 0 && xnode[i - 1][k - 1] > 0 )
 						{
-							// then go to them
 							xnode[i - 1][j - 1] = -xnode[i - 1][k - 1];
 							iHit                = 1;
 							break;
@@ -353,7 +323,6 @@ void MakeTransitions()
 				}
 			}
 		}
-		// reset previous pass so the links can be used in the next pass
 		for ( i = 1; i <= numxnodes; i++ )
 		{
 			for ( j = 1; j <= numxnodes; j++ )
@@ -376,7 +345,6 @@ void SimplifyModel( void )
 	ExtractMotion();
 	MakeTransitions();
 
-	// find used bones
 	for ( i = 0; i < nummodels; i++ )
 	{
 		for ( k = 0; k < MAXSTUDIOSRCBONES; k++ )
@@ -389,7 +357,6 @@ void SimplifyModel( void )
 		}
 		for ( k = 0; k < MAXSTUDIOSRCBONES; k++ )
 		{
-			// tag parent bones as used if child has been used
 			if ( model[i]->boneref[k] )
 			{
 				n = model[i]->node[k].parent;
@@ -402,7 +369,6 @@ void SimplifyModel( void )
 		}
 	}
 
-	// rename model bones if needed
 	for ( i = 0; i < nummodels; i++ )
 	{
 		for ( j = 0; j < model[i]->numbones; j++ )
@@ -418,7 +384,6 @@ void SimplifyModel( void )
 		}
 	}
 
-	// union of all used bones
 	numbones = 0;
 	for ( i = 0; i < nummodels; i++ )
 	{
@@ -433,8 +398,6 @@ void SimplifyModel( void )
 				k = findNode( model[i]->node[j].name );
 				if ( k == -1 )
 				{
-					// create new bone
-					// printf("%d : %s\n", numbones, model[i]->node[j].name );
 					k = numbones;
 					strcpyn( bonetable[k].name, model[i]->node[j].name );
 					if ( ( n = model[i]->node[j].parent ) != -1 )
@@ -443,7 +406,6 @@ void SimplifyModel( void )
 						bonetable[k].parent = -1;
 					bonetable[k].bonecontroller = 0;
 					bonetable[k].flags          = 0;
-					// set defaults
 					defaultpos[k] = kalloc( MAXSTUDIOANIMATIONS, sizeof( vec3_t ) );
 					defaultrot[k] = kalloc( MAXSTUDIOANIMATIONS, sizeof( vec3_t ) );
 					for ( n = 0; n < MAXSTUDIOANIMATIONS; n++ )
@@ -457,7 +419,6 @@ void SimplifyModel( void )
 				}
 				else
 				{
-					// double check parent assignments
 					n = model[i]->node[j].parent;
 					if ( n != -1 )
 						n = findNode( model[i]->node[n].name );
@@ -489,7 +450,6 @@ void SimplifyModel( void )
 		Error( "Too many bones used in model, used %d, max %d\n", numbones, MAXSTUDIOBONES );
 	}
 
-	// rename sequence bones if needed
 	for ( i = 0; i < numseq; i++ )
 	{
 		for ( j = 0; j < sequence[i].panim[0]->numbones; j++ )
@@ -505,7 +465,6 @@ void SimplifyModel( void )
 		}
 	}
 
-	// map each sequences bone list to master list
 	for ( i = 0; i < numseq; i++ )
 	{
 		for ( k = 0; k < MAXSTUDIOSRCBONES; k++ )
@@ -518,7 +477,6 @@ void SimplifyModel( void )
 
 			if ( k == -1 )
 			{
-				// printf("unknown bone \"%s\" in sequence \"%s\"\n", sequence[i].panim[0]->node[j].name, sequence[i].name );
 				sequence[i].panim[0]->bonemap[j] = -1;
 			}
 			else
@@ -526,7 +484,6 @@ void SimplifyModel( void )
 				char *szAnim = "ROOT";
 				char *szNode = "ROOT";
 
-				// whoa, check parent connections!
 				if ( sequence[i].panim[0]->node[j].parent != -1 )
 					szAnim = sequence[i].panim[0]->node[sequence[i].panim[0]->node[j].parent].name;
 
@@ -544,8 +501,6 @@ void SimplifyModel( void )
 				}
 				sequence[i].panim[0]->bonemap[j]  = k;
 				sequence[i].panim[0]->boneimap[k] = j;
-				// VectorCopy( sequence[i].panim[0]->pos[j][0].org, bonetable[k].pos );
-				// VectorCopy( sequence[i].panim[0]->rot[j][0].org, bonetable[k].rot );
 			}
 		}
 	}
@@ -554,7 +509,6 @@ void SimplifyModel( void )
 		exit( 1 );
 	}
 
-	// link bonecontrollers
 	for ( i = 0; i < numbonecontrollers; i++ )
 	{
 		for ( j = 0; j < numbones; j++ )
@@ -569,7 +523,6 @@ void SimplifyModel( void )
 		bonecontroller[i].bone = j;
 	}
 
-	// link attachments
 	for ( i = 0; i < numattachments; i++ )
 	{
 		for ( j = 0; j < numbones; j++ )
@@ -584,7 +537,6 @@ void SimplifyModel( void )
 		attachment[i].bone = j;
 	}
 
-	// relink model
 	for ( i = 0; i < nummodels; i++ )
 	{
 		for ( j = 0; j < model[i]->numverts; j++ )
@@ -597,7 +549,6 @@ void SimplifyModel( void )
 		}
 	}
 
-	// set hitgroups
 	for ( k = 0; k < numbones; k++ )
 	{
 		bonetable[k].group = -9999;
@@ -628,7 +579,6 @@ void SimplifyModel( void )
 
 	if ( numhitboxes == 0 )
 	{
-		// find intersection box volume for each bone
 		for ( k = 0; k < numbones; k++ )
 		{
 			for ( j = 0; j < 3; j++ )
@@ -637,7 +587,6 @@ void SimplifyModel( void )
 				bonetable[k].bmax[j] = 0.0;
 			}
 		}
-		// try all the connect vertices
 		for ( i = 0; i < nummodels; i++ )
 		{
 			vec3_t p;
@@ -660,7 +609,6 @@ void SimplifyModel( void )
 					bonetable[k].bmax[2] = p[2];
 			}
 		}
-		// add in all your children as well
 		for ( k = 0; k < numbones; k++ )
 		{
 			if ( ( j = bonetable[k].parent ) != -1 )
@@ -722,7 +670,6 @@ void SimplifyModel( void )
 		}
 	}
 
-	// relink animations
 	for ( i = 0; i < numseq; i++ )
 	{
 		vec3_t *origpos[MAXSTUDIOSRCBONES];
@@ -730,7 +677,6 @@ void SimplifyModel( void )
 
 		for ( q = 0; q < sequence[i].numblends; q++ )
 		{
-			// save pointers to original animations
 			for ( j = 0; j < sequence[i].panim[q]->numbones; j++ )
 			{
 				origpos[j] = sequence[i].panim[q]->pos[j];
@@ -741,22 +687,18 @@ void SimplifyModel( void )
 			{
 				if ( ( k = sequence[i].panim[0]->boneimap[j] ) >= 0 )
 				{
-					// link to original animations
 					sequence[i].panim[q]->pos[j] = origpos[k];
 					sequence[i].panim[q]->rot[j] = origrot[k];
 				}
 				else
 				{
-					// link to dummy animations
 					sequence[i].panim[q]->pos[j] = defaultpos[j];
 					sequence[i].panim[q]->rot[j] = defaultrot[j];
 				}
 			}
 		}
-		// printf("%s %f\n", sequence[i].name, sequence[i].panim[0]->pos[3][0][0] );
 	}
 
-	// find scales for all bones
 	for ( j = 0; j < numbones; j++ )
 	{
 		for ( k = 0; k < 6; k++ )
@@ -833,17 +775,13 @@ void SimplifyModel( void )
 				bonetable[j].rotscale[k - 3] = scale;
 				break;
 			}
-			// printf("%.0f ", 1.0 / scale );
 		}
-		// printf("\n" );
 	}
 
-	// find bounding box for each sequence
 	for ( i = 0; i < numseq; i++ )
 	{
 		vec3_t bmin, bmax;
 
-		// find intersection box volume for each bone
 		for ( j = 0; j < 3; j++ )
 		{
 			bmin[j] = 9999.0;
@@ -854,15 +792,14 @@ void SimplifyModel( void )
 		{
 			for ( n = 0; n < sequence[i].numframes; n++ )
 			{
-				float bonetransform[MAXSTUDIOBONES][3][4]; // bone transformation matrix
-				float bonematrix[3][4];                    // local transformation matrix
+				float bonetransform[MAXSTUDIOBONES][3][4];
+				float bonematrix[3][4];
 				vec3_t pos;
 
 				for ( j = 0; j < numbones; j++ )
 				{
 					vec3_t angle;
 
-					// convert to degrees
 					angle[0] = sequence[i].panim[q]->rot[j][n][0] * ( 180.0 / Q_PI );
 					angle[1] = sequence[i].panim[q]->rot[j][n][1] * ( 180.0 / Q_PI );
 					angle[2] = sequence[i].panim[q]->rot[j][n][2] * ( 180.0 / Q_PI );
@@ -909,14 +846,11 @@ void SimplifyModel( void )
 		VectorCopy( bmin, sequence[i].bmin );
 		VectorCopy( bmax, sequence[i].bmax );
 
-		/*
-		printf("%s : %.0f %.0f %.0f %.0f %.0f %.0f\n",
-		    sequence[i].name, bmin[0], bmax[0], bmin[1], bmax[1], bmin[2], bmax[2] );
-		*/
-		// printf("%s  %.2f\n", sequence[i].name, sequence[i].panim[0]->pos[9][0][0] / bonetable[9].pos[0] );
+
+
+
 	}
 
-	// reduce animations
 	{
 		int total   = 0;
 		int changes = 0;
@@ -980,27 +914,22 @@ void SimplifyModel( void )
 							}
 						}
 
-						// this compression algorithm needs work
 
 						for ( m = 1; m < n; m++ )
 						{
 							if ( pcount->num.total == 255 )
 							{
-								// too many, force a new entry
 								pcount = pvalue;
 								pvalue = pcount + 1;
 								pcount->num.valid++;
 								pvalue->value = value[m];
 								pvalue++;
 							}
-							// insert value if they're not equal,
-							// or if we're not on a run and the run is less than 3 units
 							else if ( ( value[m] != value[m - 1] ) || ( ( pcount->num.total == pcount->num.valid ) && ( ( m < n - 1 ) && value[m] != value[m + 1] ) ) )
 							{
 								total++;
 								if ( pcount->num.total != pcount->num.valid )
 								{
-									// if (j == 0) printf("%d:%d   ", pcount->num.valid, pcount->num.total );
 									pcount = pvalue;
 									pvalue = pcount + 1;
 								}
@@ -1010,7 +939,6 @@ void SimplifyModel( void )
 							}
 							pcount->num.total++;
 						}
-						// if (j == 0) printf("%d:%d\n", pcount->num.valid, pcount->num.total );
 
 						sequence[i].panim[q]->numanim[j][k] = pvalue - data;
 						if ( sequence[i].panim[q]->numanim[j][k] == 2 && value[0] == 0 )
@@ -1022,16 +950,12 @@ void SimplifyModel( void )
 							sequence[i].panim[q]->anim[j][k] = kalloc( pvalue - data, sizeof( mstudioanimvalue_t ) );
 							memmove( sequence[i].panim[q]->anim[j][k], data, ( pvalue - data ) * sizeof( mstudioanimvalue_t ) );
 						}
-						// printf("%d(%d) ", sequence[i].panim[q]->numanim[j][k], n );
 					}
-					// printf("\n");
 				}
 			}
 		}
-		// printf("total %.0f changes %.0f\n", total, changes );
 	}
 
-	// auto groups
 	if ( numseqgroups == 1 && maxseqgroupsize < 1024 * 1024 )
 	{
 		int current = 0;
@@ -1065,7 +989,6 @@ void SimplifyModel( void )
 				{
 					current += accum;
 				}
-				// printf("%d %d %d\n", numseqgroups, current, accum );
 				sequence[i].seqgroup = numseqgroups - 1;
 			}
 			else
@@ -1076,10 +999,9 @@ void SimplifyModel( void )
 	}
 }
 
-/*
-=================
-=================
-*/
+
+
+
 
 int lookupControl( char *string )
 {
@@ -1116,7 +1038,6 @@ int lookupControl( char *string )
 	return -1;
 }
 
-// search case-insensitive for string2 in string
 char *stristr( const char *string, const char *string2 )
 {
 	int c, len;
@@ -1143,10 +1064,9 @@ char *stristr( const char *string, const char *string2 )
 	return (char *)string;
 }
 
-/*
-=================
-=================
-*/
+
+
+
 
 int lookup_texture( char *texturename )
 {
@@ -1225,7 +1145,6 @@ int lookup_normal( s_model_t *pmodel, s_normal_t *pnormal )
 	int i;
 	for ( i = 0; i < pmodel->numnorms; i++ )
 	{
-		// if (VectorCompare( pmodel->normal[i].org, pnormal->org )
 		if ( DotProduct( pmodel->normal[i].org, pnormal->org ) > normal_blend && pmodel->normal[i].bone == pnormal->bone && pmodel->normal[i].skinref == pnormal->skinref )
 		{
 			return i;
@@ -1246,7 +1165,6 @@ int lookup_vertex( s_model_t *pmodel, s_vertex_t *pv )
 {
 	int i;
 
-	// assume 2 digits of accuracy
 	pv->org[0] = (int)( pv->org[0] * 100 ) / 100.0;
 	pv->org[1] = (int)( pv->org[1] * 100 ) / 100.0;
 	pv->org[2] = (int)( pv->org[2] * 100 ) / 100.0;
@@ -1283,13 +1201,12 @@ void scale_vertex( float *org )
 	org[2]    = org[2] * scale_up;
 }
 
-/*
-============
-SetSkinValues
 
-Called for the base frame
-============
-*/
+
+
+
+
+
 void TextureCoordRanges( s_mesh_t *pmesh, s_texture_t *ptexture )
 {
 	int i, j;
@@ -1316,16 +1233,13 @@ void TextureCoordRanges( s_mesh_t *pmesh, s_texture_t *ptexture )
 		return;
 	}
 
-	// clip texture coords.
 	for ( i = 0; i < pmesh->numtris; i++ )
 	{
 		if ( pmesh->triangle[i][0].u > 100.0 || pmesh->triangle[i][1].u > 100.0 || pmesh->triangle[i][2].u > 100.0 )
 		{
-			// printf("%d : %f %f %f\n", i, pmesh->triangle[i][0].u, pmesh->triangle[i][1].u, pmesh->triangle[i][2].u );
 		}
 		if ( pmesh->triangle[i][0].v > 100.0 || pmesh->triangle[i][1].v > 100.0 || pmesh->triangle[i][2].v > 100.0 )
 		{
-			// printf("%d : %f %f %f\n", i, pmesh->triangle[i][0].v, pmesh->triangle[i][1].v, pmesh->triangle[i][2].v );
 		}
 	}
 	for ( i = 0; i < pmesh->numtris; i++ )
@@ -1342,7 +1256,6 @@ void TextureCoordRanges( s_mesh_t *pmesh, s_texture_t *ptexture )
 				pmesh->triangle[i][j].v = -1.0;
 		}
 	}
-	// pack texture coords
 
 	if ( !clip_texcoords )
 	{
@@ -1375,13 +1288,11 @@ void TextureCoordRanges( s_mesh_t *pmesh, s_texture_t *ptexture )
 
 			if ( k_max_u + 1.0 < max_u )
 			{
-				// printf("%d %f %f\n", k, k_max_u, max_u );
 				for ( j = 0; j < 3; j++ )
 					pmesh->triangle[k][j].u += 1.0;
 			}
 			else if ( n_min_u - 1.0 > min_u )
 			{
-				// printf("%d %f %f\n", n, n_min_u, min_u );
 				for ( j = 0; j < 3; j++ )
 					pmesh->triangle[n][j].u -= 1.0;
 			}
@@ -1418,13 +1329,11 @@ void TextureCoordRanges( s_mesh_t *pmesh, s_texture_t *ptexture )
 
 			if ( k_max_v + 1.0 < max_v )
 			{
-				// printf("%d %f %f\n", k, k_max_v, max_v );
 				for ( j = 0; j < 3; j++ )
 					pmesh->triangle[k][j].v += 1.0;
 			}
 			else if ( n_min_v - 1.0 > min_v )
 			{
-				// printf("%d %f %f\n", n, n_min_v, min_v );
 				for ( j = 0; j < 3; j++ )
 					pmesh->triangle[n][j].v -= 1.0;
 			}
@@ -1451,18 +1360,15 @@ void TextureCoordRanges( s_mesh_t *pmesh, s_texture_t *ptexture )
 			}
 		}
 	}
-	// convert to pixel coordinates
 	for ( i = 0; i < pmesh->numtris; i++ )
 	{
 		for ( j = 0; j < 3; j++ )
 		{
-			// FIXME losing texture coord resultion!
 			pmesh->triangle[i][j].s = pmesh->triangle[i][j].u * ( ptexture->srcwidth - 1 );
 			pmesh->triangle[i][j].t = pmesh->triangle[i][j].v * ( ptexture->srcheight - 1 );
 		}
 	}
 
-	// find the range
 	if ( !clip_texcoords )
 	{
 		for ( i = 0; i < pmesh->numtris; i++ )
@@ -1483,31 +1389,26 @@ void TextureCoordRanges( s_mesh_t *pmesh, s_texture_t *ptexture )
 		ptexture->max_t = ptexture->srcheight - 1;
 		ptexture->min_t = 0;
 	}
-	// printf("%d %d : ", ptexture->srcwidth, ptexture->srcheight );
-	// printf("%.0f %.0f %.0f %.0f\n", ptexture->min_s, ptexture->max_s, ptexture->min_t, ptexture->max_t );
 }
 
 void ResetTextureCoordRanges( s_mesh_t *pmesh, s_texture_t *ptexture )
 {
 	int i, j;
 
-	// adjust top, left edge
 	for ( i = 0; i < pmesh->numtris; i++ )
 	{
 		for ( j = 0; j < 3; j++ )
 		{
 			pmesh->triangle[i][j].s -= ptexture->min_s;
-			// quake wants t inverted
 			pmesh->triangle[i][j].t = ( ptexture->max_t - ptexture->min_t ) - ( pmesh->triangle[i][j].t - ptexture->min_t );
 		}
 	}
 }
 
-/*
-===============
-Grab_Skin
-===============
-*/
+
+
+
+
 void Grab_BMP( char *filename, s_texture_t *ptexture )
 {
 	int result;
@@ -1573,8 +1474,6 @@ void ResizeTexture( s_texture_t *ptexture )
 	byte *pdest;
 	int srcadjwidth;
 
-	// make the width a multiple of 4; some hardware requires this, and it ensures
-	// dword alignment for each scan
 
 	ptexture->skintop  = ptexture->min_t;
 	ptexture->skinleft = ptexture->min_s;
@@ -1594,10 +1493,8 @@ void ResizeTexture( s_texture_t *ptexture )
 	pdest           = malloc( ptexture->size );
 	ptexture->pdata = pdest;
 
-	// data is saved as a multiple of 4
 	srcadjwidth = ( ptexture->srcwidth + 3 ) & ~3;
 
-	// move the picture data to the model area, replicating missing data, deleting unused data.
 	for ( i = 0, t = ptexture->srcheight - ptexture->skinheight - ptexture->skintop + 10 * ptexture->srcheight; i < ptexture->skinheight; i++, t++ )
 	{
 		while ( t >= ptexture->srcheight )
@@ -1612,11 +1509,8 @@ void ResizeTexture( s_texture_t *ptexture )
 		}
 	}
 
-	// TODO: process the texture and flag it if fullbright or transparent are used.
-	// TODO: only save as many palette entries as are actually used.
 	if ( gamma != 1.8 )
 	{
-		// gamma correct the monster textures to a gamma of 1.8
 		float g;
 		byte *psrc = (byte *)ptexture->ppal;
 		g          = gamma / 1.8;
@@ -1697,7 +1591,6 @@ void SetSkinValues()
 	{
 		if ( texture[i].max_s < texture[i].min_s )
 		{
-			// must be a replacement texture
 			if ( texture[i].flags & STUDIO_NF_CHROME )
 			{
 				texture[i].max_s = 63;
@@ -1725,7 +1618,6 @@ void SetSkinValues()
 		}
 	}
 
-	// build texture groups
 	for ( i = 0; i < MAXSTUDIOSKINS; i++ )
 	{
 		for ( j = 0; j < MAXSTUDIOSKINS; j++ )
@@ -1751,17 +1643,14 @@ void SetSkinValues()
 		numskinref      = numtextures;
 	}
 
-	// printf ("width: %i  height: %i\n",width, height);
-	/*
-	printf ("adjusted width: %i height: %i  top : %i  left: %i\n",
-	        pmesh->skinwidth, pmesh->skinheight, pmesh->skintop, pmesh->skinleft );
-	*/
+
+
+
 }
 
-/*
-=================
-=================
-*/
+
+
+
 
 char filename[1024];
 FILE *input;
@@ -1778,7 +1667,6 @@ void Build_Reference( s_model_t *pmodel )
 		float m[3][4];
 		vec3_t p;
 
-		// convert to degrees
 		angle[0] = pmodel->skeleton[i].rot[0] * ( 180.0 / Q_PI );
 		angle[1] = pmodel->skeleton[i].rot[1] * ( 180.0 / Q_PI );
 		angle[2] = pmodel->skeleton[i].rot[2] * ( 180.0 / Q_PI );
@@ -1786,32 +1674,25 @@ void Build_Reference( s_model_t *pmodel )
 		parent = pmodel->node[i].parent;
 		if ( parent == -1 )
 		{
-			// scale the done pos.
-			// calc rotational matrices
 			AngleMatrix( angle, bonefixup[i].m );
 			AngleIMatrix( angle, bonefixup[i].im );
 			VectorCopy( pmodel->skeleton[i].pos, bonefixup[i].worldorg );
 		}
 		else
 		{
-			// calc compound rotational matrices
-			// FIXME : Hey, it's orthogical so inv(A) == transpose(A)
 			AngleMatrix( angle, m );
 			R_ConcatTransforms( bonefixup[parent].m, m, bonefixup[i].m );
 			AngleIMatrix( angle, m );
 			R_ConcatTransforms( m, bonefixup[parent].im, bonefixup[i].im );
 
-			// calc true world coord.
 			VectorTransform( pmodel->skeleton[i].pos, bonefixup[parent].m, p );
 			VectorAdd( p, bonefixup[parent].worldorg, bonefixup[i].worldorg );
 		}
-		// printf("%3d %f %f %f\n", i, bonefixup[i].worldorg[0], bonefixup[i].worldorg[1], bonefixup[i].worldorg[2] );
-		/*
-		AngleMatrix( angle, m );
-		printf("%8.4f %8.4f %8.4f\n", m[0][0], m[1][0], m[2][0] );
-		printf("%8.4f %8.4f %8.4f\n", m[0][1], m[1][1], m[2][1] );
-		printf("%8.4f %8.4f %8.4f\n", m[0][2], m[1][2], m[2][2] );
-		*/
+
+
+
+
+
 	}
 }
 
@@ -1827,9 +1708,6 @@ void Grab_Triangles( s_model_t *pmodel )
 
 	Build_Reference( pmodel );
 
-	//
-	// load the base triangles
-	//
 	while ( 1 )
 	{
 		if ( fgets( line, sizeof( line ), input ) != NULL )
@@ -1844,17 +1722,14 @@ void Grab_Triangles( s_model_t *pmodel )
 
 			linecount++;
 
-			// check for end
 			if ( strcmp( "end\n", line ) == 0 )
 				return;
 
-			// strip off trailing smag
 			strcpy( texturename, line );
 			for ( i = strlen( texturename ) - 1; i >= 0 && !isgraph( texturename[i] ); i-- )
 				;
 			texturename[i + 1] = '\0';
 
-			// funky texture overrides
 			for ( i = 0; i < numrep; i++ )
 			{
 				if ( sourcetexture[i][0] == '\0' )
@@ -1871,7 +1746,6 @@ void Grab_Triangles( s_model_t *pmodel )
 
 			if ( texturename[0] == '\0' )
 			{
-				// weird model problem, skip them
 				fgets( line, sizeof( line ), input );
 				fgets( line, sizeof( line ), input );
 				fgets( line, sizeof( line ), input );
@@ -1884,7 +1758,6 @@ void Grab_Triangles( s_model_t *pmodel )
 			for ( j = 0; j < 3; j++ )
 			{
 				if ( flip_triangles )
-					// quake wants them in the reverse order
 					ptriv = lookup_triangle( pmesh, pmesh->numtris ) + 2 - j;
 				else
 					ptriv = lookup_triangle( pmesh, pmesh->numtris ) + j;
@@ -1905,12 +1778,11 @@ void Grab_Triangles( s_model_t *pmodel )
 							exit( 1 );
 						}
 
-						/*
-						if (ptriv->u > 2.0)
-						{
-						    printf("%d %f\n", linecount, ptriv->u );
-						}
-						*/
+
+
+
+
+
 
 						VectorCopy( p.org, vert[j] );
 						VectorCopy( normal.org, norm[j] );
@@ -1925,11 +1797,9 @@ void Grab_Triangles( s_model_t *pmodel )
 						adjust_vertex( p.org );
 						scale_vertex( p.org );
 
-						// move vertex position to object space.
 						VectorSubtract( p.org, bonefixup[p.bone].worldorg, tmp );
 						VectorTransform( tmp, bonefixup[p.bone].im, p.org );
 
-						// move normal to object space.
 						VectorCopy( normal.org, tmp );
 						VectorTransform( tmp, bonefixup[p.bone].im, normal.org );
 						VectorNormalize( normal.org );
@@ -1937,8 +1807,6 @@ void Grab_Triangles( s_model_t *pmodel )
 						ptriv->normindex = lookup_normal( pmodel, &normal );
 						ptriv->vertindex = lookup_vertex( pmodel, &p );
 
-						// tag bone as being used
-						// pmodel->bone[bone].ref = 1;
 					}
 					else
 					{
@@ -1949,7 +1817,6 @@ void Grab_Triangles( s_model_t *pmodel )
 
 			if ( tag_reversed || tag_normals )
 			{
-				// check triangle direction
 
 				if ( DotProduct( norm[0], norm[1] ) < 0.0 || DotProduct( norm[1], norm[2] ) < 0.0 || DotProduct( norm[2], norm[0] ) < 0.0 )
 				{
@@ -1958,7 +1825,6 @@ void Grab_Triangles( s_model_t *pmodel )
 
 					if ( tag_normals )
 					{
-						// steal the triangle and make it white
 						s_trianglevert_t *ptriv2;
 						pmesh  = lookup_mesh( pmodel, "..\\white.bmp" );
 						ptriv2 = lookup_triangle( pmesh, pmesh->numtris );
@@ -1985,7 +1851,6 @@ void Grab_Triangles( s_model_t *pmodel )
 					{
 						if ( tag_reversed )
 						{
-							// steal the triangle and make it white
 							s_trianglevert_t *ptriv2;
 
 							printf( "triangle reversed (%f %f %f)\n",
@@ -2053,7 +1918,6 @@ void Grab_Skeleton( s_node_t *pnodes, s_bone_t *pbones )
 		{
 			if ( strcmp( cmd, "time" ) == 0 )
 			{
-				// pbones = pnode->bones[index] = kalloc(1, sizeof( s_bones_t ));
 			}
 			else if ( strcmp( cmd, "end" ) == 0 )
 			{
@@ -2076,18 +1940,15 @@ int Grab_Nodes( s_node_t *pnodes )
 		linecount++;
 		if ( sscanf( line, "%d \"%[^\"]\" %d", &index, name, &parent ) == 3 )
 		{
-			// check for duplicated bones
-			/*
-			if (strlen(pnodes[index].name) != 0)
-			{
-			    Error( "bone \"%s\" exists more than once\n", name );
-			}
-			*/
+
+
+
+
+
 
 			strcpyn( pnodes[index].name, name );
 			pnodes[index].parent = parent;
 			numbones             = index;
-			// check for mirrored bones;
 			for ( i = 0; i < nummirrored; i++ )
 			{
 				if ( strcmp( name, mirrored[i] ) == 0 )
@@ -2160,7 +2021,6 @@ void Grab_Studio( s_model_t *pmodel )
 void clip_rotations( vec3_t rot )
 {
 	int j;
-	// clip everything to : -Q_PI <= x < Q_PI
 
 	for ( j = 0; j < 3; j++ )
 	{
@@ -2171,15 +2031,12 @@ void clip_rotations( vec3_t rot )
 	}
 }
 
-/*
-=================
-Cmd_Eyeposition
-=================
-*/
+
+
+
+
 void Cmd_Eyeposition( void )
 {
-	// rotate points into frame of reference so model points down the positive x
-	// axis
 	GetToken( false );
 	eyeposition[1] = atof( token );
 
@@ -2190,32 +2047,29 @@ void Cmd_Eyeposition( void )
 	eyeposition[2] = atof( token );
 }
 
-/*
-=================
-Cmd_Flags
-=================
-*/
+
+
+
+
 void Cmd_Flags( void )
 {
 	GetToken( false );
 	gflags = atoi( token );
 }
 
-/*
-=================
-Cmd_Modelname
-=================
-*/
+
+
+
+
 void Cmd_Modelname( void )
 {
 	GetToken( false );
 	strcpyn( outname, token );
 }
 
-/*
-===============
-===============
-*/
+
+
+
 
 void Option_Studio()
 {
@@ -2323,10 +2177,9 @@ void Cmd_Body()
 	numbodyparts++;
 }
 
-/*
-===============
-===============
-*/
+
+
+
 
 void Grab_Animation( s_animation_t *panim )
 {
@@ -2361,7 +2214,6 @@ void Grab_Animation( s_animation_t *panim )
 					panim->pos[index][t][0] = cz * pos[0] - sz * pos[1];
 					panim->pos[index][t][1] = sz * pos[0] + cz * pos[1];
 					panim->pos[index][t][2] = pos[2];
-					// rotate model
 					rot[2] += zrotation;
 				}
 				else
@@ -2415,7 +2267,6 @@ void Shift_Animation( s_animation_t *panim )
 	int size;
 
 	size = ( panim->endframe - panim->startframe + 1 ) * sizeof( vec3_t );
-	// shift
 	for ( j = 0; j < panim->numbones; j++ )
 	{
 		vec3_t *ppos;
@@ -2499,10 +2350,9 @@ int Option_Deform( s_sequence_t *psequence )
 	return 0;
 }
 
-/*
-===============
-===============
-*/
+
+
+
 
 int Option_Motion( s_sequence_t *psequence )
 {
@@ -2533,13 +2383,11 @@ int Option_Event( s_sequence_t *psequence )
 
 	psequence->numevents++;
 
-	// option token
 	if ( TokenAvailable() )
 	{
 		GetToken( false );
-		if ( token[0] == '}' ) // opps, hit the end
+		if ( token[0] == '}' )
 			return 1;
-		// found an option
 		strcpy( psequence->event[psequence->numevents - 1].options, token );
 	}
 
@@ -2577,11 +2425,10 @@ int Option_AddPivot( s_sequence_t *psequence )
 	return 0;
 }
 
-/*
-=================
-Option_Origin
-=================
-*/
+
+
+
+
 void Cmd_Origin( void )
 {
 	GetToken( false );
@@ -2618,10 +2465,9 @@ void Option_Rotate( void )
 	zrotation = ( atof( token ) + 90 ) * ( Q_PI / 180.0 );
 }
 
-/*
-=================
-=================
-*/
+
+
+
 void Cmd_ScaleUp( void )
 {
 
@@ -2636,10 +2482,9 @@ void Option_ScaleUp( void )
 	scale_up = atof( token );
 }
 
-/*
-=================
-=================
-*/
+
+
+
 
 int Cmd_SequenceGroup()
 {
@@ -2666,7 +2511,6 @@ int lookupActivity( char *szActivity )
 		if ( stricmp( szActivity, activity_map[i].name ) == 0 )
 			return activity_map[i].type;
 	}
-	// match ACT_#
 	if ( strnicmp( szActivity, "ACT_", 4 ) == 0 )
 	{
 		return atoi( &szActivity[4] );
@@ -2852,10 +2696,9 @@ int Cmd_Sequence()
 	return 0;
 }
 
-/*
-=================
-=================
-*/
+
+
+
 int Cmd_Root( void )
 {
 	if ( GetToken( false ) )
@@ -2919,10 +2762,9 @@ int Cmd_Controller( void )
 	return 1;
 }
 
-/*
-=================
-=================
-*/
+
+
+
 void Cmd_BBox( void )
 {
 	GetToken( false );
@@ -2944,10 +2786,9 @@ void Cmd_BBox( void )
 	bbox[1][2] = atof( token );
 }
 
-/*
-=================
-=================
-*/
+
+
+
 void Cmd_CBox( void )
 {
 	GetToken( false );
@@ -2969,30 +2810,27 @@ void Cmd_CBox( void )
 	cbox[1][2] = atof( token );
 }
 
-/*
-=================
-=================
-*/
+
+
+
 void Cmd_Mirror( void )
 {
 	GetToken( false );
 	strcpyn( mirrored[nummirrored++], token );
 }
 
-/*
-=================
-=================
-*/
+
+
+
 void Cmd_Gamma( void )
 {
 	GetToken( false );
 	gamma = atof( token );
 }
 
-/*
-=================
-=================
-*/
+
+
+
 int Cmd_TextureGroup()
 {
 	int i;
@@ -3053,10 +2891,9 @@ int Cmd_TextureGroup()
 	return 0;
 }
 
-/*
-=================
-=================
-*/
+
+
+
 int Cmd_Hitgroup()
 {
 	GetToken( false );
@@ -3092,21 +2929,17 @@ int Cmd_Hitbox()
 	return 0;
 }
 
-/*
-=================
-=================
-*/
+
+
+
 int Cmd_Attachment()
 {
-	// index
 	GetToken( false );
 	attachment[numattachments].index = atoi( token );
 
-	// bone name
 	GetToken( false );
 	strcpyn( attachment[numattachments].bonename, token );
 
-	// position
 	GetToken( false );
 	attachment[numattachments].org[0] = atof( token );
 	GetToken( false );
@@ -3124,36 +2957,32 @@ int Cmd_Attachment()
 	return 0;
 }
 
-/*
-=================
-=================
-*/
+
+
+
 void Cmd_Renamebone()
 {
-	// from
 	GetToken( false );
 	strcpy( renamedbone[numrenamedbones].from, token );
 
-	// to
 	GetToken( false );
 	strcpy( renamedbone[numrenamedbones].to, token );
 
 	numrenamedbones++;
 }
 
-/*add transparent texture support to models
-===================
-Cmd_SetTextureRendermode
 
-//paramaters:
-     // "texturename" "rendermode" renderamt
-    // acceptable strings for rendermode are:
-    // "alpha"
-    // "additive"
-    // "masked"
 
-===================
-*/
+
+
+
+
+
+
+
+
+
+
 void Cmd_SetTextureRendermode( void )
 {
 	int iTextureIndex;
@@ -3196,17 +3025,16 @@ void Cmd_SetTextureRendermode( void )
 	}
 }
 
-/*
-===============
-ParseScript
-===============
-*/
+
+
+
+
 void ParseScript( void )
 {
 	while ( 1 )
 	{
 		do
-		{ // look for a line starting with a $ command
+		{
 			GetToken( true );
 			if ( endofscript )
 				return;
@@ -3352,11 +3180,10 @@ void ParseScript( void )
 	}
 }
 
-/*
-==============
-main
-==============
-*/
+
+
+
+
 int main( int argc, char **argv )
 {
 	int i;
@@ -3430,17 +3257,10 @@ int main( int argc, char **argv )
 	strcpy( sequencegroup[numseqgroups].label, "default" );
 	numseqgroups = 1;
 
-	//
-	// load the script
-	//
 	strcpy( path, argv[i] );
 	DefaultExtension( path, ".qc" );
-	// SetQdirFromPath (path);
 	LoadScriptFile( path );
 
-	//
-	// parse it
-	//
 
 	ClearModel();
 	strcpy( outname, argv[i] );

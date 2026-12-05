@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_IMAGE_H
 #define VGUI_IMAGE_H
@@ -12,7 +7,6 @@
 #include <VGUI_Scheme.h>
 #include <VGUI_Color.h>
 
-// TODO:: needs concept of insets
 
 namespace vgui
 {
@@ -62,6 +56,6 @@ class VGUIAPI Image
   public:
 	virtual void doPaint( Panel *panel );
 };
-} // namespace vgui
+}
 
 #endif

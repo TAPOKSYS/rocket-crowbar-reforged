@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_TREEFOLDER_H
 #define VGUI_TREEFOLDER_H
@@ -35,6 +30,6 @@ class VGUIAPI TreeFolder : public Panel
 	bool _opened;
 };
 
-} // namespace vgui
+}
 
 #endif

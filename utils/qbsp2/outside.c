@@ -16,11 +16,10 @@ int c_falsenodes;
 int c_free_faces;
 int c_keep_faces;
 
-/*
-===========
-PointInLeaf
-===========
-*/
+
+
+
+
 node_t *PointInLeaf( node_t *node, vec3_t point )
 {
 	vec_t d;
@@ -36,11 +35,10 @@ node_t *PointInLeaf( node_t *node, vec3_t point )
 	return PointInLeaf( node->children[1], point );
 }
 
-/*
-===========
-PlaceOccupant
-===========
-*/
+
+
+
+
 qboolean PlaceOccupant( int num, vec3_t point, node_t *headnode )
 {
 	node_t *n;
@@ -52,11 +50,10 @@ qboolean PlaceOccupant( int num, vec3_t point, node_t *headnode )
 	return true;
 }
 
-/*
-=============
-WindingCenter
-=============
-*/
+
+
+
+
 void WindingCenter( winding_t *w, vec3_t center )
 {
 	int i;
@@ -71,11 +68,10 @@ void WindingCenter( winding_t *w, vec3_t center )
 	VectorScale( center, scale, center );
 }
 
-/*
-==============
-MarkLeakTrail
-==============
-*/
+
+
+
+
 portal_t *prevleaknode;
 FILE *pointfile, *linefile;
 void MarkLeakTrail( portal_t *n2 )
@@ -112,14 +108,13 @@ void MarkLeakTrail( portal_t *n2 )
 	}
 }
 
-/*
-==================
-RecursiveFillOutside
 
-If fill is false, just check, don't fill
-Returns true if an occupied leaf is reached
-==================
-*/
+
+
+
+
+
+
 int hit_occupied;
 int backdraw;
 qboolean RecursiveFillOutside( node_t *l, qboolean fill )
@@ -142,7 +137,6 @@ qboolean RecursiveFillOutside( node_t *l, qboolean fill )
 
 	l->valid = valid;
 
-	// fill it and it's neighbors
 	if ( fill )
 	{
 		l->contents = CONTENTS_SOLID;
@@ -155,7 +149,7 @@ qboolean RecursiveFillOutside( node_t *l, qboolean fill )
 		s = ( p->nodes[0] == l );
 
 		if ( RecursiveFillOutside( p->nodes[s], fill ) )
-		{ // leaked, so stop filling
+		{
 			if ( backdraw-- > 0 )
 			{
 				MarkLeakTrail( p );
@@ -169,36 +163,28 @@ qboolean RecursiveFillOutside( node_t *l, qboolean fill )
 	return false;
 }
 
-/*
-==================
-ClearOutFaces_r
 
-Removes unused nodes
-==================
-*/
+
+
+
+
+
 node_t *ClearOutFaces_r( node_t *node )
 {
 	face_t *f, *fnext;
 	face_t **fp;
 	portal_t *p;
 
-	// mark the node and all it's faces, so they
-	// can be removed if no children use them
 
-	node->valid = 0; // will be set if any children touch it
+	node->valid = 0;
 	for ( f = node->faces; f; f = f->next )
 		f->outputnumber = -1;
 
-	// go down the children
 	if ( node->planenum != -1 )
 	{
-		//
-		// decision node
-		//
 		node->children[0] = ClearOutFaces_r( node->children[0] );
 		node->children[1] = ClearOutFaces_r( node->children[1] );
 
-		// free any faces not in open child leafs
 		f           = node->faces;
 		node->faces = NULL;
 
@@ -206,7 +192,7 @@ node_t *ClearOutFaces_r( node_t *node )
 		{
 			fnext = f->next;
 			if ( f->outputnumber == -1 )
-			{ // never referenced, so free it
+			{
 				c_free_faces++;
 				FreeFace( f );
 			}
@@ -220,9 +206,7 @@ node_t *ClearOutFaces_r( node_t *node )
 
 		if ( !node->valid )
 		{
-			// this node does not touch any interior leafs
 
-			// if both children are solid, just make this node solid
 			if ( node->children[0]->contents == CONTENTS_SOLID && node->children[1]->contents == CONTENTS_SOLID )
 			{
 				node->contents = CONTENTS_SOLID;
@@ -230,7 +214,6 @@ node_t *ClearOutFaces_r( node_t *node )
 				return node;
 			}
 
-			// if one child is solid, shortcut down the other side
 			if ( node->children[0]->contents == CONTENTS_SOLID )
 				return node->children[1];
 			if ( node->children[1]->contents == CONTENTS_SOLID )
@@ -241,46 +224,37 @@ node_t *ClearOutFaces_r( node_t *node )
 		return node;
 	}
 
-	//
-	// leaf node
-	//
 	if ( node->contents != CONTENTS_SOLID )
 	{
-		// this node is still inside
 
-		// mark all the nodes used as portals
 		for ( p = node->portals; p; )
 		{
 			if ( p->onnode )
 				p->onnode->valid = 1;
-			if ( p->nodes[0] == node ) // only write out from first leaf
+			if ( p->nodes[0] == node )
 				p = p->next[0];
 			else
 				p = p->next[1];
 		}
 
-		// mark all of the faces to be drawn
 		for ( fp = node->markfaces; *fp; fp++ )
 			( *fp )->outputnumber = 0;
 
 		return node;
 	}
 
-	// this was a filled in node, so free the markfaces
 	if ( node->planenum != -1 )
 		free( node->markfaces );
 
 	return node;
 }
 
-//=============================================================================
 
-/*
-===========
-FillOutside
 
-===========
-*/
+
+
+
+
 node_t *FillOutside( node_t *node, qboolean leakfile )
 {
 	int s;
@@ -299,10 +273,6 @@ node_t *FillOutside( node_t *node, qboolean leakfile )
 		return node;
 	}
 
-	//
-	// place markers for all entities so
-	// we know if we leak inside
-	//
 	inside = false;
 	for ( i = 1; i < num_entities; i++ )
 	{
@@ -310,10 +280,8 @@ node_t *FillOutside( node_t *node, qboolean leakfile )
 		if ( !VectorCompare( origin, vec3_origin ) )
 		{
 			cl = ValueForKey( &entities[i], "classname" );
-			origin[2] += 1; // so objects on floor are ok
+			origin[2] += 1;
 
-			// nudge playerstart around if needed so clipping hulls allways
-			// have a vlaid point
 			if ( !strcmp( cl, "info_player_start" ) )
 			{
 				int x, y;
@@ -351,7 +319,6 @@ node_t *FillOutside( node_t *node, qboolean leakfile )
 
 	s = !( outside_node.portals->nodes[1] == &outside_node );
 
-	// first check to see if an occupied leaf is hit
 	outleafs = 0;
 	valid++;
 
@@ -391,11 +358,9 @@ node_t *FillOutside( node_t *node, qboolean leakfile )
 		return node;
 	}
 
-	// now go back and fill things in
 	valid++;
 	RecursiveFillOutside( outside_node.portals->nodes[s], true );
 
-	// remove faces and nodes from filled in leafs
 	c_falsenodes = 0;
 	c_free_faces = 0;
 	c_keep_faces = 0;
@@ -406,7 +371,6 @@ node_t *FillOutside( node_t *node, qboolean leakfile )
 	qprintf( "%5i keep faces\n", c_keep_faces );
 	qprintf( "%5i falsenodes\n", c_falsenodes );
 
-	// save portal file for vis tracing
 	if ( leakfile )
 		WritePortalfile( node );
 

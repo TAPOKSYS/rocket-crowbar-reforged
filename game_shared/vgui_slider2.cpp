@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose: New version of the slider bar
-//
-// $NoKeywords: $
-//=============================================================================
 
 #include "vgui_slider2.h"
 
@@ -49,7 +44,7 @@ class FooDefaultSliderSignal : public InputSignal
 	void keyReleased( KeyCode code, Panel *panel ) {}
 	void keyFocusTicked( Panel *panel ) {}
 };
-} // namespace
+}
 
 Slider2::Slider2( int x, int y, int wide, int tall, bool vertical )
     : Panel( x, y, wide, tall )
@@ -202,10 +197,8 @@ void Slider2::recomputeValueFromNobPos()
 			fvalue         = frange * ( fnob / ( fwide - fnobsize ) );
 		}
 	}
-	// Take care of rounding issues.
 	_value = (int)( fvalue + _range[0] + 0.5 );
 
-	// Clamp final result
 	_value = ( _value < _range[1] ) ? _value : _range[1];
 }
 
@@ -270,24 +263,20 @@ void Slider2::paintBackground()
 
 	if ( _vertical )
 	{
-		// background behind slider
 		drawSetColor( 40, 40, 40, 0 );
 		drawFilledRect( 0, 0, wide, tall );
 
-		// slider front
 		drawSetColor( 0, 0, 0, 0 );
 		drawFilledRect( 0, _nobPos[0], wide, _nobPos[1] );
 
-		// slider border
 		drawSetColor( 60, 60, 60, 0 );
-		drawFilledRect( 0, _nobPos[0], wide, _nobPos[0] + 1 );        // top
-		drawFilledRect( 0, _nobPos[1], wide, _nobPos[1] + 1 );        // bottom
-		drawFilledRect( 0, _nobPos[0] + 1, 1, _nobPos[1] );           // left
-		drawFilledRect( wide - 1, _nobPos[0] + 1, wide, _nobPos[1] ); // right
+		drawFilledRect( 0, _nobPos[0], wide, _nobPos[0] + 1 );
+		drawFilledRect( 0, _nobPos[1], wide, _nobPos[1] + 1 );
+		drawFilledRect( 0, _nobPos[0] + 1, 1, _nobPos[1] );
+		drawFilledRect( wide - 1, _nobPos[0] + 1, wide, _nobPos[1] );
 	}
 	else
 	{
-		//!! doesn't work
 
 		drawSetColor( Scheme::sc_secondary3 );
 		drawFilledRect( 0, 0, wide, tall );

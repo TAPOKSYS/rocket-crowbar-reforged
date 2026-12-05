@@ -12,13 +12,12 @@
  *   without written permission from Valve LLC.
  *
  ****/
-/*
 
-===== player.cpp ========================================================
 
-  functions dealing with the player
 
-*/
+
+
+
 
 #include "core/extdll.h"
 #include "core/util.h"
@@ -40,7 +39,6 @@
 #include "rcr/lightsaber/sv_force.h"
 #include "hltv.h"
 
-// #define DUCKFIX
 
 extern DLL_GLOBAL ULONG g_ulModelIndexPlayer;
 extern DLL_GLOBAL BOOL g_fGameOver;
@@ -56,16 +54,10 @@ void CBasePlayer::WaterMove()
 	if ( pev->health < 0 )
 		return;
 
-	// waterlevel 0 - not in water
-	// waterlevel 1 - feet in water
-	// waterlevel 2 - waist in water
-	// waterlevel 3 - head in water
 
 	if ( pev->waterlevel != 3 )
 	{
-		// not underwater
 
-		// play 'up for air' sound
 		if ( pev->air_finished < gpGlobals->time )
 			EMIT_SOUND( ENT( pev ), CHAN_VOICE, "player/pl_wade1.wav", 1, ATTN_NORM );
 		else if ( pev->air_finished < gpGlobals->time + 9 )
@@ -74,15 +66,9 @@ void CBasePlayer::WaterMove()
 		pev->air_finished = gpGlobals->time + AIRTIME;
 		pev->dmg          = 2;
 
-		// if we took drowning damage, give it back slowly
 		if ( m_idrowndmg > m_idrownrestored )
 		{
-			// Set drowning damage bit. Drown recovery gradually restores health
-			// makes the time based damage code 'give back' health over time.
-			// make sure counter is cleared so we start count correctly.
 
-			// NOTE: this actually causes the count to continue restarting
-			// until all drowning damage is healed.
 
 			m_bitsDamageType |= DMG_DROWNRECOVER;
 			m_bitsDamageType &= ~DMG_DROWN;
@@ -90,24 +76,20 @@ void CBasePlayer::WaterMove()
 		}
 	}
 	else
-	{ // fully under water
-		// stop restoring damage while underwater
+	{
 		m_bitsDamageType &= ~DMG_DROWNRECOVER;
 		m_rgbTimeBasedDamage[itbd_DrownRecover] = 0;
 
-		if ( pev->air_finished < gpGlobals->time ) // drown!
+		if ( pev->air_finished < gpGlobals->time )
 		{
 			if ( pev->pain_finished < gpGlobals->time )
 			{
-				// take drowning damage
 				pev->dmg += 1;
 				if ( pev->dmg > 5 )
 					pev->dmg = 5;
 				TakeDamage( VARS( eoNullEntity ), VARS( eoNullEntity ), pev->dmg, DMG_DROWN );
 				pev->pain_finished = gpGlobals->time + 1;
 
-				// track drowning damage, give it back when
-				// player finally takes a breath
 
 				m_idrowndmg += pev->dmg;
 			}
@@ -127,7 +109,6 @@ void CBasePlayer::WaterMove()
 		return;
 	}
 
-	// make bubbles
 
 	air = (int)( pev->air_finished - gpGlobals->time );
 	if ( !RANDOM_LONG( 0, 0x1f ) && RANDOM_LONG( 0, AIRTIME - 1 ) >= air )
@@ -149,12 +130,12 @@ void CBasePlayer::WaterMove()
 		}
 	}
 
-	if ( pev->watertype == CONTENT_LAVA ) // do damage
+	if ( pev->watertype == CONTENT_LAVA )
 	{
 		if ( pev->dmgtime < gpGlobals->time )
 			TakeDamage( VARS( eoNullEntity ), VARS( eoNullEntity ), 10 * pev->waterlevel, DMG_BURN );
 	}
-	else if ( pev->watertype == CONTENT_SLIME ) // do damage
+	else if ( pev->watertype == CONTENT_SLIME )
 	{
 		pev->dmgtime = gpGlobals->time + 1;
 		TakeDamage( VARS( eoNullEntity ), VARS( eoNullEntity ), 4 * pev->waterlevel, DMG_ACID );
@@ -169,7 +150,7 @@ void CBasePlayer::WaterMove()
 
 void CBasePlayer::Jump()
 {
-	Vector vecWallCheckDir; // direction we're tracing a line to find a wall when walljumping
+	Vector vecWallCheckDir;
 	Vector vecAdjustedVelocity;
 	Vector vecSpot;
 	TraceResult tr;
@@ -182,21 +163,17 @@ void CBasePlayer::Jump()
 		return;
 	}
 
-	// jump velocity is sqrt( height * gravity * 2)
 
-	// If this isn't the first frame pressing the jump button, break out.
 	if ( !FBitSet( m_afButtonPressed, IN_JUMP ) )
-		return; // don't pogo stick
+		return;
 
 	if ( !( pev->flags & FL_ONGROUND ) || !pev->groundentity )
 	{
 		return;
 	}
 
-	// many features in this function use v_forward, so makevectors now.
 	UTIL_MakeVectors( pev->angles );
 
-	// ClearBits(pev->flags, FL_ONGROUND);		// don't stairwalk
 
 	SetAnimation( PLAYER_JUMP );
 
@@ -208,31 +185,22 @@ void CBasePlayer::Jump()
 		SetAnimation( PLAYER_SUPERJUMP );
 	}
 
-	// If you're standing on a conveyor, add it's velocity to yours (for momentum)
 	entvars_t *pevGround = VARS( pev->groundentity );
 	if ( pevGround && ( pevGround->flags & FL_CONVEYOR ) )
 	{
 		pev->velocity = pev->velocity + pev->basevelocity;
 	}
 
-	// JoshA: CS behaviour does this for tracktrain + train as well,
-	// but let's just do this for func_vehicle to avoid breaking existing content.
-	//
-	// If you're standing on a moving train... then add the velocity of the train to yours.
-	if ( pevGround && ( /*(!strcmp( "func_tracktrain", STRING(pevGround->classname))) ||
-	                     (!strcmp( "func_train", STRING(pevGround->classname))) ) ||*/
+	if ( pevGround && (
+
 	                    ( !strcmp( "func_vehicle", STRING( pevGround->classname ) ) ) ) )
 		pev->velocity = pev->velocity + pevGround->velocity;
 }
 
-// Free space unsticking algorithm when un-crouching in tight geometry
-// Our crouching collisions do not work correctly for some reason and this is easier
-// than fixing the problem :(
 void FixPlayerCrouchStuck( edict_t *pPlayer )
 {
 	TraceResult trace;
 
-	// Move up as many as 18 pixels if the player is stuck.
 	for ( int i = 0; i < 18; i++ )
 	{
 		UTIL_TraceHull( pPlayer->v.origin, pPlayer->v.origin, dont_ignore_monsters, head_hull, pPlayer, &trace );
@@ -257,20 +225,18 @@ void CBasePlayer::Duck()
 void CBasePlayer::PreThink( void )
 {
 	Fx_Update( this );
-	int buttonsChanged = ( m_afButtonLast ^ pev->button ); // These buttons have changed this frame
+	int buttonsChanged = ( m_afButtonLast ^ pev->button );
 
-	// Debounced button codes for pressed/released
-	// Button auto-repeat configuration
-	m_afButtonPressed  = buttonsChanged & pev->button;      // The changed ones still down are "pressed"
-	m_afButtonReleased = buttonsChanged & ( ~pev->button ); // The ones not down are "released"
+	m_afButtonPressed  = buttonsChanged & pev->button;
+	m_afButtonReleased = buttonsChanged & ( ~pev->button );
 
 	g_pGameRules->PlayerThink( this );
 	Lightsaber_Breath( this );
 
 	if ( g_fGameOver )
-		return; // intermission or finale
+		return;
 
-	UTIL_MakeVectors( pev->v_angle ); // is this still used?
+	UTIL_MakeVectors( pev->v_angle );
 
 	ItemPreFrame();
 	WaterMove();
@@ -280,14 +246,12 @@ void CBasePlayer::PreThink( void )
 	else
 		m_iHideHUD |= HIDEHUD_FLASHLIGHT;
 
-	// JOHN: checks if new client data (for HUD and view control) needs to be sent to the client
 	UpdateClientData();
 
 	CheckTimeBasedDamage();
 
 	CheckSuitUpdate();
 
-	// Observer Button Handling
 	if ( IsObserver() )
 	{
 		Observer_HandleButtons();
@@ -303,14 +267,11 @@ void CBasePlayer::PreThink( void )
 		return;
 	}
 
-	// So the correct flags get sent to client asap.
-	//
 	if ( m_afPhysicsFlags & PFLAG_ONTRAIN )
 		pev->flags |= FL_ONTRAIN;
 	else
 		pev->flags &= ~FL_ONTRAIN;
 
-	// Train speed control
 	if ( m_afPhysicsFlags & PFLAG_ONTRAIN )
 	{
 		CBaseEntity *pTrain = CBaseEntity::Instance( pev->groundentity );
@@ -319,16 +280,13 @@ void CBasePlayer::PreThink( void )
 		if ( !pTrain )
 		{
 			TraceResult trainTrace;
-			// Maybe this is on the other side of a level transition
 			UTIL_TraceLine( pev->origin, pev->origin + Vector( 0, 0, -38 ), ignore_monsters, ENT( pev ), &trainTrace );
 
-			// HACKHACK - Just look for the func_tracktrain classname
 			if ( trainTrace.flFraction != 1.0 && trainTrace.pHit )
 				pTrain = CBaseEntity::Instance( trainTrace.pHit );
 
 			if ( !pTrain || !( pTrain->ObjectCaps() & FCAP_DIRECTIONAL_USE ) || !pTrain->OnControls( pev ) )
 			{
-				// ALERT( at_error, "In train mode with no train!\n" );
 				m_afPhysicsFlags &= ~PFLAG_ONTRAIN;
 				m_iTrain = TRAIN_NEW | TRAIN_OFF;
 				if ( pTrain->Classify() == CLASS_VEHICLE )
@@ -338,8 +296,6 @@ void CBasePlayer::PreThink( void )
 		}
 		else if ( !FBitSet( pev->flags, FL_ONGROUND ) || FBitSet( pTrain->pev->spawnflags, SF_TRACKTRAIN_NOCONTROL ) || ( ( pev->button & ( IN_MOVELEFT | IN_MOVERIGHT ) ) && pTrain->Classify() != CLASS_VEHICLE ) )
 		{
-			// Turn off the train if you jump, strafe, or the train controls go dead
-			// and it isn't a func_vehicle.
 			m_afPhysicsFlags &= ~PFLAG_ONTRAIN;
 			m_iTrain = TRAIN_NEW | TRAIN_OFF;
 			if ( pTrain->Classify() == CLASS_VEHICLE )
@@ -393,16 +349,13 @@ void CBasePlayer::PreThink( void )
 		}
 	}
 	else if ( m_iTrain & TRAIN_ACTIVE )
-		m_iTrain = TRAIN_NEW; // turn off train
+		m_iTrain = TRAIN_NEW;
 
 	if ( pev->button & IN_JUMP )
 	{
-		// If on a ladder, jump off the ladder
-		// else Jump
 		Jump();
 	}
 
-	// If trying to duck, already ducked, or in the process of ducking
 	if ( ( pev->button & IN_DUCK ) || FBitSet( pev->flags, FL_DUCKING ) || ( m_afPhysicsFlags & PFLAG_DUCKING ) )
 		Duck();
 
@@ -411,9 +364,7 @@ void CBasePlayer::PreThink( void )
 		m_flFallVelocity = -pev->velocity.z;
 	}
 
-	// StudioFrameAdvance( );//!!!HACKHACK!!! Can't be hit by traceline when not animating?
 
-	// Clear out ladder pointer
 	m_hEnemy = NULL;
 
 	if ( m_afPhysicsFlags & PFLAG_ONBARNACLE )
@@ -425,55 +376,42 @@ void CBasePlayer::PreThink( void )
 void CBasePlayer::PostThink()
 {
 	if ( g_fGameOver )
-		goto pt_end; // intermission or finale
+		goto pt_end;
 
 	if ( !IsAlive() )
 		goto pt_end;
 
-	// Handle Tank controlling
 	if ( m_pTank != NULL )
-	{ // if they've moved too far from the gun,  or selected a weapon, unuse the gun
+	{
 		if ( m_pTank->OnControls( pev ) && !pev->weaponmodel )
 		{
-			m_pTank->Use( this, this, USE_SET, 2 ); // try fire the gun
+			m_pTank->Use( this, this, USE_SET, 2 );
 		}
 		else
-		{ // they've moved off the platform
+		{
 			m_pTank->Use( this, this, USE_OFF, 0 );
 			m_pTank = NULL;
 		}
 	}
 
-	// do weapon stuff
 	ItemPostFrame();
 
 	LaunchThink();
 
-	// check to see if player landed hard enough to make a sound
-	// falling farther than half of the maximum safe distance, but not as far a max safe distance will
-	// play a bootscrape sound, and no damage will be inflicted. Fallling a distance shorter than half
-	// of maximum safe distance will make no sound. Falling farther than max safe distance will play a
-	// fallpain sound, and damage will be inflicted based on how far the player fell
 
 	if ( ( FBitSet( pev->flags, FL_ONGROUND ) ) && ( pev->health > 0 ) && m_flFallVelocity >= PLAYER_FALL_PUNCH_THRESHHOLD )
 	{
-		// ALERT ( at_console, "%f\n", m_flFallVelocity );
 
 		if ( pev->watertype == CONTENT_WATER )
 		{
-			// Did he hit the world or a non-moving entity?
-			// Water immersion and current velocity interaction handling
-			// if ( !pev->groundentity || VARS(pev->groundentity)->velocity.z == 0 )
-			// EMIT_SOUND(ENT(pev), CHAN_BODY, "player/pl_wade1.wav", 1, ATTN_NORM);
 		}
 		else if ( m_flFallVelocity > PLAYER_MAX_SAFE_FALL_SPEED )
-		{ // after this point, we start doing damage
+		{
 
 			float flFallDamage = g_pGameRules->FlPlayerFallDamage( this );
 
 			if ( flFallDamage > pev->health )
-			{ // splat
-				// note: play on item channel because we play footstep landing on body channel
+			{
 				EMIT_SOUND( ENT( pev ), CHAN_ITEM, "common/bodysplat.wav", 1, ATTN_NORM );
 			}
 
@@ -495,12 +433,10 @@ void CBasePlayer::PostThink()
 		if ( m_flFallVelocity > 64 && !g_pGameRules->IsMultiplayer() )
 		{
 			CSoundEnt::InsertSound( bits_SOUND_PLAYER, pev->origin, m_flFallVelocity, 0.2 );
-			// ALERT( at_console, "fall %f\n", m_flFallVelocity );
 		}
 		m_flFallVelocity = 0;
 	}
 
-	// select the proper animation for the player character
 	if ( IsAlive() )
 	{
 		if ( !pev->velocity.x && !pev->velocity.y )
@@ -518,9 +454,7 @@ void CBasePlayer::PostThink()
 
 pt_end:
 #if defined( CLIENT_WEAPONS )
-	// Decay timers on weapons; a frozen player (rcr/hornetgun) waits ten times longer: a tenth of the speed
 	const float dTick = gpGlobals->frametime * ( ( pev->flags & FL_FROZEN ) ? 0.1f : 1.0f );
-	// go through all of the weapons and make a list of the ones to pack
 	for ( int i = 0; i < MAX_ITEM_TYPES; i++ )
 	{
 		if ( m_rgpPlayerItems[i] )
@@ -548,11 +482,6 @@ pt_end:
 						gun->pev->fuser1 = max( gun->pev->fuser1 - dTick, -0.001f );
 					}
 
-					// Only decrement if not flagged as NO_DECREMENT
-					//					if ( gun->m_flPumpTime != 1000 )
-					//	{
-					//		gun->m_flPumpTime	= max( gun->m_flPumpTime - gpGlobals->frametime, -0.001f );
-					//	}
 				}
 
 				pPlayerItem = pPlayerItem->m_pNext;
@@ -581,6 +510,5 @@ pt_end:
 	}
 #endif
 
-	// Track button info so we can detect 'pressed' and 'released' buttons next frame
 	m_afButtonLast = pev->button;
 }

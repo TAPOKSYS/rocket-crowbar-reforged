@@ -1,11 +1,6 @@
 //========= Copyright © 1996-2001, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
-#include "archtypes.h" // DAL
+#include "archtypes.h"
 #include "voice_gamemgr.h"
 #include <string.h>
 #include <assert.h>
@@ -16,29 +11,19 @@
 
 #define UPDATE_INTERVAL 0.3
 
-// These are stored off as CVoiceGameMgr is created and deleted.
-CPlayerBitVec g_PlayerModEnable; // Set to 1 for each player if the player wants to use voice in this mod.
-// (If it's zero, then the server reports that the game rules are saying the
-// player can't hear anyone).
+CPlayerBitVec g_PlayerModEnable;
 
-CPlayerBitVec g_BanMasks[VOICE_MAX_PLAYERS]; // Tells which players don't want to hear each other.
-// Indexed as clients and each bit represents a client (so player entity is bit+1).
+CPlayerBitVec g_BanMasks[VOICE_MAX_PLAYERS];
 
-CPlayerBitVec g_SentGameRulesMasks[VOICE_MAX_PLAYERS]; // These store the masks we last sent to each client so we can determine if
-CPlayerBitVec g_SentBanMasks[VOICE_MAX_PLAYERS];       // we need to resend them.
+CPlayerBitVec g_SentGameRulesMasks[VOICE_MAX_PLAYERS];
+CPlayerBitVec g_SentBanMasks[VOICE_MAX_PLAYERS];
 CPlayerBitVec g_bWantModEnable;
 
 cvar_t voice_serverdebug = { "voice_serverdebug", "0" };
 
-// Set game rules to allow all clients to talk to each other.
-// Muted players still can't talk to each other.
 cvar_t sv_alltalk = { "sv_alltalk", "0", FCVAR_SERVER };
 
-// ------------------------------------------------------------------------ //
-// Static helpers.
-// ------------------------------------------------------------------------ //
 
-// Find a player with a case-insensitive name search.
 static CBasePlayer *FindPlayerByName( const char *pTestName )
 {
 	for ( int i = 1; i <= gpGlobals->maxClients; i++ )
@@ -76,9 +61,6 @@ static void VoiceServerDebug( char const *pFmt, ... )
 	ALERT( at_console, "%s", msg );
 }
 
-// ------------------------------------------------------------------------ //
-// CVoiceGameMgr.
-// ------------------------------------------------------------------------ //
 
 CVoiceGameMgr::CVoiceGameMgr()
 {
@@ -101,7 +83,6 @@ bool CVoiceGameMgr::Init(
 	m_msgPlayerVoiceMask = REG_USER_MSG( "VoiceMask", VOICE_MAX_PLAYERS_DW * 4 * 2 );
 	m_msgRequestState    = REG_USER_MSG( "ReqState", 0 );
 
-	// register voice_serverdebug if it hasn't been registered already
 	if ( !CVAR_GET_POINTER( "voice_serverdebug" ) )
 		CVAR_REGISTER( &voice_serverdebug );
 
@@ -118,7 +99,6 @@ void CVoiceGameMgr::SetHelper( IVoiceGameMgrHelper *pHelper )
 
 void CVoiceGameMgr::Update( double frametime )
 {
-	// Only update periodically.
 	m_UpdateInterval += frametime;
 	if ( m_UpdateInterval < UPDATE_INTERVAL )
 		return;
@@ -130,14 +110,11 @@ void CVoiceGameMgr::ClientConnected( edict_t *pEdict )
 {
 	int index = ENTINDEX( pEdict ) - 1;
 
-	// Clear out everything we use for deltas on this guy.
 	g_bWantModEnable[index] = true;
 	g_SentGameRulesMasks[index].Init( 0 );
 	g_SentBanMasks[index].Init( 0 );
 }
 
-// Called to determine if the Receiver has muted (blocked) the Sender
-// Returns true if the receiver has blocked the sender
 bool CVoiceGameMgr::PlayerHasBlockedPlayer( CBasePlayer *pReceiver, CBasePlayer *pSender )
 {
 	int iReceiverIndex, iSenderIndex;
@@ -182,8 +159,6 @@ bool CVoiceGameMgr::ClientCommand( CBasePlayer *pPlayer, const char *cmd )
 			}
 		}
 
-		// Force it to update the masks now.
-		// UpdateMasks();
 		return true;
 	}
 	else if ( stricmp( cmd, "VModEnable" ) == 0 && CMD_ARGC() >= 2 )
@@ -191,7 +166,6 @@ bool CVoiceGameMgr::ClientCommand( CBasePlayer *pPlayer, const char *cmd )
 		VoiceServerDebug( "CVoiceGameMgr::ClientCommand: VModEnable (%d)\n", !!atoi( CMD_ARGV( 1 ) ) );
 		g_PlayerModEnable[playerClientIndex] = !!atoi( CMD_ARGV( 1 ) );
 		g_bWantModEnable[playerClientIndex]  = false;
-		// UpdateMasks();
 		return true;
 	}
 	else
@@ -212,7 +186,6 @@ void CVoiceGameMgr::UpdateMasks()
 		if ( !pEnt || !pEnt->IsPlayer() )
 			continue;
 
-		// Request the state of their "VModEnable" cvar.
 		if ( g_bWantModEnable[iClient] )
 		{
 			MESSAGE_BEGIN( MSG_ONE, m_msgRequestState, NULL, pEnt->pev );
@@ -224,7 +197,6 @@ void CVoiceGameMgr::UpdateMasks()
 		CPlayerBitVec gameRulesMask;
 		if ( g_PlayerModEnable[iClient] )
 		{
-			// Build a mask of who they can hear based on the game rules.
 			for ( int iOtherClient = 0; iOtherClient < m_nMaxPlayers; iOtherClient++ )
 			{
 				CBaseEntity *pEnt = UTIL_PlayerByIndex( iOtherClient + 1 );
@@ -235,7 +207,6 @@ void CVoiceGameMgr::UpdateMasks()
 			}
 		}
 
-		// If this is different from what the client has, send an update.
 		if ( gameRulesMask != g_SentGameRulesMasks[iClient] ||
 		     g_BanMasks[iClient] != g_SentBanMasks[iClient] )
 		{
@@ -252,7 +223,6 @@ void CVoiceGameMgr::UpdateMasks()
 			MESSAGE_END();
 		}
 
-		// Tell the engine.
 		for ( int iOtherClient = 0; iOtherClient < m_nMaxPlayers; iOtherClient++ )
 		{
 			bool bCanHear = gameRulesMask[iOtherClient] && !g_BanMasks[iClient][iOtherClient];

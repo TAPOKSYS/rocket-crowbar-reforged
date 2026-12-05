@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_FRAMESIGNAL_H
 #define VGUI_FRAMESIGNAL_H
@@ -22,6 +17,6 @@ class VGUIAPI FrameSignal
 	virtual void minimizing( Frame *frame, bool toTray ) = 0;
 };
 
-} // namespace vgui
+}
 
 #endif

@@ -28,21 +28,6 @@
  *    version.
  *
  */
- //////////////////////////////////////////////////
- // RCBOT : Paul Murphy @ {cheeseh@rcbot.net}
- //
- // (http://www.rcbot.net)
- //
- // Based on botman's High Ping Bastard bot
- //
- // (http://planethalflife.com/botman/)
- //
- // waypoint.h
- //
- //////////////////////////////////////////////////
- //
- // Waypoint definitions
- //
 
 #ifndef WAYPOINT_H
 #define WAYPOINT_H
@@ -59,9 +44,6 @@ constexpr int MAX_WPT_LOCATIONS = 32;
 constexpr int MAX_WPT_LOC = 31;
 
 class CWaypointLocations
-	// Hash table of waypoint indexes accross certian
-	// buckets in the map on X/Y Co-ords for quicker
-	// nearest waypoint finding and waypoint displaying.
 {
 public:
 
@@ -121,109 +103,95 @@ private:
 
 constexpr float REACHABLE_RANGE = 400.0f;
 
-// defines for waypoint flags field (32 bits are available)
-#define W_FL_TEAM			((1<<0) + (1<<1))  /* allow for 4 teams (0-3) */
-#define W_FL_TEAM_SPECIFIC	(1<<2)  /* waypoint only for specified team */
-#define W_FL_CROUCH			(1<<3)  /* must crouch to reach this waypoint */
-#define W_FL_LADDER			(1<<4)  /* waypoint on a ladder */
-#define W_FL_LIFT			(1<<5)  // lift button
-#define W_FL_DOOR			(1<<6)  /* wait for door to open */
-#define W_FL_HEALTH			(1<<7)  /* health kit (or wall mounted) location */
-#define W_FL_ARMOR			(1<<8)  /* armor (or HEV) location */
-#define W_FL_AMMO			(1<<9)  /* ammo location */
-#define W_FL_CHECK_LIFT		(1<<10) /* checks for lift at this point */
-#define W_FL_IMPORTANT		(1<<11) /* flag position (or hostage or president) */
-#define W_FL_DYNAMIC_TELEPORTER ((1<<22)&(1<<21)) /* created automatically */
-#define W_FL_RESCUE			(1<<12) /* flag return position (or rescue zone) */
-//#define W_FL_TFC_CAPTURE_POINT (1<<12)
-#define W_FL_MARINE_BUILDING (1<<12) // Ns: marine building put here
+#define W_FL_TEAM			((1<<0) + (1<<1))
+#define W_FL_TEAM_SPECIFIC	(1<<2)
+#define W_FL_CROUCH			(1<<3)
+#define W_FL_LADDER			(1<<4)
+#define W_FL_LIFT			(1<<5)
+#define W_FL_DOOR			(1<<6)
+#define W_FL_HEALTH			(1<<7)
+#define W_FL_ARMOR			(1<<8)
+#define W_FL_AMMO			(1<<9)
+#define W_FL_CHECK_LIFT		(1<<10)
+#define W_FL_IMPORTANT		(1<<11)
+#define W_FL_DYNAMIC_TELEPORTER ((1<<22)&(1<<21))
+#define W_FL_RESCUE			(1<<12)
+#define W_FL_MARINE_BUILDING (1<<12)
 #define W_FL_SCIENTIST_POINT (1<<11)
-//#define W_FL_TFC_FLAG_POINT (1<<11)
 #define W_FL_BARNEY_POINT   (1<<12)
 #define W_FL_DEFEND_ZONE    (1<<13)
-//#define W_FL_CROUCHJUMP		(1<<13) /* weapon(s) here */
-#define W_FL_AIMING			(1<<14) /* aiming waypoint */
-//#define W_FL_JUMP			(1<<15) // { Be compatible with old rcbot 1.5
-#define W_FL_CROUCHJUMP		(1<<16) // }
-#define W_FL_WAIT_FOR_LIFT	(1<<17)/* wait for lift to be down before approaching this waypoint */
+#define W_FL_AIMING			(1<<14)
+#define W_FL_CROUCHJUMP		(1<<16)
+#define W_FL_WAIT_FOR_LIFT	(1<<17)
 #define W_FL_WALL_STICK		(1<<18)
 #define W_FL_STUNT          (1<<18)
 #define W_FL_PAIN			(1<<18)
 #define W_FL_JUMP           (1<<19)
-#define W_FL_WEAPON			(1<<20) // Crouch and jump
+#define W_FL_WEAPON			(1<<20)
 #define W_FL_TELEPORT       (1<<21)
-#define W_FL_TANK			(1<<22) // func_tank near waypoint
-#define W_FL_FLY			(1<<23) // grapple waypoint for sven
+#define W_FL_TANK			(1<<22)
+#define W_FL_FLY			(1<<23)
 #define W_FL_STAY_NEAR		(1<<24)
-#define W_FL_ENDLEVEL       (1<<25) // end of level, in svencoop etc
-//#define W_FL_TFC_DETPACK    (1<<25)
+#define W_FL_ENDLEVEL       (1<<25)
 #define W_FL_OPENS_LATER    (1<<26)
-#define W_FL_HUMAN_TOWER    (1<<27) // bot will crouch & wait for a player to jump on them
-#define W_FL_UNREACHABLE    (1<<28) // not reachable by bot, used as a reference point for visibility only
+#define W_FL_HUMAN_TOWER    (1<<27)
+#define W_FL_UNREACHABLE    (1<<28)
 #define W_FL_PUSHABLE       (1<<29)
-//#define W_FL_TFC_SENTRY     (1<<29)
 #define W_FL_GREN_THROW     (1<<30)
-//#define W_FL_TFC_SNIPER     (1<<30)
-#define W_FL_DELETED		(1<<31) /* used by waypoint allocation code */
+#define W_FL_DELETED		(1<<31)
 
 enum : std::uint8_t
 {
 	WAYPOINT_VERSION = 4
 };
 
-//#define WAYPOINT_VERSION 5
 
 enum : std::uint8_t
 {
-	W_FILE_FL_READ_VISIBILITY = (1<<0) // require to read visibility file
+	W_FILE_FL_READ_VISIBILITY = (1<<0)
 };
 
-// define the waypoint file header structure...
 typedef struct
 {
-	char filetype[8];  // should be "RC_bot\0"
+	char filetype[8];
 	int  waypoint_file_version;
-	int  waypoint_file_flags;  // used for visualisation
+	int  waypoint_file_flags;
 	int  number_of_waypoints;
-	char mapname[32];  // name of map for these waypoints
+	char mapname[32];
 } WAYPOINT_HDR;
 
-// define the structure for waypoints...
-/*typedef struct {
-   int    flags;    // button, lift, flag, health, ammo, etc.
-   Vector origin;   // location
-} WAYPOINT;
-*/
-/*
-class oldWAYPOINT
-{
-public:
-   int  flags;		// button, lift, flag, health, ammo, etc.
-   Vector origin;   // location
 
-   WAYPOINT (int f, Vector vec)	{ flags = f; origin = vec;	};
-   WAYPOINT ()					{ flags = 0; Vector(0,0,0);  };
-};
 
-class WAYPOINT
-{
-public:
-   int  flags;		// button, lift, flag, health, ammo, etc.
-   Vector origin;   // location
-   int aiming;
-   edict_t *connect;
 
-   WAYPOINT (int f, Vector vec)	{ flags = f; origin = vec;	};
-   WAYPOINT ()					{ flags = 0; Vector(0,0,0);  };
-};*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 class WAYPOINT
 {
 public:
-	int  flags;		// button, lift, flag, health, ammo, etc.
-	Vector origin;   // location
+	int  flags;
+	Vector origin;
 
-	//virtual Vector getOrigin () { return origin; }
 
 	WAYPOINT(const int f, const Vector& vec) : flags(f), origin(vec) {}
 	WAYPOINT() : flags(0), origin(0, 0, 0) {}
@@ -234,7 +202,6 @@ class WAYPOINT2 : public WAYPOINT
 public:
 	short iAttachedIndex;
 
-	//Vector getOrigin () { return pAttached->v.origin + origin; }
 };
 
 class WAYPOINTS
@@ -244,14 +211,13 @@ public:
 private:
 	WAYPOINT m_Waypoints[MAX_WAYPOINTS];
 };
-//////////////////////
 
 constexpr int MAX_BITS = 32;
 
 class CWaypointConversion
 {
 private:
-	int m_iConvertTo[MAX_BITS] = {}; // e.g. jump, crouch etc
+	int m_iConvertTo[MAX_BITS] = {};
 	char* m_szName = nullptr;
 	char* m_szFolder = nullptr;
 	char* m_szExtension = nullptr;
@@ -261,13 +227,9 @@ public:
 
 	void FreeMemory()
 	{
-		//if (getName())
 			std::free(getName());
-		//if (getFolder())
 			std::free(getFolder());
-		//if (getExtension())
 			std::free(getExtension());
-		//if (getHeader())
 			std::free(getHeader());
 
 		init();
@@ -285,7 +247,7 @@ public:
 
 	void setName(const char* szName)
 	{
-		m_szName = strdup(szName); // duplicate the string
+		m_szName = strdup(szName);
 	}
 
 	void setHeader(const char* szHeader)
@@ -360,38 +322,37 @@ public:
 		return m_iVersion;
 	}
 };
-/*
-class CWaypointConversions // list of
-{
-private:
-	dataUnconstArray<CWaypointConversion*> m_Convertions;
-public:
-	void init ()
-	{
-		m_Convertions.Clear();
-	}
 
-	CWaypointConversions()
-	{
-		init();
-	}
 
-	void FreeMemory()
-	{
-		int i;
 
-		int size = m_Convertions.Size();
 
-		for ( i = 0; i < size; i ++ )
-		{
-			CWaypointConversion *c = m_Convertions.ReturnValueFromIndex(i);
-			c->FreeMemory();
-		}
 
-		m_Convertions.Clear();
-	}
-};
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 class CWhichbotConvert : public CWaypointConversion
 {
 public:
@@ -428,20 +389,19 @@ public:
 		setConvertBit(9, W_FL_LIFT);
 		setConvertBit(18, W_FL_JUMP);
 		setConvertBit(31, W_FL_DELETED);
-		/*
-		#define W_FL_TEAM        ((1<<0) + (1<<1))  // allow for 4 teams (0-3)
-		#define W_FL_TEAM_SPECIFIC (1<<2)  // waypoint only for specified team
-		#define W_FL_CROUCH      (1<<3)  // must crouch to reach this waypoint
-		#define W_FL_LADDER      (1<<4)  // waypoint on a ladder
-		W_FL_WAIT_FOR_LIFT #define W_FL_LIFT        (1<<5)  // wait for lift to be down before approaching this waypoint
-		#define W_FL_DOOR        (1<<6)  // wait for door to open
-		#define W_FL_HEALTH      (1<<7)  // health kit (or wall mounted) location
-		#define W_FL_ARMOR       (1<<8)  // armor (or HEV) location
-		#define W_FL_AMMO        (1<<9)  // ammo location
-		#define W_FL_JUMP        (1<<18) // must jump to reach this waypoint
-		W_FL_LIFT #define W_FL_LIFT_SWITCH (1<<21) // press this switch to activate the nearby lift
-		W_FL_CHECK_FOR_LIFT #define W_FL_LIFT_WAIT (1 << 22) // wait at this waypoint for the lift to move
-		#define W_FL_DELETED     (1<<31) // used by waypoint allocation code*/
+
+
+
+
+
+
+
+
+
+
+
+
+
 	}
 };
 
@@ -467,30 +427,19 @@ public:
 		setFolder(str4);
 #endif
 
-		// RCBot -> GraveBot flag conversion (reverse of load conversion)
-		// Bits 0-9: identical (team, team_specific, crouch, ladder, lift, door, health, armor, ammo)
 		for (int i = 0; i <= 9; i++)
 			setConvertBit(i, 1 << i);
 
-		// Bit 11: RCBot W_FL_IMPORTANT -> GraveBot W_FL_FLAG (same bit)
 		setConvertBit(11, 1 << 11);
-		// Bit 12: RCBot W_FL_RESCUE -> GraveBot W_FL_FLAG_GOAL (same bit)
 		setConvertBit(12, 1 << 12);
-		// Bit 13: RCBot W_FL_DEFEND_ZONE -> GraveBot W_FL_DEFEND (bit 21)
 		setConvertBit(13, 1 << 21);
-		// Bit 14: W_FL_AIMING -> identical
 		setConvertBit(14, 1 << 14);
-		// Bit 16: RCBot W_FL_CROUCHJUMP -> GraveBot W_FL_DUCKJUMP (bit 20)
 		setConvertBit(16, 1 << 20);
-		// Bit 19: RCBot W_FL_JUMP -> GraveBot W_FL_JUMP (bit 18)
 		setConvertBit(19, 1 << 18);
-		// Bit 20: RCBot W_FL_WEAPON -> GraveBot W_FL_WEAPON (bit 17)
 		setConvertBit(20, 1 << 17);
-		// Bit 31: W_FL_DELETED -> identical
 		setConvertBit(31, 1 << 31);
 	}
 };
-///////////////////////
 
 constexpr int g_iMaxVisibilityByte = MAX_WAYPOINTS * MAX_WAYPOINTS / 8;
 
@@ -500,13 +449,11 @@ public:
 	CWaypointVisibilityTable()
 	{
 		constexpr int iSize = g_iMaxVisibilityByte;
-		//create a heap...
 		m_VisTable = static_cast<unsigned char*>(std::malloc(iSize));
 		if (m_VisTable != nullptr) {
 			std::memset(m_VisTable, 0, iSize);
 		}
 		else {
-			// Handle memory allocation failure [APG]RoboCop[CL]
 			throw std::bad_alloc();
 		}
 	}
@@ -517,7 +464,6 @@ public:
 
 	int GetVisibilityFromTo(const int iFrom, const int iTo) const
 	{
-		// work out the position
 		const int iPosition = iFrom * MAX_WAYPOINTS + iTo;
 
 		const int iByte = iPosition / 8;
@@ -571,15 +517,12 @@ public:
 private:
 
 	unsigned char* m_VisTable;
-	// use a heap of 1 byte * size to keep things simple.
 };
 
 #define WAYPOINT_UNREACHABLE   USHRT_MAX
 #define WAYPOINT_MAX_DISTANCE (USHRT_MAX-1)
 
-//#define MAX_PATH_INDEX 4
 
-// waypoint function prototypes...
 
 bool WaypointFlagsOnLadderOrFly(int iWaypointFlags);
 void WaypointDrawBeam(edict_t* pEntity, const Vector& start, const Vector& end, int width,
@@ -598,7 +541,7 @@ void WaypointAddPath(short add_index, short path_index);
 void WaypointAddAiming(edict_t* pEntity);
 void WaypointDelete(CClient* pClient);
 void WaypointDeletePath(short del_index);
-void WaypointDeletePath(short path_index, short del_index);//TODO: Duplicate? [APG]RoboCopCL]
+void WaypointDeletePath(short path_index, short del_index);
 void WaypointCreatePath(CClient* pClient, int cmd);
 void WaypointRemovePath(CClient* pClient, int cmd);
 bool WaypointLoad(edict_t* pEntity);
@@ -606,7 +549,6 @@ bool WaypointSave(bool bVisibilityMade, const CWaypointConversion* theConverter 
 bool WaypointReachable(Vector v_src, Vector v_dest, bool bDistCheck = true);
 int  WaypointFindReachable(const edict_t* pEntity, float range, int team);
 void WaypointPrintInfo(edict_t* pEntity);
-//void WaypointThink();
 void WaypointDrawIndex(edict_t* pEntity, int index);
 float WaypointDistance(const Vector& vOrigin, int iWaypointIndex);
 Vector WaypointOrigin(int iWaypointIndex);
@@ -614,8 +556,8 @@ int NearestWaypointToEdict(const edict_t* pEdict, int iIgnoreWpt, const dataStac
 int NearestWaypointToOrigin(const Vector& vOrigin, int iIgnoreWpt, dataStack<int>* iFailedWpts = nullptr);
 int WaypointFlags(int iWaypointIndex);
 int WaypointAddOrigin(const Vector& vOrigin, int iFlags, edict_t* pEntity, bool bDraw = true, bool bSound = true, bool bAutoSetFlagsForPlayer = true);
-void AutoWaypoint(); //TODO: Not implemented yet [APG]RoboCop[CL]
+void AutoWaypoint();
 Vector BotNavigate_ScanFOV(CBot* pBot);
 edict_t* PlayerNearVector(const Vector& vOrigin, float fRange);
 bool CheckLift(CBot* pBot, Vector vCheckOrigin, const Vector& vCheckToOrigin);
-#endif // WAYPOINT_H
+#endif

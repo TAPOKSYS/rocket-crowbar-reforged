@@ -26,10 +26,8 @@ extern DLL_GLOBAL edict_t *g_pBodyQueueHead;
 
 int CFlyingMonster ::CheckLocalMove( const Vector &vecStart, const Vector &vecEnd, CBaseEntity *pTarget, float *pflDist )
 {
-	// Validate full flight path corridor in addition to target endpoint
 	if ( FBitSet( pev->flags, FL_SWIM ) && ( UTIL_PointContents( vecEnd ) != CONTENTS_WATER ) )
 	{
-		// ALERT(at_aiconsole, "can't swim out of water\n");
 		return FALSE;
 	}
 
@@ -37,15 +35,12 @@ int CFlyingMonster ::CheckLocalMove( const Vector &vecStart, const Vector &vecEn
 
 	UTIL_TraceHull( vecStart + Vector( 0, 0, 32 ), vecEnd + Vector( 0, 0, 32 ), dont_ignore_monsters, large_hull, edict(), &tr );
 
-	// ALERT( at_console, "%.0f %.0f %.0f : ", vecStart.x, vecStart.y, vecStart.z );
-	// ALERT( at_console, "%.0f %.0f %.0f\n", vecEnd.x, vecEnd.y, vecEnd.z );
 
 	if ( pflDist )
 	{
-		*pflDist = ( ( tr.vecEndPos - Vector( 0, 0, 32 ) ) - vecStart ).Length(); // get the distance.
+		*pflDist = ( ( tr.vecEndPos - Vector( 0, 0, 32 ) ) - vecStart ).Length();
 	}
 
-	// ALERT( at_console, "check %d %d %f\n", tr.fStartSolid, tr.fAllSolid, tr.flFraction );
 	if ( tr.fStartSolid || tr.flFraction < 1.0 )
 	{
 		if ( pTarget && pTarget->edict() == gpGlobals->trace_ent )
@@ -63,7 +58,7 @@ BOOL CFlyingMonster ::FTriangulate( const Vector &vecStart, const Vector &vecEnd
 
 Activity CFlyingMonster ::GetStoppedActivity( void )
 {
-	if ( pev->movetype != MOVETYPE_FLY ) // Ground idle activity fallback
+	if ( pev->movetype != MOVETYPE_FLY )
 		return ACT_IDLE;
 
 	return ACT_HOVER;
@@ -105,7 +100,6 @@ float CFlyingMonster ::ChangeYaw( int yawSpeed )
 		float delta      = gpGlobals->time - m_flLastZYawTime;
 		m_flLastZYawTime = gpGlobals->time;
 
-		// Clamp delta like the engine does with frametime
 		if ( delta > 0.25f )
 			delta = 0.25f;
 
@@ -152,7 +146,6 @@ void CFlyingMonster ::Move( float flInterval )
 
 BOOL CFlyingMonster::ShouldAdvanceRoute( float flWaypointDist )
 {
-	// Get true 3D distance to the goal so we actually reach the correct height
 	if ( m_Route[m_iRouteIndex].iType & bits_MF_IS_GOAL )
 		flWaypointDist = ( m_Route[m_iRouteIndex].vecLocation - pev->origin ).Length();
 
@@ -226,18 +219,12 @@ BOOL CFlyingMonster::ProbeZ( const Vector &position, const Vector &probe, float 
 	int conPosition = UTIL_PointContents( position );
 	if ( ( ( ( pev->flags ) & FL_SWIM ) == FL_SWIM ) ^ ( conPosition == CONTENTS_WATER ) )
 	{
-		//    SWIMING & !WATER
-		// or FLYING  & WATER
-		//
 		*pFraction = 0.0;
-		return TRUE; // We hit a water boundary because we are where we don't belong.
+		return TRUE;
 	}
 	int conProbe = UTIL_PointContents( probe );
 	if ( conProbe == conPosition )
 	{
-		// The probe is either entirely inside the water (for fish) or entirely
-		// outside the water (for birds).
-		//
 		*pFraction = 1.0;
 		return FALSE;
 	}

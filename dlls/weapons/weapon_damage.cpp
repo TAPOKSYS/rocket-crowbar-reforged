@@ -24,9 +24,6 @@ extern DLL_GLOBAL Vector g_vecAttackDir;
 
 MULTIDAMAGE gMultiDamage;
 
-//
-// ClearMultiDamage - resets the global multi damage accumulator
-//
 void ClearMultiDamage( void )
 {
 	gMultiDamage.pEntity = NULL;
@@ -35,9 +32,6 @@ void ClearMultiDamage( void )
 	Headshot_Clear();
 }
 
-//
-// ApplyMultiDamage - inflicts contents of global multi damage register on gMultiDamage.pEntity
-//
 void ApplyMultiDamage( entvars_t *pevInflictor, entvars_t *pevAttacker )
 {
 	if ( !gMultiDamage.pEntity )
@@ -48,9 +42,6 @@ void ApplyMultiDamage( entvars_t *pevInflictor, entvars_t *pevAttacker )
 	Headshot_EndDamage( pPrevious );
 }
 
-//
-// AddMultiDamage - accumulates damage into the multi damage structure
-//
 void AddMultiDamage( entvars_t *pevInflictor, CBaseEntity *pEntity, float flDamage, int bitsDamageType )
 {
 	if ( !pEntity )
@@ -68,11 +59,10 @@ void AddMultiDamage( entvars_t *pevInflictor, CBaseEntity *pEntity, float flDama
 	gMultiDamage.amount += flDamage;
 }
 
-/*
-================
-SpawnBlood
-================
-*/
+
+
+
+
 void SpawnBlood( Vector vecSpot, int bloodColor, float flDamage )
 {
 	UTIL_BloodDrips( vecSpot, g_vecAttackDir, bloodColor, (int)flDamage );

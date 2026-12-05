@@ -12,10 +12,6 @@
  *   use or distribution of this code by or to any unlicensed person is illegal.
  *
  ****/
-//=========================================================
-// schedule.cpp - functions and data pertaining to the
-// monsters' AI scheduling system.
-//=========================================================
 #include "core/extdll.h"
 #include "core/util.h"
 #include "core/cbase.h"
@@ -30,10 +26,6 @@
 
 extern CGraph WorldGraph;
 
-//=========================================================
-// FHaveSchedule - Returns TRUE if monster's m_pSchedule
-// is anything other than NULL.
-//=========================================================
 BOOL CBaseMonster ::FHaveSchedule( void )
 {
 	if ( m_pSchedule == NULL )
@@ -44,10 +36,6 @@ BOOL CBaseMonster ::FHaveSchedule( void )
 	return TRUE;
 }
 
-//=========================================================
-// ClearSchedule - blanks out the caller's schedule pointer
-// and index.
-//=========================================================
 void CBaseMonster ::ClearSchedule( void )
 {
 	m_iTaskStatus    = TASKSTATUS_NEW;
@@ -55,10 +43,6 @@ void CBaseMonster ::ClearSchedule( void )
 	m_iScheduleIndex = 0;
 }
 
-//=========================================================
-// FScheduleDone - Returns TRUE if the caller is on the
-// last task in the schedule
-//=========================================================
 BOOL CBaseMonster ::FScheduleDone( void )
 {
 	ASSERT( m_pSchedule != NULL );
@@ -71,11 +55,6 @@ BOOL CBaseMonster ::FScheduleDone( void )
 	return FALSE;
 }
 
-//=========================================================
-// ChangeSchedule - replaces the monster's schedule pointer
-// with the passed pointer, and sets the ScheduleIndex back
-// to 0
-//=========================================================
 void CBaseMonster ::ChangeSchedule( Schedule_t *pNewSchedule )
 {
 	ASSERT( pNewSchedule != NULL );
@@ -88,7 +67,7 @@ void CBaseMonster ::ChangeSchedule( Schedule_t *pNewSchedule )
 	m_pSchedule      = pNewSchedule;
 	m_iScheduleIndex = 0;
 	m_iTaskStatus    = TASKSTATUS_NEW;
-	m_afConditions   = 0; // clear all of the conditions
+	m_afConditions   = 0;
 	m_failSchedule   = SCHED_NONE;
 
 	if ( m_pSchedule->iInterruptMask & bits_COND_HEAR_SOUND && !( m_pSchedule->iSoundMask ) )
@@ -108,9 +87,6 @@ void CBaseMonster ::ChangeSchedule( Schedule_t *pNewSchedule )
 #endif
 }
 
-//=========================================================
-// NextScheduledTask - increments the ScheduleIndex
-//=========================================================
 void CBaseMonster ::NextScheduledTask( void )
 {
 	ASSERT( m_pSchedule != NULL );
@@ -120,17 +96,10 @@ void CBaseMonster ::NextScheduledTask( void )
 
 	if ( FScheduleDone() )
 	{
-		// just completed last task in schedule, so make it invalid by clearing it.
 		SetConditions( bits_COND_SCHEDULE_DONE );
-		// ClearSchedule();
 	}
 }
 
-//=========================================================
-// IScheduleFlags - returns an integer with all Conditions
-// bits that are currently set and also set in the current
-// schedule's Interrupt mask.
-//=========================================================
 int CBaseMonster ::IScheduleFlags( void )
 {
 	if ( !m_pSchedule )
@@ -144,20 +113,13 @@ int CBaseMonster ::IScheduleFlags( void )
 		iInterruptMask = g_pGameRules->FlMonsterScheduleInterruptMask( this, m_pSchedule, iInterruptMask );
 	}
 
-	// strip off all bits excepts the ones capable of breaking this schedule.
 	return m_afConditions & iInterruptMask;
 }
 
-//=========================================================
-// FScheduleValid - returns TRUE as long as the current
-// schedule is still the proper schedule to be executing,
-// taking into account all conditions
-//=========================================================
 BOOL CBaseMonster ::FScheduleValid( void )
 {
 	if ( m_pSchedule == NULL )
 	{
-		// schedule is empty, and therefore not valid.
 		return FALSE;
 	}
 
@@ -172,33 +134,25 @@ BOOL CBaseMonster ::FScheduleValid( void )
 #ifdef DEBUG
 		if ( HasConditions( bits_COND_TASK_FAILED ) && m_failSchedule == SCHED_NONE )
 		{
-			// fail! Send a visual indicator.
 			ALERT( at_aiconsole, "Schedule: %s Failed\n", m_pSchedule->pName );
 
 			Vector tmp = pev->origin;
 			tmp.z      = pev->absmax.z + 16;
 			UTIL_Sparks( tmp );
 		}
-#endif // DEBUG
+#endif
 
-		// some condition has interrupted the schedule, or the schedule is done
 		return FALSE;
 	}
 
 	return TRUE;
 }
 
-//=========================================================
-// MaintainSchedule - does all the per-think schedule maintenance.
-// ensures that the monster leaves this function with a valid
-// schedule!
-//=========================================================
 void CBaseMonster ::MaintainSchedule( void )
 {
 	Schedule_t *pNewSchedule;
 	int i;
 
-	// Maximum task transition iterations to guard against infinite loops
 	for ( i = 0; i < 10; i++ )
 	{
 		if ( m_pSchedule != NULL && TaskIsComplete() )
@@ -206,22 +160,11 @@ void CBaseMonster ::MaintainSchedule( void )
 			NextScheduledTask();
 		}
 
-		// validate existing schedule
 		if ( !FScheduleValid() || m_MonsterState != m_IdealMonsterState )
 		{
-			// if we come into this block of code, the schedule is going to have to be changed.
-			// if the previous schedule was interrupted by a condition, GetIdealState will be
-			// called. Else, a schedule finished normally.
 
-			// Notify the monster that his schedule is changing
 			ScheduleChange();
 
-			// Call GetIdealState if we're not dead and one or more of the following...
-			// - in COMBAT state with no enemy (it died?)
-			// - conditions bits (excluding SCHEDULE_DONE) indicate interruption,
-			// - schedule is done but schedule indicates it wants GetIdealState called
-			//   after successful completion (by setting bits_COND_SCHEDULE_DONE in iInterruptMask)
-			// DEAD & SCRIPT are not suggestions, they are commands!
 			if ( m_IdealMonsterState != MONSTERSTATE_DEAD &&
 			     ( m_IdealMonsterState != MONSTERSTATE_SCRIPT || m_IdealMonsterState == m_MonsterState ) )
 			{
@@ -238,7 +181,6 @@ void CBaseMonster ::MaintainSchedule( void )
 					pNewSchedule = GetScheduleOfType( m_failSchedule );
 				else
 					pNewSchedule = GetScheduleOfType( SCHED_FAIL );
-				// schedule was invalid because the current task failed to start or complete
 				ALERT( at_aiconsole, "Schedule Failed at %d!\n", m_iScheduleIndex );
 				ChangeSchedule( pNewSchedule );
 			}
@@ -266,7 +208,6 @@ void CBaseMonster ::MaintainSchedule( void )
 			StartTask( pTask );
 		}
 
-		// Sequence reset confirmation
 		if ( m_Activity != m_IdealActivity )
 		{
 			SetActivity( m_IdealActivity );
@@ -283,18 +224,12 @@ void CBaseMonster ::MaintainSchedule( void )
 		RunTask( pTask );
 	}
 
-	// Prime blending animation sequence prior to RunTask transition
-	// RunTask() will always change animations at the end of a script!
-	// Don't do this twice
 	if ( m_Activity != m_IdealActivity )
 	{
 		SetActivity( m_IdealActivity );
 	}
 }
 
-//=========================================================
-// RunTask
-//=========================================================
 void CBaseMonster ::RunTask( Task_t *pTask )
 {
 	switch ( pTask->iTask )
@@ -376,7 +311,6 @@ void CBaseMonster ::RunTask( Task_t *pTask )
 	}
 	case TASK_WAIT_INDEFINITE:
 	{
-		// don't do anything.
 		break;
 	}
 	case TASK_WAIT:
@@ -408,7 +342,6 @@ void CBaseMonster ::RunTask( Task_t *pTask )
 		else
 		{
 			distance = ( m_vecMoveGoal - pev->origin ).Length2D();
-			// Re-evaluate when you think your finished, or the target has moved too far
 			if ( ( distance < pTask->flData ) || ( m_vecMoveGoal - m_hTargetEnt->pev->origin ).Length() > pTask->flData * 0.5 )
 			{
 				m_vecMoveGoal = m_hTargetEnt->pev->origin;
@@ -416,12 +349,10 @@ void CBaseMonster ::RunTask( Task_t *pTask )
 				FRefreshRoute();
 			}
 
-			// Set the appropriate activity based on an overlapping range
-			// overlap the range to prevent oscillation
 			if ( distance < pTask->flData )
 			{
 				TaskComplete();
-				RouteClear(); // Stop moving
+				RouteClear();
 			}
 			else if ( distance < 190 && m_movementActivity != ACT_WALK )
 				m_movementActivity = ACT_WALK;
@@ -436,7 +367,7 @@ void CBaseMonster ::RunTask( Task_t *pTask )
 		if ( MovementIsComplete() )
 		{
 			TaskComplete();
-			RouteClear(); // Stop moving
+			RouteClear();
 		}
 		break;
 	}
@@ -451,22 +382,17 @@ void CBaseMonster ::RunTask( Task_t *pTask )
 
 			if ( !BBoxFlat() )
 			{
-				// Position corpse bounding box to permit attacks without obstructing pathways
-				// block the player on a slope or stairs, the corpse is made nonsolid.
-				//					pev->solid = SOLID_NOT;
 				UTIL_SetSize( pev, Vector( -4, -4, 0 ), Vector( 4, 4, 1 ) );
 			}
-			else // !!!HACKHACK - put monster in a thin, wide bounding box until we fix the solid type/bounding volume problem
+			else
 				UTIL_SetSize( pev, Vector( pev->mins.x, pev->mins.y, pev->mins.z ), Vector( pev->maxs.x, pev->maxs.y, pev->mins.z + 1 ) );
 
 			if ( ShouldFadeOnDeath() )
 			{
-				// this monster was created by a monstermaker... fade the corpse out.
 				SUB_StartFadeOut();
 			}
 			else
 			{
-				// body is gonna be around for a while, so have it stink for a bit.
 				CSoundEnt::InsertSound( bits_SOUND_CARCASS, pev->origin, 384, 30 );
 			}
 		}
@@ -520,7 +446,6 @@ void CBaseMonster ::RunTask( Task_t *pTask )
 			if ( m_fSequenceFinished )
 				ClearSchedule();
 			pev->framerate = 1.0;
-			// ALERT( at_aiconsole, "Script %s has begun for %s\n", STRING( m_pCine->m_iszPlay ), STRING(pev->classname) );
 		}
 		break;
 	}
@@ -535,31 +460,21 @@ void CBaseMonster ::RunTask( Task_t *pTask )
 	}
 }
 
-//=========================================================
-// SetTurnActivity - measures the difference between the way
-// the monster is facing and determines whether or not to
-// select one of the 180 turn animations.
-//=========================================================
 void CBaseMonster ::SetTurnActivity( void )
 {
 	float flYD;
 	flYD = FlYawDiff();
 
 	if ( flYD <= -45 && LookupActivity( ACT_TURN_RIGHT ) != ACTIVITY_NOT_AVAILABLE )
-	{ // big right turn
+	{
 		m_IdealActivity = ACT_TURN_RIGHT;
 	}
 	else if ( flYD > 45 && LookupActivity( ACT_TURN_LEFT ) != ACTIVITY_NOT_AVAILABLE )
-	{ // big left turn
+	{
 		m_IdealActivity = ACT_TURN_LEFT;
 	}
 }
 
-//=========================================================
-// Start task - selects the correct activity and performs
-// any necessary calculations to start the next task on the
-// schedule.
-//=========================================================
 void CBaseMonster ::StartTask( Task_t *pTask )
 {
 	switch ( pTask->iTask )
@@ -646,8 +561,6 @@ void CBaseMonster ::StartTask( Task_t *pTask )
 	}
 	case TASK_PLAY_ACTIVE_IDLE:
 	{
-		// monsters verify that they have a sequence for the node's activity BEFORE
-		// moving towards the node, so it's ok to just set the activity without checking here.
 		if ( m_iHintNode >= 0 && m_iHintNode < WorldGraph.m_cNodes && WorldGraph.m_pNodes )
 		{
 			m_IdealActivity = (Activity)WorldGraph.m_pNodes[m_iHintNode].m_sHintActivity;
@@ -685,12 +598,10 @@ void CBaseMonster ::StartTask( Task_t *pTask )
 
 		if ( FindCover( m_hEnemy->pev->origin, m_hEnemy->pev->view_ofs, 0, pTask->flData ) )
 		{
-			// try for cover farther than the FLData from the schedule.
 			TaskComplete();
 		}
 		else
 		{
-			// no coverwhatsoever.
 			TaskFail();
 		}
 		break;
@@ -705,12 +616,10 @@ void CBaseMonster ::StartTask( Task_t *pTask )
 
 		if ( FindCover( m_hEnemy->pev->origin, m_hEnemy->pev->view_ofs, pTask->flData, CoverRadius() ) )
 		{
-			// try for cover farther than the FLData from the schedule.
 			TaskComplete();
 		}
 		else
 		{
-			// no coverwhatsoever.
 			TaskFail();
 		}
 		break;
@@ -725,12 +634,10 @@ void CBaseMonster ::StartTask( Task_t *pTask )
 
 		if ( FindCover( m_hEnemy->pev->origin, m_hEnemy->pev->view_ofs, 0, CoverRadius() ) )
 		{
-			// try for cover farther than the FLData from the schedule.
 			TaskComplete();
 		}
 		else
 		{
-			// no coverwhatsoever.
 			TaskFail();
 		}
 		break;
@@ -741,29 +648,23 @@ void CBaseMonster ::StartTask( Task_t *pTask )
 
 		if ( m_hEnemy == NULL )
 		{
-			// Find cover from self if no enemy available
 			pevCover = pev;
-			//				TaskFail();
-			//				return;
 		}
 		else
 			pevCover = m_hEnemy->pev;
 
 		if ( FindLateralCover( pevCover->origin, pevCover->view_ofs ) )
 		{
-			// try lateral first
 			m_flMoveWaitFinished = gpGlobals->time + pTask->flData;
 			TaskComplete();
 		}
 		else if ( FindCover( pevCover->origin, pevCover->view_ofs, 0, CoverRadius() ) )
 		{
-			// then try for plain ole cover
 			m_flMoveWaitFinished = gpGlobals->time + pTask->flData;
 			TaskComplete();
 		}
 		else
 		{
-			// no coverwhatsoever.
 			TaskFail();
 		}
 		break;
@@ -772,13 +673,11 @@ void CBaseMonster ::StartTask( Task_t *pTask )
 	{
 		if ( FindCover( pev->origin, pev->view_ofs, 0, CoverRadius() ) )
 		{
-			// then try for plain ole cover
 			m_flMoveWaitFinished = gpGlobals->time + pTask->flData;
 			TaskComplete();
 		}
 		else
 		{
-			// no cover!
 			TaskFail();
 		}
 	}
@@ -790,24 +689,21 @@ void CBaseMonster ::StartTask( Task_t *pTask )
 		pBestSound = PBestSound();
 
 		ASSERT( pBestSound != NULL );
-		/*
-		if ( pBestSound && FindLateralCover( pBestSound->m_vecOrigin, g_vecZero ) )
-		{
-		    // try lateral first
-		    m_flMoveWaitFinished = gpGlobals->time + pTask->flData;
-		    TaskComplete();
-		}
-		*/
+
+
+
+
+
+
+
 
 		if ( pBestSound && FindCover( pBestSound->m_vecOrigin, g_vecZero, pBestSound->m_iVolume, CoverRadius() ) )
 		{
-			// then try for plain ole cover
 			m_flMoveWaitFinished = gpGlobals->time + pTask->flData;
 			TaskComplete();
 		}
 		else
 		{
-			// no coverwhatsoever. or no sound in list
 			TaskFail();
 		}
 		break;
@@ -868,12 +764,11 @@ void CBaseMonster ::StartTask( Task_t *pTask )
 	case TASK_WAIT_PVS:
 	case TASK_WAIT_INDEFINITE:
 	{
-		// don't do anything.
 		break;
 	}
 	case TASK_WAIT:
 	case TASK_WAIT_FACE_ENEMY:
-	{ // set a future time that tells us when the wait is over.
+	{
 		float flWait = pTask->flData;
 		if ( g_pGameRules )
 		{
@@ -883,7 +778,7 @@ void CBaseMonster ::StartTask( Task_t *pTask )
 		break;
 	}
 	case TASK_WAIT_RANDOM:
-	{ // set a future time that tells us when the wait is over.
+	{
 		m_flWaitFinished = gpGlobals->time + RANDOM_FLOAT( 0.1, pTask->flData );
 		break;
 	}
@@ -912,7 +807,6 @@ void CBaseMonster ::StartTask( Task_t *pTask )
 				newActivity = ACT_WALK;
 			else
 				newActivity = ACT_RUN;
-			// This monster can't do this!
 			if ( LookupActivity( newActivity ) == ACTIVITY_NOT_AVAILABLE )
 				TaskComplete();
 			else
@@ -992,7 +886,6 @@ void CBaseMonster ::StartTask( Task_t *pTask )
 		}
 		else
 		{
-			// no way to get there =(
 			ALERT( at_aiconsole, "GetPathToEnemyLKP failed!!\n" );
 			TaskFail();
 		}
@@ -1022,7 +915,6 @@ void CBaseMonster ::StartTask( Task_t *pTask )
 		}
 		else
 		{
-			// no way to get there =(
 			ALERT( at_aiconsole, "GetPathToEnemy failed!!\n" );
 			TaskFail();
 		}
@@ -1051,7 +943,6 @@ void CBaseMonster ::StartTask( Task_t *pTask )
 		}
 		else
 		{
-			// no way to get there =(
 			ALERT( at_aiconsole, "GetPathToSpot failed!!\n" );
 			TaskFail();
 		}
@@ -1067,13 +958,12 @@ void CBaseMonster ::StartTask( Task_t *pTask )
 		}
 		else
 		{
-			// no way to get there =(
 			ALERT( at_aiconsole, "GetPathToSpot failed!!\n" );
 			TaskFail();
 		}
 		break;
 	}
-	case TASK_GET_PATH_TO_HINTNODE: // for active idles!
+	case TASK_GET_PATH_TO_HINTNODE:
 	{
 		if ( m_iHintNode >= 0 && m_iHintNode < WorldGraph.m_cNodes && WorldGraph.m_pNodes && MoveToLocation( m_movementActivity, 2, WorldGraph.m_pNodes[m_iHintNode].m_vecOrigin ) )
 		{
@@ -1081,7 +971,6 @@ void CBaseMonster ::StartTask( Task_t *pTask )
 		}
 		else
 		{
-			// no way to get there =(
 			ALERT( at_aiconsole, "GetPathToHintNode failed!!\n" );
 			TaskFail();
 		}
@@ -1097,7 +986,6 @@ void CBaseMonster ::StartTask( Task_t *pTask )
 		}
 		else
 		{
-			// no way to get there =(
 			ALERT( at_aiconsole, "GetPathToLastPosition failed!!\n" );
 			TaskFail();
 		}
@@ -1115,7 +1003,6 @@ void CBaseMonster ::StartTask( Task_t *pTask )
 		}
 		else
 		{
-			// no way to get there =(
 			ALERT( at_aiconsole, "GetPathToBestSound failed!!\n" );
 			TaskFail();
 		}
@@ -1133,7 +1020,6 @@ void CBaseMonster ::StartTask( Task_t *pTask )
 		}
 		else
 		{
-			// no way to get there =(
 			ALERT( at_aiconsole, "GetPathToBestScent failed!!\n" );
 
 			TaskFail();
@@ -1142,7 +1028,6 @@ void CBaseMonster ::StartTask( Task_t *pTask )
 	}
 	case TASK_RUN_PATH:
 	{
-		// Fallback to walk locomotion if monster does not possess a running activity
 		if ( LookupActivity( ACT_RUN ) != ACTIVITY_NOT_AVAILABLE )
 		{
 			m_movementActivity = ACT_RUN;
@@ -1176,7 +1061,6 @@ void CBaseMonster ::StartTask( Task_t *pTask )
 		Vector2D vec2DirToPoint;
 		Vector2D vec2RightSide;
 
-		// to start strafing, we have to first figure out if the target is on the left side or right side
 		UTIL_MakeVectors( pev->angles );
 
 		vec2DirToPoint = ( m_Route[0].vecLocation - pev->origin ).Make2D().Normalize();
@@ -1184,12 +1068,10 @@ void CBaseMonster ::StartTask( Task_t *pTask )
 
 		if ( DotProduct( vec2DirToPoint, vec2RightSide ) > 0 )
 		{
-			// strafe right
 			m_movementActivity = ACT_STRAFE_RIGHT;
 		}
 		else
 		{
-			// strafe left
 			m_movementActivity = ACT_STRAFE_LEFT;
 		}
 		TaskComplete();
@@ -1257,7 +1139,6 @@ void CBaseMonster ::StartTask( Task_t *pTask )
 	}
 	case TASK_SOUND_ANGRY:
 	{
-		// sounds are complete as soon as we get here, cause we've already played them.
 		ALERT( at_aiconsole, "SOUND\n" );
 		TaskComplete();
 		break;
@@ -1294,7 +1175,7 @@ void CBaseMonster ::StartTask( Task_t *pTask )
 	{
 		if ( m_hTargetEnt != NULL )
 		{
-			pev->origin = m_hTargetEnt->pev->origin; // Plant on target
+			pev->origin = m_hTargetEnt->pev->origin;
 		}
 
 		TaskComplete();
@@ -1338,15 +1219,10 @@ void CBaseMonster ::StartTask( Task_t *pTask )
 	}
 }
 
-//=========================================================
-// GetTask - returns a pointer to the current
-// scheduled task. NULL if there's a problem.
-//=========================================================
 Task_t *CBaseMonster ::GetTask( void )
 {
 	if ( m_iScheduleIndex < 0 || m_iScheduleIndex >= m_pSchedule->cTasks )
 	{
-		// m_iScheduleIndex is not within valid range for the monster's current schedule.
 		return NULL;
 	}
 	else
@@ -1355,12 +1231,6 @@ Task_t *CBaseMonster ::GetTask( void )
 	}
 }
 
-//=========================================================
-// GetSchedule - Decides which type of schedule best suits
-// the monster's current state and conditions. Then calls
-// monster's member function to get a pointer to a schedule
-// of the proper type.
-//=========================================================
 Schedule_t *CBaseMonster ::GetSchedule( void )
 {
 	switch ( m_MonsterState )
@@ -1383,12 +1253,10 @@ Schedule_t *CBaseMonster ::GetSchedule( void )
 		}
 		else if ( FRouteClear() )
 		{
-			// no valid route!
 			return GetScheduleOfType( SCHED_IDLE_STAND );
 		}
 		else
 		{
-			// valid route. Get moving
 			return GetScheduleOfType( SCHED_IDLE_WALK );
 		}
 		break;
@@ -1402,7 +1270,7 @@ Schedule_t *CBaseMonster ::GetSchedule( void )
 
 		if ( HasConditions( bits_COND_LIGHT_DAMAGE | bits_COND_HEAVY_DAMAGE ) )
 		{
-			if ( fabs( FlYawDiff() ) < ( 1.0 - m_flFieldOfView ) * 60 ) // roughly in the correct direction
+			if ( fabs( FlYawDiff() ) < ( 1.0 - m_flFieldOfView ) * 60 )
 			{
 				return GetScheduleOfType( SCHED_TAKE_COVER_FROM_ORIGIN );
 			}
@@ -1426,7 +1294,6 @@ Schedule_t *CBaseMonster ::GetSchedule( void )
 	{
 		if ( HasConditions( bits_COND_ENEMY_DEAD ) )
 		{
-			// clear the current (dead) enemy and try to find another.
 			m_hEnemy = NULL;
 
 			if ( GetEnemy() )
@@ -1451,22 +1318,17 @@ Schedule_t *CBaseMonster ::GetSchedule( void )
 		}
 		else if ( !HasConditions( bits_COND_SEE_ENEMY ) )
 		{
-			// we can't see the enemy
 			if ( !HasConditions( bits_COND_ENEMY_OCCLUDED ) )
 			{
-				// enemy is unseen, but not occluded!
-				// turn to face enemy
 				return GetScheduleOfType( SCHED_COMBAT_FACE );
 			}
 			else
 			{
-				// chase!
 				return GetScheduleOfType( SCHED_CHASE_ENEMY );
 			}
 		}
 		else
 		{
-			// we can see the enemy
 			if ( HasConditions( bits_COND_CAN_RANGE_ATTACK1 ) )
 			{
 				return GetScheduleOfType( SCHED_RANGE_ATTACK1 );
@@ -1485,12 +1347,10 @@ Schedule_t *CBaseMonster ::GetSchedule( void )
 			}
 			if ( !HasConditions( bits_COND_CAN_RANGE_ATTACK1 | bits_COND_CAN_MELEE_ATTACK1 ) )
 			{
-				// if we can see enemy but can't use either attack type, we must need to get closer to enemy
 				return GetScheduleOfType( SCHED_CHASE_ENEMY );
 			}
 			else if ( !FacingIdeal() )
 			{
-				// turn
 				return GetScheduleOfType( SCHED_COMBAT_FACE );
 			}
 			else

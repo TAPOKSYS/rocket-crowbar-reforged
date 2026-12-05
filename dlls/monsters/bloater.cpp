@@ -12,9 +12,6 @@
  *   use or distribution of this code by or to any unlicensed person is illegal.
  *
  ****/
-//=========================================================
-// Bloater
-//=========================================================
 
 #include "core/extdll.h"
 #include "core/util.h"
@@ -26,19 +23,11 @@
 
 LINK_ENTITY_TO_CLASS( monster_bloater, CBloater );
 
-//=========================================================
-// Classify - indicates this monster's place in the
-// relationship table.
-//=========================================================
 int CBloater ::Classify( void )
 {
 	return CLASS_ALIEN_MONSTER;
 }
 
-//=========================================================
-// SetYawSpeed - allows each sequence to have a different
-// turn rate associated with it.
-//=========================================================
 void CBloater ::SetYawSpeed( void )
 {
 	int ys;
@@ -70,17 +59,12 @@ void CBloater ::AttackSnd( void )
 {
 }
 
-//=========================================================
-// HandleAnimEvent - catches the monster-specific messages
-// that occur when tagged animation frames are played.
-//=========================================================
 void CBloater ::HandleAnimEvent( MonsterEvent_t *pEvent )
 {
 	switch ( pEvent->event )
 	{
 	case BLOATER_AE_ATTACK_MELEE1:
 	{
-		// do stuff for this event.
 		AttackSnd();
 	}
 	break;
@@ -91,9 +75,6 @@ void CBloater ::HandleAnimEvent( MonsterEvent_t *pEvent )
 	}
 }
 
-//=========================================================
-// Spawn
-//=========================================================
 void CBloater ::Spawn()
 {
 	Precache();
@@ -106,21 +87,15 @@ void CBloater ::Spawn()
 	pev->spawnflags |= FL_FLY;
 	m_bloodColor    = BLOOD_COLOR_GREEN;
 	pev->health     = 40;
-	pev->view_ofs   = VEC_VIEW; // position of the eyes relative to monster's origin.
-	m_flFieldOfView = 0.5;      // indicates the width of this monster's forward view cone ( as a dotproduct result )
+	pev->view_ofs   = VEC_VIEW;
+	m_flFieldOfView = 0.5;
 	m_MonsterState  = MONSTERSTATE_NONE;
 
 	MonsterInit();
 }
 
-//=========================================================
-// Precache - precaches all resources this monster needs
-//=========================================================
 void CBloater ::Precache()
 {
 	PRECACHE_MODEL( "models/floater.mdl" );
 }
 
-//=========================================================
-// AI Schedules Specific to this monster
-//=========================================================

@@ -35,7 +35,6 @@ extern "C"
 {
 #endif
 
-    /* ------------------- zlib-style API's */
 
     mz_ulong mz_adler32(mz_ulong adler, const unsigned char *ptr, size_t buf_len)
     {
@@ -65,7 +64,6 @@ extern "C"
         return (s2 << 16) + s1;
     }
 
-/* Karl Malbrain's compact CRC-32. See "A compact CCITT crc16 and crc32 C implementation that balances processor cache usage against speed": http://www.geocities.com/malbrain/ */
 #if 0
     mz_ulong mz_crc32(mz_ulong crc, const mz_uint8 *ptr, size_t buf_len)
     {
@@ -84,14 +82,12 @@ extern "C"
         return ~crcu32;
     }
 #elif defined(USE_EXTERNAL_MZCRC)
-/* If USE_EXTERNAL_CRC is defined, an external module will export the
- * mz_crc32() symbol for us to use, e.g. an SSE-accelerated version.
- * Depending on the impl, it may be necessary to ~ the input/output crc values.
- */
+
+
+
 mz_ulong mz_crc32(mz_ulong crc, const mz_uint8 *ptr, size_t buf_len);
 #else
-/* Faster, but larger CPU cache footprint.
- */
+
 mz_ulong mz_crc32(mz_ulong crc, const mz_uint8 *ptr, size_t buf_len)
 {
     static const mz_uint32 s_crc_table[256] = {
@@ -289,8 +285,8 @@ mz_ulong mz_crc32(mz_ulong crc, const mz_uint8 *ptr, size_t buf_len)
             {
                 if ((flush) || (pStream->total_in != orig_total_in) || (pStream->total_out != orig_total_out))
                     break;
-                return MZ_BUF_ERROR; /* Can't make forward progress without some input.
-                                      */
+                return MZ_BUF_ERROR;
+
             }
         }
         return mz_status;
@@ -311,7 +307,6 @@ mz_ulong mz_crc32(mz_ulong crc, const mz_uint8 *ptr, size_t buf_len)
     mz_ulong mz_deflateBound(mz_streamp pStream, mz_ulong source_len)
     {
         (void)pStream;
-        /* This is really over conservative. (And lame, but it's actually pretty tricky to compute a true upper bound given the way tdefl's blocking works.) */
         return MZ_MAX(128 + (source_len * 110) / 100, 128 + source_len + ((source_len / (31 * 1024)) + 1) * 5);
     }
 
@@ -321,7 +316,6 @@ mz_ulong mz_crc32(mz_ulong crc, const mz_uint8 *ptr, size_t buf_len)
         mz_stream stream;
         memset(&stream, 0, sizeof(stream));
 
-        /* In case mz_ulong is 64-bits (argh I hate longs). */
         if ((mz_uint64)(source_len | *pDest_len) > 0xFFFFFFFFU)
             return MZ_PARAM_ERROR;
 
@@ -355,7 +349,7 @@ mz_ulong mz_crc32(mz_ulong crc, const mz_uint8 *ptr, size_t buf_len)
         return mz_deflateBound(NULL, source_len);
     }
 
-#endif /*#ifndef MINIZ_NO_DEFLATE_APIS*/
+#endif
 
 #ifndef MINIZ_NO_INFLATE_APIS
 
@@ -430,7 +424,7 @@ mz_ulong mz_crc32(mz_ulong crc, const mz_uint8 *ptr, size_t buf_len)
         pDecomp->m_last_status = TINFL_STATUS_NEEDS_MORE_INPUT;
         pDecomp->m_first_call = 1;
         pDecomp->m_has_flushed = 0;
-        /* pDecomp->m_window_bits = window_bits */;
+        ;
 
         return MZ_OK;
     }
@@ -465,7 +459,6 @@ mz_ulong mz_crc32(mz_ulong crc, const mz_uint8 *ptr, size_t buf_len)
 
         if ((flush == MZ_FINISH) && (first_call))
         {
-            /* MZ_FINISH on the first call implies that the input and output buffers are large enough to hold the entire compressed/decompressed file. */
             decomp_flags |= TINFL_FLAG_USING_NON_WRAPPING_OUTPUT_BUF;
             in_bytes = pStream->avail_in;
             out_bytes = pStream->avail_out;
@@ -488,7 +481,6 @@ mz_ulong mz_crc32(mz_ulong crc, const mz_uint8 *ptr, size_t buf_len)
             }
             return MZ_STREAM_END;
         }
-        /* flush != MZ_FINISH then we must assume there's more input. */
         if (flush != MZ_FINISH)
             decomp_flags |= TINFL_FLAG_HAS_MORE_INPUT;
 
@@ -528,15 +520,13 @@ mz_ulong mz_crc32(mz_ulong crc, const mz_uint8 *ptr, size_t buf_len)
             pState->m_dict_ofs = (pState->m_dict_ofs + n) & (TINFL_LZ_DICT_SIZE - 1);
 
             if (status < 0)
-                return MZ_DATA_ERROR; /* Stream is corrupted (there could be some uncompressed data left in the output dictionary - oh well). */
+                return MZ_DATA_ERROR;
             else if ((status == TINFL_STATUS_NEEDS_MORE_INPUT) && (!orig_avail_in))
-                return MZ_BUF_ERROR; /* Signal caller that we can't make forward progress without supplying more input or by setting flush to MZ_FINISH. */
+                return MZ_BUF_ERROR;
             else if (flush == MZ_FINISH)
             {
-                /* The output buffer MUST be large to hold the remaining uncompressed data when flush==MZ_FINISH. */
                 if (status == TINFL_STATUS_DONE)
                     return pState->m_dict_avail ? MZ_BUF_ERROR : MZ_STREAM_END;
-                /* status here must be TINFL_STATUS_HAS_MORE_OUTPUT, which means there's at least 1 more byte on the way. If there's no more room left in the output buffer then something is wrong. */
                 else if (!pStream->avail_out)
                     return MZ_BUF_ERROR;
             }
@@ -564,7 +554,6 @@ mz_ulong mz_crc32(mz_ulong crc, const mz_uint8 *ptr, size_t buf_len)
         int status;
         memset(&stream, 0, sizeof(stream));
 
-        /* In case mz_ulong is 64-bits (argh I hate longs). */
         if ((mz_uint64)(*pSource_len | *pDest_len) > 0xFFFFFFFFU)
             return MZ_PARAM_ERROR;
 
@@ -594,7 +583,7 @@ mz_ulong mz_crc32(mz_ulong crc, const mz_uint8 *ptr, size_t buf_len)
         return mz_uncompress2(pDest, pDest_len, pSource, &source_len);
     }
 
-#endif /*#ifndef MINIZ_NO_INFLATE_APIS*/
+#endif
 
     const char *mz_error(int err)
     {
@@ -612,7 +601,7 @@ mz_ulong mz_crc32(mz_ulong crc, const mz_uint8 *ptr, size_t buf_len)
         return NULL;
     }
 
-#endif /*MINIZ_NO_ZLIB_APIS */
+#endif
 
 #ifdef __cplusplus
 }

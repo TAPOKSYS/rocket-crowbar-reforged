@@ -1,9 +1,4 @@
 //========= Copyright � 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #include <stdio.h>
 #include "vgui_ControlConfigPanel.h"
@@ -38,7 +33,6 @@ class FooTablePanel : public TablePanel
 		_label->setFont( Scheme::sf_primary3 );
 
 		_textEntry = new TextEntry( "", 0, 0, 100, 20 );
-		//_textEntry->setFont(Scheme::sf_primary3);
 	}
 
   public:
@@ -109,7 +103,7 @@ class FooTablePanel : public TablePanel
 		return _textEntry;
 	}
 };
-} // namespace
+}
 
 ControlConfigPanel::ControlConfigPanel( int x, int y, int wide, int tall )
     : Panel( x, y, wide, tall )

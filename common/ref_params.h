@@ -17,7 +17,6 @@
 
 typedef struct ref_params_s
 {
-	// Output
 	float vieworg[3];
 	float viewangles[3];
 
@@ -25,12 +24,9 @@ typedef struct ref_params_s
 	float right[3];
 	float up[3];
 
-	// Client frametime;
 	float frametime;
-	// Client time
 	float time;
 
-	// Misc
 	int intermission;
 	int paused;
 	int spectator;
@@ -59,17 +55,14 @@ typedef struct ref_params_s
 
 	int smoothing;
 
-	// Last issued usercmd
 	struct usercmd_s *cmd;
 
-	// Movevars
 	struct movevars_s *movevars;
 
-	int viewport[4]; // the viewport coordinates x ,y , width, height
+	int viewport[4];
 
-	int nextView;       // the renderer calls ClientDLL_CalcRefdef() and Renderview
-	                    // so long in cycles until this value is 0 (multiple views)
-	int onlyClientDraw; // if !=0 nothing is drawn by the engine except clientDraw functions
+	int nextView;
+	int onlyClientDraw;
 } ref_params_t;
 
-#endif // !REF_PARAMSH
+#endif

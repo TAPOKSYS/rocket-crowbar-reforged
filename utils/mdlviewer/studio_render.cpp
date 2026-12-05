@@ -7,47 +7,41 @@
  *	All Rights Reserved.
  *
  ****/
-// studio_render.cpp: routines for drawing Half-Life 3DStudio models
-// updates:
-// 1-4-99	fixed AdvanceFrame wraping bug
 
 #include <windows.h>
 
 #include <gl\gl.h>
 #include <gl\glu.h>
 
-#pragma warning( disable : 4244 ) // double to float
+#pragma warning( disable : 4244 )
 
-////////////////////////////////////////////////////////////////////////
 
 #include "mathlib.h"
-#include "../../public/steam/steamtypes.h" // defines int32, required by studio.h
+#include "../../public/steam/steamtypes.h"
 #include "..\..\engine\studio.h"
 #include "mdlviewer.h"
 
-////////////////////////////////////////////////////////////////////////
 
-vec3_t g_xformverts[MAXSTUDIOVERTS];  // transformed vertices
-vec3_t g_lightvalues[MAXSTUDIOVERTS]; // light surface normals
+vec3_t g_xformverts[MAXSTUDIOVERTS];
+vec3_t g_lightvalues[MAXSTUDIOVERTS];
 vec3_t *g_pxformverts;
 vec3_t *g_pvlightvalues;
 
-vec3_t g_lightvec;                  // light vector in model reference frame
-vec3_t g_blightvec[MAXSTUDIOBONES]; // light vectors in bone reference frames
-int g_ambientlight;                 // ambient world light
-float g_shadelight;                 // direct world light
+vec3_t g_lightvec;
+vec3_t g_blightvec[MAXSTUDIOBONES];
+int g_ambientlight;
+float g_shadelight;
 vec3_t g_lightcolor;
 
-int g_smodels_total; // cookie
+int g_smodels_total;
 
-float g_bonetransform[MAXSTUDIOBONES][3][4]; // bone transformation matrix
+float g_bonetransform[MAXSTUDIOBONES][3][4];
 
-int g_chrome[MAXSTUDIOVERTS][2];      // texture coords for surface normals
-int g_chromeage[MAXSTUDIOBONES];      // last time chrome vectors were updated
-vec3_t g_chromeup[MAXSTUDIOBONES];    // chrome vector "up" in bone reference frames
-vec3_t g_chromeright[MAXSTUDIOBONES]; // chrome vector "right" in bone reference frames
+int g_chrome[MAXSTUDIOVERTS][2];
+int g_chromeage[MAXSTUDIOBONES];
+vec3_t g_chromeup[MAXSTUDIOBONES];
+vec3_t g_chromeright[MAXSTUDIOBONES];
 
-////////////////////////////////////////////////////////////////////////
 
 void StudioModel::CalcBoneAdj()
 {
@@ -62,7 +56,6 @@ void StudioModel::CalcBoneAdj()
 		i = pbonecontroller[j].index;
 		if ( i <= 3 )
 		{
-			// check for 360% wrapping
 			if ( pbonecontroller[j].type & STUDIO_RLOOP )
 			{
 				value = m_controller[i] * ( 360.0 / 256.0 ) + pbonecontroller[j].start;
@@ -76,7 +69,6 @@ void StudioModel::CalcBoneAdj()
 					value = 1.0;
 				value = ( 1.0 - value ) * pbonecontroller[j].start + value * pbonecontroller[j].end;
 			}
-			// Con_DPrintf( "%d %d %f : %f\n", m_controller[j], m_prevcontroller[j], value, dadt );
 		}
 		else
 		{
@@ -84,7 +76,6 @@ void StudioModel::CalcBoneAdj()
 			if ( value > 1.0 )
 				value = 1.0;
 			value = ( 1.0 - value ) * pbonecontroller[j].start + value * pbonecontroller[j].end;
-			// Con_DPrintf("%d %f\n", mouthopen, value );
 		}
 		switch ( pbonecontroller[j].type & STUDIO_TYPES )
 		{
@@ -113,7 +104,7 @@ void StudioModel::CalcBoneQuaternion( int frame, float s, mstudiobone_t *pbone, 
 	{
 		if ( panim->offset[j + 3] == 0 )
 		{
-			angle2[j] = angle1[j] = pbone->value[j + 3]; // default;
+			angle2[j] = angle1[j] = pbone->value[j + 3];
 		}
 		else
 		{
@@ -124,7 +115,6 @@ void StudioModel::CalcBoneQuaternion( int frame, float s, mstudiobone_t *pbone, 
 				k -= panimvalue->num.total;
 				panimvalue += panimvalue->num.valid + 1;
 			}
-			// Bah, missing blend!
 			if ( panimvalue->num.valid > k )
 			{
 				angle1[j] = panimvalue[k + 1].value;
@@ -183,22 +173,19 @@ void StudioModel::CalcBonePosition( int frame, float s, mstudiobone_t *pbone, ms
 
 	for ( j = 0; j < 3; j++ )
 	{
-		pos[j] = pbone->value[j]; // default;
+		pos[j] = pbone->value[j];
 		if ( panim->offset[j] != 0 )
 		{
 			panimvalue = (mstudioanimvalue_t *)( (byte *)panim + panim->offset[j] );
 
 			k = frame;
-			// find span of values that includes the frame we want
 			while ( panimvalue->num.total <= k )
 			{
 				k -= panimvalue->num.total;
 				panimvalue += panimvalue->num.valid + 1;
 			}
-			// if we're inside the span
 			if ( panimvalue->num.valid > k )
 			{
-				// and there's more data in the span
 				if ( panimvalue->num.valid > k + 1 )
 				{
 					pos[j] += ( panimvalue[k + 1].value * ( 1.0 - s ) + s * panimvalue[k + 2].value ) * pbone->scale[j];
@@ -210,7 +197,6 @@ void StudioModel::CalcBonePosition( int frame, float s, mstudiobone_t *pbone, ms
 			}
 			else
 			{
-				// are we at the end of the repeating values section and there's another section with data?
 				if ( panimvalue->num.total <= k + 1 )
 				{
 					pos[j] += ( panimvalue[panimvalue->num.valid].value * ( 1.0 - s ) + s * panimvalue[panimvalue->num.valid + 2].value ) * pbone->scale[j];
@@ -238,7 +224,6 @@ void StudioModel::CalcRotations( vec3_t *pos, vec4_t *q, mstudioseqdesc_t *pseqd
 	frame = (int)f;
 	s     = ( f - frame );
 
-	// add in programatic controllers
 	CalcBoneAdj();
 
 	pbone = (mstudiobone_t *)( (byte *)m_pstudiohdr + m_pstudiohdr->boneindex );
@@ -263,7 +248,7 @@ mstudioanim_t *StudioModel::GetAnim( mstudioseqdesc_t *pseqdesc )
 
 	if ( pseqdesc->seqgroup == 0 )
 	{
-		return (mstudioanim_t *)( (byte *)m_pstudiohdr + pseqgroup->unused2 /* was pseqgroup->data, will be almost always be 0 */ + pseqdesc->animindex );
+		return (mstudioanim_t *)( (byte *)m_pstudiohdr + pseqgroup->unused2  + pseqdesc->animindex );
 	}
 
 	return (mstudioanim_t *)( (byte *)m_panimhdr[pseqdesc->seqgroup] + pseqdesc->animindex );
@@ -310,7 +295,6 @@ void StudioModel::AdvanceFrame( float dt )
 	}
 	else
 	{
-		// wrap
 		m_frame -= (int)( m_frame / ( pseqdesc->numframes - 1 ) ) * ( pseqdesc->numframes - 1 );
 	}
 }
@@ -391,11 +375,10 @@ void StudioModel::SetUpBones( void )
 	}
 }
 
-/*
-================
-StudioModel::TransformFinalVert
-================
-*/
+
+
+
+
 void StudioModel::Lighting( float *lv, int bone, int flags, vec3_t normal )
 {
 	float illum;
@@ -410,7 +393,7 @@ void StudioModel::Lighting( float *lv, int bone, int flags, vec3_t normal )
 	else
 	{
 		float r;
-		lightcos = DotProduct( normal, g_blightvec[bone] ); // -1 colinear, 1 opposite
+		lightcos = DotProduct( normal, g_blightvec[bone] );
 
 		if ( lightcos > 1.0 )
 			lightcos = 1;
@@ -421,7 +404,7 @@ void StudioModel::Lighting( float *lv, int bone, int flags, vec3_t normal )
 		if ( r <= 1.0 )
 			r = 1.0;
 
-		lightcos = ( lightcos + ( r - 1.0 ) ) / r; // do modified hemispherical lighting
+		lightcos = ( lightcos + ( r - 1.0 ) ) / r;
 		if ( lightcos > 0.0 )
 		{
 			illum -= g_shadelight * lightcos;
@@ -432,7 +415,7 @@ void StudioModel::Lighting( float *lv, int bone, int flags, vec3_t normal )
 
 	if ( illum > 255 )
 		illum = 255;
-	*lv = illum / 255.0; // Light from 0 to 1.0
+	*lv = illum / 255.0;
 }
 
 void StudioModel::Chrome( int *pchrome, int bone, vec3_t normal )
@@ -441,10 +424,9 @@ void StudioModel::Chrome( int *pchrome, int bone, vec3_t normal )
 
 	if ( g_chromeage[bone] != g_smodels_total )
 	{
-		// calculate vectors from the viewer to the bone. This roughly adjusts for position
-		vec3_t chromeupvec;    // g_chrome t vector in world reference frame
-		vec3_t chromerightvec; // g_chrome s vector in world reference frame
-		vec3_t tmp;            // vector pointing at bone in world reference frame
+		vec3_t chromeupvec;
+		vec3_t chromerightvec;
+		vec3_t tmp;
 		VectorScale( m_origin, -1, tmp );
 		tmp[0] += g_bonetransform[bone][0][3];
 		tmp[1] += g_bonetransform[bone][1][3];
@@ -461,25 +443,22 @@ void StudioModel::Chrome( int *pchrome, int bone, vec3_t normal )
 		g_chromeage[bone] = g_smodels_total;
 	}
 
-	// calc s coord
 	n          = DotProduct( normal, g_chromeright[bone] );
-	pchrome[0] = ( n + 1.0 ) * 32; // FIX: make this a float
+	pchrome[0] = ( n + 1.0 ) * 32;
 
-	// calc t coord
 	n          = DotProduct( normal, g_chromeup[bone] );
-	pchrome[1] = ( n + 1.0 ) * 32; // FIX: make this a float
+	pchrome[1] = ( n + 1.0 ) * 32;
 }
 
-/*
-================
-StudioModel::SetupLighting
-    set some global variables based on entity position
-inputs:
-outputs:
-    g_ambientlight
-    g_shadelight
-================
-*/
+
+
+
+
+
+
+
+
+
 void StudioModel::SetupLighting()
 {
 	int i;
@@ -494,24 +473,22 @@ void StudioModel::SetupLighting()
 	g_lightcolor[1] = 1.0;
 	g_lightcolor[2] = 1.0;
 
-	// TODO: only do it for bones that actually have textures
 	for ( i = 0; i < m_pstudiohdr->numbones; i++ )
 	{
 		VectorIRotate( g_lightvec, g_bonetransform[i], g_blightvec[i] );
 	}
 }
 
-/*
-=================
-StudioModel::SetupModel
-    based on the body part, figure out which mesh it should be using.
-inputs:
-    currententity
-outputs:
-    pstudiomesh
-    pmdl
-=================
-*/
+
+
+
+
+
+
+
+
+
+
 
 void StudioModel::SetupModel( int bodypart )
 {
@@ -519,7 +496,6 @@ void StudioModel::SetupModel( int bodypart )
 
 	if ( bodypart > m_pstudiohdr->numbodyparts )
 	{
-		// Con_DPrintf ("StudioModel::SetupModel: no such bodypart %d\n", bodypart);
 		bodypart = 0;
 	}
 
@@ -531,19 +507,18 @@ void StudioModel::SetupModel( int bodypart )
 	m_pmodel = (mstudiomodel_t *)( (byte *)m_pstudiohdr + pbodypart->modelindex ) + index;
 }
 
-/*
-================
-StudioModel::DrawModel
-inputs:
-    currententity
-    r_entorigin
-================
-*/
+
+
+
+
+
+
+
 void StudioModel::DrawModel()
 {
 	int i;
 
-	g_smodels_total++; // render data cache cookie
+	g_smodels_total++;
 
 	g_pxformverts   = &g_xformverts[0];
 	g_pvlightvalues = &g_lightvalues[0];
@@ -559,11 +534,9 @@ void StudioModel::DrawModel()
 	glRotatef( m_angles[0], 0, 1, 0 );
 	glRotatef( m_angles[2], 1, 0, 0 );
 
-	// glShadeModel (GL_SMOOTH);
 
 	glTexEnvf( GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE );
 
-	// glHint (GL_PERSPECTIVE_CORRECTION_HINT, GL_FASTEST);
 
 	SetUpBones();
 
@@ -577,18 +550,15 @@ void StudioModel::DrawModel()
 
 	glTexEnvf( GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE );
 
-	// glShadeModel (GL_FLAT);
 
-	// glHint (GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
 
 	glPopMatrix();
 }
 
-/*
-================
 
-================
-*/
+
+
+
 void StudioModel::DrawPoints()
 {
 	int i, j;
@@ -621,9 +591,6 @@ void StudioModel::DrawPoints()
 		VectorTransform( pstudioverts[i], g_bonetransform[pvertbone[i]], g_pxformverts[i] );
 	}
 
-	//
-	// clip and draw all triangles
-	//
 
 	lv = (float *)g_pvlightvalues;
 	for ( j = 0; j < m_pmodel->nummesh; j++ )
@@ -634,7 +601,6 @@ void StudioModel::DrawPoints()
 		{
 			Lighting( &lv_tmp, *pnormbone, flags, (float *)pstudionorms );
 
-			// FIX: move this check out of the inner loop
 			if ( flags & STUDIO_NF_CHROME )
 				Chrome( g_chrome[(float( * )[3])lv - g_pvlightvalues], *pnormbone, (float *)pstudionorms );
 
@@ -675,7 +641,6 @@ void StudioModel::DrawPoints()
 
 				for ( ; i > 0; i--, ptricmds += 4 )
 				{
-					// FIX: put these in as integer coords, not floats
 					glTexCoord2f( g_chrome[ptricmds[1]][0] * s, g_chrome[ptricmds[1]][1] * t );
 
 					lv = g_pvlightvalues[ptricmds[1]];
@@ -703,7 +668,6 @@ void StudioModel::DrawPoints()
 
 				for ( ; i > 0; i--, ptricmds += 4 )
 				{
-					// FIX: put these in as integer coords, not floats
 					glTexCoord2f( ptricmds[2] * s, ptricmds[3] * t );
 
 					lv = g_pvlightvalues[ptricmds[1]];

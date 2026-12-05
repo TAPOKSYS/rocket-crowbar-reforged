@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// mlist.cpp - functions for list of plugins (class MPluginList)
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -34,38 +31,31 @@
  *
  */
 
-#include <errno.h>				// errno, etc
+#include <errno.h>
 
-#include <extdll.h>				// always
+#include <extdll.h>
 
-#include "mlist.h"				// me
-#include "mplugin.h"			// class MPlugin
-#include "plinfo.h"				// plid_t, etc
-#include "commands_meta.h"		// cmd_meta_pluginlist, etc
-#include "metamod.h"			// GameDLL, etc
-#include "types_meta.h"			// mBOOL
-#include "log_meta.h"			// META_LOG, etc
-#include "osdep.h"				// win32 snprintf, normalize_pathname,
+#include "mlist.h"
+#include "mplugin.h"
+#include "plinfo.h"
+#include "commands_meta.h"
+#include "metamod.h"
+#include "types_meta.h"
+#include "log_meta.h"
+#include "osdep.h"
 
-// Constructor
 MPluginList::MPluginList(const char *ifile) 
 	: size(MAX_PLUGINS), endlist(0)
 {
 	int i;
-	// store filename of ini file
 	STRNCPY(inifile, ifile, sizeof(inifile));
-	// initialize array
 	memset(plist, 0, sizeof(plist));
 	for(i=0; i< size; i++) {
-		plist[i].index=i+1;		// 1-based
+		plist[i].index=i+1;
 	}
 	endlist=0;
 }
 
-// Find a plugin based on the plugin index #.
-// meta_errno values:
-//  - ME_ARGUMENT	invalid pindex
-//  - ME_NOTFOUND	couldn't find a matching plugin
 MPlugin *MPluginList::find(int pindex) {
 	MPlugin *pfound;
 	if(pindex <= 0)
@@ -77,10 +67,6 @@ MPlugin *MPluginList::find(int pindex) {
 		return(pfound);
 }
 
-// Find a plugin with the given plid.
-// meta_errno values:
-//  - ME_ARGUMENT	null plid_t
-//  - ME_NOTFOUND	couldn't find a matching plugin
 MPlugin *MPluginList::find(plid_t id) {
 	int i;
 
@@ -95,10 +81,6 @@ MPlugin *MPluginList::find(plid_t id) {
 	RETURN_ERRNO(NULL, ME_NOTFOUND);
 }
 
-// Find a plugin with the given pathname.
-// meta_errno values:
-//  - ME_ARGUMENT	null path
-//  - ME_NOTFOUND	couldn't find a matching plugin
 MPlugin *MPluginList::find(const char *findpath) {
 	int i;
 
@@ -118,11 +100,6 @@ MPlugin *MPluginList::find(const char *findpath) {
 	RETURN_ERRNO(NULL, ME_NOTFOUND);
 }
 
-// Find a plugin that uses the given memory location.
-// meta_errno values:
-//  - ME_ARGUMENT	null memptr
-//  - ME_NOTFOUND	couldn't find a matching plugin
-//  - errno's from DLFNAME()
 MPlugin *MPluginList::find_memloc(void *memptr) {
 	const char *dlfile;
 
@@ -130,18 +107,11 @@ MPlugin *MPluginList::find_memloc(void *memptr) {
 		RETURN_ERRNO(NULL, ME_ARGUMENT);
 	if(!(dlfile=DLFNAME(memptr))) {
 		META_DEBUG(8, ("DLFNAME failed to find memloc %d", memptr));
-		// meta_errno should be already set in DLFNAME
 		return(NULL);
 	}
 	return(find(dlfile));
 }
 
-// Find a plugin with non-ambiguous prefix string matching desc, file, 
-// name, or logtag.
-// meta_errno values:
-//  - ME_ARGUMENT	null prefix
-//  - ME_NOTFOUND	couldn't find a matching plugin
-//  - ME_NOTUNIQ	found multiple matches; no unique match
 MPlugin *MPluginList::find_match(const char *prefix) {
 	int i, len;
 	MPlugin *iplug, *pfound;
@@ -195,52 +165,33 @@ MPlugin *MPluginList::find_match(const char *prefix) {
 		RETURN_ERRNO(NULL, ME_NOTFOUND);
 }
 
-// Add a plugin to the list.
-// meta_errno values:
-//  - ME_MAXREACHED		reached max plugins
 MPlugin *MPluginList::add(MPlugin *padd) {
 	int i;
 	MPlugin *iplug;
 
-	// Find either:
-	//  - a slot in the list that's not being used
-	//  - the end of the list
 	for(i=0; i < endlist && plist[i].status != PL_EMPTY; i++);
 
-	// couldn't find a slot to use
 	if(i==size) {
 		META_ERROR("Couldn't add plugin '%s' to list; reached max plugins (%d)", 
 				padd->file, i);
 		RETURN_ERRNO(NULL, ME_MAXREACHED);
 	}
 
-	// if we found the end of the list, advance end marker
 	if(i==endlist)
 		endlist++;
 	iplug = &plist[i];
 
-	// copy filename into this free slot
 	STRNCPY(iplug->filename, padd->filename, sizeof(iplug->filename));
-	// Copy file offset ptr.
-	// Can't just copy ptr, as it points to offset in padd, which will go
-	// away; need to point to corresponding offset in iplug.
 	iplug->file = iplug->filename + (padd->file - padd->filename);
-	// copy description
 	STRNCPY(iplug->desc, padd->desc, sizeof(iplug->desc));
-	// copy pathname
 	STRNCPY(iplug->pathname, padd->pathname, sizeof(iplug->pathname));
-	// copy source
 	iplug->source=padd->source;
-	// copy status
 	iplug->status=padd->status;
 
 	return(iplug);
 }
 
 
-// Read plugins.ini at server startup.
-// meta_errno values:
-//  - ME_NOFILE		ini file missing or empty
 mBOOL MPluginList::ini_startup() {
 	FILE *fp;
 	char line[MAX_STRBUF_LEN];
@@ -264,20 +215,17 @@ mBOOL MPluginList::ini_startup() {
 			!feof(fp) && fgets(line, sizeof(line), fp) && n < size; 
 			ln++) 
 	{
-		// Remove line terminations.
 		char *cp;
 		if((cp=strrchr(line, '\r')))
 			*cp='\0';
 		if((cp=strrchr(line, '\n')))
 			*cp='\0';
-		// Parse directly into next entry in array
 		if(!plist[n].ini_parseline(line)) {
 			if(meta_errno==ME_FORMAT)
 				META_ERROR("ini: Skipping malformed line %d of %s", ln, 
 						inifile);
 			continue;
 		}
-		// Check for a duplicate - an existing entry with this pathname.
 		if(find(plist[n].pathname)) {
 			META_ERROR("ini: Skipping duplicate plugin, line %d of %s: %s", 
 					ln, inifile, plist[n].pathname);
@@ -286,7 +234,7 @@ mBOOL MPluginList::ini_startup() {
 		plist[n].action=PA_LOAD;
 		META_LOG("ini: Read plugin config for: %s", plist[n].desc);
 		n++;
-		endlist=n;		// mark end of list
+		endlist=n;
 	}
 	META_LOG("ini: Finished reading plugins list: %s; Found %d plugins to load",
 			inifile, n);
@@ -298,9 +246,6 @@ mBOOL MPluginList::ini_startup() {
 	return(mTRUE);
 }
 
-// Re-read plugins.ini looking for added/deleted/changed plugins.
-// meta_errno values:
-//  - ME_NOFILE		ini file missing or empty
 mBOOL MPluginList::ini_refresh() {
 	FILE *fp;
 	char line[MAX_STRBUF_LEN];
@@ -320,13 +265,11 @@ mBOOL MPluginList::ini_refresh() {
 			!feof(fp) && fgets(line, sizeof(line), fp) && n < size; 
 			ln++) 
 	{
-		// Remove line terminations.
 		char *cp;
 		if((cp=strrchr(line, '\r')))
 			*cp='\0';
 		if((cp=strrchr(line, '\n')))
 			*cp='\0';
-		// Parse into a temp plugin
 		memset(&pl_temp, 0, sizeof(pl_temp));
 		if(!pl_temp.ini_parseline(line)) {
 			if(meta_errno==ME_FORMAT)
@@ -334,27 +277,17 @@ mBOOL MPluginList::ini_refresh() {
 						ln, inifile);
 			continue;
 		}
-		// Try to find plugin with this pathname in the current list of
-		// plugins.
 		if(!(pl_found=find(pl_temp.pathname))) {
-			// new plugin; add to list
 			if((pl_added=add(&pl_temp))) {
-				// try to load this plugin at the next opportunity
 				pl_added->action=PA_LOAD;
 			}
 			else
-				// error details logged in add()
 				continue;
 		}
 		else {
-			// This plugin is already in the current list of plugins.
-			// Pathname already matches.  Recopy desc, if specified in
-			// plugins.ini.
 			if(pl_temp.desc[0] != '<')
 				STRNCPY(pl_found->desc, pl_temp.desc, sizeof(pl_found->desc));
 
-			// Check the file to see if it looks like it's been modified
-			// since we last loaded it.
 			if(!pl_found->newer_file()) {
 				if(meta_errno==ME_NOFILE) {
 					META_ERROR("ini: Skipping plugin, couldn't stat file '%s': %s",
@@ -362,12 +295,9 @@ mBOOL MPluginList::ini_refresh() {
 					continue;
 				}
 				else {
-					// File hasn't been updated.
-					// Keep plugin (don't let refresh() unload it).
 					pl_found->action=PA_KEEP;
 				}
 			}
-			// Newer file on disk.
 			else if(pl_found->status >= PL_OPENED)  {
 				META_DEBUG(2, ("ini: Plugin '%s' has newer file on disk", pl_found->desc));
 				pl_found->action=PA_RELOAD;
@@ -388,56 +318,35 @@ mBOOL MPluginList::ini_refresh() {
 	return(mTRUE);
 }
 
-// Load a plugin from a console command.
-// meta_errno values:
-//  - errno's from cmd_parseline()
-//  - errno's from resolve()
-//  - ME_ALREADY	this plugin already loaded
-//  - errno's from add()
-//  - errno's from load()
 mBOOL MPluginList::cmd_addload(const char *args) {
 	MPlugin pl_temp;
 	MPlugin *pl_found, *pl_added;
 
-	// XXX move back to comands_meta ?
 
-	// parse into a temp plugin
 	memset(&pl_temp, 0, sizeof(pl_temp));
 	if(pl_temp.cmd_parseline(args) != mTRUE) {
 		META_CONS("Couldn't parse 'meta load' arguments: %s", args);
-		// meta_errno should be already set in cmd_parseline()
 		return(mFALSE);
 	}
 
-	// resolve given path into a file; accepts various "shortcut"
-	// pathnames.
 	if(pl_temp.resolve() != mTRUE) {
-		// Couldn't find a matching file on disk
 		META_CONS("Couldn't resolve given path into a file: %s", 
 				pl_temp.file);
-		// meta_errno should be already set in resolve()
 		return(mFALSE);
 	}
 
-	// Try to find plugin with this pathname in the current list of
-	// plugins.
 	if((pl_found=find(pl_temp.pathname))) {
-		// Already in list
 		META_CONS("Plugin '%s' already in current list; file=%s desc='%s'", 
 				pl_temp.file, pl_found->file, pl_found->desc);
 		RETURN_ERRNO(mFALSE, ME_ALREADY);
 	}
-	// new plugin; add to list
 	if(!(pl_added=add(&pl_temp))) {
 		META_CONS("Couldn't add plugin '%s' to list; see log", pl_temp.desc);
-		// meta_errno should be already set in add()
 		return(mFALSE);
 	}
 
-	// try to load new plugin
 	pl_added->action=PA_LOAD;
 	if(!pl_added->load(PT_ANYTIME)) {
-		// load failed
 		if(meta_errno==ME_DELAYED) 
 			META_CONS("Loaded plugin '%s', but will wait to become active, %s", 
 					pl_added->desc, pl_added->str_loadable(SL_ALLOWED));
@@ -451,7 +360,6 @@ mBOOL MPluginList::cmd_addload(const char *args) {
 		else
 			META_CONS("Couldn't load plugin '%s'; see log", pl_added->desc);
 		show();
-		// meta_errno should be already set in load()
 		return(mFALSE);
 	}
 	META_CONS("Loaded plugin '%s' successfully", pl_added->desc);
@@ -459,15 +367,11 @@ mBOOL MPluginList::cmd_addload(const char *args) {
 	return(mTRUE);
 }
 
-// Load plugins at startup.
-// meta_errno values:
-//  - errno's from ini_startup()
 mBOOL MPluginList::load() {
 	int i, n;
 
 	if (!ini_startup()) {
 		META_ERROR("Problem loading plugins.ini: %s", inifile);
-		// meta_errno should be already set in ini_startup()
 		return(mFALSE);
 	}
 
@@ -478,23 +382,18 @@ mBOOL MPluginList::load() {
 		if(plist[i].load(PT_STARTUP) == mTRUE)
 			n++;
 		else
-			// all plugins should be loadable at startup...
 			META_ERROR("dll: Failed to load plugin '%s'", plist[i].file);
 	}
 	META_LOG("dll: Finished loading %d plugins", n);
 	return(mTRUE);
 }
 
-// Update list of loaded plugins from ini file, and load any new/changed plugins.
-// meta_errno values:
-//  - errno's from ini_refresh()
 mBOOL MPluginList::refresh(PLUG_LOADTIME now) {
 	int i, ndone=0, nkept=0, nloaded=0, nunloaded=0, nreloaded=0, ndelayed=0;
 	MPlugin *iplug;
 
 	if (!ini_refresh()) {
 		META_ERROR("dll: Problem reloading plugins.ini: %s", inifile);
-		// meta_errno should be already set in ini_refresh()
 		return(mFALSE);
 	}
 
@@ -524,7 +423,6 @@ mBOOL MPluginList::refresh(PLUG_LOADTIME now) {
 					ndelayed++;
 				break;
 			case PA_NONE:
-				// If previously loaded from ini, but apparently removed from new ini.
 				if(iplug->source==PS_INI && iplug->status >= PL_RUNNING) {
 					META_DEBUG(1, ("Unloading plugin '%s'", iplug->desc));
 					iplug->action=PA_UNLOAD;
@@ -535,7 +433,6 @@ mBOOL MPluginList::refresh(PLUG_LOADTIME now) {
 				}
 				break;
 			case PA_ATTACH:
-				// Previously requested attach, but was delayed?
 				META_DEBUG(1, ("Retrying attach plugin '%s'", iplug->desc));
 				if(iplug->retry(now, PNL_DELAYED))
 					nloaded++;
@@ -543,7 +440,6 @@ mBOOL MPluginList::refresh(PLUG_LOADTIME now) {
 					ndelayed++;
 				break;
 			case PA_UNLOAD:
-				// Previously requested unload, but was delayed?
 				META_DEBUG(1, ("Retrying unload plugin '%s'", iplug->desc));
 				if(iplug->retry(now, PNL_DELAYED))
 					nunloaded++;
@@ -564,9 +460,6 @@ mBOOL MPluginList::refresh(PLUG_LOADTIME now) {
 	return(mTRUE);
 }
 
-// Re-enable any plugins currently paused.
-// meta_errno values:
-//  - none
 void MPluginList::unpause_all(void) {
 	int i;
 	MPlugin *iplug;
@@ -577,10 +470,6 @@ void MPluginList::unpause_all(void) {
 	}
 }
 
-// Retry any pending actions on plugins, for instance load/unload delayed
-// until changelevel.
-// meta_errno values:
-//  - none
 void MPluginList::retry_all(PLUG_LOADTIME now) {
 	int i;
 	MPlugin *iplug;
@@ -591,13 +480,10 @@ void MPluginList::retry_all(PLUG_LOADTIME now) {
 	}
 }
 
-// List plugins and information about them in a formatted table.
-// meta_errno values:
-//  - none
 void MPluginList::show() {
 	int i, n=0, r=0;
 	MPlugin *pl;
-	char desc[15+1], file[16+1], vers[7+1];		// plus 1 for term null
+	char desc[15+1], file[16+1], vers[7+1];
 
 	META_CONS("Currently loaded plugins:");
 	META_CONS("  %*s  %-*s  %-4s %-4s  %-*s  v%-*s  %-3s  %-5s %-5s",
@@ -628,13 +514,6 @@ void MPluginList::show() {
 	META_CONS("%d plugins, %d running", n, r);
 }
 
-// List plugins and information to Player/client entity.  Differs from the
-// "meta list" console command in that:
-//  - Shows only "running" plugins, skipping any failed or paused plugins.
-//  - Limited info about each plugin, mostly the "public" info (name, author, 
-//    etc).
-// meta_errno values:
-//  - none
 void MPluginList::show_client(edict_t *pEntity) {
 	int i, n=0;
 	MPlugin *pl;

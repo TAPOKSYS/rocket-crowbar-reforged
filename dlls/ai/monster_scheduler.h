@@ -23,4 +23,4 @@
 
 class CBaseMonster;
 
-#endif // MONSTER_SCHEDULER_H
+#endif

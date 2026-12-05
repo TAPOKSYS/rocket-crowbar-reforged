@@ -23,16 +23,12 @@
 #include "ai/monsters.h"
 #endif
 
-//=========================================================
-// Talking monster base class
-// Used for scientists and barneys
-//=========================================================
 
-#define TALKRANGE_MIN 500.0 // don't talk to anyone farther away than this
+#define TALKRANGE_MIN 500.0
 
-#define TLK_STARE_DIST 128 // anyone closer than this and looking at me is probably staring at me.
+#define TLK_STARE_DIST 128
 
-#define bit_saidDamageLight ( 1 << 0 ) // bits so we don't repeat key sentences
+#define bit_saidDamageLight ( 1 << 0 )
 #define bit_saidDamageMedium ( 1 << 1 )
 #define bit_saidDamageHeavy ( 1 << 2 )
 #define bit_saidHelloPlayer ( 1 << 3 )
@@ -64,17 +60,17 @@ typedef enum
 	TLK_WOUND,
 	TLK_MORTAL,
 
-	TLK_CGROUPS, // MUST be last entry
+	TLK_CGROUPS,
 } TALKGROUPNAMES;
 
 enum
 {
 	SCHED_CANT_FOLLOW = LAST_COMMON_SCHEDULE + 1,
-	SCHED_MOVE_AWAY,        // Try to get out of the player's way
-	SCHED_MOVE_AWAY_FOLLOW, // same, but follow afterward
-	SCHED_MOVE_AWAY_FAIL,   // Turn back toward player
+	SCHED_MOVE_AWAY,
+	SCHED_MOVE_AWAY_FOLLOW,
+	SCHED_MOVE_AWAY_FAIL,
 
-	LAST_TALKMONSTER_SCHEDULE, // MUST be last
+	LAST_TALKMONSTER_SCHEDULE,
 };
 
 enum
@@ -83,19 +79,19 @@ enum
 	TASK_MOVE_AWAY_PATH,
 	TASK_WALK_PATH_FOR_UNITS,
 
-	TASK_TLK_RESPOND,        // say my response
-	TASK_TLK_SPEAK,          // question or remark
-	TASK_TLK_HELLO,          // Try to say hello to player
-	TASK_TLK_HEADRESET,      // reset head position
-	TASK_TLK_STOPSHOOTING,   // tell player to stop shooting friend
-	TASK_TLK_STARE,          // let the player know I know he's staring at me.
-	TASK_TLK_LOOK_AT_CLIENT, // faces player if not moving and not talking and in idle.
-	TASK_TLK_CLIENT_STARE,   // same as look at client, but says something if the player stares.
-	TASK_TLK_EYECONTACT,     // maintain eyecontact with person who I'm talking to
-	TASK_TLK_IDEALYAW,       // set ideal yaw to face who I'm talking to
-	TASK_FACE_PLAYER,        // Face the player
+	TASK_TLK_RESPOND,
+	TASK_TLK_SPEAK,
+	TASK_TLK_HELLO,
+	TASK_TLK_HEADRESET,
+	TASK_TLK_STOPSHOOTING,
+	TASK_TLK_STARE,
+	TASK_TLK_LOOK_AT_CLIENT,
+	TASK_TLK_CLIENT_STARE,
+	TASK_TLK_EYECONTACT,
+	TASK_TLK_IDEALYAW,
+	TASK_FACE_PLAYER,
 
-	LAST_TALKMONSTER_TASK, // MUST be last
+	LAST_TALKMONSTER_TASK,
 };
 
 class CTalkMonster : public CBaseMonster
@@ -106,7 +102,6 @@ class CTalkMonster : public CBaseMonster
 	float TargetDistance( void );
 	void StopTalking( void ) { SentenceStop(); }
 
-	// Base Monster functions
 	void Precache( void );
 	int TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType );
 	void Touch( CBaseEntity *pOther );
@@ -117,7 +112,6 @@ class CTalkMonster : public CBaseMonster
 	virtual void PlayScriptedSentence( const char *pszSentence, float duration, float volume, float attenuation, BOOL bConcurrent, CBaseEntity *pListener );
 	void KeyValue( KeyValueData *pkvd );
 
-	// AI functions
 	void SetActivity( Activity newActivity );
 	Schedule_t *GetScheduleOfType( int Type );
 	void StartTask( Task_t *pTask );
@@ -125,7 +119,6 @@ class CTalkMonster : public CBaseMonster
 	void HandleAnimEvent( MonsterEvent_t *pEvent );
 	void PrescheduleThink( void );
 
-	// Conversations / communication
 	int GetVoicePitch( void );
 	void IdleRespond( void );
 	int FIdleSpeak( void );
@@ -139,7 +132,6 @@ class CTalkMonster : public CBaseMonster
 	void ShutUpFriends( void );
 	BOOL IsTalking( void );
 	void Talk( float flDuration );
-	// For following
 	BOOL CanFollow( void );
 	BOOL IsFollowing( void ) { return m_hTargetEnt != NULL && m_hTargetEnt->IsPlayer(); }
 	void StopFollowing( BOOL clearSchedule );
@@ -156,27 +148,25 @@ class CTalkMonster : public CBaseMonster
 	virtual int Restore( CRestore &restore );
 	static TYPEDESCRIPTION m_SaveData[];
 
-	static char *m_szFriends[TLK_CFRIENDS]; // array of friend names
+	static char *m_szFriends[TLK_CFRIENDS];
 	static float g_talkWaitTime;
 
-	int m_bitsSaid;                   // set bits for sentences we don't want repeated
-	int m_nSpeak;                     // number of times initiated talking
-	int m_voicePitch;                 // pitch of voice for this head
-	const char *m_szGrp[TLK_CGROUPS]; // sentence group names
-	float m_useTime;                  // Don't allow +USE until this time
-	int m_iszUse;                     // Custom +USE sentence group (follow)
-	int m_iszUnUse;                   // Custom +USE sentence group (stop following)
+	int m_bitsSaid;
+	int m_nSpeak;
+	int m_voicePitch;
+	const char *m_szGrp[TLK_CGROUPS];
+	float m_useTime;
+	int m_iszUse;
+	int m_iszUnUse;
 
-	float m_flLastSaidSmelled; // last time we talked about something that stinks
-	float m_flStopTalkTime;    // when in the future that I'll be done saying this sentence.
+	float m_flLastSaidSmelled;
+	float m_flStopTalkTime;
 
-	EHANDLE m_hTalkTarget; // who to look at while talking
+	EHANDLE m_hTalkTarget;
 	CUSTOM_SCHEDULES;
 };
 
-// Clients can push talkmonsters out of their way
 #define bits_COND_CLIENT_PUSH ( bits_COND_SPECIAL1 )
-// Don't see a client right now.
 #define bits_COND_CLIENT_UNSEEN ( bits_COND_SPECIAL2 )
 
-#endif // TALKMONSTER_H
+#endif

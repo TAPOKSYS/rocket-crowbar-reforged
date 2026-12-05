@@ -24,15 +24,9 @@
 #include "shake.h"
 #include <math.h>
 
-//=========================================================
-// Info Target (landmark / beam target entity)
-//=========================================================
 
 LINK_ENTITY_TO_CLASS( info_target, CPointEntity );
 
-//=========================================================
-// CBeam implementation
-//=========================================================
 
 LINK_ENTITY_TO_CLASS( beam, CBeam );
 
@@ -276,9 +270,6 @@ void CBeam::BeamDamage( TraceResult *ptr )
 	pev->dmgtime = gpGlobals->time;
 }
 
-//=========================================================
-// CLaser implementation
-//=========================================================
 
 LINK_ENTITY_TO_CLASS( env_laser, CLaser );
 
@@ -436,9 +427,6 @@ void CLaser::StrikeThink( void )
 	pev->nextthink = gpGlobals->time + 0.1;
 }
 
-//=========================================================
-// CLightning implementation
-//=========================================================
 
 LINK_ENTITY_TO_CLASS( env_lightning, CLightning );
 LINK_ENTITY_TO_CLASS( env_beam, CLightning );
@@ -676,7 +664,6 @@ void CLightning::StrikeThink( void )
 		{
 			if ( pev->spawnflags & SF_BEAM_RING )
 			{
-				// don't work
 				return;
 			}
 		}
@@ -684,13 +671,13 @@ void CLightning::StrikeThink( void )
 		MESSAGE_BEGIN( MSG_BROADCAST, SVC_TEMPENTITY );
 		if ( IsPointEntity( pStart ) || IsPointEntity( pEnd ) )
 		{
-			if ( !IsPointEntity( pEnd ) ) // One point entity must be in pEnd
+			if ( !IsPointEntity( pEnd ) )
 			{
 				CBaseEntity *pTemp = pStart;
 				pStart             = pEnd;
 				pEnd               = pTemp;
 			}
-			if ( !IsPointEntity( pStart ) ) // One sided
+			if ( !IsPointEntity( pStart ) )
 			{
 				WRITE_BYTE( TE_BEAMENTPOINT );
 				WRITE_SHORT( pStart->entindex() );
@@ -901,9 +888,6 @@ void CLightning::BeamUpdateVars( void )
 		SetFlags( BEAM_FSHADEOUT );
 }
 
-//=========================================================
-// CGlow implementation
-//=========================================================
 
 LINK_ENTITY_TO_CLASS( env_glow, CGlow );
 
@@ -945,9 +929,6 @@ void CGlow::Animate( float frames )
 		pev->frame = fmod( pev->frame + frames, m_maxFrame );
 }
 
-//=========================================================
-// CSprite implementation
-//=========================================================
 
 LINK_ENTITY_TO_CLASS( env_sprite, CSprite );
 

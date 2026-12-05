@@ -17,9 +17,6 @@
 
 #include "ai/monsters.h"
 
-//=========================================================
-// CGMan
-//=========================================================
 class CGMan : public CBaseMonster
 {
   public:
@@ -46,4 +43,4 @@ class CGMan : public CBaseMonster
 	float m_flTalkTime;
 };
 
-#endif // MONSTERS_GMAN_H
+#endif

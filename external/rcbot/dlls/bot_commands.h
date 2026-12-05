@@ -28,21 +28,6 @@
  *    version.
  *
  */
- //////////////////////////////////////////////////
- // RCBOT : Paul Murphy @ {cheeseh@rcbot.net}
- //
- // (http://www.rcbot.net)
- //
- // Based on botman's High Ping Bastard bot
- //
- // (http://planethalflife.com/botman/)
- //
- // bot_commands.h
- //
- //////////////////////////////////////////////////
- //
- // Prototypes for bot commands & cvar functions
- //
 
 #ifndef __BOT_COMMANDS_H__
 #define __BOT_COMMANDS_H__
@@ -55,8 +40,6 @@ constexpr int BOT_COMMAND_ACCESS_CONFIG = (1 << 3);
 constexpr int BOT_COMMAND_ACCESS_DEBUG = (1 << 4);
 constexpr int BOT_COMMAND_ACCESS_USERS = (1 << 5);
 
-// test function
-//void GiveTSWeapon(edict_t* pEdict, int id);
 
 void SetupCommands();
 
@@ -458,13 +441,12 @@ public:
 		BotMessage(pEntity, 0, "u_structure");
 		BotMessage(pEntity, 0, "u_refill");
 	}
-	/*
-		"rcbot config u_hive"
-		"rcbot config u_restower"
-		"rcbot config u_healing"
-		"rcbot config u_structure"
-		"rcbot config u_refill"
-		*/
+
+
+
+
+
+
 	eBotCvarState action(CClient* pClient, const char* arg1, const char* arg2, const char* arg3, const char* arg4) override;
 };
 

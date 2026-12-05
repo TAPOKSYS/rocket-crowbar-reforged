@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// reg_support.h - functions for "registered" cmd/cvar/msg support
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -38,11 +35,11 @@
 #define REG_SUPPORT_H
 
 #include "cvardef.h"
-#include "mreg.h"			// REG_CMD_FN, etc
+#include "mreg.h"
 
 void meta_command_handler();
 void meta_AddServerCommand(char *cmd_name, REG_CMD_FN function);
 void meta_CVarRegister(cvar_t *pCvar);
 int meta_RegUserMsg(const char *pszName, int iSize);
 
-#endif /* REG_SUPPORT_H */
+#endif

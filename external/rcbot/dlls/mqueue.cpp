@@ -1,9 +1,6 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
 #ifdef UNFINISHED
 
-// mqueue.cpp - functions for queue (classes MBaseQueue, MBaseQItem)
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -36,9 +33,9 @@
  *
  */
 
-#include <extdll.h>				// always
+#include <extdll.h>
 
-#include "mqueue.h"				// me
+#include "mqueue.h"
 
 
 void MFuncQueue::remove(plid_t plid) {
@@ -54,4 +51,4 @@ void MFuncQueue::remove(plid_t plid) {
 	MXunlock();
 }
 
-#endif /* UNFINISHED */
+#endif

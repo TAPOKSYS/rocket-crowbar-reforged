@@ -1,9 +1,6 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
 #ifdef UNFINISHED
 
-// mqueue.h - class and types for queues
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -39,13 +36,12 @@
 #ifndef MQUEUE_H
 #define MQUEUE_H
 
-#include "plinfo.h"			// plid_t, etc
-#include "tqueue.h"			// templates Queue<>, QItem<>, etc
-#include "mhook.h"			// event_args_t, etc
-#include "types_meta.h"		// mBOOL
-#include "osdep.h"			// MUTEX_T, etc
+#include "plinfo.h"
+#include "tqueue.h"
+#include "mhook.h"
+#include "types_meta.h"
+#include "osdep.h"
 
-// Our queue types.
 typedef Queue<const char>	MLogmsgQueue;
 
 typedef struct {
@@ -56,13 +52,11 @@ typedef struct {
 
 class MFuncQueue : public Queue<func_item_t> {
 	public:
-	// renamed constructors:
 		MFuncQueue(void) :Queue<func_item_t>() { };
 		MFuncQueue(int qmaxsize) :Queue<func_item_t>(qmaxsize) { };
-	// added functions:
 		void remove(plid_t plid);
 };
 
-#endif /* MQUEUE_H */
+#endif
 
-#endif /* UNFINISHED */
+#endif

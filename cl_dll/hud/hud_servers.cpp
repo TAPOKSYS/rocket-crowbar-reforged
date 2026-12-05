@@ -1,11 +1,5 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
-// hud_servers.cpp
 #include "hud.h"
 #include "cl_util.h"
 #include "hud_servers_priv.h"
@@ -22,12 +16,10 @@
 #endif
 static int context_id;
 
-// Default master server address in case we can't read any from valvecomm.lst file
 #define VALVE_MASTER_ADDRESS "half-life.east.won.net"
 #define PORT_MASTER 27010
 #define PORT_SERVER 27015
 
-// File where we really should look for master servers
 #define MASTER_PARSE_FILE "valvecomm.lst"
 
 #define MAX_QUERIES 20
@@ -36,13 +28,12 @@ static int context_id;
 
 static CHudServers *g_pServers = NULL;
 
-/*
-===================
-ListResponse
 
-Callback from engine
-===================
-*/
+
+
+
+
+
 void NET_CALLBACK ListResponse( struct net_response_s *response )
 {
 	if ( g_pServers )
@@ -51,13 +42,12 @@ void NET_CALLBACK ListResponse( struct net_response_s *response )
 	}
 }
 
-/*
-===================
-ServerResponse
 
-Callback from engine
-===================
-*/
+
+
+
+
+
 void NET_CALLBACK ServerResponse( struct net_response_s *response )
 {
 	if ( g_pServers )
@@ -66,13 +56,12 @@ void NET_CALLBACK ServerResponse( struct net_response_s *response )
 	}
 }
 
-/*
-===================
-PingResponse
 
-Callback from engine
-===================
-*/
+
+
+
+
+
 void NET_CALLBACK PingResponse( struct net_response_s *response )
 {
 	if ( g_pServers )
@@ -81,13 +70,12 @@ void NET_CALLBACK PingResponse( struct net_response_s *response )
 	}
 }
 
-/*
-===================
-RulesResponse
 
-Callback from engine
-===================
-*/
+
+
+
+
+
 void NET_CALLBACK RulesResponse( struct net_response_s *response )
 {
 	if ( g_pServers )
@@ -95,13 +83,12 @@ void NET_CALLBACK RulesResponse( struct net_response_s *response )
 		g_pServers->RulesResponse( response );
 	}
 }
-/*
-===================
-PlayersResponse
 
-Callback from engine
-===================
-*/
+
+
+
+
+
 void NET_CALLBACK PlayersResponse( struct net_response_s *response )
 {
 	if ( g_pServers )
@@ -109,12 +96,11 @@ void NET_CALLBACK PlayersResponse( struct net_response_s *response )
 		g_pServers->PlayersResponse( response );
 	}
 }
-/*
-===================
-ListResponse
 
-===================
-*/
+
+
+
+
 void CHudServers::ListResponse( struct net_response_s *response )
 {
 	request_t *list;
@@ -134,9 +120,7 @@ void CHudServers::ListResponse( struct net_response_s *response )
 		{
 			c++;
 
-			// if ( c < 40 )
 			{
-				// Copy from parsed stuff
 				p                 = new request_t;
 				p->context        = -1;
 				p->remote_address = list->remote_address;
@@ -144,7 +128,6 @@ void CHudServers::ListResponse( struct net_response_s *response )
 				m_pServerList     = p;
 			}
 
-			// Move on
 			list = list->next;
 		}
 	}
@@ -155,12 +138,11 @@ void CHudServers::ListResponse( struct net_response_s *response )
 	m_nActiveQueries = 0;
 }
 
-/*
-===================
-ServerResponse
 
-===================
-*/
+
+
+
+
 void CHudServers::ServerResponse( struct net_response_s *response )
 {
 	char *szresponse;
@@ -169,7 +151,6 @@ void CHudServers::ServerResponse( struct net_response_s *response )
 	int len;
 	char sz[32];
 
-	// Remove from active list
 	p = FindRequest( response->context, m_pActiveList );
 	if ( p )
 	{
@@ -207,12 +188,11 @@ void CHudServers::ServerResponse( struct net_response_s *response )
 	}
 }
 
-/*
-===================
-PingResponse
 
-===================
-*/
+
+
+
+
 void CHudServers::PingResponse( struct net_response_s *response )
 {
 	char sz[32];
@@ -232,12 +212,11 @@ void CHudServers::PingResponse( struct net_response_s *response )
 	}
 }
 
-/*
-===================
-RulesResponse
 
-===================
-*/
+
+
+
+
 void CHudServers::RulesResponse( struct net_response_s *response )
 {
 	char *szresponse;
@@ -260,12 +239,11 @@ void CHudServers::RulesResponse( struct net_response_s *response )
 	}
 }
 
-/*
-===================
-PlayersResponse
 
-===================
-*/
+
+
+
+
 void CHudServers::PlayersResponse( struct net_response_s *response )
 {
 	char *szresponse;
@@ -288,13 +266,12 @@ void CHudServers::PlayersResponse( struct net_response_s *response )
 	}
 }
 
-/*
-===================
-CompareServers
 
-Return 1 if p1 is "less than" p2, 0 otherwise
-===================
-*/
+
+
+
+
+
 int CHudServers::CompareServers( server_t *p1, server_t *p2 )
 {
 	const char *n1, *n2;
@@ -304,7 +281,6 @@ int CHudServers::CompareServers( server_t *p1, server_t *p2 )
 
 	if ( p1->ping == p2->ping )
 	{
-		// Pings equal, sort by second key:  hostname
 		if ( p1->info && p2->info )
 		{
 			n1 = NET_API->ValueForKey( p1->info, "hostname" );
@@ -321,12 +297,11 @@ int CHudServers::CompareServers( server_t *p1, server_t *p2 )
 	return 0;
 }
 
-/*
-===================
-AddServer
 
-===================
-*/
+
+
+
+
 void CHudServers::AddServer( server_t **ppList, server_t *p )
 {
 	server_t *list;
@@ -336,10 +311,8 @@ void CHudServers::AddServer( server_t **ppList, server_t *p )
 
 	m_nServerCount++;
 
-	// What sort key?  Ping?
 	list = *ppList;
 
-	// Head of list?
 	if ( !list )
 	{
 		p->next = NULL;
@@ -347,7 +320,6 @@ void CHudServers::AddServer( server_t **ppList, server_t *p )
 		return;
 	}
 
-	// Put on head of list
 	if ( CompareServers( p, list ) )
 	{
 		p->next = *ppList;
@@ -357,7 +329,6 @@ void CHudServers::AddServer( server_t **ppList, server_t *p )
 	{
 		while ( list->next )
 		{
-			// Insert before list next
 			if ( CompareServers( p, list->next ) )
 			{
 				p->next    = list->next->next;
@@ -368,18 +339,16 @@ void CHudServers::AddServer( server_t **ppList, server_t *p )
 			list = list->next;
 		}
 
-		// Just add at end
 		p->next    = NULL;
 		list->next = p;
 	}
 }
 
-/*
-===================
-Think
 
-===================
-*/
+
+
+
+
 void CHudServers::Think( double time )
 {
 	m_fElapsed += time;
@@ -402,12 +371,11 @@ void CHudServers::Think( double time )
 	m_nActiveQueries = 0;
 }
 
-/*
-===================
-QueryThink
 
-===================
-*/
+
+
+
+
 void CHudServers::QueryThink( void )
 {
 	request_t *p;
@@ -421,7 +389,6 @@ void CHudServers::QueryThink( void )
 	if ( m_nActiveQueries > MAX_QUERIES )
 		return;
 
-	// Nothing left
 	if ( !m_pServerList )
 		return;
 
@@ -429,39 +396,31 @@ void CHudServers::QueryThink( void )
 	{
 		p = m_pServerList;
 
-		// No more in list?
 		if ( !p )
 			break;
 
-		// Move to next
 		m_pServerList = m_pServerList->next;
 
-		// Setup context_id
 		p->context = context_id;
 
-		// Start up query on this one
 		NET_API->SendRequest( context_id++, NETAPI_REQUEST_DETAILS, 0, 2.0, &p->remote_address, ::ServerResponse );
 
-		// Increment active list
 		m_nActiveQueries++;
 
-		// Add to active list
 		p->next       = m_pActiveList;
 		m_pActiveList = p;
 
-		// Too many active?
 		if ( m_nActiveQueries > MAX_QUERIES )
 			break;
 	}
 }
 
-/*
-==================
-ServerListSize
 
-# of servers in active query and in pending to be queried lists
-==================
-*/
+
+
+
+
+
 int CHudServers::ServerListSize( void )
 {
 	int c = 0;
@@ -484,13 +443,12 @@ int CHudServers::ServerListSize( void )
 	return c;
 }
 
-/*
-===================
-FindRequest
 
-Look up a request by context id
-===================
-*/
+
+
+
+
+
 CHudServers::request_t *CHudServers::FindRequest( int context, request_t *pList )
 {
 	request_t *p;
@@ -505,13 +463,12 @@ CHudServers::request_t *CHudServers::FindRequest( int context, request_t *pList 
 	return NULL;
 }
 
-/*
-===================
-RemoveServerFromList
 
-Remote, but don't delete, item from *ppList
-===================
-*/
+
+
+
+
+
 void CHudServers::RemoveServerFromList( request_t **ppList, request_t *item )
 {
 	request_t *p, *n;
@@ -534,12 +491,11 @@ void CHudServers::RemoveServerFromList( request_t **ppList, request_t *item )
 	*ppList = newlist;
 }
 
-/*
-===================
-ClearRequestList
 
-===================
-*/
+
+
+
+
 void CHudServers::ClearRequestList( request_t **ppList )
 {
 	request_t *p, *n;
@@ -557,12 +513,11 @@ void CHudServers::ClearRequestList( request_t **ppList )
 	*ppList = NULL;
 }
 
-/*
-===================
-ClearServerList
 
-===================
-*/
+
+
+
+
 void CHudServers::ClearServerList( server_t **ppList )
 {
 	server_t *p, *n;
@@ -602,13 +557,12 @@ int CompareField( CHudServers::server_t *p1, CHudServers::server_t *p2, const ch
 			return 0;
 	}
 
-	// String compare
 	return stricmp( sz1, sz2 );
 }
 
 int ServerListCompareFunc( CHudServers::server_t *p1, CHudServers::server_t *p2, const char *fieldname )
 {
-	if ( !p1 || !p2 ) // No meaningful comparison
+	if ( !p1 || !p2 )
 		return 0;
 
 	int iSortOrder = 1;
@@ -634,7 +588,6 @@ int __cdecl FnServerCompare( const void *elem1, const void *elem2 )
 void CHudServers::SortServers( const char *fieldname )
 {
 	server_t *p;
-	// Create a list
 	if ( !m_pServers )
 		return;
 
@@ -656,7 +609,6 @@ void CHudServers::SortServers( const char *fieldname )
 	pSortArray = new server_t *[c];
 	memset( pSortArray, 0, c * sizeof( server_t * ) );
 
-	// Now copy the list into the pSortArray:
 	p = m_pServers;
 	i = 0;
 	while ( p )
@@ -665,7 +617,6 @@ void CHudServers::SortServers( const char *fieldname )
 		p               = p->next;
 	}
 
-	// Now do that actual sorting.
 	size_t nCount = c;
 	size_t nSize  = sizeof( server_t  *);
 
@@ -675,7 +626,6 @@ void CHudServers::SortServers( const char *fieldname )
 	    (size_t)nSize,
 	    FnServerCompare );
 
-	// Now rebuild the list.
 	m_pServers = pSortArray[0];
 	for ( i = 0; i < c - 1; i++ )
 	{
@@ -683,17 +633,15 @@ void CHudServers::SortServers( const char *fieldname )
 	}
 	pSortArray[c - 1]->next = NULL;
 
-	// Clean Up.
 	delete[] pSortArray;
 }
 
-/*
-===================
-GetServer
 
-Return particular server
-===================
-*/
+
+
+
+
+
 CHudServers::server_t *CHudServers::GetServer( int server )
 {
 	int c = 0;
@@ -711,13 +659,12 @@ CHudServers::server_t *CHudServers::GetServer( int server )
 	return NULL;
 }
 
-/*
-===================
-GetServerInfo
 
-Return info ( key/value ) string for particular server
-===================
-*/
+
+
+
+
+
 char *CHudServers::GetServerInfo( int server )
 {
 	server_t *p = GetServer( server );
@@ -728,13 +675,12 @@ char *CHudServers::GetServerInfo( int server )
 	return NULL;
 }
 
-/*
-===================
-CancelRequest
 
-Kill all pending requests in engine
-===================
-*/
+
+
+
+
+
 void CHudServers::CancelRequest( void )
 {
 	m_nRequesting = 0;
@@ -744,13 +690,12 @@ void CHudServers::CancelRequest( void )
 	NET_API->CancelAllRequests();
 }
 
-/*
-==================
-LoadMasterAddresses
 
-Loads the master server addresses from file and into the passed in array
-==================
-*/
+
+
+
+
+
 int CHudServers::LoadMasterAddresses( int maxservers, int *count, netadr_t *padr )
 {
 	int i;
@@ -765,13 +710,11 @@ int CHudServers::LoadMasterAddresses( int maxservers, int *count, netadr_t *padr
 	bool bIgnore;
 	int nDefaultPort;
 
-	// Assume default master and master file
-	strncpy( szMaster, VALVE_MASTER_ADDRESS, sizeof( szMaster ) - 1 ); // IP:PORT string
+	strncpy( szMaster, VALVE_MASTER_ADDRESS, sizeof( szMaster ) - 1 );
 	szMaster[sizeof( szMaster ) - 1] = '\0';
 	strncpy( szMasterFile, MASTER_PARSE_FILE, sizeof( szMasterFile ) - 1 );
 	szMasterFile[sizeof( szMasterFile ) - 1] = '\0';
 
-	// See if there is a command line override
 	i = gEngfuncs.CheckParm( "-comm", &pstart );
 	if ( i && pstart )
 	{
@@ -779,8 +722,7 @@ int CHudServers::LoadMasterAddresses( int maxservers, int *count, netadr_t *padr
 		szMasterFile[sizeof( szMasterFile ) - 1] = '\0';
 	}
 
-	// Read them in from proper file
-	pbuffer = (char *)gEngfuncs.COM_LoadFile( szMasterFile, 5, NULL ); // Use malloc
+	pbuffer = (char *)gEngfuncs.COM_LoadFile( szMasterFile, 5, NULL );
 	if ( !pbuffer )
 	{
 		goto finish_master;
@@ -803,7 +745,6 @@ int CHudServers::LoadMasterAddresses( int maxservers, int *count, netadr_t *padr
 			bIgnore      = FALSE;
 		}
 
-		// Now parse all addresses between { }
 		pstart = gEngfuncs.COM_ParseFile( pstart, m_szToken );
 		if ( strlen( m_szToken ) <= 0 )
 			break;
@@ -811,12 +752,10 @@ int CHudServers::LoadMasterAddresses( int maxservers, int *count, netadr_t *padr
 		if ( stricmp( m_szToken, "{" ) )
 			break;
 
-		// Parse addresses until we get to "}"
 		while ( nCount < maxservers )
 		{
 			char base[256];
 
-			// Now parse all addresses between { }
 			pstart = gEngfuncs.COM_ParseFile( pstart, m_szToken );
 
 			if ( strlen( m_szToken ) <= 0 )
@@ -846,7 +785,6 @@ int CHudServers::LoadMasterAddresses( int maxservers, int *count, netadr_t *padr
 
 			snprintf( szAdr, sizeof( szAdr ), "%s:%i", base, nPort );
 
-			// Can we resolve it any better
 			if ( !NET_API->StringToAdr( szAdr, &adr ) )
 				bIgnore = true;
 
@@ -860,9 +798,8 @@ int CHudServers::LoadMasterAddresses( int maxservers, int *count, netadr_t *padr
 finish_master:
 	if ( !nCount )
 	{
-		snprintf( szMaster, sizeof( szMaster ), "%s", VALVE_MASTER_ADDRESS ); // IP:PORT string
+		snprintf( szMaster, sizeof( szMaster ), "%s", VALVE_MASTER_ADDRESS );
 
-		// Convert to netadr_t
 		if ( NET_API->StringToAdr( szMaster, &adr ) )
 		{
 
@@ -880,13 +817,12 @@ finish_master:
 	return ( nCount > 0 ) ? 1 : 0;
 }
 
-/*
-===================
-RequestList
 
-Request list of game servers from master
-===================
-*/
+
+
+
+
+
 void CHudServers::RequestList( void )
 {
 	m_nRequesting = 1;
@@ -908,13 +844,10 @@ void CHudServers::RequestList( void )
 
 	m_nServerCount = 0;
 
-	// Make sure networking system has started.
 	NET_API->InitNetworking();
 
-	// Kill off left overs if any
 	NET_API->CancelAllRequests();
 
-	// Request Server List from master
 	NET_API->SendRequest( context_id++, NETAPI_REQUEST_SERVERLIST, 0, 5.0, &adr, ::ListResponse );
 }
 
@@ -936,26 +869,21 @@ void CHudServers::RequestBroadcastList( int clearpending )
 		m_nServerCount = 0;
 	}
 
-	// Make sure to byte swap server if necessary ( using "host" to "net" conversion
 	adr.port = htons( PORT_SERVER );
 
-	// Make sure networking system has started.
 	NET_API->InitNetworking();
 
 	if ( clearpending )
 	{
-		// Kill off left overs if any
 		NET_API->CancelAllRequests();
 	}
 
 	adr.type = NA_BROADCAST;
 
-	// Request Servers from LAN via IP
 	NET_API->SendRequest( context_id++, NETAPI_REQUEST_DETAILS, FNETAPI_MULTIPLE_RESPONSE, 5.0, &adr, ::ServerResponse );
 
 	adr.type = NA_BROADCAST_IPX;
 
-	// Request Servers from LAN via IPX ( if supported )
 	NET_API->SendRequest( context_id++, NETAPI_REQUEST_DETAILS, FNETAPI_MULTIPLE_RESPONSE, 5.0, &adr, ::ServerResponse );
 }
 
@@ -967,10 +895,8 @@ void CHudServers::ServerPing( int server )
 	if ( !p )
 		return;
 
-	// Make sure networking system has started.
 	NET_API->InitNetworking();
 
-	// Request Server List from master
 	NET_API->SendRequest( context_id++, NETAPI_REQUEST_PING, 0, 5.0, &p->remote_address, ::PingResponse );
 }
 
@@ -982,10 +908,8 @@ void CHudServers::ServerRules( int server )
 	if ( !p )
 		return;
 
-	// Make sure networking system has started.
 	NET_API->InitNetworking();
 
-	// Request Server List from master
 	NET_API->SendRequest( context_id++, NETAPI_REQUEST_RULES, 0, 5.0, &p->remote_address, ::RulesResponse );
 }
 
@@ -997,10 +921,8 @@ void CHudServers::ServerPlayers( int server )
 	if ( !p )
 		return;
 
-	// Make sure networking system has started.
 	NET_API->InitNetworking();
 
-	// Request Server List from master
 	NET_API->SendRequest( context_id++, NETAPI_REQUEST_PLAYERS, 0, 5.0, &p->remote_address, ::PlayersResponse );
 }
 
@@ -1009,24 +931,22 @@ int CHudServers::isQuerying()
 	return m_nRequesting ? 1 : 0;
 }
 
-/*
-===================
-GetServerCount
 
-Return number of servers in browser list
-===================
-*/
+
+
+
+
+
 int CHudServers::GetServerCount( void )
 {
 	return m_nServerCount;
 }
 
-/*
-===================
-CHudServers
 
-===================
-*/
+
+
+
+
 CHudServers::CHudServers( void )
 {
 	m_nRequesting    = 0;
@@ -1045,12 +965,11 @@ CHudServers::CHudServers( void )
 	m_pPlayersRequest = NULL;
 }
 
-/*
-===================
-~CHudServers
 
-===================
-*/
+
+
+
+
 CHudServers::~CHudServers( void )
 {
 	ClearRequestList( &m_pActiveList );
@@ -1078,18 +997,12 @@ CHudServers::~CHudServers( void )
 	}
 }
 
-///////////////////////////////
-//
-// PUBLIC APIs
-//
-///////////////////////////////
 
-/*
-===================
-ServersGetCount
 
-===================
-*/
+
+
+
+
 int ServersGetCount( void )
 {
 	if ( g_pServers )
@@ -1108,12 +1021,11 @@ int ServersIsQuerying( void )
 	return 0;
 }
 
-/*
-===================
-ServersGetInfo
 
-===================
-*/
+
+
+
+
 const char *ServersGetInfo( int server )
 {
 	if ( g_pServers )
@@ -1132,12 +1044,11 @@ void SortServers( const char *fieldname )
 	}
 }
 
-/*
-===================
-ServersShutdown
 
-===================
-*/
+
+
+
+
 void ServersShutdown( void )
 {
 	if ( g_pServers )
@@ -1147,26 +1058,23 @@ void ServersShutdown( void )
 	}
 }
 
-/*
-===================
-ServersInit
 
-===================
-*/
+
+
+
+
 void ServersInit( void )
 {
-	// Kill any previous instance
 	ServersShutdown();
 
 	g_pServers = new CHudServers();
 }
 
-/*
-===================
-ServersThink
 
-===================
-*/
+
+
+
+
 void ServersThink( double time )
 {
 	if ( g_pServers )
@@ -1175,12 +1083,11 @@ void ServersThink( double time )
 	}
 }
 
-/*
-===================
-ServersCancel
 
-===================
-*/
+
+
+
+
 void ServersCancel( void )
 {
 	if ( g_pServers )
@@ -1189,13 +1096,11 @@ void ServersCancel( void )
 	}
 }
 
-// Requests
-/*
-===================
-ServersList
 
-===================
-*/
+
+
+
+
 void ServersList( void )
 {
 	if ( g_pServers )

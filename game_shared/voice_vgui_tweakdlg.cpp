@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #include "../cl_dll/hud.h"
 #include "cl_util.h"
@@ -20,7 +15,7 @@
 #include "vgui_checkbutton2.h"
 #include "vgui_helpers.h"
 
-#define ITEM_BORDER 40 // Border between text and scrollbars on left and right.
+#define ITEM_BORDER 40
 #define VOICETWEAK_TRANSPARENCY 150
 
 class TweakScroller
@@ -29,7 +24,6 @@ class TweakScroller
 	TweakScroller();
 	void Init( Panel *pParent, char *pText, int yPos );
 
-	// Get/set value. Values are 0-1.
 	float GetValue();
 	void SetValue( float val );
 
@@ -47,16 +41,13 @@ class CVoiceVGUITweakDlg : public CMenuPanel, public ICheckButton2Handler
 	CVoiceVGUITweakDlg();
 	~CVoiceVGUITweakDlg();
 
-	// CMenuPanel overrides.
   public:
 	virtual void Open();
 	virtual void Close();
 
-	// ICheckButton2Handler overrides.
   public:
 	virtual void StateChanged( CCheckButton2 *pButton );
 
-	// Panel overrides.
   public:
 	virtual void paintBackground();
 
@@ -66,7 +57,7 @@ class CVoiceVGUITweakDlg : public CMenuPanel, public ICheckButton2Handler
 
 	Label m_Label;
 
-	IVoiceTweak *m_pVoiceTweak; // Engine voice tweak API.
+	IVoiceTweak *m_pVoiceTweak;
 
 	TweakScroller m_MicVolume;
 	TweakScroller m_SpeakerVolume;
@@ -83,9 +74,6 @@ bool IsTweakDlgOpen()
 	return g_bTweakDlgOpen;
 }
 
-// ------------------------------------------------------------------------ //
-// Global functions.
-// ------------------------------------------------------------------------ //
 
 static CVoiceVGUITweakDlg g_VoiceTweakDlg;
 CMenuPanel *GetVoiceTweakDlg()
@@ -103,9 +91,6 @@ class CVoiceTweakOKButton : public ActionSignal
 };
 CVoiceTweakOKButton g_OKButtonSignal;
 
-// ------------------------------------------------------------------------ //
-// TweakScroller
-// ------------------------------------------------------------------------ //
 
 TweakScroller::TweakScroller()
     : m_Label( "" ),
@@ -119,7 +104,6 @@ void TweakScroller::Init( Panel *pParent, char *pText, int yPos )
 	int parentWidth, parentHeight;
 	pParent->getSize( parentWidth, parentHeight );
 
-	// Setup the volume scroll bar.
 	m_Label.setParent( pParent );
 	m_Label.setFont( Scheme::sf_primary1 );
 	m_Label.setContentAlignment( vgui::Label::a_northwest );
@@ -152,9 +136,6 @@ void TweakScroller::SetValue( float val )
 	m_Scroll.setValue( (int)( val * 100.0f ) );
 }
 
-// ------------------------------------------------------------------------ //
-// CVoiceVGUITweakDlg implementation.
-// ------------------------------------------------------------------------ //
 
 CVoiceVGUITweakDlg::CVoiceVGUITweakDlg()
     : CMenuPanel( VOICETWEAK_TRANSPARENCY, false, 0, 0, 0, 0 ),
@@ -182,10 +163,8 @@ void CVoiceVGUITweakDlg::Open()
 
 	m_pVoiceTweak = gEngfuncs.pVoiceTweak;
 
-	// Tell the engine to start voice tweak mode (pipe voice output right to speakers).
 	m_pVoiceTweak->StartVoiceTweakMode();
 
-	// Set our size.
 	setPos( ( ScreenWidth - m_DlgWidth ) / 2, ( ScreenHeight - m_DlgHeight ) / 2 );
 	setSize( m_DlgWidth, m_DlgHeight );
 
@@ -206,14 +185,12 @@ void CVoiceVGUITweakDlg::Open()
 	m_VoiceModEnable.SetChecked( !!gEngfuncs.pfnGetCvarFloat( "voice_modenable" ) );
 	m_VoiceModEnable.SetHandler( this );
 
-	// Setup the OK button.
 	int buttonWidth, buttonHeight;
 	m_Button_OK.setText( gHUD.m_TextMessage.BufferedLocaliseTextString( "#Menu_OK" ) );
 	m_Button_OK.getSize( buttonWidth, buttonHeight );
 	m_Button_OK.setPos( ( m_DlgWidth - buttonWidth ) / 2, m_DlgHeight - buttonHeight - 3 );
 	m_Button_OK.setParent( this );
 
-	// Put the label on the top.
 	m_Label.setBgColor( 0, 0, 0, 255 );
 	m_Label.setFgColor( 255, 255, 255, 0 );
 	m_Label.setText( gHUD.m_TextMessage.BufferedLocaliseTextString( "#Voice_Properties" ) );
@@ -237,7 +214,6 @@ void CVoiceVGUITweakDlg::paintBackground()
 {
 	BaseClass::paintBackground();
 
-	// Draw our border.
 	int w, h;
 	getSize( w, h );
 

@@ -1,10 +1,8 @@
 #include "sound_local.h"
 
-// ==================== SENTENCE GROUPS, UTILITY FUNCTIONS  ======================================
 
-#define CSENTENCE_LRU_MAX 32 // max number of elements per sentence group
+#define CSENTENCE_LRU_MAX 32
 
-// group of related sentences
 
 typedef struct sentenceg
 {
@@ -14,8 +12,7 @@ typedef struct sentenceg
 
 } SENTENCEG;
 
-#define CSENTENCEG_MAX 200 // max number of sentence groups
-// globals
+#define CSENTENCEG_MAX 200
 
 SENTENCEG rgsentenceg[CSENTENCEG_MAX];
 int fSentencesInit = FALSE;
@@ -23,7 +20,6 @@ int fSentencesInit = FALSE;
 char gszallsentencenames[CVOXFILESENTENCEMAX][CBSENTENCENAME_MAX];
 int gcallsentences = 0;
 
-// randomize list of sentence name indices
 
 void USENTENCEG_InitLRU( unsigned char *plru, int count )
 {
@@ -39,7 +35,6 @@ void USENTENCEG_InitLRU( unsigned char *plru, int count )
 	for ( i = 0; i < count; i++ )
 		plru[i] = (unsigned char)i;
 
-	// randomize array
 	for ( i = 0; i < ( count * 4 ); i++ )
 	{
 		j       = RANDOM_LONG( 0, count - 1 );
@@ -50,11 +45,6 @@ void USENTENCEG_InitLRU( unsigned char *plru, int count )
 	}
 }
 
-// ignore lru. pick next sentence from sentence group. Go in order until we hit the last sentence,
-// then repeat list if freset is true.  If freset is false, then repeat last sentence.
-// ipick is passed in as the requested sentence ordinal.
-// ipick 'next' is returned.
-// return of -1 indicates an error.
 
 int USENTENCEG_PickSequential( int isentenceg, char *szfound, int ipick, int freset )
 {
@@ -83,7 +73,6 @@ int USENTENCEG_PickSequential( int isentenceg, char *szfound, int ipick, int fre
 	if ( ipick >= count )
 	{
 		if ( freset )
-			// reset at end of list
 			return 0;
 		else
 			return count;
@@ -92,13 +81,6 @@ int USENTENCEG_PickSequential( int isentenceg, char *szfound, int ipick, int fre
 	return ipick + 1;
 }
 
-// pick a random sentence from rootname0 to rootnameX.
-// picks from the rgsentenceg[isentenceg] least
-// recently used, modifies lru array. returns the sentencename.
-// note, lru must be seeded with 0-n randomized sentence numbers, with the
-// rest of the lru filled with -1. The first integer in the lru is
-// actually the size of the list.  Returns ipick, the ordinal
-// of the picked sentence within the group.
 
 int USENTENCEG_Pick( int isentenceg, char *szfound )
 {
@@ -143,10 +125,7 @@ int USENTENCEG_Pick( int isentenceg, char *szfound )
 	return -1;
 }
 
-// ===================== SENTENCE GROUPS, MAIN ROUTINES ========================
 
-// Given sentence group rootname (name without number suffix),
-// get sentence group index (isentenceg). Returns -1 if no such name.
 
 int SENTENCEG_GetIndex( const char *szgroupname )
 {
@@ -155,7 +134,6 @@ int SENTENCEG_GetIndex( const char *szgroupname )
 	if ( !fSentencesInit || !szgroupname )
 		return -1;
 
-	// search rgsentenceg for match on szgroupname
 
 	i = 0;
 	while ( i < CSENTENCEG_MAX && rgsentenceg[i].count )
@@ -168,10 +146,6 @@ int SENTENCEG_GetIndex( const char *szgroupname )
 	return -1;
 }
 
-// given sentence group index, play random sentence for given entity.
-// returns ipick - which sentence was picked to
-// play from the group. Ipick is only needed if you plan on stopping
-// the sound before playback is done (see SENTENCEG_Stop).
 
 int SENTENCEG_PlayRndI( edict_t *entity, int isentenceg,
                         float volume, float attenuation, int flags, int pitch )
@@ -193,7 +167,6 @@ int SENTENCEG_PlayRndI( edict_t *entity, int isentenceg,
 	return ipick;
 }
 
-// same as above, but takes sentence group name instead of index
 
 int SENTENCEG_PlayRndSz( edict_t *entity, const char *szgroupname,
                          float volume, float attenuation, int flags, int pitch )
@@ -221,7 +194,6 @@ int SENTENCEG_PlayRndSz( edict_t *entity, const char *szgroupname,
 	return ipick;
 }
 
-// play sentences in sequential order from sentence group.  Reset after last sentence.
 
 int SENTENCEG_PlaySequentialSz( edict_t *entity, const char *szgroupname,
                                 float volume, float attenuation, int flags, int pitch, int ipick, int freset )
@@ -245,8 +217,6 @@ int SENTENCEG_PlaySequentialSz( edict_t *entity, const char *szgroupname,
 	return ipicknext;
 }
 
-// for this entity, for the given sentence within the sentence group, stop
-// the sentence.
 
 void SENTENCEG_Stop( edict_t *entity, int isentenceg, int ipick )
 {
@@ -265,9 +235,6 @@ void SENTENCEG_Stop( edict_t *entity, int isentenceg, int ipick )
 	STOP_SOUND( entity, CHAN_VOICE, buffer );
 }
 
-// open sentences.txt, scan for groups, build rgsentenceg
-// Should be called from world spawn, only works on the
-// first call and is ignored subsequently.
 
 void SENTENCEG_Init()
 {
@@ -292,10 +259,8 @@ void SENTENCEG_Init()
 	if ( !pMemFile )
 		return;
 
-	// for each line in the file...
 	while ( memfgets( pMemFile, fileSize, filePos, buffer, 511 ) != NULL )
 	{
-		// skip whitespace
 		i = 0;
 		while ( buffer[i] && buffer[i] == ' ' )
 			i++;
@@ -306,7 +271,6 @@ void SENTENCEG_Init()
 		if ( buffer[i] == '/' || !isalpha( buffer[i] ) )
 			continue;
 
-		// get sentence name
 		j = i;
 		while ( buffer[j] && buffer[j] != ' ' )
 			j++;
@@ -320,7 +284,6 @@ void SENTENCEG_Init()
 			break;
 		}
 
-		// null-terminate name and save in sentences array
 		buffer[j]           = 0;
 		const char *pString = buffer + i;
 
@@ -337,7 +300,6 @@ void SENTENCEG_Init()
 		if ( !isdigit( buffer[j] ) )
 			continue;
 
-		// cut out suffix numbers
 		while ( j > i && isdigit( buffer[j] ) )
 			j--;
 
@@ -346,13 +308,9 @@ void SENTENCEG_Init()
 
 		buffer[j + 1] = 0;
 
-		// if new name doesn't match previous group name,
-		// make a new group.
 
 		if ( strcmp( szgroup, &( buffer[i] ) ) )
 		{
-			// name doesn't match with prev name,
-			// copy name into group, init count to 1
 			isentencegs++;
 			if ( isentencegs >= CSENTENCEG_MAX )
 			{
@@ -371,7 +329,6 @@ void SENTENCEG_Init()
 		}
 		else
 		{
-			// name matches with previous, increment group count
 			if ( isentencegs >= 0 && isentencegs < CSENTENCEG_MAX )
 				rgsentenceg[isentencegs].count++;
 		}
@@ -381,7 +338,6 @@ void SENTENCEG_Init()
 
 	fSentencesInit = TRUE;
 
-	// init lru lists
 
 	i = 0;
 
@@ -392,15 +348,12 @@ void SENTENCEG_Init()
 	}
 }
 
-// convert sentence (sample) name to !sentencenum, return !sentencenum
 
 int SENTENCEG_Lookup( const char *sample, char *sentencenum )
 {
 	char sznum[8];
 
 	int i;
-	// this is a sentence name; lookup sentence number
-	// and give to engine as string.
 	for ( i = 0; i < gcallsentences; i++ )
 		if ( !stricmp( gszallsentencenames[i], sample + 1 ) )
 		{
@@ -411,7 +364,6 @@ int SENTENCEG_Lookup( const char *sample, char *sentencenum )
 			}
 			return i;
 		}
-	// sentence name not found!
 	return -1;
 }
 
@@ -428,7 +380,6 @@ void EMIT_SOUND_SUIT( edict_t *entity, const char *sample )
 		EMIT_SOUND_DYN( entity, CHAN_STATIC, sample, fvol, ATTN_NORM, 0, pitch );
 }
 
-// play a sentence, randomly selected from the passed in group id, over the HEV suit speaker
 
 void EMIT_GROUPID_SUIT( edict_t *entity, int isentenceg )
 {
@@ -446,7 +397,6 @@ void EMIT_GROUPID_SUIT( edict_t *entity, int isentenceg )
 		SENTENCEG_PlayRndI( entity, isentenceg, fvol, ATTN_NORM, 0, pitch );
 }
 
-// play a sentence, randomly selected from the passed in groupname
 
 void EMIT_GROUPNAME_SUIT( edict_t *entity, const char *groupname )
 {
@@ -461,8 +411,3 @@ void EMIT_GROUPNAME_SUIT( edict_t *entity, const char *groupname )
 		SENTENCEG_PlayRndSz( entity, groupname, fvol, ATTN_NORM, 0, pitch );
 }
 
-// ===================== MATERIAL TYPE DETECTION, MAIN ROUTINES ========================
-//
-// Used to detect the texture the player is standing on, map the
-// texture name to a material type.  Play footstep sound based
-// on material type.

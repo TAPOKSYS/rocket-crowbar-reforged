@@ -219,13 +219,13 @@ int Hardware_GetJoystickAxis( int axis )
 	switch ( axis )
 	{
 	default:
-	case 0: // JOY_AXIS_X
+	case 0:
 		return SDL_GameControllerGetAxis( s_pJoystick, SDL_CONTROLLER_AXIS_LEFTX );
-	case 1: // JOY_AXIS_Y
+	case 1:
 		return SDL_GameControllerGetAxis( s_pJoystick, SDL_CONTROLLER_AXIS_LEFTY );
-	case 2: // JOY_AXIS_Z
+	case 2:
 		return SDL_GameControllerGetAxis( s_pJoystick, SDL_CONTROLLER_AXIS_RIGHTX );
-	case 3: // JOY_AXIS_R
+	case 3:
 		return SDL_GameControllerGetAxis( s_pJoystick, SDL_CONTROLLER_AXIS_RIGHTY );
 	}
 }

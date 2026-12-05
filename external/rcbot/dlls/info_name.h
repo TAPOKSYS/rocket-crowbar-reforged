@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// info_name.h - name, desc, author, etc
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -37,17 +34,16 @@
 #ifndef INFO_NAME_H
 #define INFO_NAME_H
 
-#include "vers_meta.h"		// VDATE, VVERSION, etc
+#include "vers_meta.h"
 
 #define VNAME		"Metamod"
 #define VAUTHOR		"Will Day <willday@metamod.org>"
 #define VURL		"http://www.metamod.org/"
 
-// Various strings for the Windows DLL Resources in res_meta.rc
 #define RC_COMMENTS		"Metamod allows running multiple mod-like plugin DLLs, to add functionality or change the behavior of the running HLDS game mod.  See " VURL
 #define RC_DESC			"Metamod Half-Life MOD DLL"
 #define RC_FILENAME		"METAMOD.DLL"
 #define RC_INTERNAL		"METAMOD"
 #define RC_COPYRIGHT	"Copyright© 2001-2003 Will Day; licensed under the GPL"
 
-#endif /* INFO_NAME_H */
+#endif

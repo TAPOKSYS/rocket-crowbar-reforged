@@ -1,5 +1,3 @@
-// This is an open source non-commercial project. Dear PVS-Studio, please check it.
-// PVS-Studio Static Code Analyzer for C, C++, C#, and Java: http://www.viva64.com
 /*
  *    This file is part of RCBot.
  *
@@ -30,21 +28,6 @@
  *    version.
  *
  */
- //////////////////////////////////////////////////
- // RCBOT : Paul Murphy @ {cheeseh@rcbot.net}
- //
- // (http://www.rcbot.net)
- //
- // Based on botman's High Ping Bastard bot
- //
- // (http://planethalflife.com/botman/)
- //
- // netmessages.cpp
- //
- //////////////////////////////////////////////////
- //
- // Class for catching network messages
- //
 
 #include "extdll.h"
 
@@ -63,8 +46,6 @@
 
 extern CBotGlobals gBotGlobals;
 
-//////////////////////////////////////////////////////////////////////////////
-// NET MESSAGE HANDLING
 
 void CBotNetMessage::setName(const char* szName)
 {
@@ -74,8 +55,6 @@ void CBotNetMessage::setName(const char* szName)
 bool CBotNetMessage::IsMessage(const int iMessage)
 {
 #ifdef RCBOT_META_BUILD
-	//////////////////////
-	// FOR META MOD ONLY
 	if (m_iMessage == 0)
 	{
 		m_iMessage = GET_USER_MSG_ID(PLID, m_szMessageName, &m_iSize);
@@ -97,7 +76,6 @@ CBotNetMessage* CBotNetMessages::GetMessage(const int iMessage, const char* szNa
 
 	while (!l_tempStack.IsEmpty())
 	{
-		// Cheat here, use the stack
 		CBotNetMessage* l_currMsg = l_tempStack.ChooseFromStack();
 
 		if (!l_currMsg->MessageForMod(MOD_ANY))
@@ -123,7 +101,7 @@ CBotNetMessage* CBotNetMessages::GetMessage(const int iMessage, const char* szNa
 			}
 		}
 
-		l_tempStack.Init(); // Fool the pointer so the program wont free up memory
+		l_tempStack.Init();
 
 		return l_currMsg;
 	}
@@ -135,7 +113,6 @@ CBotNetMessage::CBotNetMessage(const char* szMessageName, const int iModId, cons
 {
 	m_iSize = 0;
 	m_iMessage = 0;
-	//	m_fpMsgFunction = fpBotFunction;
 	m_iModId = iModId;
 
 	m_bAllowHumans = bAllowHumans;

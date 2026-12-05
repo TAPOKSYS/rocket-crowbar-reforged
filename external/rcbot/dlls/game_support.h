@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// game_support.h - structures for supporting different HL mod "games"
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -37,19 +34,18 @@
 #ifndef GAME_SUPPORT_H
 #define GAME_SUPPORT_H
 
-#include "types_meta.h"		// mBOOL
-#include "metamod.h"		// gamedll_t
+#include "types_meta.h"
+#include "metamod.h"
 
-// Information we have about each game/mod DLL.
 typedef struct game_modinfo_s {
-	char *name;			// name (the game dir)
-	char *linux_so;		// filename of linux shared lib
-	char *win_dll;		// filename of win32 dll
-	char *desc;			// our long-name description
+	char *name;
+	char *linux_so;
+	char *win_dll;
+	char *desc;
 } game_modinfo_t;
 
 typedef game_modinfo_t game_modlist_t[];
 game_modinfo_t *lookup_game(const char *name);
 mBOOL setup_gamedll(gamedll_t *gamedll);
 
-#endif /* GAME_SUPPORT_H */
+#endif

@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// mutil.cpp - utility functions to provide to plugins
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -34,31 +31,30 @@
  *
  */
 
-#include <stdio.h>			// vsnprintf(), etc
-#include <stdarg.h>			// vs_start(), etc
+#include <stdio.h>
+#include <stdarg.h>
 
-#include <extdll.h>			// always
+#include <extdll.h>
 
-#include "mutil.h"			// me
-#include "mhook.h"			// class MHookList, etc
-#include "linkent.h"		// ENTITY_FN, etc
-#include "metamod.h"		// Hooks, etc
-#include "meta_api.h"		// 
-#include "types_meta.h"		// mBOOL
-#include "osdep.h"			// win32 vsnprintf, etc
-#include "sdk_util.h"		// ALERT, etc
+#include "mutil.h"
+#include "mhook.h"
+#include "linkent.h"
+#include "metamod.h"
+#include "meta_api.h"
+#include "types_meta.h"
+#include "osdep.h"
+#include "sdk_util.h"
 
 hudtextparms_t default_csay_tparms = {
-	-1, 0.25,			// x, y
-	2,					// effect
-	0, 255, 0,	0,		// r, g, b,  a1
-	0, 0, 0,	0,		// r2, g2, b2,  a2
-	0, 0, 10, 10,		// fadein, fadeout, hold, fxtime
-	1					// channel
+	-1, 0.25,
+	2,
+	0, 255, 0,	0,
+	0, 0, 0,	0,
+	0, 0, 10, 10,
+	1
 };
 
-// Log to console; newline added.
-void mutil_LogConsole(plid_t /* plid */, const char *fmt, ...) {
+void mutil_LogConsole(plid_t , const char *fmt, ...) {
 	va_list ap;
 	char buf[MAX_LOGMSG_LEN];
 	unsigned int len;
@@ -66,9 +62,8 @@ void mutil_LogConsole(plid_t /* plid */, const char *fmt, ...) {
 	va_start(ap, fmt);
 	vsnprintf(buf, sizeof(buf), fmt, ap);
 	va_end(ap);
-	// end msg with newline
 	len=strlen(buf);
-	if(len < sizeof(buf)-2)		// -1 null, -1 for newline
+	if(len < sizeof(buf)-2)
 		strcat(buf, "\n");
 	else
 		buf[len-1] = '\n';
@@ -76,7 +71,6 @@ void mutil_LogConsole(plid_t /* plid */, const char *fmt, ...) {
 	SERVER_PRINT(buf);
 }
 
-// Log regular message to logs; newline added.
 void mutil_LogMessage(plid_t plid, const char *fmt, ...) {
 	va_list ap;
 	char buf[MAX_LOGMSG_LEN];
@@ -89,7 +83,6 @@ void mutil_LogMessage(plid_t plid, const char *fmt, ...) {
 	ALERT(at_logged, "[%s] %s\n", plinfo->logtag, buf);
 }
 
-// Log an error message to logs; newline added.
 void mutil_LogError(plid_t plid, const char *fmt, ...) {
 	va_list ap;
 	char buf[MAX_LOGMSG_LEN];
@@ -102,7 +95,6 @@ void mutil_LogError(plid_t plid, const char *fmt, ...) {
 	ALERT(at_logged, "[%s] ERROR: %s\n", plinfo->logtag, buf);
 }
 
-// Log a message only if cvar "developer" set; newline added.
 void mutil_LogDeveloper(plid_t plid, const char *fmt, ...) {
 	va_list ap;
 	char buf[MAX_LOGMSG_LEN];
@@ -118,8 +110,6 @@ void mutil_LogDeveloper(plid_t plid, const char *fmt, ...) {
 	ALERT(at_logged, "[%s] dev: %s\n", plinfo->logtag, buf);
 }
 
-// Print message on center of all player's screens.  Uses default text
-// parameters (color green, 10 second fade-in).
 void mutil_CenterSay(plid_t plid, const char *fmt, ...) {
 	va_list ap;
 	va_start(ap, fmt);
@@ -127,7 +117,6 @@ void mutil_CenterSay(plid_t plid, const char *fmt, ...) {
 	va_end(ap);
 }
 
-// Print a center-message, with given text parameters.
 void mutil_CenterSayParms(plid_t plid, hudtextparms_t tparms, const char *fmt, ...) {
 	va_list ap;
 	va_start(ap, fmt);
@@ -135,8 +124,6 @@ void mutil_CenterSayParms(plid_t plid, hudtextparms_t tparms, const char *fmt, .
 	va_end(ap);
 }
 
-// Print a center-message, with text parameters and varargs.  Provides
-// functionality to the above center_say interfaces.
 void mutil_CenterSayVarargs(plid_t plid, hudtextparms_t tparms, 
 		const char *fmt, va_list ap) 
 {
@@ -157,9 +144,6 @@ void mutil_CenterSayVarargs(plid_t plid, hudtextparms_t tparms,
 	}
 }
 
-// Allow plugins to call the entity functions in the GameDLL.  In
-// particular, calling "player()" as needed by most Bots.  Suggested by
-// Jussi Kivilinna.
 qboolean mutil_CallGameEntity(plid_t plid, const char *entStr, entvars_t *pev) {
 	plugin_info_t *plinfo;
 	ENTITY_FN pfnEntity;
@@ -178,8 +162,6 @@ qboolean mutil_CallGameEntity(plid_t plid, const char *entStr, entvars_t *pev) {
 	return(true);
 }
 
-// Find a usermsg, registered by the gamedll, with the corresponding
-// msgname, and return remaining info about it (msgid, size).
 int mutil_GetUserMsgID(plid_t plid, const char *msgname, int *size) {
 	plugin_info_t *plinfo;
 	MRegMsg *umsg;
@@ -197,8 +179,6 @@ int mutil_GetUserMsgID(plid_t plid, const char *msgname, int *size) {
 		return(0);
 }
 
-// Find a usermsg, registered by the gamedll, with the corresponding
-// msgid, and return remaining info about it (msgname, size).
 const char *mutil_GetUserMsgName(plid_t plid, int msgid, int *size) {
 	plugin_info_t *plinfo;
 	MRegMsg *umsg;
@@ -206,8 +186,6 @@ const char *mutil_GetUserMsgName(plid_t plid, int msgid, int *size) {
 	plinfo=(plugin_info_t *)plid;
 	META_DEBUG(8, ("Looking up usermsg id '%d' for plugin '%s'", msgid,
 				plinfo->name));
-	// Guess names for any built-in Engine messages mentioned in the SDK;
-	// from dlls/util.h.
 	if(msgid < 64) {
 		switch(msgid) {
 			case SVC_TEMPENTITY:
@@ -234,15 +212,12 @@ const char *mutil_GetUserMsgName(plid_t plid, int msgid, int *size) {
 	if(umsg) {
 		if(size)
 			*size=umsg->size;
-		// 'name' is assumed to be a constant string, allocated in the
-		// gamedll.
 		return(umsg->name);
 	}
 	else
 		return(NULL);
 }
 
-// Return the full path of the plugin's loaded dll/so file.
 const char *mutil_GetPluginPath(plid_t plid) {
 	static char buf[PATH_MAX];
 	MPlugin *plug;
@@ -257,7 +232,6 @@ const char *mutil_GetPluginPath(plid_t plid) {
 	return(buf);
 }
 
-// Return various string-based info about the game/MOD/gamedll.
 const char *mutil_GetGameInfo(plid_t plid, ginfo_t type) {
 	static char buf[MAX_STRBUF_LEN];
 	const char *cp;
@@ -324,28 +298,27 @@ qboolean mutil_RemoveHookID(plid_t plid, int hookid) {
 int mutil_RemoveHookAll(plid_t plid) {
 	return(Hooks->remove_all(plid));
 }
-#endif /* UNFINISHED */
+#endif
 
-// Meta Utility Function table.
 mutil_funcs_t MetaUtilFunctions = {
-	mutil_LogConsole,		// pfnLogConsole
-	mutil_LogMessage,		// pfnLogMessage
-	mutil_LogError,			// pfnLogError
-	mutil_LogDeveloper,		// pfnLogDeveloper
-	mutil_CenterSay,		// pfnCenterSay
-	mutil_CenterSayParms,	// pfnCenterSayParms
-	mutil_CenterSayVarargs,	// pfnCenterSayVarargs
-	mutil_CallGameEntity,	// pfnCallGameEntity
-	mutil_GetUserMsgID,		// pfnGetUserMsgID
-	mutil_GetUserMsgName,	// pfnGetUserMsgName
-	mutil_GetPluginPath,	// pfnGetPluginPath
-	mutil_GetGameInfo,		// pfnGetGameInfo
+	mutil_LogConsole,
+	mutil_LogMessage,
+	mutil_LogError,
+	mutil_LogDeveloper,
+	mutil_CenterSay,
+	mutil_CenterSayParms,
+	mutil_CenterSayVarargs,
+	mutil_CallGameEntity,
+	mutil_GetUserMsgID,
+	mutil_GetUserMsgName,
+	mutil_GetPluginPath,
+	mutil_GetGameInfo,
 #ifdef UNFINISHED
-	mutil_HookGameEvent,	// pfnGameEvent
-	mutil_HookLogTrigger,	// pfnLogTrigger
-	mutil_HookLogString,	// pfnLogString
-	mutil_HookLogRegex,		// pfnLogRegex
-	mutil_RemoveHookID,		// pfnRemoveHookID
-	mutil_RemoveHookAll,	// pfnRemoveHookAll
-#endif /* UNFINISHED */
+	mutil_HookGameEvent,
+	mutil_HookLogTrigger,
+	mutil_HookLogString,
+	mutil_HookLogRegex,
+	mutil_RemoveHookID,
+	mutil_RemoveHookAll,
+#endif
 };

@@ -1,12 +1,11 @@
-/***
- *
- *	Half-Life Refactored - Crash Handler and Tracing Subsystem
- *
- *	Implements real-time entity dispatch tracing, circular ring buffer,
- *	Windows Vectored Exception Handling (VEH), callstack backtrace,
- *	and post-mortem MiniDump generation.
- *
- ****/
+
+
+
+
+
+
+
+
 
 #include "systems/crash_handler.h"
 #include "core/extdll.h"
@@ -24,11 +23,9 @@
 #endif
 #endif
 
-// Global trace cvars
 cvar_t trace_crash     = { "trace_crash", "0" };
 cvar_t developer_trace = { "developer_trace", "0" };
 
-// Global singleton instance
 CrashHandler g_CrashHandler;
 
 #if defined(_WIN32)
@@ -41,7 +38,6 @@ static LONG WINAPI GoldSrcCrashFilter( PEXCEPTION_POINTERS pExceptionInfo )
 
 	DWORD code = pExceptionInfo->ExceptionRecord->ExceptionCode;
 
-	// Trap fatal memory, illegal instruction, divide by zero, and corruption exceptions
 	if ( code != EXCEPTION_ACCESS_VIOLATION &&
 	     code != EXCEPTION_ILLEGAL_INSTRUCTION &&
 	     code != EXCEPTION_STACK_OVERFLOW &&
@@ -50,14 +46,13 @@ static LONG WINAPI GoldSrcCrashFilter( PEXCEPTION_POINTERS pExceptionInfo )
 	     code != EXCEPTION_ARRAY_BOUNDS_EXCEEDED &&
 	     code != EXCEPTION_INT_DIVIDE_BY_ZERO &&
 	     code != EXCEPTION_FLT_DIVIDE_BY_ZERO &&
-	     code != (DWORD)0xC0000409 && /* STATUS_STACK_BUFFER_OVERRUN */
-	     code != (DWORD)0xC0000374 && /* STATUS_HEAP_CORRUPTION */
-	     code != (DWORD)0x40000015 )  /* STATUS_FATAL_APP_EXIT */
+	     code != (DWORD)0xC0000409 &&
+	     code != (DWORD)0xC0000374 &&
+	     code != (DWORD)0x40000015 )
 	{
 		return EXCEPTION_CONTINUE_SEARCH;
 	}
 
-	// Recursion guard: prevent secondary faults from cascading
 	if ( InterlockedCompareExchange( &s_inCrashFilter, 1, 0 ) != 0 )
 	{
 		return EXCEPTION_CONTINUE_SEARCH;
@@ -66,12 +61,10 @@ static LONG WINAPI GoldSrcCrashFilter( PEXCEPTION_POINTERS pExceptionInfo )
 	g_CrashHandler.WriteCrashReport( pExceptionInfo );
 	g_CrashHandler.WriteMiniDump( pExceptionInfo );
 
-	// Handlers must return EXCEPTION_CONTINUE_SEARCH so downstream filters / WER continue
 	return EXCEPTION_CONTINUE_SEARCH;
 }
 #endif
 
-// Server command callback for engine command registration
 static void CrashHandler_ServerCmd( void )
 {
 	g_CrashHandler.ExecuteCommand( CMD_ARGC(), NULL, NULL, 0 );
@@ -131,7 +124,6 @@ void CrashHandler::Init( void )
 	}
 #endif
 
-	// Register console command via engine if function pointer is available
 	if ( g_engfuncs.pfnAddServerCommand )
 	{
 		g_engfuncs.pfnAddServerCommand( (char *)"trace_log", CrashHandler_ServerCmd );
@@ -295,7 +287,6 @@ void CrashHandler::RecordEvent( const TraceEvent &event )
 	int slot = (int)( (unsigned long)idx % RING_BUFFER_SIZE );
 	m_ringBuffer[slot] = event;
 
-	// Check if live file logging should be active
 	bool bWriteToFile = ( m_pTraceFile != NULL );
 	if ( !bWriteToFile && m_bInitialized )
 	{
@@ -312,7 +303,7 @@ void CrashHandler::RecordEvent( const TraceEvent &event )
 		FormatEventString( event, line, sizeof( line ) );
 		fputs( line, m_pTraceFile );
 		fputc( '\n', m_pTraceFile );
-		fflush( m_pTraceFile ); // Immediate unbuffered flush for instant crash survival
+		fflush( m_pTraceFile );
 	}
 }
 
@@ -610,7 +601,6 @@ void CrashHandler::WriteCrashReport( void *pExceptionInfoPtr )
 		fprintf( pFile, "Exception:    %s (0x%08lX)\n", pszCodeName, code );
 		fprintf( pFile, "Fault IP:     0x%p\n", pRec->ExceptionAddress );
 
-		// Check module of fault address
 		HMODULE hFaultMod = NULL;
 		if ( GetModuleHandleExA( GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
 		                         (LPCSTR)pRec->ExceptionAddress, &hFaultMod ) && hFaultMod )
@@ -658,7 +648,6 @@ void CrashHandler::WriteCrashReport( void *pExceptionInfoPtr )
 
 	fflush( pFile );
 
-	// Echo crash header directly to active execution trace log
 	if ( m_pTraceFile )
 	{
 		PEXCEPTION_RECORD pRec = ( pExceptionInfo && pExceptionInfo->ExceptionRecord ) ? pExceptionInfo->ExceptionRecord : NULL;
@@ -671,7 +660,6 @@ void CrashHandler::WriteCrashReport( void *pExceptionInfoPtr )
 		fflush( m_pTraceFile );
 	}
 
-	// Stack backtrace
 	fprintf( pFile, "\nStack Backtrace:\n" );
 	fprintf( pFile, "--------------------------------------------------------------------------------\n" );
 	fflush( pFile );
@@ -795,7 +783,6 @@ void CrashHandler::WriteCrashReport( void *pExceptionInfoPtr )
 	}
 #endif
 
-	// Dump circular ring buffer events
 	DumpRingBuffer( pFile, 50 );
 
 	fprintf( pFile, "================================================================================\n" );
@@ -805,7 +792,6 @@ void CrashHandler::WriteCrashReport( void *pExceptionInfoPtr )
 	fflush( pFile );
 	fclose( pFile );
 
-	// Also flush any open trace log
 	FlushTraceLog();
 }
 
@@ -845,7 +831,6 @@ void CrashHandler::WriteMiniDump( void *pExceptionInfoPtr )
 
 bool CrashHandler::ExecuteCommand( int argc, const char *argv[], char *outBuffer, size_t outBufferSize )
 {
-	// If argv is NULL, retrieve from engine CMD functions
 	const char *pSubCmd = NULL;
 	const char *pArg2 = NULL;
 
@@ -913,7 +898,6 @@ bool CrashHandler::ExecuteCommand( int argc, const char *argv[], char *outBuffer
 		snprintf( pOut, outLen, "Usage: trace_log [start <file> | stop | flush | status | dump <file>]\n" );
 	}
 
-	// Echo to console if outBuffer was not provided
 	if ( !outBuffer )
 	{
 		if ( g_engfuncs.pfnServerPrint )

@@ -19,9 +19,6 @@
 #include "systems/effects_env.h"
 #include "systems/effects.h"
 
-//
-// CBubbling implementation
-//
 LINK_ENTITY_TO_CLASS( env_bubbles, CBubbling );
 
 TYPEDESCRIPTION CBubbling::m_SaveData[] =
@@ -38,14 +35,13 @@ IMPLEMENT_SAVERESTORE( CBubbling, CBaseEntity );
 void CBubbling::Spawn( void )
 {
 	Precache();
-	SET_MODEL( ENT( pev ), STRING( pev->model ) ); // Set size
+	SET_MODEL( ENT( pev ), STRING( pev->model ) );
 
-	pev->solid      = SOLID_NOT; // Remove model & collisions
-	pev->renderamt  = 0;         // The engine won't draw this model if this is set to 0 and blending is on
+	pev->solid      = SOLID_NOT;
+	pev->renderamt  = 0;
 	pev->rendermode = kRenderTransTexture;
 	int speed       = pev->speed > 0 ? pev->speed : -pev->speed;
 
-	// HACKHACK!!! - Speed in rendercolor
 	pev->rendercolor.x = speed >> 8;
 	pev->rendercolor.y = speed & 255;
 	pev->rendercolor.z = ( pev->speed < 0 ) ? 1 : 0;
@@ -62,7 +58,7 @@ void CBubbling::Spawn( void )
 
 void CBubbling::Precache( void )
 {
-	m_bubbleModel = PRECACHE_MODEL( "sprites/bubble.spr" ); // Precache bubble sprite
+	m_bubbleModel = PRECACHE_MODEL( "sprites/bubble.spr" );
 }
 
 void CBubbling::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
@@ -118,9 +114,6 @@ void CBubbling::FizzThink( void )
 		pev->nextthink = gpGlobals->time + 2.5 - ( 0.1 * m_frequency );
 }
 
-//
-// CTestEffect implementation
-//
 LINK_ENTITY_TO_CLASS( test_effect, CTestEffect );
 
 void CTestEffect::Spawn( void )
@@ -187,9 +180,6 @@ void CTestEffect::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE u
 	m_flStartTime  = gpGlobals->time;
 }
 
-//
-// CBlood implementation
-//
 LINK_ENTITY_TO_CLASS( env_blood, CBlood );
 
 #define SF_BLOOD_RANDOM 0x0001
@@ -278,9 +268,6 @@ void CBlood::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useTyp
 	}
 }
 
-//
-// CEnvFunnel implementation
-//
 LINK_ENTITY_TO_CLASS( env_funnel, CEnvFunnel );
 
 void CEnvFunnel::Precache( void )
@@ -304,7 +291,7 @@ void CEnvFunnel::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE us
 	WRITE_COORD( pev->origin.z );
 	WRITE_SHORT( m_iSprite );
 
-	if ( pev->spawnflags & SF_FUNNEL_REVERSE ) // funnel flows in reverse?
+	if ( pev->spawnflags & SF_FUNNEL_REVERSE )
 	{
 		WRITE_SHORT( 1 );
 	}

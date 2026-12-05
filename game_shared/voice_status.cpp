@@ -8,17 +8,14 @@
 #include "cl_entity.h"
 #include "const.h"
 
-#include "parsemsg.h" // BEGIN_READ(), ...
+#include "parsemsg.h"
 
 #include "voice_status.h"
 
-#pragma warning( disable : 4800 ) // disable forcing int to bool performance warning
+#pragma warning( disable : 4800 )
 
 static CVoiceStatus *g_pInternalVoiceStatus = NULL;
 
-// ---------------------------------------------------------------------- //
-// The voice manager for the client.
-// ---------------------------------------------------------------------- //
 CVoiceStatus g_VoiceStatus;
 
 CVoiceStatus *GetClientVoice()
@@ -94,14 +91,12 @@ CVoiceStatus::~CVoiceStatus()
 
 void CVoiceStatus::Init( IVoiceStatusHelper *pHelper )
 {
-	// Setup the voice_modenable cvar.
 	gEngfuncs.pfnRegisterVariable( "voice_modenable", "1", FCVAR_ARCHIVE );
 
 	gEngfuncs.pfnRegisterVariable( "voice_clientdebug", "0", 0 );
 
 	gEngfuncs.pfnAddCommand( "voice_showbanned", ShowBannedCallback );
 
-	// Cache the game directory for use when we shut down
 	const char *pchGameDirT = gEngfuncs.pfnGetGameDirectory();
 	size_t dirSize          = strlen( pchGameDirT ) + 1;
 	m_pchGameDir            = (char *)malloc( dirSize );
@@ -133,7 +128,6 @@ void CVoiceStatus::Init( IVoiceStatusHelper *pHelper )
 
 void CVoiceStatus::Frame( double frametime )
 {
-	// check server banned players once per second
 	if ( gEngfuncs.GetClientTime() - m_LastUpdateServerState > 1 )
 	{
 		UpdateServerState( false );
@@ -160,7 +154,6 @@ bool CVoiceStatus::IsInSquelchMode()
 
 void CVoiceStatus::UpdateServerState( bool bForce )
 {
-	// Can't do anything when we're not in a level.
 	char const *pLevelName = gEngfuncs.pfnGetLevelName();
 	if ( pLevelName[0] == 0 )
 	{
@@ -213,7 +206,6 @@ void CVoiceStatus::UpdateServerState( bool bForce )
 		if ( serverBanMask != banMask )
 			bChange = true;
 
-		// Ok, the server needs to be updated.
 		char numStr[512];
 		snprintf( numStr, sizeof( numStr ), " %x", banMask );
 		strncat( str, numStr, sizeof( str ) - strlen( str ) - 1 );
@@ -228,7 +220,7 @@ void CVoiceStatus::UpdateServerState( bool bForce )
 			gEngfuncs.pfnConsolePrint( msg );
 		}
 
-		gEngfuncs.pfnServerCmdUnreliable( str ); // Tell the server..
+		gEngfuncs.pfnServerCmdUnreliable( str );
 	}
 	else
 	{
@@ -319,13 +311,11 @@ void CVoiceStatus::UpdateSpeakerStatus( int entindex, bool bTalking )
 			gEngfuncs.pfnConsolePrint( msg );
 		}
 
-		// Is it the local player talking?
 		if ( entindex == -1 )
 		{
 			m_bTalking = bTalking;
 			if ( bTalking )
 			{
-				// Enable voice for them automatically if they try to talk.
 				gEngfuncs.pfnClientCmd( "voice_modenable 1" );
 			}
 			if ( !gEngfuncs.GetLocalPlayer() )
@@ -366,11 +356,6 @@ void CVoiceStatus::UpdateSpeakerStatus( int entindex, bool bTalking )
 	}
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: returns true if the target client has been banned
-// Input  : playerID -
-// Output : Returns true on success, false on failure.
-//-----------------------------------------------------------------------------
 bool CVoiceStatus::IsPlayerBlocked( int iPlayer )
 {
 	char playerID[16];
@@ -380,21 +365,11 @@ bool CVoiceStatus::IsPlayerBlocked( int iPlayer )
 	return m_BanMgr.GetPlayerBan( playerID );
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: returns true if the player can't hear the other client due to game rules (eg. the other team)
-// Input  : playerID -
-// Output : Returns true on success, false on failure.
-//-----------------------------------------------------------------------------
 bool CVoiceStatus::IsPlayerAudible( int iPlayer )
 {
 	return !!m_AudiblePlayers[iPlayer - 1];
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: blocks/unblocks the target client from being heard
-// Input  : playerID -
-// Output : Returns true on success, false on failure.
-//-----------------------------------------------------------------------------
 void CVoiceStatus::SetPlayerBlockedState( int iPlayer, bool blocked )
 {
 	if ( gEngfuncs.pfnGetCvarFloat( "voice_clientdebug" ) )
@@ -411,7 +386,6 @@ void CVoiceStatus::SetPlayerBlockedState( int iPlayer, bool blocked )
 		gEngfuncs.pfnConsolePrint( "CVoiceStatus::SetPlayerBlockedState part 2\n" );
 	}
 
-	// Squelch or (try to) unsquelch this player.
 	if ( gEngfuncs.pfnGetCvarFloat( "voice_clientdebug" ) )
 	{
 		char str[256];

@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// log_mega.cpp - logging routines
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -34,18 +31,17 @@
  *
  */
 
-#include <stdio.h>		// vsnprintf, etc
-#include <stdarg.h>		// va_start, etc
+#include <stdio.h>
+#include <stdarg.h>
 
-#include <extdll.h>				// always
-#include <enginecallback.h>		// ALERT, etc
+#include <extdll.h>
+#include <enginecallback.h>
 
-#include "log_meta.h"			// me
-#include "osdep.h"				// win32 vsnprintf, etc
+#include "log_meta.h"
+#include "osdep.h"
 
 cvar_t meta_debug = {"meta_debug", "0", FCVAR_EXTDLL, 0, NULL};
 
-// Print to console.
 void META_CONS(char *fmt, ...) {
 	va_list ap;
 	char buf[MAX_LOGMSG_LEN];
@@ -55,7 +51,7 @@ void META_CONS(char *fmt, ...) {
 	vsnprintf(buf, sizeof(buf), fmt, ap);
 	va_end(ap);
 	len=strlen(buf);
-	if(len < sizeof(buf)-2)		// -1 null, -1 for newline
+	if(len < sizeof(buf)-2)
 		strcat(buf, "\n");
 	else
 		buf[len-1] = '\n';
@@ -63,7 +59,6 @@ void META_CONS(char *fmt, ...) {
 	SERVER_PRINT(buf);
 }
 
-// Log developer-level messages (obsoleted).
 void META_DEV(char *fmt, ...) {
 	va_list ap;
 	char buf[MAX_LOGMSG_LEN];
@@ -78,7 +73,6 @@ void META_DEV(char *fmt, ...) {
 	ALERT(at_logged, "[META] dev: %s\n", buf);
 }
 
-// Log errors.
 void META_ERROR(char *fmt, ...) {
 	va_list ap;
 	char buf[MAX_LOGMSG_LEN];
@@ -89,7 +83,6 @@ void META_ERROR(char *fmt, ...) {
 	ALERT(at_logged, "[META] ERROR: %s\n", buf);
 }
 
-// Normal log messages.
 void META_LOG(char *fmt, ...) {
 	va_list ap;
 	char buf[MAX_LOGMSG_LEN];
@@ -100,7 +93,6 @@ void META_LOG(char *fmt, ...) {
 	ALERT(at_logged, "[META] %s\n", buf);
 }
 
-// Print to client.
 void META_CLIENT(edict_t *pEntity, char *fmt, ...) {
 	va_list ap;
 	char buf[MAX_CLIENTMSG_LEN];
@@ -110,7 +102,7 @@ void META_CLIENT(edict_t *pEntity, char *fmt, ...) {
 	vsnprintf(buf, sizeof(buf), fmt, ap);
 	va_end(ap);
 	len=strlen(buf);
-	if(len < sizeof(buf)-2)		// -1 null, -1 for newline
+	if(len < sizeof(buf)-2)
 		strcat(buf, "\n");
 	else
 		buf[len-1] = '\n';

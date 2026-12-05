@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_TOGGLEBUTTON_H
 #define VGUI_TOGGLEBUTTON_H
@@ -21,6 +16,6 @@ class VGUIAPI ToggleButton : public Button
 	ToggleButton( const char *text, int x, int y );
 };
 
-} // namespace vgui
+}
 
 #endif

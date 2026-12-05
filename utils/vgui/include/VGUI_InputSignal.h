@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_INPUTSIGNAL_H
 #define VGUI_INPUTSIGNAL_H
@@ -17,7 +12,6 @@ enum MouseCode;
 enum KeyCode;
 class Panel;
 
-// these are lumped into one for simplicity sake right now
 class VGUIAPI InputSignal
 {
   public:
@@ -34,6 +28,6 @@ class VGUIAPI InputSignal
 	virtual void keyFocusTicked( Panel *panel )                     = 0;
 };
 
-} // namespace vgui
+}
 
 #endif

@@ -8,7 +8,6 @@
  *
  ****/
 
-// cmdlib.c
 
 #include "cmdlib.h"
 #include <sys/types.h>
@@ -24,11 +23,10 @@
 
 #ifdef WIN32
 #define PATHSEPARATOR( c ) ( ( c ) == '\\' || ( c ) == '/' )
-#else // WIN32
+#else
 #define PATHSEPARATOR( c ) ( ( c ) == '/' )
-#endif // WIN32
+#endif
 
-// set these before calling CheckParm
 int myargc;
 char **myargv;
 
@@ -56,13 +54,12 @@ void COM_FixSlashes( char *pname )
 #endif
 }
 
-/*
-=================
-Error
 
-For abnormal program terminations
-=================
-*/
+
+
+
+
+
 void Error( char *error, ... )
 {
 	va_list argptr;
@@ -77,7 +74,6 @@ void Error( char *error, ... )
 	exit( 1 );
 }
 
-// only printf if in verbose mode
 qboolean verbose = false;
 void qprintf( char *format, ... )
 {
@@ -90,16 +86,15 @@ void qprintf( char *format, ... )
 	va_end( argptr );
 }
 
-/*
 
-qdir will hold the path up to the quake directory, including the slash
 
-  f:\quake\
-  /raid/quake/
 
-gamedir will hold qdir + the game directory (id1, id2, etc)
 
-  */
+
+
+
+
+
 
 char qproject[1024] = { '\0' };
 char qdir[1024]     = { '\0' };
@@ -135,13 +130,12 @@ void SetQdirFromPath( char *path )
 	char *c;
 
 	if ( !( path[0] == '/' || path[0] == '\\' || path[1] == ':' ) )
-	{ // path is partial
+	{
 		Q_getwd( temp );
 		strcat( temp, path );
 		path = temp;
 	}
 
-	// search for "quake" or quiver in path
 	if ( !qproject[0] )
 	{
 		char *pszProj;
@@ -247,11 +241,10 @@ char *copystring( char *s )
 	return b;
 }
 
-/*
-================
-I_FloatTime
-================
-*/
+
+
+
+
 double I_FloatTime( void )
 {
 	time_t t;
@@ -260,7 +253,6 @@ double I_FloatTime( void )
 
 	return t;
 #if 0
-// more precise, less portable
 	struct timeval tp;
 	struct timezone tzp;
 	static int		secbase;
@@ -300,13 +292,12 @@ void Q_mkdir( char *path )
 		Error( "mkdir %s: %s", path, strerror( errno ) );
 }
 
-/*
-============
-FileTime
 
-returns -1 if not present
-============
-*/
+
+
+
+
+
 int FileTime( char *path )
 {
 	struct stat buf;
@@ -317,13 +308,12 @@ int FileTime( char *path )
 	return buf.st_mtime;
 }
 
-/*
-==============
-COM_Parse
 
-  Parse a token out of a string (into global: char com_token[1024])
-==============
-*/
+
+
+
+
+
 char *COM_Parse( char *data )
 {
 	int c;
@@ -335,19 +325,17 @@ char *COM_Parse( char *data )
 	if ( !data )
 		return NULL;
 
-// skip whitespace
 skipwhite:
 	while ( ( c = *data ) <= ' ' )
 	{
 		if ( c == 0 )
 		{
 			com_eof = true;
-			return NULL; // end of file;
+			return NULL;
 		}
 		data++;
 	}
 
-	// skip // comments
 	if ( c == '/' && data[1] == '/' )
 	{
 		while ( *data && *data != '\n' )
@@ -355,7 +343,6 @@ skipwhite:
 		goto skipwhite;
 	}
 
-	// handle quoted strings specially
 	if ( c == '\"' )
 	{
 		data++;
@@ -372,7 +359,6 @@ skipwhite:
 		} while ( 1 );
 	}
 
-	// parse single characters
 	if ( c == '{' || c == '}' || c == ')' || c == '(' || c == '\'' || c == ':' )
 	{
 		com_token[len] = c;
@@ -381,7 +367,6 @@ skipwhite:
 		return data + 1;
 	}
 
-	// parse a regular word
 	do
 	{
 		com_token[len] = c;
@@ -406,7 +391,7 @@ int Q_strncasecmp( char *s1, char *s2, int n )
 		c2 = *s2++;
 
 		if ( !n-- )
-			return 0; // strings are equal until end point
+			return 0;
 
 		if ( c1 != c2 )
 		{
@@ -415,10 +400,10 @@ int Q_strncasecmp( char *s1, char *s2, int n )
 			if ( c2 >= 'a' && c2 <= 'z' )
 				c2 -= ( 'a' - 'A' );
 			if ( c1 != c2 )
-				return -1; // strings not equal
+				return -1;
 		}
 		if ( !c1 )
-			return 0; // strings are equal
+			return 0;
 	}
 
 	return -1;
@@ -453,22 +438,20 @@ char *strlower( char *start )
 	return start;
 }
 
-/*
-=============================================================================
 
-                        MISC FUNCTIONS
 
-=============================================================================
-*/
 
-/*
-=================
-CheckParm
 
-Checks for the given parameter in the program's command line arguments
-Returns the argument number (1 to argc-1) or 0 if not present
-=================
-*/
+
+
+
+
+
+
+
+
+
+
 int CheckParm( char *check )
 {
 	int i;
@@ -482,11 +465,10 @@ int CheckParm( char *check )
 	return 0;
 }
 
-/*
-================
-filelength
-================
-*/
+
+
+
+
 int filelength( FILE *f )
 {
 	int pos;
@@ -536,11 +518,10 @@ void SafeWrite( FILE *f, void *buffer, int count )
 		Error( "File read failure" );
 }
 
-/*
-==============
-LoadFile
-==============
-*/
+
+
+
+
 int LoadFile( char *filename, void **bufferptr )
 {
 	FILE *f;
@@ -558,11 +539,10 @@ int LoadFile( char *filename, void **bufferptr )
 	return length;
 }
 
-/*
-==============
-SaveFile
-==============
-*/
+
+
+
+
 void SaveFile( char *filename, void *buffer, int count )
 {
 	FILE *f;
@@ -575,16 +555,12 @@ void SaveFile( char *filename, void *buffer, int count )
 void DefaultExtension( char *path, char *extension )
 {
 	char *src;
-	//
-	// if path doesn't have a .EXT, append extension
-	// (extension should include the .)
-	//
 	src = path + strlen( path ) - 1;
 
 	while ( !PATHSEPARATOR( *src ) && src != path )
 	{
 		if ( *src == '.' )
-			return; // it has an extension
+			return;
 		src--;
 	}
 
@@ -596,7 +572,7 @@ void DefaultPath( char *path, char *basepath )
 	char temp[128];
 
 	if ( PATHSEPARATOR( path[0] ) )
-		return; // absolute path location
+		return;
 	strcpy( temp, path );
 	strcpy( path, basepath );
 	strcat( path, temp );
@@ -621,26 +597,22 @@ void StripExtension( char *path )
 	{
 		length--;
 		if ( path[length] == '/' )
-			return; // no extension
+			return;
 	}
 	if ( length )
 		path[length] = 0;
 }
 
-/*
-====================
-Extract file parts
-====================
-*/
+
+
+
+
 void ExtractFilePath( char *path, char *dest )
 {
 	char *src;
 
 	src = path + strlen( path ) - 1;
 
-	//
-	// back up until a \ or the start
-	//
 	while ( src != path && !PATHSEPARATOR( *( src - 1 ) ) )
 		src--;
 
@@ -654,9 +626,6 @@ void ExtractFileBase( char *path, char *dest )
 
 	src = path + strlen( path ) - 1;
 
-	//
-	// back up until a \ or the start
-	//
 	while ( src != path && !PATHSEPARATOR( *( src - 1 ) ) )
 		src--;
 
@@ -673,25 +642,21 @@ void ExtractFileExtension( char *path, char *dest )
 
 	src = path + strlen( path ) - 1;
 
-	//
-	// back up until a . or the start
-	//
 	while ( src != path && *( src - 1 ) != '.' )
 		src--;
 	if ( src == path )
 	{
-		*dest = 0; // no extension
+		*dest = 0;
 		return;
 	}
 
 	strcpy( dest, src );
 }
 
-/*
-==============
-ParseNum / ParseHex
-==============
-*/
+
+
+
+
 int ParseHex( char *hex )
 {
 	char *str;
@@ -726,13 +691,12 @@ int ParseNum( char *str )
 	return atol( str );
 }
 
-/*
-============================================================================
 
-                    BYTE ORDER FUNCTIONS
 
-============================================================================
-*/
+
+
+
+
 
 #ifdef _SGI_SOURCE
 #define __BIG_ENDIAN__
@@ -852,13 +816,8 @@ float LittleFloat( float l )
 
 #endif
 
-//=======================================================
 
-// FIXME: byte swap?
 
-// this is a 16 bit, non-reflected CRC using the polynomial 0x1021
-// and the initial and final xor values shown below...  in other words, the
-// CCITT standard CRC used by XMODEM
 
 #define CRC_INIT_VALUE 0xffff
 #define CRC_XOR_VALUE 0x0000
@@ -881,13 +840,11 @@ unsigned short CRC_Value( unsigned short crcvalue )
 {
 	return crcvalue ^ CRC_XOR_VALUE;
 }
-//=============================================================================
 
-/*
-============
-CreatePath
-============
-*/
+
+
+
+
 void CreatePath( char *path )
 {
 	char *ofs, c;
@@ -896,7 +853,7 @@ void CreatePath( char *path )
 	{
 		c = *ofs;
 		if ( c == '/' || c == '\\' )
-		{ // create the directory
+		{
 			*ofs = 0;
 			Q_mkdir( path );
 			*ofs = c;
@@ -904,13 +861,12 @@ void CreatePath( char *path )
 	}
 }
 
-/*
-============
-QCopyFile
 
-  Used to archive source files
-============
-*/
+
+
+
+
+
 void QCopyFile( char *from, char *to )
 {
 	void *buffer;
@@ -922,13 +878,12 @@ void QCopyFile( char *from, char *to )
 	free( buffer );
 }
 
-/*
-============
-ListPak
 
- Prints the contents of the specified pak file to stdout
-============
-*/
+
+
+
+
+
 
 void ListPak( char *pakname )
 {

@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -28,7 +23,7 @@ CCheckButton2::CCheckButton2()
 
 	m_Label.setParent( this );
 	m_Label.setFgColor( 255, 255, 255, 0 );
-	m_Label.setBgColor( 0, 0, 0, 255 ); // background is not drawn and foreground is white
+	m_Label.setBgColor( 0, 0, 0, 255 );
 	m_Label.addInputSignal( this );
 
 	m_CheckboxPanel.setParent( this );
@@ -137,7 +132,6 @@ void CCheckButton2::internalMousePressed( MouseCode code )
 
 void CCheckButton2::SetupControls()
 {
-	// Initialize the checkbutton bitmap.
 	Image *pBitmap = m_bChecked ? m_pChecked : m_pUnchecked;
 
 	Panel *controls[2] = { &m_CheckboxPanel, &m_Label };
@@ -150,17 +144,14 @@ void CCheckButton2::SetupControls()
 	m_CheckboxPanel.setImage( pBitmap );
 	m_CheckboxPanel.setSize( controlSizes[0][0], controlSizes[0][1] );
 
-	// Get the label's size.
 	m_Label.getSize( controlSizes[1][0], controlSizes[1][1] );
 	m_Label.setContentAlignment( Label::a_west );
 
-	// Position the controls.
 	int iLeftControl = !m_bCheckboxLeft;
 	int iBiggestY    = controlSizes[0][1] > controlSizes[1][0] ? 0 : 1;
 	controls[iLeftControl]->setPos( 0, ( controlSizes[iBiggestY][1] - controlSizes[iLeftControl][1] ) / 2 );
 	controls[!iLeftControl]->setPos( controlSizes[iLeftControl][0] + EXTRA_X, ( controlSizes[iBiggestY][1] - controlSizes[!iLeftControl][1] ) / 2 );
 
-	// Fit this control to the sizes of the subcontrols.
 	setSize( controlSizes[0][0] + controlSizes[1][0] + EXTRA_X, ( controlSizes[0][1] > controlSizes[1][1] ) ? controlSizes[0][1] : controlSizes[1][1] );
 	repaint();
 }

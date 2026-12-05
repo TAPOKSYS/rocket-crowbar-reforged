@@ -12,9 +12,6 @@
  *   use or distribution of this code by or to any unlicensed person is illegal.
  *
  ****/
-//=========================================================
-// Default behaviors.
-//=========================================================
 #include "core/extdll.h"
 #include "core/util.h"
 #include "core/cbase.h"
@@ -25,9 +22,6 @@
 #include "gameplay/scripted.h"
 #include "ai/nodes.h"
 
-//=========================================================
-// Fail
-//=========================================================
 Task_t tlFail[] =
     {
         { TASK_STOP_MOVING, 0 },
@@ -45,14 +39,11 @@ Schedule_t slFail[] =
           "Fail" },
 };
 
-//=========================================================
-//	Idle Schedules
-//=========================================================
 Task_t tlIdleStand1[] =
     {
         { TASK_STOP_MOVING, 0 },
         { TASK_SET_ACTIVITY, (float)ACT_IDLE },
-        { TASK_WAIT, (float)5 }, // repick IDLESTAND every five seconds. gives us a chance to pick an active idle, fidget, etc.
+        { TASK_WAIT, (float)5 },
 };
 
 Schedule_t slIdleStand[] =
@@ -68,12 +59,12 @@ Schedule_t slIdleStand[] =
               bits_COND_SMELL |
               bits_COND_PROVOKED,
 
-          bits_SOUND_COMBAT | // sound flags
+          bits_SOUND_COMBAT |
               bits_SOUND_WORLD |
               bits_SOUND_PLAYER |
               bits_SOUND_DANGER |
 
-              bits_SOUND_MEAT | // scents
+              bits_SOUND_MEAT |
               bits_SOUND_CARCASS |
               bits_SOUND_GARBAGE,
           "IdleStand" },
@@ -107,18 +98,14 @@ Schedule_t slIdleWalk[] =
               bits_COND_SMELL |
               bits_COND_PROVOKED,
 
-          bits_SOUND_COMBAT | // sound flags
+          bits_SOUND_COMBAT |
 
-              bits_SOUND_MEAT | // scents
+              bits_SOUND_MEAT |
               bits_SOUND_CARCASS |
               bits_SOUND_GARBAGE,
           "Idle Walk" },
 };
 
-//=========================================================
-// Ambush - monster stands in place and waits for a new
-// enemy, or chance to attack an existing enemy.
-//=========================================================
 Task_t tlAmbush[] =
     {
         { TASK_STOP_MOVING, 0 },
@@ -139,14 +126,6 @@ Schedule_t slAmbush[] =
           "Ambush" },
 };
 
-//=========================================================
-// ActiveIdle schedule - !!!BUGBUG - if this schedule doesn't
-// complete on its own, the monster's HintNode will not be
-// cleared, and the rest of the monster's group will avoid
-// that node because they think the group member that was
-// previously interrupted is still using that node to active
-// idle.
-///=========================================================
 Task_t tlActiveIdle[] =
     {
         { TASK_FIND_HINTNODE, (float)0 },
@@ -179,9 +158,6 @@ Schedule_t slActiveIdle[] =
               bits_SOUND_DANGER,
           "Active Idle" } };
 
-//=========================================================
-//	Wake Schedules
-//=========================================================
 Task_t tlWakeAngry1[] =
     {
         { TASK_STOP_MOVING, 0 },
@@ -198,9 +174,6 @@ Schedule_t slWakeAngry[] =
           0,
           "Wake Angry" } };
 
-//=========================================================
-// AlertFace Schedules
-//=========================================================
 Task_t tlAlertFace1[] =
     {
         { TASK_STOP_MOVING, 0 },
@@ -221,10 +194,6 @@ Schedule_t slAlertFace[] =
           "Alert Face" },
 };
 
-//=========================================================
-// AlertSmallFlinch Schedule - shot, but didn't see attacker,
-// flinch then face
-//=========================================================
 Task_t tlAlertSmallFlinch[] =
     {
         { TASK_STOP_MOVING, 0 },
@@ -242,9 +211,6 @@ Schedule_t slAlertSmallFlinch[] =
           "Alert Small Flinch" },
 };
 
-//=========================================================
-// AlertIdle Schedules
-//=========================================================
 Task_t tlAlertStand1[] =
     {
         { TASK_STOP_MOVING, 0 },
@@ -267,21 +233,17 @@ Schedule_t slAlertStand[] =
               bits_COND_SMELL_FOOD |
               bits_COND_HEAR_SOUND,
 
-          bits_SOUND_COMBAT | // sound flags
+          bits_SOUND_COMBAT |
               bits_SOUND_WORLD |
               bits_SOUND_PLAYER |
               bits_SOUND_DANGER |
 
-              bits_SOUND_MEAT | // scent flags
+              bits_SOUND_MEAT |
               bits_SOUND_CARCASS |
               bits_SOUND_GARBAGE,
           "Alert Stand" },
 };
 
-//=========================================================
-// InvestigateSound - sends a monster to the location of the
-// sound that was just heard, to check things out.
-//=========================================================
 Task_t tlInvestigateSound[] =
     {
         { TASK_STOP_MOVING, (float)0 },
@@ -312,9 +274,6 @@ Schedule_t slInvestigateSound[] =
           "InvestigateSound" },
 };
 
-//=========================================================
-// CombatIdle Schedule
-//=========================================================
 Task_t tlCombatStand1[] =
     {
         { TASK_STOP_MOVING, 0 },
@@ -335,9 +294,6 @@ Schedule_t slCombatStand[] =
           "Combat Stand" },
 };
 
-//=========================================================
-// CombatFace Schedule
-//=========================================================
 Task_t tlCombatFace1[] =
     {
         { TASK_STOP_MOVING, 0 },
@@ -356,11 +312,6 @@ Schedule_t slCombatFace[] =
           "Combat Face" },
 };
 
-//=========================================================
-// Standoff schedule. Used in combat when a monster is
-// hiding in cover or the enemy has moved out of sight.
-// Should we look around in this schedule?
-//=========================================================
 Task_t tlStandoff[] =
     {
         { TASK_STOP_MOVING, (float)0 },
@@ -381,9 +332,6 @@ Schedule_t slStandoff[] =
           bits_SOUND_DANGER,
           "Standoff" } };
 
-//=========================================================
-// Arm weapon (draw gun)
-//=========================================================
 Task_t tlArmWeapon[] =
     {
         { TASK_STOP_MOVING, 0 },
@@ -397,9 +345,6 @@ Schedule_t slArmWeapon[] =
           0,
           "Arm Weapon" } };
 
-//=========================================================
-// reload schedule
-//=========================================================
 Task_t tlReload[] =
     {
         { TASK_STOP_MOVING, 0 },
@@ -414,11 +359,7 @@ Schedule_t slReload[] =
           0,
           "Reload" } };
 
-//=========================================================
-//	Attack Schedules
-//=========================================================
 
-// primary range attack
 Task_t tlRangeAttack1[] =
     {
         { TASK_STOP_MOVING, 0 },
@@ -442,7 +383,6 @@ Schedule_t slRangeAttack1[] =
           "Range Attack1" },
 };
 
-// secondary range attack
 Task_t tlRangeAttack2[] =
     {
         { TASK_STOP_MOVING, 0 },
@@ -465,7 +405,6 @@ Schedule_t slRangeAttack2[] =
           "Range Attack2" },
 };
 
-// primary melee attack
 Task_t tlPrimaryMeleeAttack1[] =
     {
         { TASK_STOP_MOVING, 0 },
@@ -486,7 +425,6 @@ Schedule_t slPrimaryMeleeAttack[] =
           "Primary Melee Attack" },
 };
 
-// secondary melee attack
 Task_t tlSecondaryMeleeAttack1[] =
     {
         { TASK_STOP_MOVING, 0 },
@@ -507,7 +445,6 @@ Schedule_t slSecondaryMeleeAttack[] =
           "Secondary Melee Attack" },
 };
 
-// special attack1
 Task_t tlSpecialAttack1[] =
     {
         { TASK_STOP_MOVING, 0 },
@@ -531,7 +468,6 @@ Schedule_t slSpecialAttack1[] =
           "Special Attack1" },
 };
 
-// special attack2
 Task_t tlSpecialAttack2[] =
     {
         { TASK_STOP_MOVING, 0 },
@@ -555,7 +491,6 @@ Schedule_t slSpecialAttack2[] =
           "Special Attack2" },
 };
 
-// Chase enemy schedule
 Task_t tlChaseEnemy1[] =
     {
         { TASK_SET_FAIL_SCHEDULE, (float)SCHED_CHASE_ENEMY_FAILED },
@@ -580,7 +515,6 @@ Schedule_t slChaseEnemy[] =
           "Chase Enemy" },
 };
 
-// Chase enemy failure schedule
 Task_t tlChaseEnemyFailed[] =
     {
         { TASK_STOP_MOVING, (float)0 },
@@ -589,7 +523,6 @@ Task_t tlChaseEnemyFailed[] =
         { TASK_RUN_PATH, (float)0 },
         { TASK_WAIT_FOR_MOVEMENT, (float)0 },
         { TASK_REMEMBER, (float)bits_MEMORY_INCOVER },
-        //	{ TASK_TURN_LEFT,				(float)179					},
         { TASK_FACE_ENEMY, (float)0 },
         { TASK_WAIT, (float)1 },
 };
@@ -609,9 +542,6 @@ Schedule_t slChaseEnemyFailed[] =
           "tlChaseEnemyFailed" },
 };
 
-//=========================================================
-// small flinch, played when minor damage is taken.
-//=========================================================
 Task_t tlSmallFlinch[] =
     {
         { TASK_REMEMBER, (float)bits_MEMORY_FLINCHED },
@@ -628,9 +558,6 @@ Schedule_t slSmallFlinch[] =
           "Small Flinch" },
 };
 
-//=========================================================
-// Die!
-//=========================================================
 Task_t tlDie1[] =
     {
         { TASK_STOP_MOVING, 0 },
@@ -647,9 +574,6 @@ Schedule_t slDie[] =
           "Die" },
 };
 
-//=========================================================
-// Victory Dance
-//=========================================================
 Task_t tlVictoryDance[] =
     {
         { TASK_STOP_MOVING, 0 },
@@ -666,17 +590,12 @@ Schedule_t slVictoryDance[] =
           "Victory Dance" },
 };
 
-//=========================================================
-// BarnacleVictimGrab - barnacle tongue just hit the monster,
-// so play a hit animation, then play a cycling pull animation
-// as the creature is hoisting the monster.
-//=========================================================
 Task_t tlBarnacleVictimGrab[] =
     {
         { TASK_STOP_MOVING, 0 },
         { TASK_PLAY_SEQUENCE, (float)ACT_BARNACLE_HIT },
         { TASK_SET_ACTIVITY, (float)ACT_BARNACLE_PULL },
-        { TASK_WAIT_INDEFINITE, (float)0 }, // just cycle barnacle pull anim while barnacle hoists.
+        { TASK_WAIT_INDEFINITE, (float)0 },
 };
 
 Schedule_t slBarnacleVictimGrab[] =
@@ -687,17 +606,12 @@ Schedule_t slBarnacleVictimGrab[] =
           0,
           "Barnacle Victim" } };
 
-//=========================================================
-// BarnacleVictimChomp - barnacle has pulled the prey to its
-// mouth. Victim should play the BARNCLE_CHOMP animation
-// once, then loop the BARNACLE_CHEW animation indefinitely
-//=========================================================
 Task_t tlBarnacleVictimChomp[] =
     {
         { TASK_STOP_MOVING, 0 },
         { TASK_PLAY_SEQUENCE, (float)ACT_BARNACLE_CHOMP },
         { TASK_SET_ACTIVITY, (float)ACT_BARNACLE_CHEW },
-        { TASK_WAIT_INDEFINITE, (float)0 }, // just cycle barnacle pull anim while barnacle hoists.
+        { TASK_WAIT_INDEFINITE, (float)0 },
 };
 
 Schedule_t slBarnacleVictimChomp[] =
@@ -708,7 +622,6 @@ Schedule_t slBarnacleVictimChomp[] =
           0,
           "Barnacle Chomp" } };
 
-//	Universal Error Schedule
 Task_t tlError[] =
     {
         { TASK_STOP_MOVING, 0 },
@@ -800,10 +713,6 @@ Schedule_t slFaceScript[] =
           "FaceScript" },
 };
 
-//=========================================================
-// Cower - this is what is usually done when attempts
-// to escape danger fail.
-//=========================================================
 Task_t tlCower[] =
     {
         { TASK_STOP_MOVING, 0 },
@@ -819,9 +728,6 @@ Schedule_t slCower[] =
           "Cower" },
 };
 
-//=========================================================
-// move away from where you're currently standing.
-//=========================================================
 Task_t tlTakeCoverFromOrigin[] =
     {
         { TASK_STOP_MOVING, (float)0 },
@@ -841,9 +747,6 @@ Schedule_t slTakeCoverFromOrigin[] =
           "TakeCoverFromOrigin" },
 };
 
-//=========================================================
-// hide from the loudest sound source
-//=========================================================
 Task_t tlTakeCoverFromBestSound[] =
     {
         { TASK_STOP_MOVING, (float)0 },
@@ -863,10 +766,6 @@ Schedule_t slTakeCoverFromBestSound[] =
           "TakeCoverFromBestSound" },
 };
 
-//=========================================================
-// Take cover from enemy! Tries lateral cover before node
-// cover!
-//=========================================================
 Task_t tlTakeCoverFromEnemy[] =
     {
         { TASK_STOP_MOVING, (float)0 },
@@ -875,7 +774,6 @@ Task_t tlTakeCoverFromEnemy[] =
         { TASK_RUN_PATH, (float)0 },
         { TASK_WAIT_FOR_MOVEMENT, (float)0 },
         { TASK_REMEMBER, (float)bits_MEMORY_INCOVER },
-        //	{ TASK_TURN_LEFT,				(float)179					},
         { TASK_FACE_ENEMY, (float)0 },
         { TASK_WAIT, (float)1 },
 };
@@ -958,16 +856,10 @@ Schedule_t *CBaseMonster ::ScheduleInList( const char *pName, Schedule_t **pList
 	return NULL;
 }
 
-//=========================================================
-// GetScheduleOfType - returns a pointer to one of the
-// monster's available schedules of the indicated type.
-//=========================================================
 Schedule_t *CBaseMonster ::GetScheduleOfType( int Type )
 {
-	//	ALERT ( at_console, "Sched Type:%d\n", Type );
 	switch ( Type )
 	{
-	// This is the schedule for scripted sequences AND scripted AI
 	case SCHED_AISCRIPT:
 	{
 		ASSERT( m_pCine != NULL );
@@ -977,8 +869,6 @@ Schedule_t *CBaseMonster ::GetScheduleOfType( int Type )
 			CineCleanup();
 			return GetScheduleOfType( SCHED_IDLE_STAND );
 		}
-		//			else
-		//				ALERT( at_aiconsole, "Starting script %s for %s\n", STRING( m_pCine->m_iszPlay ), STRING(pev->classname) );
 
 		switch ( m_pCine->m_fMoveTo )
 		{

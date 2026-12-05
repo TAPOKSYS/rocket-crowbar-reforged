@@ -55,15 +55,12 @@
 void DebugMessage(int iDebugLevel, edict_t* pEntity, int errorlevel, const char* fmt, ...);
 void BotMessage(edict_t* pEntity, int errorlevel, const char* fmt, ...);
 void BugMessage(edict_t* pEntity, const char* fmt, ...);
-//////////////////////////////////////////////////////////////////////
-// GENERIC CLASSES
 
-// Typical Node
 template <class T>
 class dataNode
 {
 public:
-	dataNode() : m_NodeData() // constructor
+	dataNode() : m_NodeData()
 	{
 		m_Next = NULL;
 	}
@@ -72,12 +69,11 @@ public:
 	{
 		m_Next = NULL;
 	}
-	/*
-	~dataNode()
-	{
-		m_Next = NULL;
-	}
-	*/
+
+
+
+
+
 
 	T m_NodeData;
 	dataNode<T>* m_Next;
@@ -87,17 +83,15 @@ template <class T>
 class dataQueue
 {
 public:
-	dataQueue()// constructor -- Must be public.
+	dataQueue()
 	{
 		this->Init();
 	}
 
-	/*~dataQueue()
-	{
-		this->Destroy();
-	}*/
 
-	// explicit delete function only now..
+
+
+
 	void _delete()
 	{
 		this->Destroy();
@@ -109,18 +103,16 @@ public:
 		m_Tail = NULL;
 	}
 
-	// safe get tail op
-	/*dataNode<T> *Tail ( void )
-	{
-		dataNode<T> *tempNode = m_Head;
 
-		while ( tempNode && tempNode->m_Next )
-		{
-			tempNode = tempNode->m_Next;
-		}
 
-		return tempNode;
-	}*/
+
+
+
+
+
+
+
+
 
 	void Destroy()
 	{
@@ -169,7 +161,6 @@ public:
 
 		if (IsEmpty())
 		{
-			//newNode->m_Next = m_Head;
 
 			m_Head = newNode;
 			m_Tail = newNode;
@@ -188,11 +179,6 @@ public:
 
 	T* GetFrontPointer()
 	{
-		// m_NodeData is the first member of dataNode<T>, so &m_Head->m_NodeData
-		// happened to evaluate to NULL on an empty queue - but forming that
-		// address through a NULL m_Head is undefined behaviour, and lets the
-		// optimiser delete the callers' NULL checks. Return NULL properly.
-		// [APG]RoboCop[CL]
 		if (m_Head == nullptr)
 			return nullptr;
 
@@ -212,12 +198,10 @@ public:
 
 		catch (...)
 		{
-			// problem
 			BugMessage(nullptr, "Bad pointer in queue, (Resetting queue) Memory may have been lost");
 
 			m_Head = NULL;
 			m_Tail = NULL;
-			// return default
 			return T();
 		}
 
@@ -237,12 +221,10 @@ public:
 
 		catch (...)
 		{
-			// problem
 			BugMessage(nullptr, "Bad pointer in queue, (Resetting tasks) Memory may have been lost");
 
 			m_Head = NULL;
 			m_Tail = NULL;
-			// return default
 			return nullptr;
 		}
 
@@ -253,9 +235,7 @@ public:
 	{
 		if (m_Head == nullptr)
 		{
-			// just set tail to null incase
 			m_Tail = NULL;
-			// already empty
 			return;
 		}
 
@@ -284,25 +264,24 @@ public:
 		}
 	}
 
-	/*bool IsMemberByPointer ( const T *pObj )
-	{
-		dataNode<T> *tempNode = m_Head;
 
-		while ( tempNode )
-		{
-			if ( tempNode->m_NodeData == *pObj )
-			{
-				// dont want program to free tempNode, already used in stack.
-				tempNode = NULL;
 
-				return true;
-			}
 
-			tempNode = tempNode->m_Next;
-		}
 
-		return false;
-	}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 	bool IsMember(const T& pObj)
 	{
@@ -312,7 +291,6 @@ public:
 		{
 			if (tempNode->m_NodeData == pObj)
 			{
-				// dont want program to free tempNode, already used in stack.
 				tempNode = NULL;
 
 				return true;
@@ -324,34 +302,33 @@ public:
 		return false;
 	}
 
-	/*void Remove ( T *tRemoved )
-	{
-		dataNode<T> *probeNode = m_Head;
 
-		if ( m_Head == NULL )
-			return;
 
-		*tRemoved = m_Tail->m_NodeData;
 
-		if ( m_Tail == m_Head )
-		{
-			std::free(m_Tail);
 
-			m_Head = NULL;
-			m_Tail = NULL;
-		}
-		else
-		{
-			while ( (probeNode != m_Tail) && (probeNode->m_Next != m_Tail ) )
-				probeNode = probeNode->m_Next;
 
-			probeNode->m_Next = NULL;
 
-			std::free(m_Tail);
 
-			m_Tail = probeNode;
-		}
-	}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 	bool Remove(const T& pObj)
 	{
@@ -461,47 +438,46 @@ public:
 
 		return false;
 	}
-	/*
-			void Remove ( const T &ToRemove )
-			{
-				dataNode<T> *m_Temp;
-				dataNode<T> *m_Free;
 
-				if ( !m_Head )
-					return; // Can't remove anything (empty)
 
-				m_Temp = m_Head;
 
-				while ( m_Temp != NULL )
-				{
-					if ( m_Temp->m_NodeData == ToRemove )
-					{
-						m_Free = m_Head;
 
-						m_Head = m_Head->m_Next;
 
-						delete m_Free;
 
-						return;
-					}
-					else if ( m_Temp->m_Next )
-					{
-						if ( m_Temp->m_Next->m_NodeData )
-						{
-							m_Free = m_Temp->m_Next;
 
-							if ( m_Free == m_Tail )
-								m_Tail = m_Temp;
 
-							m_Temp->m_Next = m_Temp->m_Next->m_Next;
 
-							delete m_Free;
 
-							return;
-						}
-					}
-				}
-			}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 private:
 
@@ -519,17 +495,16 @@ public:
 		m_Head = NULL;
 	}
 
-	dataStack()// constructor -- Must be public.
+	dataStack()
 	{
 		Init();
 	}
 
-	/*~dataStack()
-	{
-		// Might cause problems with temporary stacks??
-		// make sure head is null after finishing with temp stacks!
-		this->Destroy();
-	}*/
+
+
+
+
+
 
 	void _delete()
 	{
@@ -544,7 +519,6 @@ public:
 		{
 			if (tempNode->m_NodeData == pObj)
 			{
-				// dont want program to free tempNode, already used in stack.
 				tempNode = NULL;
 				return true;
 			}
@@ -581,7 +555,6 @@ public:
 
 				delete deleteNode;
 
-				// dont want to free tempnode either!
 				tempNode = NULL;
 				deleteNode = NULL;
 
@@ -687,11 +660,9 @@ public:
 
 		catch (...)
 		{
-			// problem
 			BugMessage(nullptr, "Bad pointer in stack, (Resetting tasks) Memory may have been lost");
 
 			m_Head = NULL;
-			// return default
 			return T();
 		}
 
@@ -711,19 +682,15 @@ public:
 
 		catch (...)
 		{
-			// problem
 			BugMessage(nullptr, "Bad pointer in stack, (Resetting tasks) Memory may have been lost");
 
 			m_Head = NULL;
-			// return default
 			return nullptr;
 		}
 
 		return l_pTemp;
 	}
 
-	// Returns a pointer to the DETAILS (m_NodeData)
-	// in the HEAD.
 	T* GetHeadInfoPointer()
 	{
 		if (m_Head)
@@ -739,113 +706,112 @@ private:
 	dataNode<T>* m_Head;
 };
 
-/*
-template <class T>
-class dataUnconstArray
-{
-	public:
 
-		dataUnconstArray( )
-		{
-			this->Init();
-		}
 
-		~dataUnconstArray()
-		{
-			this->Clear();
-		}
 
-		inline Size ()
-		{
-			return m_iArrayMax;
-		}
 
-		inline void Destroy ()
-		{
-			delete m_pArray;
-		}
 
-		inline void Init ( void )
-		{
-			m_pArray = NULL;
-			m_iArrayMax = -1;
-		}
 
-		inline bool IsEmpty ( void )
-		{
-			return (m_pArray == NULL);
-}
 
-		inline void Clear ( void )
-		{
-			this->Destroy();
-			this->Init();
-		}
 
-		T Random ( void )
-		{
-			return m_pArray[RANDOM_LONG(0,m_iArrayMax-1)];
-		}
 
-		void Add ( const T pObj )
-		{
-			if ( m_pArray == NULL )
-			{
-				m_pArray = new T;//(T*)std::malloc(sizeof(T));
-				m_pArray[0] = pObj;
-				m_iArrayMax = 1;
-			}
-			else
-			{
-				T *temp = new T[m_iArrayMax+1];
 
-				std::memcpy(temp,m_pArray,sizeof(T)*m_iArrayMax);
 
-				temp[m_iArrayMax] = pObj;
-				m_iArrayMax++;
 
-				delete m_pArray;
 
-				m_pArray = temp;
-			}
-		}
 
-		T ReturnValueFromIndex ( int iIndex )
-		{
-			assert(m_pArray != NULL);
-			assert(iIndex >= 0);
-			assert(iIndex < m_iArrayMax);
 
-			if ( ( m_pArray != NULL ) && ( (iIndex >= 0) && (iIndex < m_iArrayMax) ) )
-				return m_pArray[iIndex];
 
-			BotMessage(NULL,0,"dataUnconstArray::ReturnValueFromIndex() Error !");
 
-			// return first array index
-			return T(NULL);
-		}
 
-		bool IsMember ( T Obj )
-		{
-			int i;
 
-			if ( m_pArray == NULL )
-				return false;
 
-			for ( i = 0; i < m_iArrayMax; i ++ )
-			{
-				if ( m_pArray[i] == Obj )
-					return true;
-			}
 
-			return false;
-		}
 
-		int m_iArrayMax;
 
-	protected:
-		T *m_pArray;
-};*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 template <class T>
 class dataUnconstArray
@@ -921,7 +887,6 @@ public:
 
 	void Destroy()
 	{
-		//if (buffer != nullptr)
 			delete[] buffer;
 
 		Init();
@@ -966,7 +931,7 @@ public:
 
             if (buffer != nullptr)  
             {  
-				for (unsigned i = 0; i < size - 1 && i < capacity; i++) // Ensure 'i' does not exceed 'capacity' [APG]RoboCop[CL]
+				for (unsigned i = 0; i < size - 1 && i < capacity; i++)
                 {  
                     new_buffer[i] = buffer[i];  
                 }  
@@ -1032,52 +997,51 @@ private:
 	unsigned capacity;
 	unsigned size;
 };
-/*
-#define D_HASH_TABLE_SETS 1
-template <class T>
-class dataHashTable
-{
-	public:
-		dataHashTable()
-		{
-			int i;
 
-			for ( i = 0; i < D_HASH_TABLE_SETS; i++ )
-				m_Lists[i].Init();
-		}
 
-		void Add ( int iHashValue, T pNewObj )
-		{
-			int iHashNum = iHashValue % D_HASH_TABLE_SETS;
 
-			assert(iHashNum>=0);
-			assert(iHashNum<D_HASH_TABLE_SETS);
 
-			m_Lists[iHashNum].Push(pNewObj);
-		}
 
-		void ProcessHashTableHashNum ( void (*pProcessFunction)(const dataStack<T>), int iHashValue )
-		{
-			int iHashNum = iHashValue % D_HASH_TABLE_SETS;
 
-			assert(iHashNum>=0);
-			assert(iHashNum<D_HASH_TABLE_SETS);
 
-			(*pProcessFunction)(m_Lists[iHashNum]);
-		}
 
-		void ProcessHashTable ( void (*pProcessFunction)(const dataStack<T>) )
-		{
-			int i;
 
-			for ( i = 0; i < D_HASH_TABLE_SETS; i ++ )
-				(*pProcessFunction)(m_Lists[i]);
-		}
 
-	private:
 
-		dataStack<T> m_Lists[D_HASH_TABLE_SETS];
-};
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 #endif

@@ -42,4 +42,4 @@ class CGunTarget : public CBaseMonster
 	int m_on;
 };
 
-#endif // GUNTARGET_H
+#endif

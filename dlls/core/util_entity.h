@@ -28,12 +28,8 @@ extern CBaseEntity *UTIL_FindEntityByClassname( CBaseEntity *pStartEntity, const
 extern CBaseEntity *UTIL_FindEntityByTargetname( CBaseEntity *pStartEntity, const char *szName );
 extern CBaseEntity *UTIL_FindEntityGeneric( const char *szName, Vector &vecSrc, float flRadius );
 
-// returns a CBaseEntity pointer to a player by index.  Only returns if the player is spawned and connected
-// otherwise returns NULL
-// Index is 1 based
 extern CBaseEntity *UTIL_PlayerByIndex( int playerIndex );
 
-// Pass in an array of pointers and an array size, it fills the array and returns the number inserted
 extern int UTIL_MonstersInSphere( CBaseEntity **pList, int listMax, const Vector &center, float radius );
 extern int UTIL_EntitiesInBox( CBaseEntity **pList, int listMax, const Vector &mins, const Vector &maxs, int flagMask );
 
@@ -78,4 +74,4 @@ class UTIL_GroupTrace
 void UTIL_SetGroupTrace( int groupmask, int op );
 void UTIL_UnsetGroupTrace( void );
 
-#endif // UTIL_ENTITY_H
+#endif

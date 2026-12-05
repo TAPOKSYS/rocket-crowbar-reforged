@@ -1,13 +1,11 @@
-// lighting.c
 
 #include "light.h"
 
-/*
 
-NOTES
------
 
-*/
+
+
+
 
 float scaledist  = 1.0;
 float scalecos   = 0.5;
@@ -26,11 +24,10 @@ float minlights[MAX_MAP_FACES];
 lightentity_t lightentities[MAX_MAP_ENTITIES];
 int numlightentities;
 
-/*
-==================
-LoadEntities
-==================
-*/
+
+
+
+
 void LoadEntities( void )
 {
 	char *s, *s2;
@@ -40,7 +37,6 @@ void LoadEntities( void )
 
 	ParseEntities();
 
-	// go through all the entities
 	for ( i = 1; i < num_entities; i++ )
 	{
 		e = &entities[i];
@@ -64,7 +60,6 @@ void LoadEntities( void )
 		if ( !s[0] )
 			continue;
 
-		// find matching targetname
 		for ( j = 1; j < num_entities; j++ )
 		{
 			s2 = ValueForKey( &entities[j], "targetname" );
@@ -96,11 +91,10 @@ byte *GetFileSpace( int size )
 	return buf;
 }
 
-/*
-=============
-LightWorld
-=============
-*/
+
+
+
+
 void LightWorld( void )
 {
 	filebase = file_p = dlightdata;
@@ -113,13 +107,12 @@ void LightWorld( void )
 	printf( "lightdatasize: %i\n", lightdatasize );
 }
 
-/*
-========
-main
 
-light modelfile
-========
-*/
+
+
+
+
+
 int main( int argc, char **argv )
 {
 	int i;

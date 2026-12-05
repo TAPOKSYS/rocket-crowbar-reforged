@@ -53,4 +53,4 @@ class CFuncMonsterClip : public CFuncWall
 	void Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value ) {}
 };
 
-#endif // BMODELS_H
+#endif

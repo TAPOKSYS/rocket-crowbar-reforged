@@ -12,9 +12,6 @@
  *   use or distribution of this code by or to any unlicensed person is illegal.
  *
  ****/
-//=========================================================
-// Alien slave monster
-//=========================================================
 
 #include "core/extdll.h"
 #include "core/util.h"
@@ -75,10 +72,6 @@ const char *CISlave::pDeathSounds[] =
         "aslave/slv_die2.wav",
 };
 
-//=========================================================
-// Classify - indicates this monster's place in the
-// relationship table.
-//=========================================================
 int CISlave ::Classify( void )
 {
 	return CLASS_ALIEN_MILITARY;
@@ -94,9 +87,7 @@ int CISlave::IRelationship( CBaseEntity *pTarget )
 
 void CISlave ::CallForHelp( char *szClassname, float flDist, EHANDLE hEnemy, Vector &vecLocation )
 {
-	// ALERT( at_aiconsole, "help " );
 
-	// skip ones not on my netname
 	if ( FStringNull( pev->netname ) )
 		return;
 
@@ -117,9 +108,6 @@ void CISlave ::CallForHelp( char *szClassname, float flDist, EHANDLE hEnemy, Vec
 	}
 }
 
-//=========================================================
-// ALertSound - scream
-//=========================================================
 void CISlave ::AlertSound( void )
 {
 	if ( m_hEnemy != NULL )
@@ -130,9 +118,6 @@ void CISlave ::AlertSound( void )
 	}
 }
 
-//=========================================================
-// IdleSound
-//=========================================================
 void CISlave ::IdleSound( void )
 {
 	if ( RANDOM_LONG( 0, 2 ) == 0 )
@@ -141,9 +126,6 @@ void CISlave ::IdleSound( void )
 	}
 }
 
-//=========================================================
-// PainSound
-//=========================================================
 void CISlave ::PainSound( void )
 {
 	if ( RANDOM_LONG( 0, 2 ) == 0 )
@@ -152,19 +134,12 @@ void CISlave ::PainSound( void )
 	}
 }
 
-//=========================================================
-// DieSound
-//=========================================================
 
 void CISlave ::DeathSound( void )
 {
 	EMIT_SOUND_DYN( ENT( pev ), CHAN_WEAPON, pDeathSounds[RANDOM_LONG( 0, ARRAYSIZE( pDeathSounds ) - 1 )], 1.0, ATTN_NORM, 0, m_voicePitch );
 }
 
-//=========================================================
-// ISoundMask - returns a bit mask indicating which types
-// of sounds this monster regards.
-//=========================================================
 int CISlave ::ISoundMask( void )
 {
 	return bits_SOUND_WORLD |
@@ -179,10 +154,6 @@ void CISlave::Killed( entvars_t *pevAttacker, int iGib )
 	CSquadMonster::Killed( pevAttacker, iGib );
 }
 
-//=========================================================
-// SetYawSpeed - allows each sequence to have a different
-// turn rate associated with it.
-//=========================================================
 void CISlave ::SetYawSpeed( void )
 {
 	int ys;
@@ -206,20 +177,12 @@ void CISlave ::SetYawSpeed( void )
 	pev->yaw_speed = ys;
 }
 
-//=========================================================
-// HandleAnimEvent - catches the monster-specific messages
-// that occur when tagged animation frames are played.
-//
-// Returns number of events handled, 0 if none.
-//=========================================================
 void CISlave ::HandleAnimEvent( MonsterEvent_t *pEvent )
 {
-	// ALERT( at_console, "event %d : %f\n", pEvent->event, pev->frame );
 	switch ( pEvent->event )
 	{
 	case ISLAVE_AE_CLAW:
 	{
-		// SOUND HERE!
 		CBaseEntity *pHurt = CheckTraceHullAttack( 70, gSkillData.slaveDmgClaw, DMG_SLASH );
 		if ( pHurt )
 		{
@@ -228,12 +191,10 @@ void CISlave ::HandleAnimEvent( MonsterEvent_t *pEvent )
 				pHurt->pev->punchangle.z = -18;
 				pHurt->pev->punchangle.x = 5;
 			}
-			// Play a random attack hit sound
 			EMIT_SOUND_DYN( ENT( pev ), CHAN_WEAPON, pAttackHitSounds[RANDOM_LONG( 0, ARRAYSIZE( pAttackHitSounds ) - 1 )], 1.0, ATTN_NORM, 0, m_voicePitch );
 		}
 		else
 		{
-			// Play a random attack miss sound
 			EMIT_SOUND_DYN( ENT( pev ), CHAN_WEAPON, pAttackMissSounds[RANDOM_LONG( 0, ARRAYSIZE( pAttackMissSounds ) - 1 )], 1.0, ATTN_NORM, 0, m_voicePitch );
 		}
 	}
@@ -260,7 +221,6 @@ void CISlave ::HandleAnimEvent( MonsterEvent_t *pEvent )
 
 	case ISLAVE_AE_ZAP_POWERUP:
 	{
-		// speed up attack when on hard / difficulty-scaled
 		float flSpeed = gSkillData.slaveCastSpeed;
 		if ( g_pGameRules )
 		{
@@ -275,15 +235,15 @@ void CISlave ::HandleAnimEvent( MonsterEvent_t *pEvent )
 			Vector vecSrc = pev->origin + gpGlobals->v_forward * 2;
 			MESSAGE_BEGIN( MSG_PVS, SVC_TEMPENTITY, vecSrc );
 			WRITE_BYTE( TE_DLIGHT );
-			WRITE_COORD( vecSrc.x );           // X
-			WRITE_COORD( vecSrc.y );           // Y
-			WRITE_COORD( vecSrc.z );           // Z
-			WRITE_BYTE( 12 );                  // radius * 0.1
-			WRITE_BYTE( 255 );                 // r
-			WRITE_BYTE( 180 );                 // g
-			WRITE_BYTE( 96 );                  // b
-			WRITE_BYTE( 20 / pev->framerate ); // time * 10
-			WRITE_BYTE( 0 );                   // decay * 0.1
+			WRITE_COORD( vecSrc.x );
+			WRITE_COORD( vecSrc.y );
+			WRITE_COORD( vecSrc.z );
+			WRITE_BYTE( 12 );
+			WRITE_BYTE( 255 );
+			WRITE_BYTE( 180 );
+			WRITE_BYTE( 96 );
+			WRITE_BYTE( 20 / pev->framerate );
+			WRITE_BYTE( 0 );
 			MESSAGE_END();
 		}
 		if ( m_hDead != NULL )
@@ -323,10 +283,9 @@ void CISlave ::HandleAnimEvent( MonsterEvent_t *pEvent )
 				UTIL_Remove( m_hDead );
 				EMIT_SOUND_DYN( ENT( pev ), CHAN_WEAPON, "hassault/hw_shoot1.wav", 1, ATTN_NORM, 0, RANDOM_LONG( 130, 160 ) );
 
-				/*
-				CBaseEntity *pEffect = Create( "test_effect", pNew->Center(), pev->angles );
-				pEffect->Use( this, this, USE_ON, 1 );
-				*/
+
+
+
 				break;
 			}
 		}
@@ -338,7 +297,6 @@ void CISlave ::HandleAnimEvent( MonsterEvent_t *pEvent )
 		ZapBeam( 1 );
 
 		EMIT_SOUND_DYN( ENT( pev ), CHAN_WEAPON, "hassault/hw_shoot1.wav", 1, ATTN_NORM, 0, RANDOM_LONG( 130, 160 ) );
-		// STOP_SOUND( ENT(pev), CHAN_WEAPON, "debris/zap4.wav" );
 		ApplyMultiDamage( pev, pev );
 
 		m_flNextAttack = gpGlobals->time + RANDOM_FLOAT( 0.5, 4.0 );
@@ -357,9 +315,6 @@ void CISlave ::HandleAnimEvent( MonsterEvent_t *pEvent )
 	}
 }
 
-//=========================================================
-// CheckRangeAttack1 - normal beam attack
-//=========================================================
 BOOL CISlave ::CheckRangeAttack1( float flDot, float flDist )
 {
 	if ( m_flNextAttack > gpGlobals->time )
@@ -370,9 +325,6 @@ BOOL CISlave ::CheckRangeAttack1( float flDot, float flDist )
 	return CSquadMonster::CheckRangeAttack1( flDot, flDist );
 }
 
-//=========================================================
-// CheckRangeAttack2 - check bravery and try to resurect dead comrades
-//=========================================================
 BOOL CISlave ::CheckRangeAttack2( float flDot, float flDist )
 {
 	return FALSE;
@@ -415,9 +367,6 @@ BOOL CISlave ::CheckRangeAttack2( float flDot, float flDist )
 		return FALSE;
 }
 
-//=========================================================
-// StartTask
-//=========================================================
 void CISlave ::StartTask( Task_t *pTask )
 {
 	ClearBeams();
@@ -425,9 +374,6 @@ void CISlave ::StartTask( Task_t *pTask )
 	CSquadMonster ::StartTask( pTask );
 }
 
-//=========================================================
-// Spawn
-//=========================================================
 void CISlave ::Spawn()
 {
 	Precache();
@@ -440,8 +386,8 @@ void CISlave ::Spawn()
 	m_bloodColor    = BLOOD_COLOR_GREEN;
 	pev->effects    = 0;
 	pev->health     = gSkillData.slaveHealth;
-	pev->view_ofs   = Vector( 0, 0, 64 ); // position of the eyes relative to monster's origin.
-	m_flFieldOfView = VIEW_FIELD_WIDE;    // NOTE: we need a wide field of view so npc will notice player and say hello
+	pev->view_ofs   = Vector( 0, 0, 64 );
+	m_flFieldOfView = VIEW_FIELD_WIDE;
 	m_MonsterState  = MONSTERSTATE_NONE;
 	m_afCapability  = bits_CAP_HEAR | bits_CAP_TURN_HEAD | bits_CAP_RANGE_ATTACK2 | bits_CAP_DOORS_GROUP;
 
@@ -453,9 +399,6 @@ void CISlave ::Spawn()
 	MonsterInit();
 }
 
-//=========================================================
-// Precache - precaches all resources this monster needs
-//=========================================================
 void CISlave ::Precache()
 {
 	int i;
@@ -485,13 +428,9 @@ void CISlave ::Precache()
 	UTIL_PrecacheOther( "test_effect" );
 }
 
-//=========================================================
-// TakeDamage - get provoked when injured
-//=========================================================
 
 int CISlave ::TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType )
 {
-	// don't slash one of your own
 	if ( ( bitsDamageType & DMG_SLASH ) && pevAttacker && IRelationship( Instance( pevAttacker ) ) < R_DL )
 		return 0;
 
@@ -507,11 +446,7 @@ void CISlave::TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vecDir
 	CSquadMonster::TraceAttack( pevAttacker, flDamage, vecDir, ptr, bitsDamageType );
 }
 
-//=========================================================
-// AI Schedules Specific to this monster
-//=========================================================
 
-// primary range attack
 Task_t tlSlaveAttack1[] =
     {
         { TASK_STOP_MOVING, 0 },
@@ -537,19 +472,16 @@ DEFINE_CUSTOM_SCHEDULES( CISlave ){
 
 IMPLEMENT_CUSTOM_SCHEDULES( CISlave, CSquadMonster );
 
-//=========================================================
-//=========================================================
 Schedule_t *CISlave ::GetSchedule( void )
 {
 	ClearBeams();
 
-	/*
-	    if (pev->spawnflags)
-	    {
-	        pev->spawnflags = 0;
-	        return GetScheduleOfType( SCHED_RELOAD );
-	    }
-	*/
+
+
+
+
+
+
 
 	if ( HasConditions( bits_COND_HEAR_SOUND ) )
 	{
@@ -567,10 +499,8 @@ Schedule_t *CISlave ::GetSchedule( void )
 	switch ( m_MonsterState )
 	{
 	case MONSTERSTATE_COMBAT:
-		// dead enemy
 		if ( HasConditions( bits_COND_ENEMY_DEAD ) )
 		{
-			// call base class, all code to handle dead enemies is centralized there.
 			return CBaseMonster ::GetSchedule();
 		}
 
@@ -585,7 +515,6 @@ Schedule_t *CISlave ::GetSchedule( void )
 				}
 				if ( HasConditions( bits_COND_SEE_ENEMY ) && HasConditions( bits_COND_ENEMY_FACING_ME ) )
 				{
-					// ALERT( at_console, "exposed\n");
 					return GetScheduleOfType( SCHED_TAKE_COVER_FROM_ENEMY );
 				}
 			}
@@ -614,9 +543,6 @@ Schedule_t *CISlave ::GetScheduleOfType( int Type )
 	return CSquadMonster ::GetScheduleOfType( Type );
 }
 
-//=========================================================
-// ArmBeam - small beam from arm to nearby geometry
-//=========================================================
 
 void CISlave ::ArmBeam( int side )
 {
@@ -641,7 +567,6 @@ void CISlave ::ArmBeam( int side )
 		}
 	}
 
-	// Couldn't find anything close enough
 	if ( flDist == 1.0 )
 		return;
 
@@ -653,16 +578,12 @@ void CISlave ::ArmBeam( int side )
 
 	m_pBeam[m_iBeams]->PointEntInit( tr.vecEndPos, entindex() );
 	m_pBeam[m_iBeams]->SetEndAttachment( side < 0 ? 2 : 1 );
-	// m_pBeam[m_iBeams]->SetColor( 180, 255, 96 );
 	m_pBeam[m_iBeams]->SetColor( 96, 128, 16 );
 	m_pBeam[m_iBeams]->SetBrightness( 64 );
 	m_pBeam[m_iBeams]->SetNoise( 80 );
 	m_iBeams++;
 }
 
-//=========================================================
-// BeamGlow - brighten all beams
-//=========================================================
 void CISlave ::BeamGlow()
 {
 	int b = m_iBeams * 32;
@@ -678,9 +599,6 @@ void CISlave ::BeamGlow()
 	}
 }
 
-//=========================================================
-// WackBeam - regenerate dead colleagues
-//=========================================================
 void CISlave ::WackBeam( int side, CBaseEntity *pEntity )
 {
 	Vector vecDest;
@@ -704,9 +622,6 @@ void CISlave ::WackBeam( int side, CBaseEntity *pEntity )
 	m_iBeams++;
 }
 
-//=========================================================
-// ZapBeam - heavy damage directly forward
-//=========================================================
 void CISlave ::ZapBeam( int side )
 {
 	Vector vecSrc, vecAim;
@@ -741,9 +656,6 @@ void CISlave ::ZapBeam( int side )
 	UTIL_EmitAmbientSound( ENT( pev ), tr.vecEndPos, "weapons/electro4.wav", 0.5, ATTN_NORM, 0, RANDOM_LONG( 140, 160 ) );
 }
 
-//=========================================================
-// ClearBeams - remove all beams
-//=========================================================
 void CISlave ::ClearBeams()
 {
 	for ( int i = 0; i < ISLAVE_MAX_BEAMS; i++ )

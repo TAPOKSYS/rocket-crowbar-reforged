@@ -1,5 +1,3 @@
-// This is an open source non-commercial project. Dear PVS-Studio, please check it.
-// PVS-Studio Static Code Analyzer for C, C++, C#, and Java: http://www.viva64.com
 /*
  *    This file is part of RCBot.
  *
@@ -30,21 +28,6 @@
  *    version.
  *
  */
- //////////////////////////////////////////////////
- // RCBOT : Paul Murphy @ {cheeseh@rcbot.net}
- //
- // (http://www.rcbot.net)
- //
- // Based on botman's High Ping Bastard bot
- //
- // (http://planethalflife.com/botman/)
- //
- // bot_visible.cpp
- //
- //////////////////////////////////////////////////
- //
- // Bot definitions header
- //
 #include "extdll.h"
 
 #ifndef RCBOT_META_BUILD
@@ -119,7 +102,6 @@ edict_t* CBotVisibles::nextVisible()
 		const int iEntityIndex = m_iVisibleList.ReturnValueFromIndex(m_iIter);
 		m_iIter++;
 
-		// Skip invalid indices instead of clearing entire list
 		if (iEntityIndex <= 0 || iEntityIndex > gpGlobals->maxEntities)
 			continue;
 

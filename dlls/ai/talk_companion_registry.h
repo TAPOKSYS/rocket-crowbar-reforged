@@ -21,28 +21,20 @@
 class TalkCompanionRegistry
 {
   public:
-	// Register a new companion / friendly NPC classname
 	static void Register( const char *pszClassname );
 
-	// Unregister a companion classname
 	static bool Unregister( const char *pszClassname );
 
-	// Check if a classname is registered as a companion
 	static bool IsRegistered( const char *pszClassname );
 
-	// Get total count of registered companions
 	static int GetCompanionCount();
 
-	// Get companion classname by index (returns nullptr if out of bounds)
 	static const char *GetCompanion( int index );
 
-	// Direct access to registered companion list
 	static const std::vector<std::string> &GetCompanions();
 
-	// Clear all registered companions
 	static void Clear();
 
-	// Reset to canonical Half-Life defaults (barney, scientist, sitting_scientist)
 	static void ResetToDefaults();
 };
 

@@ -12,7 +12,6 @@
 *   without written permission from Valve LLC.
 *
 ****/
-// Implementation in UTIL.CPP
 #ifndef SAVERESTORE_H
 #define SAVERESTORE_H
 
@@ -53,18 +52,18 @@ public:
 	CSave(SAVERESTOREDATA* pdata) : CSaveRestoreBuffer(pdata) {}
 
 	void	WriteShort(const char* pname, const short* value, int count);
-	void	WriteInt(const char* pname, const int* value, int count);		// Save an int
-	void	WriteFloat(const char* pname, const float* value, int count);	// Save a float
-	void	WriteTime(const char* pname, const float* value, int count);	// Save a float (timevalue)
-	void	WriteData(const char* pname, int size, const char* pdata);		// Save a binary data block
-	void	WriteString(const char* pname, const char* pstring);			// Save a null-terminated string
-	void	WriteString(const char* pname, const int* stringId, int count);	// Save a null-terminated string (engine string)
-	void	WriteVector(const char* pname, const Vector& value);				// Save a vector
-	void	WriteVector(const char* pname, const float* value, int count);	// Save a vector
-	void	WritePositionVector(const char* pname, const Vector& value);		// Offset for landmark if necessary
-	void	WritePositionVector(const char* pname, const float* value, int count);	// array of pos vectors
-	void	WriteFunction(const char* pname, const int* value, int count);		// Save a function pointer
-	int		WriteEntVars(const char* pname, entvars_t* pev);		// Save entvars_t (entvars_t)
+	void	WriteInt(const char* pname, const int* value, int count);
+	void	WriteFloat(const char* pname, const float* value, int count);
+	void	WriteTime(const char* pname, const float* value, int count);
+	void	WriteData(const char* pname, int size, const char* pdata);
+	void	WriteString(const char* pname, const char* pstring);
+	void	WriteString(const char* pname, const int* stringId, int count);
+	void	WriteVector(const char* pname, const Vector& value);
+	void	WriteVector(const char* pname, const float* value, int count);
+	void	WritePositionVector(const char* pname, const Vector& value);
+	void	WritePositionVector(const char* pname, const float* value, int count);
+	void	WriteFunction(const char* pname, const int* value, int count);
+	int		WriteEntVars(const char* pname, entvars_t* pev);
 	int		WriteFields(const char* pname, void* pBaseData, TYPEDESCRIPTION* pFields, int fieldCount);
 
 private:
@@ -87,7 +86,7 @@ class CRestore : public CSaveRestoreBuffer
 public:
 	CRestore(SAVERESTOREDATA* pdata) : CSaveRestoreBuffer(pdata) { m_global = 0; m_precache = true; }
 
-	int		ReadEntVars(const char* pname, entvars_t* pev);		// entvars_t
+	int		ReadEntVars(const char* pname, entvars_t* pev);
 	int		ReadFields(const char* pname, void* pBaseData, TYPEDESCRIPTION* pFields, int fieldCount);
 	int		ReadField(void* pBaseData, TYPEDESCRIPTION* pFields, int fieldCount, int startField, int size, char* pName, void* pData);
 	int		ReadInt();
@@ -107,7 +106,7 @@ private:
 
 	void	BufferReadHeader(HEADER* pheader);
 
-	int		m_global;		// Restoring a global entity?
+	int		m_global;
 	bool	m_precache;
 };
 
@@ -116,7 +115,6 @@ enum : std::uint8_t
 	MAX_ENTITYARRAY = 64
 };
 
-//#define ARRAYSIZE(p)		(sizeof(p)/sizeof(p[0]))
 
 #define IMPLEMENT_SAVERESTORE(derivedClass,baseClass) \
 	int derivedClass::Save( CSave &save )\
@@ -160,9 +158,7 @@ public:
 	int				Restore(CRestore& restore);
 	static TYPEDESCRIPTION m_SaveData[];
 
-	//#ifdef _DEBUG
 	void			DumpGlobals();
-	//#endif
 
 private:
 	globalentity_t* Find(string_t globalname);
@@ -172,4 +168,4 @@ private:
 
 extern CGlobalState gGlobalState;
 
-#endif		//SAVERESTORE_H
+#endif

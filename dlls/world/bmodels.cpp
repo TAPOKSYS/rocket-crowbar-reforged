@@ -18,27 +18,20 @@
 #include "core/saverestore.h"
 #include "world/bmodels.h"
 
-//
-// BModelOrigin - calculates origin of a bmodel from absmin/size because all bmodel origins are 0 0 0
-//
 Vector VecBModelOrigin( entvars_t *pevBModel )
 {
 	return pevBModel->absmin + ( pevBModel->size * 0.5 );
 }
 
-//
-// CFuncWall
-//
 LINK_ENTITY_TO_CLASS( func_wall, CFuncWall );
 
 void CFuncWall::Spawn( void )
 {
 	pev->angles   = g_vecZero;
-	pev->movetype = MOVETYPE_PUSH; // so it doesn't get pushed by anything
+	pev->movetype = MOVETYPE_PUSH;
 	pev->solid    = SOLID_BSP;
 	SET_MODEL( ENT( pev ), STRING( pev->model ) );
 
-	// If it can't move/go away, it's really part of the world
 	pev->flags |= FL_WORLDBRUSH;
 }
 
@@ -48,9 +41,6 @@ void CFuncWall::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE use
 		pev->frame = 1 - pev->frame;
 }
 
-//
-// CFuncWallToggle
-//
 LINK_ENTITY_TO_CLASS( func_wall_toggle, CFuncWallToggle );
 
 void CFuncWallToggle::Spawn( void )
@@ -94,14 +84,11 @@ void CFuncWallToggle::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TY
 	}
 }
 
-//
-// CFuncIllusionary
-//
 LINK_ENTITY_TO_CLASS( func_illusionary, CFuncIllusionary );
 
 void CFuncIllusionary::KeyValue( KeyValueData *pkvd )
 {
-	if ( FStrEq( pkvd->szKeyName, "skin" ) ) // skin is used for content type
+	if ( FStrEq( pkvd->szKeyName, "skin" ) )
 	{
 		pev->skin      = atof( pkvd->szValue );
 		pkvd->fHandled = TRUE;
@@ -114,13 +101,10 @@ void CFuncIllusionary::Spawn( void )
 {
 	pev->angles   = g_vecZero;
 	pev->movetype = MOVETYPE_NONE;
-	pev->solid    = SOLID_NOT; // always solid_not
+	pev->solid    = SOLID_NOT;
 	SET_MODEL( ENT( pev ), STRING( pev->model ) );
 }
 
-//
-// CFuncMonsterClip
-//
 LINK_ENTITY_TO_CLASS( func_monsterclip, CFuncMonsterClip );
 
 void CFuncMonsterClip::Spawn( void )

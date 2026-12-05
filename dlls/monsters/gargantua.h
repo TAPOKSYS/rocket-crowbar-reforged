@@ -20,15 +20,12 @@
 
 const float GARG_ATTACKDIST = 80.0;
 
-// Garg animation events
 #define GARG_AE_SLASH_LEFT 1
-// #define GARG_AE_BEAM_ATTACK_RIGHT	2		// No longer used
 #define GARG_AE_LEFT_FOOT 3
 #define GARG_AE_RIGHT_FOOT 4
 #define GARG_AE_STOMP 5
 #define GARG_AE_BREATHE 6
 
-// Gargantua is immune to any damage but this
 #define GARG_DAMAGE ( DMG_ENERGYBEAM | DMG_CRUSH | DMG_MORTAR | DMG_BLAST )
 #define GARG_EYE_SPRITE_NAME "sprites/gargeye1.spr"
 #define GARG_BEAM_SPRITE_NAME "sprites/xbeam3.spr"
@@ -53,9 +50,9 @@ class CGargantua : public CBaseMonster
 	void TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vecDir, TraceResult *ptr, int bitsDamageType );
 	void HandleAnimEvent( MonsterEvent_t *pEvent );
 
-	BOOL CheckMeleeAttack1( float flDot, float flDist ); // Swipe
-	BOOL CheckMeleeAttack2( float flDot, float flDist ); // Flames
-	BOOL CheckRangeAttack1( float flDot, float flDist ); // Stomp attack
+	BOOL CheckMeleeAttack1( float flDot, float flDist );
+	BOOL CheckMeleeAttack2( float flDot, float flDist );
+	BOOL CheckRangeAttack1( float flDot, float flDist );
 	void SetObjectCollisionBox( void )
 	{
 		pev->absmin = pev->origin + Vector( -80, -80, 0 );
@@ -106,21 +103,20 @@ class CGargantua : public CBaseMonster
 
 	CBaseEntity *GargantuaCheckTraceHullAttack( float flDist, int iDamage, int iDmgType );
 
-	CSprite *m_pEyeGlow; // Glow around the eyes
-	CBeam *m_pFlame[4];  // Flame beams
+	CSprite *m_pEyeGlow;
+	CBeam *m_pFlame[4];
 
-	int m_eyeBrightness;   // Brightness target
-	float m_seeTime;       // Time to attack (when I see the enemy, I set this)
-	float m_flameTime;     // Time of next flame attack
-	float m_painSoundTime; // Time of next pain sound
-	float m_streakTime;    // streak timer (don't send too many)
-	float m_flameX;        // Flame thrower aim
+	int m_eyeBrightness;
+	float m_seeTime;
+	float m_flameTime;
+	float m_painSoundTime;
+	float m_streakTime;
+	float m_flameX;
 	float m_flameY;
 };
 
 void StreakSplash( const Vector &origin, const Vector &direction, int color, int count, int speed, int velocityRange );
 
-// Spiral Effect
 class CSpiral : public CBaseEntity
 {
   public:
@@ -130,7 +126,6 @@ class CSpiral : public CBaseEntity
 	static CSpiral *Create( const Vector &origin, float height, float radius, float duration );
 };
 
-// Stomp Effect
 class CStomp : public CBaseEntity
 {
   public:
@@ -139,7 +134,6 @@ class CStomp : public CBaseEntity
 	static CStomp *StompCreate( const Vector &origin, const Vector &end, float speed );
 };
 
-// Smoker Effect
 class CSmoker : public CBaseEntity
 {
   public:
@@ -147,4 +141,4 @@ class CSmoker : public CBaseEntity
 	void Think( void );
 };
 
-#endif // MONSTERS_GARGANTUA_H
+#endif

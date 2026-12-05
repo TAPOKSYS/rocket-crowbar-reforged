@@ -17,11 +17,9 @@
 
 #include "ai/monsters.h"
 
-// Animation events
 #define LEECH_AE_ATTACK 1
 #define LEECH_AE_FLOP 2
 
-// Movement constants
 #define LEECH_ACCELERATE 10
 #define LEECH_CHECK_DIST 45
 #define LEECH_SWIM_SPEED 50
@@ -43,7 +41,6 @@ class CLeech : public CBaseMonster
 	{
 		if ( pOther->IsPlayer() )
 		{
-			// If the client is pushing me, give me some base velocity
 			if ( gpGlobals->trace_ent && gpGlobals->trace_ent == edict() )
 			{
 				pev->basevelocity = pOther->pev->velocity;
@@ -66,7 +63,6 @@ class CLeech : public CBaseMonster
 	void RecalculateWaterlevel( void );
 	void SwitchLeechState( void );
 
-	// Base entity functions
 	void HandleAnimEvent( MonsterEvent_t *pEvent );
 	int BloodColor( void ) { return DONT_BLEED; }
 	void Killed( entvars_t *pevAttacker, int iGib );
@@ -83,19 +79,18 @@ class CLeech : public CBaseMonster
 	static const char *pAlertSounds[];
 
   private:
-	// Boid group movement coordination parameters
-	float m_flTurning;   // is this boid turning?
-	BOOL m_fPathBlocked; // TRUE if there is an obstacle ahead
+	float m_flTurning;
+	BOOL m_fPathBlocked;
 	float m_flAccelerate;
 	float m_obstacle;
 	float m_top;
 	float m_bottom;
 	float m_height;
 	float m_waterTime;
-	float m_sideTime; // Timer to randomly check clearance on sides
+	float m_sideTime;
 	float m_zTime;
 	float m_stateTime;
 	float m_attackSoundTime;
 };
 
-#endif // MONSTERS_LEECH_H
+#endif

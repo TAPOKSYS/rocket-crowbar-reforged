@@ -12,9 +12,6 @@
  *   use or distribution of this code by or to any unlicensed person is illegal.
  *
  ****/
-//=========================================================
-// nodes_routing.cpp - AI pathfinding, routing computation, and nearest-node lookup.
-//=========================================================
 
 #include "core/extdll.h"
 #include "core/util.h"
@@ -61,7 +58,6 @@ int CGraph::NodeType( const CBaseEntity *pEntity )
 	return bits_NODE_LAND;
 }
 
-// Sum up graph weights on the path from iStart to iDest to determine path length
 float CGraph::PathLength( int iStart, int iDest, int iHull, int afCapMask )
 {
 	if ( !m_fGraphPresent || !m_fGraphPointersSet || !m_fRoutingComplete || !m_pRouteInfo || !m_pNodes || m_cNodes <= 0 )
@@ -112,7 +108,6 @@ float CGraph::PathLength( int iStart, int iDest, int iHull, int afCapMask )
 	return distance;
 }
 
-// Parse the routing table at iCurrentNode for the next node on the shortest path to iDest
 int CGraph::NextNodeInRoute( int iCurrentNode, int iDest, int iHull, int iCap )
 {
 	if ( !m_fGraphPresent || !m_fGraphPointersSet || !m_fRoutingComplete || !m_pRouteInfo || !m_pNodes || m_cNodes <= 0 )
@@ -141,15 +136,11 @@ int CGraph::NextNodeInRoute( int iCurrentNode, int iDest, int iHull, int iCap )
 	char *pRoute    = m_pRouteInfo + offset;
 	char *pRouteEnd = m_pRouteInfo + m_nRouteInfo;
 
-	// Until we decode the next best node
-	//
 	while ( nCount > 0 && pRoute < pRouteEnd )
 	{
 		char ch = *pRoute++;
 		if ( ch < 0 )
 		{
-			// Sequence phrase
-			//
 			ch = -ch;
 			if ( nCount <= ch )
 			{
@@ -163,8 +154,6 @@ int CGraph::NextNodeInRoute( int iCurrentNode, int iDest, int iHull, int iCap )
 		}
 		else
 		{
-			// Repeat phrase
-			//
 			if ( pRoute >= pRouteEnd )
 			{
 				break;
@@ -194,13 +183,6 @@ int CGraph::NextNodeInRoute( int iCurrentNode, int iDest, int iHull, int iCap )
 	return iNext;
 }
 
-//=========================================================
-// CGraph - FindShortestPath
-//
-// accepts a capability mask (afCapMask), and will only
-// find a path usable by a monster with those capabilities
-// returns the number of nodes copied into supplied array
-//=========================================================
 int CGraph ::FindShortestPath( int *piPath, int iStart, int iDest, int iHull, int afCapMask )
 {
 	int iVisitNode;
@@ -209,13 +191,13 @@ int CGraph ::FindShortestPath( int *piPath, int iStart, int iDest, int iHull, in
 	int iHullMask;
 
 	if ( !m_fGraphPresent || !m_fGraphPointersSet || m_cNodes <= 0 || !m_pNodes )
-	{ // protect us in the case that the node graph isn't available or built
+	{
 		ALERT( at_aiconsole, "Graph not ready!\n" );
 		return FALSE;
 	}
 
 	if ( iStart < 0 || iStart >= m_cNodes || iDest < 0 || iDest >= m_cNodes )
-	{ // The start or dest node is bad?
+	{
 		ALERT( at_aiconsole, "Can't build a path, invalid iStart (%d) or iDest (%d)!\n", iStart, iDest );
 		return FALSE;
 	}
@@ -227,8 +209,6 @@ int CGraph ::FindShortestPath( int *piPath, int iStart, int iDest, int iHull, in
 		return 2;
 	}
 
-	// Is routing information present.
-	//
 	if ( m_fRoutingComplete )
 	{
 		int iCap = CapIndex( afCapMask );
@@ -238,8 +218,6 @@ int CGraph ::FindShortestPath( int *piPath, int iStart, int iDest, int iHull, in
 		iCurrentNode            = iStart;
 		int iNext;
 
-		// Until we arrive at the destination
-		//
 		while ( iCurrentNode != iDest )
 		{
 			iNext = NextNodeInRoute( iCurrentNode, iDest, iHull, iCap );
@@ -275,8 +253,6 @@ int CGraph ::FindShortestPath( int *piPath, int iStart, int iDest, int iHull, in
 			break;
 		}
 
-		// Mark all the nodes as unvisited.
-		//
 		int i;
 		for ( i = 0; i < m_cNodes; i++ )
 		{
@@ -284,12 +260,11 @@ int CGraph ::FindShortestPath( int *piPath, int iStart, int iDest, int iHull, in
 		}
 
 		m_pNodes[iStart].m_flClosestSoFar = 0.0;
-		m_pNodes[iStart].m_iPreviousNode  = iStart; // tag this as the origin node
-		queue.Insert( iStart, 0.0 );                // insert start node
+		m_pNodes[iStart].m_iPreviousNode  = iStart;
+		queue.Insert( iStart, 0.0 );
 
 		while ( !queue.Empty() )
 		{
-			// now pull a node out of the queue
 			float flCurrentDistance;
 			iCurrentNode = queue.Remove( flCurrentDistance );
 
@@ -299,19 +274,18 @@ int CGraph ::FindShortestPath( int *piPath, int iStart, int iDest, int iHull, in
 			CNode *pCurrentNode = &m_pNodes[iCurrentNode];
 
 			for ( i = 0; i < pCurrentNode->m_cNumLinks; i++ )
-			{ // run through all of this node's neighbors
+			{
 
 				iVisitNode = INodeLink( iCurrentNode, i );
 				if ( ( m_pLinkPool[m_pNodes[iCurrentNode].m_iFirstLink + i].m_afLinkInfo & iHullMask ) != iHullMask )
-				{ // monster is too large to walk this connection
+				{
 					continue;
 				}
-				// check the connection from the current node to the node we're about to mark visited and push into the queue
 				if ( m_pLinkPool[m_pNodes[iCurrentNode].m_iFirstLink + i].m_pLinkEnt != NULL )
-				{ // there's a brush ent in the way! Don't mark this node or put it into the queue unless the monster can negotiate it
+				{
 
 					if ( !HandleLinkEnt( iCurrentNode, m_pLinkPool[m_pNodes[iCurrentNode].m_iFirstLink + i].m_pLinkEnt, afCapMask, NODEGRAPH_STATIC ) )
-					{ // monster should not try to go this way.
+					{
 						continue;
 					}
 				}
@@ -326,13 +300,12 @@ int CGraph ::FindShortestPath( int *piPath, int iStart, int iDest, int iHull, in
 			}
 		}
 		if ( m_pNodes[iDest].m_flClosestSoFar < -0.5 )
-		{ // Destination is unreachable, no path found.
+		{
 			return 0;
 		}
 
-		// now we must walk backwards through the m_iPreviousNode field, and count how many connections there are in the path
 		iCurrentNode  = iDest;
-		iNumPathNodes = 1; // count the dest
+		iNumPathNodes = 1;
 
 		while ( iCurrentNode != iStart && iNumPathNodes < m_cNodes )
 		{
@@ -383,8 +356,6 @@ void CGraph ::CheckNode( Vector vecOrigin, int iNode )
 	if ( !m_pNodes || !m_di || iNode < 0 || iNode >= m_cNodes )
 		return;
 
-	// Have we already seen this point before?.
-	//
 	if ( m_di[iNode].m_CheckedEvent == m_CheckedCounter )
 		return;
 	m_di[iNode].m_CheckedEvent = m_CheckedCounter;
@@ -395,7 +366,6 @@ void CGraph ::CheckNode( Vector vecOrigin, int iNode )
 	{
 		TraceResult tr;
 
-		// make sure that vecOrigin can trace to this node!
 		UTIL_TraceLine( vecOrigin, m_pNodes[iNode].m_vecOriginPeek, ignore_monsters, 0, &tr );
 
 		if ( tr.flFraction == 1.0 )
@@ -407,9 +377,6 @@ void CGraph ::CheckNode( Vector vecOrigin, int iNode )
 			UpdateRange( m_minY, m_maxY, CALC_RANGE( vecOrigin.y, m_RegionMin[1], m_RegionMax[1] ), m_pNodes[iNode].m_Region[1] );
 			UpdateRange( m_minZ, m_maxZ, CALC_RANGE( vecOrigin.z, m_RegionMin[2], m_RegionMax[2] ), m_pNodes[iNode].m_Region[2] );
 
-			// From maxCircle, calculate maximum bounds box. All points must be
-			// simultaneously inside all bounds of the box.
-			//
 			m_minBoxX = CALC_RANGE( vecOrigin.x - flDist, m_RegionMin[0], m_RegionMax[0] );
 			m_maxBoxX = CALC_RANGE( vecOrigin.x + flDist, m_RegionMin[0], m_RegionMax[0] );
 			m_minBoxY = CALC_RANGE( vecOrigin.y - flDist, m_RegionMin[1], m_RegionMax[1] );
@@ -420,11 +387,6 @@ void CGraph ::CheckNode( Vector vecOrigin, int iNode )
 	}
 }
 
-//=========================================================
-// CGraph - FindNearestNode - returns the index of the node nearest
-// the given vector -1 is failure (couldn't find a valid
-// near node )
-//=========================================================
 int CGraph ::FindNearestNode( const Vector &vecOrigin, CBaseEntity *pEntity )
 {
 	return FindNearestNode( vecOrigin, NodeType( pEntity ) );
@@ -435,21 +397,17 @@ int CGraph ::FindNearestNode( const Vector &vecOrigin, int afNodeTypes )
 	int i;
 
 	if ( !m_fGraphPresent || !m_fGraphPointersSet || m_cNodes <= 0 || !m_pNodes || !m_di )
-	{ // protect us in the case that the node graph isn't available
+	{
 		ALERT( at_aiconsole, "Graph not ready!\n" );
 		return -1;
 	}
 
-	// Check with the cache
-	//
 	ULONG iHash = ( CACHE_SIZE - 1 ) & Hash( (void *)(const float *)vecOrigin, sizeof( vecOrigin ) );
 	if ( m_Cache[iHash].v == vecOrigin )
 	{
 		return m_Cache[iHash].n;
 	}
 
-	// Mark all points as unchecked.
-	//
 	m_CheckedCounter++;
 	if ( m_CheckedCounter == 0 )
 	{
@@ -461,7 +419,7 @@ int CGraph ::FindNearestNode( const Vector &vecOrigin, int afNodeTypes )
 	}
 
 	m_iNearest   = -1;
-	m_flShortest = 999999.0; // just a big number.
+	m_flShortest = 999999.0;
 
 	m_minX    = 0;
 	m_maxX    = 255;
@@ -674,8 +632,6 @@ void CGraph ::ComputeStaticRoutingTables( void )
 					break;
 				}
 
-				// Initialize Routing table to uncalculated.
-				//
 				int iFrom;
 				for ( iFrom = 0; iFrom < m_cNodes; iFrom++ )
 				{
@@ -694,8 +650,6 @@ void CGraph ::ComputeStaticRoutingTables( void )
 
 						int cPathSize = FindShortestPath( pMyPath, iFrom, iTo, iHull, iCapMask );
 
-						// Use the computed path to update the routing table.
-						//
 						if ( cPathSize > 1 )
 						{
 							for ( int iNode = 0; iNode < cPathSize - 1; iNode++ )
@@ -724,9 +678,7 @@ void CGraph ::ComputeStaticRoutingTables( void )
 						BestNextNodes[iTo] = Routes[FROM_TO( iFrom, iTo )];
 					}
 
-					// Compress this node's routing table.
-					//
-					int iLastNode      = 9999999; // just really big.
+					int iLastNode      = 9999999;
 					int cSequence      = 0;
 					int cRepeats       = 0;
 					int CompressedSize = 0;
@@ -744,9 +696,7 @@ void CGraph ::ComputeStaticRoutingTables( void )
 							}
 							else
 							{
-								// Emit the repeat phrase.
-								//
-								CompressedSize += 2; // (count-1, iLastNode-i)
+								CompressedSize += 2;
 								*p++  = cRepeats - 1;
 								int a = iLastNode - iFrom;
 								int b = iLastNode - iFrom + m_cNodes;
@@ -794,7 +744,7 @@ void CGraph ::ComputeStaticRoutingTables( void )
 								}
 								else
 								{
-									CompressedSize += 1; // (-count)
+									CompressedSize += 1;
 									*p++      = -cSequence;
 									cSequence = 0;
 									cRepeats++;

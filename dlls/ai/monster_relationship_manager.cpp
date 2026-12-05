@@ -32,23 +32,21 @@ MonsterRelationshipManager::MonsterRelationshipManager()
 
 void MonsterRelationshipManager::InitDefaultTable()
 {
-	// Canonical Valve GoldSrc 14x14 monster relationship table
 	const int canonicalTable[NUM_DEFAULT_CLASSES][NUM_DEFAULT_CLASSES] = {
-		//   NONE   MACH   PLYR   HPASS  HMIL   AMIL   APASS  AMONST APREY  APRED  INSECT PLRALY PBWPN  ABWPN
-		/*NONE*/          { R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO },
-		/*MACHINE*/       { R_NO, R_NO, R_DL, R_DL, R_NO, R_DL, R_DL, R_DL, R_DL, R_DL, R_NO, R_DL, R_DL, R_DL },
-		/*PLAYER*/        { R_NO, R_DL, R_NO, R_NO, R_DL, R_DL, R_DL, R_DL, R_DL, R_DL, R_NO, R_NO, R_DL, R_DL },
-		/*HUMANPASSIVE*/  { R_NO, R_NO, R_AL, R_AL, R_HT, R_FR, R_NO, R_HT, R_DL, R_FR, R_NO, R_AL, R_NO, R_NO },
-		/*HUMANMILITARY*/ { R_NO, R_NO, R_HT, R_DL, R_NO, R_HT, R_DL, R_DL, R_DL, R_DL, R_NO, R_HT, R_NO, R_NO },
-		/*ALIENMILITARY*/ { R_NO, R_DL, R_HT, R_DL, R_HT, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_DL, R_NO, R_NO },
-		/*ALIENPASSIVE*/  { R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO },
-		/*ALIENMONSTER*/  { R_NO, R_DL, R_DL, R_DL, R_DL, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_DL, R_NO, R_NO },
-		/*ALIENPREY*/     { R_NO, R_NO, R_DL, R_DL, R_DL, R_NO, R_NO, R_NO, R_NO, R_FR, R_NO, R_DL, R_NO, R_NO },
-		/*ALIENPREDATOR*/ { R_NO, R_NO, R_DL, R_DL, R_DL, R_NO, R_NO, R_NO, R_HT, R_DL, R_NO, R_DL, R_NO, R_NO },
-		/*INSECT*/        { R_FR, R_FR, R_FR, R_FR, R_FR, R_NO, R_FR, R_FR, R_FR, R_FR, R_NO, R_FR, R_NO, R_NO },
-		/*PLAYERALLY*/    { R_NO, R_DL, R_AL, R_AL, R_DL, R_DL, R_DL, R_DL, R_DL, R_DL, R_NO, R_NO, R_NO, R_NO },
-		/*PBIOWEAPON*/    { R_NO, R_NO, R_DL, R_DL, R_DL, R_DL, R_DL, R_DL, R_DL, R_DL, R_NO, R_DL, R_NO, R_DL },
-		/*ABIOWEAPON*/    { R_NO, R_NO, R_DL, R_DL, R_DL, R_AL, R_NO, R_DL, R_DL, R_NO, R_NO, R_DL, R_DL, R_NO }
+		          { R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO },
+		       { R_NO, R_NO, R_DL, R_DL, R_NO, R_DL, R_DL, R_DL, R_DL, R_DL, R_NO, R_DL, R_DL, R_DL },
+		        { R_NO, R_DL, R_NO, R_NO, R_DL, R_DL, R_DL, R_DL, R_DL, R_DL, R_NO, R_NO, R_DL, R_DL },
+		  { R_NO, R_NO, R_AL, R_AL, R_HT, R_FR, R_NO, R_HT, R_DL, R_FR, R_NO, R_AL, R_NO, R_NO },
+		 { R_NO, R_NO, R_HT, R_DL, R_NO, R_HT, R_DL, R_DL, R_DL, R_DL, R_NO, R_HT, R_NO, R_NO },
+		 { R_NO, R_DL, R_HT, R_DL, R_HT, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_DL, R_NO, R_NO },
+		  { R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO },
+		  { R_NO, R_DL, R_DL, R_DL, R_DL, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_DL, R_NO, R_NO },
+		     { R_NO, R_NO, R_DL, R_DL, R_DL, R_NO, R_NO, R_NO, R_NO, R_FR, R_NO, R_DL, R_NO, R_NO },
+		 { R_NO, R_NO, R_DL, R_DL, R_DL, R_NO, R_NO, R_NO, R_HT, R_DL, R_NO, R_DL, R_NO, R_NO },
+		        { R_FR, R_FR, R_FR, R_FR, R_FR, R_NO, R_FR, R_FR, R_FR, R_FR, R_NO, R_FR, R_NO, R_NO },
+		    { R_NO, R_DL, R_AL, R_AL, R_DL, R_DL, R_DL, R_DL, R_DL, R_DL, R_NO, R_NO, R_NO, R_NO },
+		    { R_NO, R_NO, R_DL, R_DL, R_DL, R_DL, R_DL, R_DL, R_DL, R_DL, R_NO, R_DL, R_NO, R_DL },
+		    { R_NO, R_NO, R_DL, R_DL, R_DL, R_AL, R_NO, R_DL, R_DL, R_NO, R_NO, R_DL, R_DL, R_NO }
 	};
 
 	for ( int i = 0; i < NUM_DEFAULT_CLASSES; ++i )
@@ -67,20 +65,17 @@ bool MonsterRelationshipManager::IsValidClass( int iClass )
 
 int MonsterRelationshipManager::GetRelationship( int iClassFrom, int iClassTo ) const
 {
-	// 1. Check for dynamic class override
 	auto it = m_classOverrides.find( MakeClassKey( iClassFrom, iClassTo ) );
 	if ( it != m_classOverrides.end() )
 	{
 		return it->second;
 	}
 
-	// 2. Validate bounds against canonical table
 	if ( IsValidClass( iClassFrom ) && IsValidClass( iClassTo ) )
 	{
 		return m_defaultTable[iClassFrom][iClassTo];
 	}
 
-	// 3. Fallback for unconfigured / extended classes (e.g. CLASS_BARNACLE = 99, CLASS_VEHICLE = 14)
 	return R_NO;
 }
 
@@ -91,21 +86,18 @@ int MonsterRelationshipManager::GetRelationship( CBaseEntity *pActor, CBaseEntit
 		return R_NO;
 	}
 
-	// 1. Check entity-to-entity override
 	auto itEntity = m_entityOverrides.find( MakeEntityKey( pActor, pTarget ) );
 	if ( itEntity != m_entityOverrides.end() )
 	{
 		return itEntity->second;
 	}
 
-	// 2. Check entity-to-class override
 	auto itClass = m_entityClassOverrides.find( MakeEntityClassKey( pActor, pTarget->Classify() ) );
 	if ( itClass != m_entityClassOverrides.end() )
 	{
 		return itClass->second;
 	}
 
-	// 3. Evaluate by class
 	return GetRelationship( pActor->Classify(), pTarget->Classify() );
 }
 

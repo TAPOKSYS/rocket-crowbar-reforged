@@ -1,5 +1,3 @@
-// This is an open source non-commercial project. Dear PVS-Studio, please check it.
-// PVS-Studio Static Code Analyzer for C, C++, C#, and Java: http://www.viva64.com
 /*
  *    This file is part of RCBot.
  *
@@ -31,21 +29,6 @@
  *
  */
 
- //////////////////////////////////////////////////
- // RCBOT : Paul Murphy @ {cheeseh@rcbot.net}
- //
- // (http://www.rcbot.net)
- //
- // Based on botman's High Ping Bastard bot
- //
- // (http://planethalflife.com/botman/)
- //
- // bot.cpp
- //
- //////////////////////////////////////////////////
- //
- // Bot functions
- //
 
 #include "extdll.h"
 
@@ -55,11 +38,10 @@
 #include "h_export_meta.h"
 #include "meta_api.h"
 #endif
-#include "cbase.h" // Need CBASE for classify()
-//#include "player.h"
+#include "cbase.h"
 #include "bot_const.h"
 #include "bot.h"
-bool RcrServant(edict_t* pEdict); // host.cpp
+bool RcrServant(edict_t* pEdict);
 #include "bot_ns.h"
 #include "waypoint.h"
 #include "navbot.h"
@@ -68,7 +50,6 @@ bool RcrServant(edict_t* pEdict); // host.cpp
 #include "bot_weapons.h"
 #include "perceptron.h"
 #include "bot_visibles.h"
-//#include "megahal.h"
 #include "actionutility.h"
 #include "rc_compress.h"
 
@@ -77,33 +58,22 @@ bool RcrServant(edict_t* pEdict); // host.cpp
 #include <sys/types.h>
 #include <sys/stat.h>
 
-// for logging
 #include <algorithm>
 #include <ctime>
 
-// BOT GLOBALS
 
-// engine functions
 extern DLL_FUNCTIONS gFunctionTable;
 
-// quick waypoint access
 extern CWaypointLocations WaypointLocations;
 
-extern CBotGlobals gBotGlobals; // defined in DLL.CPP
+extern CBotGlobals gBotGlobals;
 
-// Op4 Desert Eagle laser sight toggle, off by default - see BOT_EAGLE_LASER_CVAR
-extern cvar_t bot_eagle_laser_cvar; // defined in DLL.CPP [APG]RoboCop[CL]
+extern cvar_t bot_eagle_laser_cvar;
 
-// all waypoints
 extern WAYPOINTS waypoints;
 
-// Science and Industry
 extern bot_research_t g_Researched[2][NUM_RESEARCH_OPTIONS];
 
-// safe - freeing... ??
-// shove in the POINTER to the pointer to free, so we can (nullify)
-// not used yet (I'm scared :P)
-// it works though...
 void safefree(void** p)
 {
 	if (!p)
@@ -112,20 +82,14 @@ void safefree(void** p)
 		return;
 	std::free(*p);
 
-	// nullify freed pointer
 	*p = nullptr;
 }
 
-// BOT CLASS FUNCTIONS
-//
 
-// sets bots edict to pEdict, sets pev etc, sets-up so it can work :p
 void CBot::SetEdict(edict_t* pSetEdict)
 {
 	if (pSetEdict == nullptr)
 	{
-		// initialising bot? / problem?
-		// reset pev etc
 		m_pEdict = nullptr;
 		pev = nullptr;
 
@@ -139,38 +103,29 @@ void CBot::SetEdict(edict_t* pSetEdict)
 	}
 }
 
-// Commanding can be done when NS 3 is out maybe
-// (use hotkeys?)
 void CBot::BotCommand()
-// Commanding not yet complete
 {
-	//	static bool s_bIssueCommand;
-	//	static Vector s_vCommandOrigin;
-	//	static edict_t *iPlayerToSelect;
-	/*
-	typedef struct usercmd_s
-{
-	short	lerp_msec;      // Interpolation time on client
-	byte	msec;           // Duration in ms of command
-	vec3_t	viewangles;     // Command view angles.
 
-// intended velocities
-	float	forwardmove;    // Forward velocity.
-	float	sidemove;       // Sideways velocity.
-	float	upmove;         // Upward velocity.
-	byte	lightlevel;     // Light level at spot where we are standing.
-	unsigned short  buttons;  // Attack buttons
-	byte    impulse;          // Impulse command issued.
-	byte	weaponselect;	// Current weapon id
 
-// Experimental player impact stuff.
-	int		impact_index;
-	vec3_t	impact_position;
-} usercmd_t;
-*/
-//usercmd_t pCommandMove;
 
-	// this function is not used yet.. dont even know if it works!!
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 	pev->impulse = 0;
 	pev->button = 0;
@@ -191,9 +146,6 @@ void CBot::BotCommand()
 
 			SET_ORIGIN(m_pEdict, vMoveTo);
 
-			//pev->flags &= ~FL_ONGROUND;
-			//pev->origin.x = vMoveTo.x;
-			//pev->origin.y = vMoveTo.y;
 
 			m_Tasks.FinishedCurrentTask();
 		}
@@ -253,7 +205,6 @@ void CBot::BotCommand()
 		break;
 		case BOT_TASK_WAIT:
 		{
-			// let go of buttons & impulse
 			pev->button = 0;
 			pev->impulse = 0;
 			m_Tasks.FinishedCurrentTask();
@@ -277,32 +228,25 @@ void CBot::BotCommand()
 		{
 			int iUnderAttackPriority;
 
-			//			edict_t *pNewbuilding = BotFunc_NS_MarineBuild();
 
 			pBases.Tick(&iUnderAttackPriority);
 		}
 
-		// Not got certain buildings built yet......?
 
-		// find out from setTech net message(s) ...??? what happened to em?
 	}
 }
 
 bool CBot::FacingIdeal() const
 {
-	// looking within "2.0" degrees of target?
 	return std::fabs(UTIL_AngleDiff(pev->ideal_yaw, pev->v_angle.y)) < 2.0f &&
 		std::fabs(UTIL_AngleDiff(pev->idealpitch, pev->v_angle.x)) < 2.0f;
 }
 
 void CBot::ProcessLaserToggle()
 {
-	// Handle delayed laser toggle for Eagle weapon in Opposing Force.
 	if (!m_bNeedToToggleLaser || m_fToggleLaserTime >= gpGlobals->time)
 		return;
 
-	// Verify the Eagle is actually the current weapon before toggling - the bot
-	// may well have switched away during the deploy delay.
 	if (!m_pCurrentWeapon ||
 		m_pCurrentWeapon->GetID() != static_cast<int>(GearboxWeapon::EAGLE))
 	{
@@ -326,23 +270,18 @@ void CBot::ProcessLaserToggle()
 
 void CBot::UseWeaponLaser()
 {
-	// See BOT_EAGLE_LASER_CVAR [APG]RoboCop[CL]
 	if (bot_eagle_laser_cvar.value <= 0.0f)
 		return;
 
-	// Schedule a laser toggle after weapon deploy animation completes
 	m_bNeedToToggleLaser = true;
-	m_fToggleLaserTime = gpGlobals->time + 1.0f; // Increased from 0.3s to 1.0s -JK-Botti
+	m_fToggleLaserTime = gpGlobals->time + 1.0f;
 }
 
-// get distance between edict1 and edict2
 float BotFunc_DistanceBetweenEdicts(const edict_t* pEdict1, const edict_t* pEdict2)
 {
-	// Check if either pointer is null - [APG]RoboCop[CL]
 	if (pEdict1 == nullptr || pEdict2 == nullptr)
 	{
-		// Handle the error case, e.g., return a special value or throw an exception
-		return -1.0f; // Returning -1.0f as an indication of an error
+		return -1.0f;
 	}
 	return (pEdict1->v.origin - pEdict2->v.origin).Length();
 }
@@ -388,36 +327,28 @@ void CBot::BotEvent_SeeTeammateDie(edict_t* pInfo, edict_t* pExtInfo)
 	const CClient* pClient = gBotGlobals.m_Clients.GetClientByEdict(pInfo);
 	const CClient* pExtClient = gBotGlobals.m_Clients.GetClientByEdict(pExtInfo);
 
-	// Can I see the guy that killed my teammate?
 	if (IsInVisibleList(pExtInfo))
 	{
-		// is it an enemy?
 		if (IsEnemy(pExtInfo))
 		{
-			// Attack the enemy
 			m_pEnemy = pExtInfo;
 			AddPriorityTask(CBotTask(BOT_TASK_NORMAL_ATTACK, m_Tasks.GetNewScheduleId(), pExtInfo));
 		}
-		// team kill
 		else
 		{
-			// like the team mate
 			if (m_Profile.m_Rep.GetClientRep(pClient) > BOT_MID_REP)
 			{
 				const int iRep = m_Profile.m_Rep.GetClientRep(pExtClient);
 
-				// like the team killer less
 				if (BotFunc_DecreaseRep(iRep))
 				{
 					m_Profile.m_Rep.DecreaseRep(pExtClient->GetPlayerRepId());
-					//BotChat(BOT_CHAT_KILLED,pInfo);
 				}
 			}
 		}
 	}
 	else
 	{
-		// cant see the enemy, remember it.
 		RememberPosition(EntityOrigin(pExtInfo), pExtInfo, BOT_REMEMBER_LOST_ENEMY);
 	}
 }
@@ -426,13 +357,12 @@ void CBot::BotEvent_KillSelf()
 {
 	if (RANDOM_LONG(0, 100) < gBotGlobals.m_iBotChatPercent)
 	{
-		// I like a lot of people on the server so lets laugh
 		if (m_Profile.m_Rep.AverageRepOnServer() >= BOT_MID_REP)
 		{
 			BotChat(BOT_CHAT_LAUGH);
 			havingFun();
 		}
-		else // I don't think laughing would help my esteem... curse!
+		else
 		{
 			BotChat(BOT_CHAT_KILLED);
 			gettingBored();
@@ -450,7 +380,6 @@ void CBot::BotEvent_SeePlayerDie(edict_t* pInfo, edict_t* pExtInfo)
 
 	const int iRep = m_Profile.m_Rep.GetClientRep(pExtClient);
 
-	// dont like this player much
 	if (m_Profile.m_Rep.GetClientRep(pClient) < BOT_MID_REP)
 	{
 		if (BotFunc_IncreaseRep(iRep, BotFunc_DistanceBetweenEdicts(pInfo, pExtInfo), static_cast<float>(m_Profile.m_iSkill)))
@@ -460,10 +389,8 @@ void CBot::BotEvent_SeePlayerDie(edict_t* pInfo, edict_t* pExtInfo)
 			havingFun();
 		}
 	}
-	// like this player a bit
 	else if (m_Profile.m_Rep.GetClientRep(pClient) > BOT_MID_REP)
 	{
-		// decrease rep upon killer
 		if (BotFunc_DecreaseRep(iRep, BotFunc_DistanceBetweenEdicts(pInfo, pExtInfo), static_cast<float>(m_Profile.m_iSkill)))
 		{
 			m_Profile.m_Rep.DecreaseRep(pExtClient->GetPlayerRepId());
@@ -478,8 +405,6 @@ void CBot::BotEvent_SeeEnemyKill(edict_t* pInfo, edict_t* pExtInfo)
 	const CClient* pClient = gBotGlobals.m_Clients.GetClientByEdict(pInfo);
 	const CClient* pExtClient = gBotGlobals.m_Clients.GetClientByEdict(pExtInfo);
 
-	// saw an enemy kill another player or one of my team
-	// attack this guy
 
 	if (IsEnemy(pInfo))
 	{
@@ -494,7 +419,6 @@ void CBot::BotEvent_SeeEnemyKill(edict_t* pInfo, edict_t* pExtInfo)
 
 	if (m_Profile.m_Rep.GetClientRep(pClient) > BOT_MID_REP)
 	{
-		// enemy killed a player i liked
 		if (BotFunc_DecreaseRep(iRep))
 		{
 			m_Profile.m_Rep.DecreaseRep(pExtClient->GetPlayerRepId());
@@ -507,7 +431,6 @@ void CBot::BotEvent_Kill(edict_t* pInfo)
 {
 	const CClient* pClient = gBotGlobals.m_Clients.GetClientByEdict(pInfo);
 
-	// make bot taunt or something
 	m_pKilledEdict = pInfo;
 
 	if (RANDOM_LONG(0, 100) < gBotGlobals.m_iBotChatPercent)
@@ -525,7 +448,7 @@ void CBot::BotEvent_Kill(edict_t* pInfo)
 			switch (gBotGlobals.m_iCurrentMod)
 			{
 			case MOD_BUMPERCARS:
-				pev->impulse = 108; // taunt message
+				pev->impulse = 108;
 				break;
 			case MOD_NS:
 				if (IsAlien())
@@ -540,9 +463,7 @@ void CBot::BotEvent_Kill(edict_t* pInfo)
 	if (m_pKilledEdict && pClient && m_Profile.m_Rep.GetClientRep(pClient) < BOT_MID_REP)
 	{
 		const int iRep = m_Profile.m_Rep.GetClientRep(pClient);
-		// killed a player i didn't like, are we even?
 
-		// if i got him (by making him want to decrease his rep)
 		if (BotFunc_IncreaseRep(iRep, DistanceFromEdict(m_pKilledEdict), static_cast<float>(m_Profile.m_iSkill)))
 		{
 			m_Profile.m_Rep.IncreaseRep(pClient->GetPlayerRepId());
@@ -553,12 +474,10 @@ void CBot::BotEvent_Kill(edict_t* pInfo)
 void CBot::BotEvent_Died(edict_t* pInfo)
 {
 	m_pKillerEdict = pInfo;
-	gettingBored(); // argh why did i put this in
+	gettingBored();
 
 	if (gBotGlobals.IsNS() && IsGorge())
 	{
-		// if bot is a gorge, try ignoring part of the path ..
-		// as it can dodge areas where it died next time.
 		if (m_iCurrentWaypointIndex != -1 && m_iPrevWaypointIndex != -1)
 		{
 			PATH* pPath = BotNavigate_FindPathFromTo(m_iPrevWaypointIndex, m_iCurrentWaypointIndex, GetTeam());
@@ -577,10 +496,8 @@ void CBot::BotEvent_Died(edict_t* pInfo)
 		}
 	}
 
-	// got killed off someone
 	if (m_pKillerEdict)
 	{
-		// chat to the guy
 		if (RANDOM_LONG(0, 100) < gBotGlobals.m_iBotChatPercent)
 			BotChat(BOT_CHAT_KILLED, pInfo);
 
@@ -608,7 +525,6 @@ void CBot::BotEvent_Died(edict_t* pInfo)
 }
 
 void CBot::BotEvent(const eBotEvent iEvent, edict_t* pInfo, edict_t* pExtInfo, float* pFloatInfo)
-// a type of event happens on the bot
 {
 	switch (iEvent)
 	{
@@ -653,8 +569,6 @@ void CBot::BotEvent(const eBotEvent iEvent, edict_t* pInfo, edict_t* pExtInfo, f
 			m_vHurtOrigin = Vector(pFloatInfo[0], pFloatInfo[1], pFloatInfo[2]);
 			m_fHurtTime = gpGlobals->time;
 
-			// An enemy already in view outranks a guess about where a bullet came
-			// from, and so does anything the bot is deliberately aiming at - [APG]RoboCop[CL]
 			if (m_pEnemy == nullptr &&
 				(m_CurrentLookTask == BOT_LOOK_TASK_NEXT_WAYPOINT ||
 				 m_CurrentLookTask == BOT_LOOK_TASK_LOOK_AROUND ||
@@ -668,19 +582,14 @@ void CBot::BotEvent(const eBotEvent iEvent, edict_t* pInfo, edict_t* pExtInfo, f
 }
 
 bool BotFunc_IncreaseRep(const int iRep, const float fInfo, const float fSkill)
-// Basically More chance of increasing rep if current
-// rep is good.
 {
 	if (iRep == -1)
 		return false;
 
-	return !BotFunc_DecreaseRep(iRep, fInfo, fSkill);//( RANDOM_LONG(0,100) <= (iRep*10) );
+	return !BotFunc_DecreaseRep(iRep, fInfo, fSkill);
 }
 
 bool BotFunc_DecreaseRep(const int iRep, float fInfo, const float fSkill)
-// more chance of decreasing rep if current rep
-// is bad.
-// input the distance of enemy
 {
 	if (iRep == -1)
 		return false;
@@ -693,11 +602,10 @@ bool BotFunc_DecreaseRep(const int iRep, float fInfo, const float fSkill)
 
 		fInfo = std::min(fInfo, 1.0f);
 
-		// more chance decresing rep if i have crap skill!!
 		if (fInfo >= iSkill)
 			return RANDOM_LONG(0, 100) >= iRep * 10;
 	}
-	else // more chance decreasing rep if it's already low
+	else
 		return RANDOM_LONG(0, 100) >= iRep * 10;
 
 	return false;
@@ -705,13 +613,11 @@ bool BotFunc_DecreaseRep(const int iRep, float fInfo, const float fSkill)
 
 void CBot::EnemyDown(edict_t* pEnemy)
 {
-	//RemoveCondition(BOT_CONDITION_SEE_ENEMY);
 
 	m_vRememberedPositions.removePosition(pEnemy);
 }
 
 void CBot::EnemyFound(edict_t* pEnemy)
-// called when a new enemy is found
 {
 	UpdateCondition(BOT_CONDITION_SEE_ENEMY);
 
@@ -725,20 +631,18 @@ void CBot::EnemyFound(edict_t* pEnemy)
 
 	m_fFirstSeeEnemyTime = gpGlobals->time;
 
-	/*if (gBotGlobals.IsMod(MOD_TFC))
-	{
-		if (m_pSpySpotted && pEnemy == m_pSpySpotted)
-		{
-			m_fSeeSpyTime = gpGlobals->time + RANDOM_FLOAT(5.0f, 10.0f);
-		}
-		// fighting a spy, not diguised?
-		else if (pEnemy->v.playerclass == TFC_CLASS_SPY)
-			SawSpy(pEnemy);
-	}*/
+
+
+
+
+
+
+
+
+
 
 	if (IsSquadLeader())
 	{
-		// back to normal
 		m_stSquad->ChangeFormation(SQUAD_FORM_WEDGE);
 		m_stSquad->SetCombatType(COMBAT_COMBAT);
 	}
@@ -747,38 +651,31 @@ void CBot::EnemyFound(edict_t* pEnemy)
 
 	m_fInvestigateSoundTime = gpGlobals->time + 2.0f;
 
-	//if (std::strstr(STRING(pEnemy->v.classname), "osprey"))
-	//	UpdateCondition(BOT_CONDITION_ENEMY_IS_OSPREY);
-	//else
-	//	RemoveCondition(BOT_CONDITION_ENEMY_IS_OSPREY);
 
 	if (!gBotGlobals.m_BotCam.BotHasEnemy())
 	{
 		gBotGlobals.m_BotCam.SetCurrentBot(this);
 	}
 
-	/*if (gBotGlobals.IsMod(MOD_TFC))
-	{
-		if (!ThrowingGrenade() && !RANDOM_LONG(0, 4))
-			ThrowGrenade(pEnemy);
 
-		if (pEnemy->v.flags & FL_MONSTER)
-		{
-			if (FStrEq(STRING(pEnemy->v.classname), "building_sentrygun"))
-				RememberPosition(pEnemy->v.origin, pEnemy, BOT_REMEMBER_SENTRY);
-		}
-	}*/
+
+
+
+
+
+
+
+
+
 
 	if (m_fNextUseSayMessage > gpGlobals->time)
 		return;
 
 	m_fNextUseSayMessage = gpGlobals->time + RANDOM_FLOAT(4.0f, 8.0f);
 
-	// do something when an enemy is found
 	switch (gBotGlobals.m_iCurrentMod)
 	{
 	case MOD_BUMPERCARS:
-		// beep the horn!
 		Impulse(109);
 		break;
 	case MOD_NS:
@@ -790,10 +687,8 @@ void CBot::EnemyFound(edict_t* pEnemy)
 	case MOD_TS:
 		FakeClientCommand(m_pEdict, "usepowerup");
 
-		// more chance of using special if good skilled
 		if (m_pCurrentWeapon && m_pCurrentWeapon->GetID() != static_cast<int>(TSWeapon::KungFu) && DistanceFrom(pEnemy->v.origin) > 200 && RANDOM_LONG(0, 100) < m_Profile.m_iSkill)
 		{
-			// this won't work anyway.. why was it put in ;P
 			pev->button |= IN_ALT1;
 		}
 
@@ -802,13 +697,11 @@ void CBot::EnemyFound(edict_t* pEnemy)
 }
 
 bool CBot::HasSeenEnemy(const edict_t* pEnemy) const
-// returns if we have seen this enemy
 {
 	return m_pLastEnemy == pEnemy;
 }
 
 void CBot::ReplyToMessage(char* szMessage, edict_t* pSender, const int iTeamOnly)
-// make a reply using megaHAL from a message by another player
 {
 	char m_TempMessage[BOT_CHAT_MESSAGE_LENGTH];
 
@@ -821,11 +714,10 @@ void CBot::ReplyToMessage(char* szMessage, edict_t* pSender, const int iTeamOnly
 
 	BotChatReply(this, szMessage, pSender, m_TempMessage);
 
-	// got a reply?
 	if (m_TempMessage[0])
 	{
 		std::strncpy(m_szChatString, m_TempMessage, sizeof(m_szChatString) - 1);
-		m_szChatString[sizeof(m_szChatString) - 1] = '\0'; // Ensure null-termination - [APG]RoboCop[CL]
+		m_szChatString[sizeof(m_szChatString) - 1] = '\0';
 
 		AddPriorityTask(CBotTask(BOT_TASK_TYPE_MESSAGE, 0, pSender, iTeamOnly));
 	}
@@ -856,14 +748,12 @@ void CBot::loadLearnedData() const
 
 	UTIL_BuildFileName(filename, BOT_PROFILES_FOLDER, tmp_filename);
 
-	// Use std::unique_ptr with a custom deleter for FILE*
 	auto fileDeleter = [](std::FILE* file) {
 		if (file) {
 			std::fclose(file);
 		}
 	};
 
-	// Try reading as compressed file first
 	if (RCZ_IsCompressedFile(filename))
 	{
 		unsigned char* pDecompressed = nullptr;
@@ -872,7 +762,6 @@ void CBot::loadLearnedData() const
 		if (!RCZ_DecompressFileToMemory(filename, &pDecompressed, &decompSize))
 			return;
 
-		// Create a temporary file from decompressed data for the existing load logic
 		const std::unique_ptr<std::FILE, decltype(fileDeleter)> tmpfp(std::tmpfile(), fileDeleter);
 		if (!tmpfp)
 		{
@@ -924,7 +813,7 @@ void CBot::loadLearnedData() const
 		if (dec_followEnemy != nullptr)
 			dec_followEnemy->load(tmpfp.get());
 		if (m_pTSWeaponSelect != nullptr)
-			m_pTSWeaponSelect->load(tmpfp.get(), 8 /*+MAX_WEAPONS*/);
+			m_pTSWeaponSelect->load(tmpfp.get(), 8 );
 		if (dec_stunt != nullptr)
 			dec_stunt->load(tmpfp.get());
 		if (m_pCombatBits != nullptr)
@@ -932,10 +821,9 @@ void CBot::loadLearnedData() const
 		return;
 	}
 
-	// Fall back to reading uncompressed file
 	const std::unique_ptr<std::FILE, decltype(fileDeleter)> bfp(std::fopen(filename, "rb"), fileDeleter);
 	if (!bfp) {
-		return; // File could not be opened
+		return;
 	}
 
 	CLearnedHeader header = CLearnedHeader(m_Profile.m_iProfileId);
@@ -953,7 +841,6 @@ void CBot::loadLearnedData() const
 		return;
 	}
 
-	// Load data
 	if (m_GASurvival != nullptr)
 		m_GASurvival->load(bfp.get(), 16);
 	if (dec_attackElectrified != nullptr)
@@ -981,12 +868,11 @@ void CBot::loadLearnedData() const
 	if (dec_followEnemy != nullptr)
 		dec_followEnemy->load(bfp.get());
 	if (m_pTSWeaponSelect != nullptr)
-		m_pTSWeaponSelect->load(bfp.get(), 8 /*+MAX_WEAPONS*/);
+		m_pTSWeaponSelect->load(bfp.get(), 8 );
 	if (dec_stunt != nullptr)
 		dec_stunt->load(bfp.get());
 	if (m_pCombatBits != nullptr)
 		m_pCombatBits->load(bfp.get(), 1);
-	// No need to explicitly call std::fclose; std::unique_ptr will handle it
 }
 
 void CBot::saveLearnedData() const
@@ -998,7 +884,6 @@ void CBot::saveLearnedData() const
 
 	UTIL_BuildFileName(filename, BOT_PROFILES_FOLDER, tmp_filename);
 
-	// Use std::unique_ptr with a custom deleter for FILE*
 	auto fileDeleter = [](std::FILE* file) {
 		if (file) {
 			std::fclose(file);
@@ -1006,7 +891,6 @@ void CBot::saveLearnedData() const
 
 	};
 
-	// Write all data to a temporary file first, then compress
 	const std::unique_ptr<std::FILE, decltype(fileDeleter)> tmpfp(std::tmpfile(), fileDeleter);
 	if (!tmpfp) {
 		return;
@@ -1016,7 +900,6 @@ void CBot::saveLearnedData() const
 
 	std::fwrite(&header, sizeof(CLearnedHeader), 1, tmpfp.get());
 
-	// MUST BE IN SAME ORDER AS LOADING!
 	if (m_GASurvival != nullptr)
 		m_GASurvival->save(tmpfp.get());
 	if (dec_attackElectrified != nullptr)
@@ -1050,14 +933,12 @@ void CBot::saveLearnedData() const
 	if (m_pCombatBits != nullptr)
 		m_pCombatBits->save(tmpfp.get());
 
-	// Get the size of the uncompressed data
 	const long dataSize = std::ftell(tmpfp.get());
 	if (dataSize <= 0)
 		return;
 
 	std::fseek(tmpfp.get(), 0, SEEK_SET);
 
-	// Read all data into a buffer
 	unsigned char* pData = static_cast<unsigned char*>(std::malloc(static_cast<size_t>(dataSize)));
 	if (!pData)
 		return;
@@ -1068,10 +949,8 @@ void CBot::saveLearnedData() const
 		return;
 	}
 
-	// Write compressed file
 	if (!RCZ_CompressToFile(filename, pData, static_cast<uint32_t>(dataSize)))
 	{
-		// Fall back to uncompressed write
 		const std::unique_ptr<std::FILE, decltype(fileDeleter)> bfp(std::fopen(filename, "wb"), fileDeleter);
 		if (bfp)
 			std::fwrite(pData, 1, static_cast<size_t>(dataSize), bfp.get());
@@ -1082,26 +961,24 @@ void CBot::saveLearnedData() const
 
 void CBot::FreeLocalMemory()
 {
-	// Free all stacks/queues...
-	/*
-	if ( m_pAimingGA != NULL )
-	{
-		m_pAimingGA->freeGlobalMemory();
-		delete m_pAimingGA;
-		m_pAimingGA;
-	}
-	if ( m_pAimingGAVals != NULL )
-	{
-		delete m_pAimingGAVals;
-		m_pAimingGAVals = NULL;
-	}
 
-	if ( m_pAiming != NULL )
-	{
-		delete m_pAiming;
-		m_pAiming = NULL;
-	}
-	//*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 	if (m_GASurvival != nullptr)
 	{
@@ -1203,14 +1080,12 @@ void CBot::FreeLocalMemory()
 		dec_stunt = nullptr;
 	}
 
-	/*if ( dec_firepercent != NULL )
-	{
-		delete dec_firepercent;
-		dec_firepercent = NULL;
-	}*/
+
+
+
+
 
 	m_stBotPaths.Destroy();
-	//m_stBotVisibles.Destroy();
 	m_stFailedPaths.ClearFailedPaths();
 
 	m_Tasks.FlushTasks();
@@ -1218,7 +1093,6 @@ void CBot::FreeLocalMemory()
 	m_Profile.m_Rep.Destroy();
 
 	sOpenList.Clear();
-	//sOpenList.Destroy();
 
 	m_FailedGoals.Destroy();
 
@@ -1226,7 +1100,6 @@ void CBot::FreeLocalMemory()
 	{
 		FreeHALBrain(&m_Profile);
 
-		//		if (m_Profile.m_HAL != NULL)
 		std::free(m_Profile.m_HAL);
 
 		m_Profile.m_HAL = nullptr;
@@ -1235,58 +1108,37 @@ void CBot::FreeLocalMemory()
 
 bool CBot::WantToLeaveGame() const
 {
-	/*
 
-			Cheeseh's leave the game formula!
 
-			  leave game prob = (255-Boredom)*(m_fJoinGameTime)
 
-		*/
+
+
+
 	const float fTimelimit = CVAR_GET_FLOAT("mp_timelimit");
 	const float fBoredompercent = static_cast<float>(255 - static_cast<int>(m_iBoredom)) / 255;
 	const float fLongGameTime = 1.0f - (fTimelimit * 60.0f - (gpGlobals->time - m_fJoinServerTime)) / (fTimelimit * 60.0f);
 
-	//long game time = 0 to 1 number, 0 meaning 0% of time spent on server,
-	//1 means 100% of time spent on server
-	return fBoredompercent * fLongGameTime > RANDOM_FLOAT(0.75f, 1.0f); // 75% or more of wanting to leave
+	return fBoredompercent * fLongGameTime > RANDOM_FLOAT(0.75f, 1.0f);
 }
 
 void CBot::Init()
-// Initialise everything required.
 {
-	// Zero the whole object before re-initialising. This is load-bearing on
-	// changelevel: ServerDeactivate() calls Init() to recycle a used CBot slot,
-	// and Init() does NOT explicitly re-assign every member — so without this,
-	// stale state (entity/model pointers, m_szBotName, m_iRespawnState, current
-	// weapon, etc.) carries over to the next map, making rejoined bots spawn
-	// wrong: invisible bodies, "unnamed", broken spawns. Was wrongly commented
-	// out as "Not required?". Safe: CBot has no STL members or vtable, so a
-	// flat zero is well-defined (this matches b13, which shipped it working).
-	// [APG]RoboCop[CL]
 	std::memset(this, 0, sizeof(CBot));
-	//*this = CBot();
 
 	m_iBoredom = 127;
 
 	m_bCommInit = true;
 
-	//m_MegaHALTalkEdict = NULL;
 
-	//m_bSelectedCar = false;
 
-	//m_Profile.m_HAL = NULL;
 
-	//m_iNextWaypoint = -1;
 
-	//	m_GoalTasks.Destroy();
 
-	//m_WptObjectiveTask = CBotTask(BOT_TASK_NONE);
 	sOpenList.Clear();
 
-	//sOpenList.Init();
 
 	m_fCombatFitness = 0.0f;
-	m_fTurnSpeed = gBotGlobals.m_fTurnSpeed;//BOT_DEFAULT_TURN_SPEED;
+	m_fTurnSpeed = gBotGlobals.m_fTurnSpeed;
 	m_fMaxSpeed = 290.0f;
 
 	m_iWaypointGoalIndex = -1;
@@ -1299,17 +1151,15 @@ void CBot::Init()
 	m_Profile.m_Rep.Init();
 
 	m_Profile.m_iNumGames = 0;
-	m_Profile.m_iFavMod = 1;   // any mod
-	m_Profile.m_iFavTeam = 5;  // any team
-	m_Profile.m_szFavMap = nullptr; // no map
-	m_Profile.m_iSkill = DEF_BOT_SKILL; // mid skill
-	m_Profile.m_szSpray = nullptr; // no spray
-	m_Profile.m_szBotName = BOT_DEFAULT_NAME; // rcbot default name (PREFERRED NAME)
+	m_Profile.m_iFavMod = 1;
+	m_Profile.m_iFavTeam = 5;
+	m_Profile.m_szFavMap = nullptr;
+	m_Profile.m_iSkill = DEF_BOT_SKILL;
+	m_Profile.m_szSpray = nullptr;
+	m_Profile.m_szBotName = BOT_DEFAULT_NAME;
 
 	m_Profile.m_iProfileId = 0;
 
-	////////////////////////////////
-	// NS STUFF
 
 	m_Profile.m_GorgePercent = 50;
 	m_Profile.m_LerkPercent = 50;
@@ -1332,7 +1182,6 @@ void CBot::Init()
 	m_fSecDelTime = BOT_DEF_MSECDELTIME;
 
 	m_FailedGoals.Destroy();
-	//m_iLastFailedGoalWaypoint = -1;
 
 	m_pVisibles = nullptr;
 	dec_flapWings = nullptr;
@@ -1356,9 +1205,6 @@ void CBot::Init()
 	SpawnInit(true);
 }
 
-// Seed the lerk fly GA with its 6 starting values. Kept in one place because
-// the count must stay in step with m_pFlyGAVals->load(fp, 6) in loadLearnedData()
-// and the same seed is needed whenever a fly run is restarted. [APG]RoboCop[CL]
 void CBot::SeedFlyGAValues() const
 {
 	if (m_pFlyGAVals == nullptr)
@@ -1366,17 +1212,13 @@ void CBot::SeedFlyGAValues() const
 
 	m_pFlyGAVals->clear();
 
-	// custom : lerk hold & flap time
-	m_pFlyGAVals->add(RANDOM_FLOAT(0.0f, 0.2f)); // 0
-	m_pFlyGAVals->add(RANDOM_FLOAT(0.0f, 0.2f)); // 1
+	m_pFlyGAVals->add(RANDOM_FLOAT(0.0f, 0.2f));
+	m_pFlyGAVals->add(RANDOM_FLOAT(0.0f, 0.2f));
 
-	for (int i = 0; i < 4; i++) // 2-5
+	for (int i = 0; i < 4; i++)
 		m_pFlyGAVals->add(0.3f - RANDOM_FLOAT(0, 6));
 }
 
-// Seed the TS weapon-select GA with its 8 starting values. The count must stay
-// in step with m_pTSWeaponSelect->load(fp, 8) in loadLearnedData(), and the same
-// seed is needed again when a bot re-picks its loadout. [APG]RoboCop[CL]
 void CBot::SeedTSWeaponSelectValues() const
 {
 	if (m_pTSWeaponSelect == nullptr)
@@ -1384,31 +1226,28 @@ void CBot::SeedTSWeaponSelectValues() const
 
 	m_pTSWeaponSelect->clear();
 
-	for (int i = 0; i < 3; i++) // 0-2 : max 3 weapons
+	for (int i = 0; i < 3; i++)
 		m_pTSWeaponSelect->add(RANDOM_FLOAT(0, 1));
 
-	for (int i = 0; i < 5; i++) // 3-7 : stunt (TS)
+	for (int i = 0; i < 5; i++)
 		m_pTSWeaponSelect->add(RANDOM_FLOAT(-1, 1));
 
-	//for ( int i = 0; i < MAX_WEAPONS; i ++ )
-	//	m_pTSWeaponSelect->add(RANDOM_FLOAT(0,1)); // start 8 num 37, 7+37 = 44 (45)// fire percent
 }
 
 void CBot::setupDataStructures()
 {
-	/*
-	if ( m_pAimingGA == NULL )
-		m_pAimingGA = new CGA(10);
-	if ( m_pAiming == NULL )
-		m_pAiming = new NN(3,3,3,2);
-	if ( m_pAimingGAVals == NULL )
-	{
-		vector <ga_value> weights;
-		m_pAimingGAVals = new CBotGAValues();
-		m_pAiming->getWeights(&weights);
-		m_pAimingGAVals->setVector(weights);
-	}
-	//*/
+
+
+
+
+
+
+
+
+
+
+
+
 
 	if (m_pVisibles == nullptr)
 		m_pVisibles = new CBotVisibles();
@@ -1416,14 +1255,11 @@ void CBot::setupDataStructures()
 	if (dec_flapWings == nullptr)
 	{
 		dec_flapWings = new CPerceptron(4);
-		//	dec_flapWings->load("fwp",m_Profile.m_iProfileId);
 	}
-	// energy & +ve/-ve height & onground & zvelocity
 
 	if (m_GASurvival == nullptr)
 	{
 		m_GASurvival = new CBotGAValues();
-		//	m_GASurvival->loadForBot("gas",m_Profile.m_iProfileId);
 	}
 
 	if (!m_pCombatBits)
@@ -1431,43 +1267,35 @@ void CBot::setupDataStructures()
 		m_pCombatBits = new CIntGAValues(0);
 	}
 
-	//if ( dec_firepercent == NULL )
-//		dec_firepercent = new CPerceptron(MAX_WEAPONS);
 
 	if (dec_runForCover == nullptr)
 	{
 		dec_runForCover = new CPerceptron(3);
-		//	dec_runForCover->load("rfcp",m_Profile.m_iProfileId);
 	}
 
 	if (dec_faceHurtOrigin == nullptr)
 	{
 		dec_faceHurtOrigin = new CPerceptron(3);
-		//	dec_faceHurtOrigin->load("fhop",m_Profile.m_iProfileId);
 	}
 
 	if (dec_followEnemy == nullptr)
 	{
 		dec_followEnemy = new CPerceptron(3);
-		//	dec_followEnemy->load("fep",m_Profile.m_iProfileId);
 	}
 
 	if (dec_attackElectrified == nullptr)
 	{
 		dec_attackElectrified = new CPerceptron(7);
-		//	dec_attackElectrified->load("aep",m_Profile.m_iProfileId);
 	}
 
 	if (dec_jump == nullptr)
 	{
 		dec_jump = new CPerceptron(4);
-		//	dec_jump->load("jp",m_Profile.m_iProfileId);
 	}
 
 	if (dec_duck == nullptr)
 	{
 		dec_duck = new CPerceptron(4);
-		//dec_duck->load("dp",m_Profile.m_iProfileId);
 	}
 
 	if (dec_stunt == nullptr)
@@ -1478,20 +1306,15 @@ void CBot::setupDataStructures()
 	if (dec_strafe == nullptr)
 	{
 		dec_strafe = new CPerceptron(4);
-		//dec_strafe->load("strp",m_Profile.m_iProfileId);
 	}
 
 	if (m_pPersonalGAVals == nullptr)
 	{
 		m_pPersonalGAVals = new CBotGAValues();
-		//m_pPersonalGAVals->loadForBot("pga",m_Profile.m_iProfileId);
 	}
-	//if ( dec_feign == NULL )
-	//	dec_feign = new CPerceptron(3);
 	if (m_personalGA == nullptr)
 	{
 		m_personalGA = new CGA(5);
-		//m_personalGA->loadBotGA("perga",m_Profile.m_iProfileId);
 	}
 
 	if (m_pFlyGAVals == nullptr)
@@ -1501,12 +1324,10 @@ void CBot::setupDataStructures()
 
 	SeedFlyGAValues();
 
-	//m_pFlyGAVals->loadForBot("fgaval",m_Profile.m_iProfileId);
 
 	if (m_pFlyGA == nullptr)
 	{
 		m_pFlyGA = new CGA(6);
-		//m_pFlyGA->loadBotGA("flyga",m_Profile.m_iProfileId);
 	}
 
 	if (m_pTSWeaponSelect == nullptr)
@@ -1516,12 +1337,11 @@ void CBot::setupDataStructures()
 
 	SeedTSWeaponSelectValues();
 
-	/*	if ( m_pAiming == NULL )
-	{
-		m_pAiming = new NNGATrained (3, 6, 3, 3 );
 
-		vector<CNNTrainSet>
-	}*/
+
+
+
+
 
 	loadLearnedData();
 }
@@ -1537,7 +1357,6 @@ void CBot::SpawnInit(const bool bInit)
 	m_fNextShootButton = 0.0f;
 	m_bNearestRememberPointVisible = false;
 	m_bZoom = false;
-	//m_bSelectedGun = 0;
 	RemoveCondition(BOT_CONDITION_SELECTED_GUN);
 	m_fPrevFlyHeight = 0.0f;
 	m_pTank = nullptr;
@@ -1545,8 +1364,6 @@ void CBot::SpawnInit(const bool bInit)
 	m_bUsedMelee = false;
 
 	m_bPlacedPipes = false;
-	//m_pSpySpotted = NULL;
-	//m_bIsDisguised = false;
 	m_fGrenadePrimeTime = 0.0f;
 	m_iGrenadeHolding = 0;
 
@@ -1570,18 +1387,15 @@ void CBot::SpawnInit(const bool bInit)
 	m_fUpTime = 0.0f;
 	m_fAttemptEvolveTime = 0.0f;
 	m_fLookForBuildableTime = 0.0f;
-	//	m_iLastCurrentWaypoint = -1;
 	m_fNextBuildTime = 0.0f;
 	m_fNextUseVGUI = 0.0f;
 	m_bSaidInPosition = false;
 	m_bSaidMoveOut = false;
 	m_fNextClearFailedGoals = 0.0f;
 
-	// Science and Industry per-bot state
 	m_iSICarryType = SI_CARRY_NONE;
 	m_iSIMaxArmor = 0;
 
-	// bInit is true upon constructors (DONT DESTROY ANYTHING!)
 	if (!bInit)
 	{
 		m_bHasAskedForOrder = false;
@@ -1596,24 +1410,19 @@ void CBot::SpawnInit(const bool bInit)
 		if (!HasCondition(BOT_CONDITION_DONT_CLEAR_OBJECTIVES))
 		{
 			m_TSObjectives.Clear();
-			/*
-			while ( !m_TSObjectives.empty() )
-			{
-				//	delete m_TSObjectives.top();
-				m_TSObjectives.pop();
-			}*/
+
+
+
+
+
 		}
 
 		clearUsedTeleporters();
 
-		m_fChatMessageTime = gpGlobals->time + RANDOM_FLOAT(10, 20);//Use RANDOM_FLOAT instead? [APG]RoboCop[CL]
+		m_fChatMessageTime = gpGlobals->time + RANDOM_FLOAT(10, 20);
 
 		if (gBotGlobals.IsMod(MOD_BG) || gBotGlobals.IsMod(MOD_AHL))
 		{
-			// Sync the bot's internal max-speed to whatever the mod set on pev->maxspeed.
-			// AHL changes maxspeed for stunt-dive / sprint states; without this sync
-			// the bot moves out-of-step with what the engine expects and produces
-			// jittery / speedhack-looking movement on the client. [APG]RoboCop[CL]
 			if (pev && pev->maxspeed > m_fMaxSpeed)
 				m_fMaxSpeed = pev->maxspeed;
 		}
@@ -1623,13 +1432,12 @@ void CBot::SpawnInit(const bool bInit)
 
 			if (iTeam >= 0 && iTeam <= 1)
 			{
-				// get longjump from research
 				if (g_Researched[iTeam][RESEARCH_LEGS_2].researched ||
 					g_Researched[iTeam][RESEARCH_LEGS_2].stolen)
 					m_bHasLongJump = true;
 			}
 		}
-		else if (gBotGlobals.IsNS()) // quicker check
+		else if (gBotGlobals.IsNS())
 		{
 			if (m_OrderTask.Task() != BOT_TASK_NONE)
 			{
@@ -1640,14 +1448,9 @@ void CBot::SpawnInit(const bool bInit)
 		if (TypeMessageTask.Task() != BOT_TASK_NONE)
 			AddPriorityTask(TypeMessageTask);
 
-		//		m_iNextWaypoint = -1;
-		m_stBotPaths.Destroy();     // the bot will be at a different
-		// position most likely after spawning so clear its paths
-		//m_stBotVisibles.Destroy();  // free the list of visible entities
-		//	m_stBotVisibles.Destroy();
+		m_stBotPaths.Destroy();
 
 		sOpenList.Clear();
-		//sOpenList.Destroy();
 
 		int team = GetTeam();
 
@@ -1667,37 +1470,32 @@ void CBot::SpawnInit(const bool bInit)
 		else
 		{
 			m_pPersonalGAVals->clear();
-			// weights
 
-			// jump
-			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1)); // 0
-			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1)); // 1
-			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1)); // 2
-			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1)); // 3
-			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1)); // 4
+			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1));
+			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1));
+			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1));
+			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1));
+			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1));
 
-			// duck
-			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1)); // 5
-			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1)); // 6
-			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1)); // 7
-			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1)); // 8
-			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1)); // 9
+			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1));
+			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1));
+			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1));
+			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1));
+			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1));
 
-			// strafe
-			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1)); // 10
-			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1)); // 11
-			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1)); // 12
-			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1)); // 13
-			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1)); // 14
+			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1));
+			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1));
+			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1));
+			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1));
+			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1));
 
-			// electric enemy
-			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1)); // 15
-			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1)); // 16
-			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1)); // 17
-			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1)); // 18
-			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1)); // 19
-			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1)); // 20
-			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1)); // 21
+			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1));
+			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1));
+			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1));
+			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1));
+			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1));
+			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1));
+			m_pPersonalGAVals->add(RANDOM_FLOAT(-1, 1));
 		}
 
 		dec_attackElectrified->setWeights(m_pPersonalGAVals, 15, 7);
@@ -1715,50 +1513,31 @@ void CBot::SpawnInit(const bool bInit)
 		else
 		{
 			m_GASurvival->clear();
-			// friendly cost
-			m_GASurvival->add(RANDOM_FLOAT(-1, 1)); // 0
-			// enemy cost
-			m_GASurvival->add(RANDOM_FLOAT(-1, 1)); // 1
-			// inanimate cost
-			m_GASurvival->add(RANDOM_FLOAT(-1, 1)); // 2
-			// grenade cost
-			m_GASurvival->add(RANDOM_FLOAT(-1, 1)); // 3
+			m_GASurvival->add(RANDOM_FLOAT(-1, 1));
+			m_GASurvival->add(RANDOM_FLOAT(-1, 1));
+			m_GASurvival->add(RANDOM_FLOAT(-1, 1));
+			m_GASurvival->add(RANDOM_FLOAT(-1, 1));
 
-			// run cover bias weight
-			m_GASurvival->add(RANDOM_FLOAT(-1, 1)); // 4
-			// health lost
-			m_GASurvival->add(RANDOM_FLOAT(-1, 1)); // 5
-			// health now
-			m_GASurvival->add(RANDOM_FLOAT(-1, 1)); // 6
-			// distance weight
-			m_GASurvival->add(RANDOM_FLOAT(-1, 1)); // 7
+			m_GASurvival->add(RANDOM_FLOAT(-1, 1));
+			m_GASurvival->add(RANDOM_FLOAT(-1, 1));
+			m_GASurvival->add(RANDOM_FLOAT(-1, 1));
+			m_GASurvival->add(RANDOM_FLOAT(-1, 1));
 
-			// face hurt origin bias weight
-			m_GASurvival->add(RANDOM_FLOAT(-1, 1)); // 8
-			// health lost
-			m_GASurvival->add(RANDOM_FLOAT(-1, 1)); // 9
-			// health now
-			m_GASurvival->add(RANDOM_FLOAT(-1, 1)); // 10
-			// distance weight
-			m_GASurvival->add(RANDOM_FLOAT(-1, 1)); // 11
+			m_GASurvival->add(RANDOM_FLOAT(-1, 1));
+			m_GASurvival->add(RANDOM_FLOAT(-1, 1));
+			m_GASurvival->add(RANDOM_FLOAT(-1, 1));
+			m_GASurvival->add(RANDOM_FLOAT(-1, 1));
 
-			// follow enemy bias weight
-			m_GASurvival->add(RANDOM_FLOAT(-1, 1)); // 12
-			// follow enemy distance
-			m_GASurvival->add(RANDOM_FLOAT(-1, 1)); // 13
-			// health now weight
-			m_GASurvival->add(RANDOM_FLOAT(-1, 1)); // 14
-			// enemy size
-			m_GASurvival->add(RANDOM_FLOAT(-1, 1)); // 15
+			m_GASurvival->add(RANDOM_FLOAT(-1, 1));
+			m_GASurvival->add(RANDOM_FLOAT(-1, 1));
+			m_GASurvival->add(RANDOM_FLOAT(-1, 1));
+			m_GASurvival->add(RANDOM_FLOAT(-1, 1));
 
-			///// custom
-			// tfc-bias
-		/*m_GASurvival->add(RANDOM_FLOAT(-1,1)); // 16
-			// tfc-health
-			m_GASurvival->add(RANDOM_FLOAT(-1,1)); // 17
-			// tfc-disguised
-			m_GASurvival->add(RANDOM_FLOAT(-1,1)); // 18
-			m_GASurvival->add(RANDOM_FLOAT(-1,1));*/
+
+
+
+
+
 		}
 	}
 
@@ -1769,16 +1548,12 @@ void CBot::SpawnInit(const bool bInit)
 
 	m_pLastEnemy = nullptr;
 
-	//m_pNearestAmmoDisp = NULL;
 
 	m_iLastFailedWaypoint = -1;
 
-	//m_fMaxDangerFactor = 0.0f;
-	//m_fMinDangerFactor = 0.0f;
 
 	m_fListenToSoundTime = 0.0f;
 
-	//m_bGotEnemyPath = false;
 
 	m_fLastCallRunPlayerMove = 0.0f;
 
@@ -1790,28 +1565,18 @@ void CBot::SpawnInit(const bool bInit)
 
 	m_fLastThinkTime = 0.0f;
 
-	//m_vStuckSampleOrigin = Vector(0, 0, 0);
-	//m_fStuckSampleTime = 0.0f;
-	//m_fMeasured3dSpeed = 0.0f;
-	//m_fMeasured2dSpeed = 0.0f;
 
 	m_fUpdateWaypointTime = 0.0f;
 
-	//    m_pSound = NULL;
 	m_bKill = false;
-	//    m_bShotFailed = false;
 	m_bCanUseAmmoDispenser = true;
 
-	//  m_bCurrentLookDirIsValid = false;
 	m_fLastLookTime = 0.0f;
 
-	m_bMoveToIsValid = false;       // Is false When bot has no waypoint.
+	m_bMoveToIsValid = false;
 
-	/////////////////////////////
-	// NAVIGATION RELATED
 
 	m_iWaypointGoalIndex = -1;
-	//	m_iPrevWaypointGoalIndex = -1;
 	m_iCurrentWaypointIndex = -1;
 	m_iPrevWaypointIndex = -1;
 	m_iCurrentWaypointFlags = 0;
@@ -1835,20 +1600,10 @@ void CBot::SpawnInit(const bool bInit)
 
 	m_fUpdateVisiblesTime = 0.0f;
 
-	////////////////////////////
-	// NATURAL SELECTION RELATED
 
-	// Bot died, lost upgrades
-	//	m_siLastGestationState = 0;
-	//	m_siCurrentUpgrades = 0;
 
-	///////////////////////////
-	// TASK RELATED
 
-	// Keep unfinished tasks untouched for now
 
-	////////////////////////////
-	// ENEMY RELATED
 
 	m_pEnemy = nullptr;
 
@@ -1857,28 +1612,20 @@ void CBot::SpawnInit(const bool bInit)
 
 	m_pEnemyRep = nullptr;
 
-	////////////////////////////
-	// Science and Industry
 
-	////////////////////////////
-	// MISCELLANEOUS
 
-	//	m_siLadderDir = LADDER_UNKNOWN;
 
 	if (HasCondition(BOT_CONDITION_DONT_CLEAR_OBJECTIVES))
 		m_ibBotConditions = BOT_CONDITION_DONT_CLEAR_OBJECTIVES;
 	else
 		m_ibBotConditions = 0;
 
-	//m_Tasks.FlushTasks();
 	m_fFindPathTime = 0.0f;
 
 	m_pAvoidEntity = nullptr;
 
 	m_bNeedToInit = false;
 
-	//Vector m_vCurrentLookDir = Vector(0, 0, 0);
-	//    m_bCurrentLookDirIsValid = false;
 
 	m_vMoveToVector = Vector(0, 0, 0);
 
@@ -1901,23 +1648,20 @@ int CBot::GetTeam() const
 	return UTIL_GetTeam(m_pEdict);
 }
 
-/*bool CBot::EvolveInto(const int iSpecies) const
-{
-	return UTIL_EvolveInto(m_pEdict, iSpecies);
-}*/
+
+
+
 
 int CBot::SpeciesOnTeam(const int iSpecies) const
 {
 	return UTIL_SpeciesOnTeam(iSpecies, GetTeam());
 }
 
-/*int CBot::EvolvedSpeciesOnTeam(const int iSpecies) const
-{
-	return UTIL_EvolvedSpeciesOnTeam(iSpecies, GetTeam(), true);
-}*/
+
+
+
 
 void CBot::BotChat(eBotChatType iChatType, edict_t* pChatEdict, const bool bSayNow)
-// pChatEdict will be NULL if not directly talking to someone
 {
 	const CClient* pClient = nullptr;
 	int iTeamOnly = 0;
@@ -1926,7 +1670,7 @@ void CBot::BotChat(eBotChatType iChatType, edict_t* pChatEdict, const bool bSayN
 		return;
 
 	if (m_Tasks.HasTask(BOT_TASK_TYPE_MESSAGE))
-		return; // already trying to talk to someone...
+		return;
 
 	dataUnconstArray <char*>* pChatArray = nullptr;
 
@@ -1944,9 +1688,6 @@ void CBot::BotChat(eBotChatType iChatType, edict_t* pChatEdict, const bool bSayN
 			BugMessage(nullptr, "Caution : BotChat() Can't find pClient to talk to (Probably a bot fell/drowned/died from worldspawn)");
 		}
 
-		// lots of repetitive coding here, but I'd like bots to chat as much as possible ;)
-		// i.e. even if its not chatting to a client as long as the message it wants to say
-		// is kind of generic.
 
 		if (pClient == nullptr)
 			iArrayNum = BotFunc_GetRepArrayNum(m_Profile.m_Rep.AverageRepOnServer());
@@ -1964,20 +1705,12 @@ void CBot::BotChat(eBotChatType iChatType, edict_t* pChatEdict, const bool bSayN
 	}
 	break;
 	case BOT_CHAT_KILLS:
-		//if ( pClient == NULL )
-		//	pChatArray = &gBotGlobals.m_BotChat.m_Kills[1];
-		//else if ( pChatEdict->v.flags & FL_CLIENT )
 	{
-		//	iArrayNum = BotFunc_GetRepArrayNum(m_Profile.m_Rep.GetClientRep(pClient));
 		pChatArray = &gBotGlobals.m_BotChat.m_Kills[iArrayNum];
 	}
 	break;
 	case BOT_CHAT_KILLED:
-		//if ( pClient == NULL )
-		//	pChatArray = &gBotGlobals.m_BotChat.m_Killed[1];
-		//else if ( pChatEdict->v.flags & FL_CLIENT )
 	{
-		//	iArrayNum = BotFunc_GetRepArrayNum(m_Profile.m_Rep.GetClientRep(pClient));
 		pChatArray = &gBotGlobals.m_BotChat.m_Killed[iArrayNum];
 	}
 	break;
@@ -1985,18 +1718,11 @@ void CBot::BotChat(eBotChatType iChatType, edict_t* pChatEdict, const bool bSayN
 		pChatArray = &gBotGlobals.m_BotChat.m_Idle;
 		break;
 	case BOT_CHAT_THANKS:
-		//if ( pClient == NULL )
-		//	pChatArray = &gBotGlobals.m_BotChat.m_Thanks[1];
-		//else if ( pChatEdict->v.flags & FL_CLIENT )
 	{
-		//	iArrayNum = BotFunc_GetRepArrayNum(m_Profile.m_Rep.GetClientRep(pClient));
 		pChatArray = &gBotGlobals.m_BotChat.m_Thanks[iArrayNum];
 	}
 	break;
 	case BOT_CHAT_GREETINGS:
-		//if ( pClient == NULL )
-		//	pChatArray = &gBotGlobals.m_BotChat.m_Greetings[1];
-		//else if ( pChatEdict->v.flags & FL_CLIENT )
 
 	{
 		const int iIndex = ENTINDEX(pChatEdict) - 1;
@@ -2012,15 +1738,11 @@ void CBot::BotChat(eBotChatType iChatType, edict_t* pChatEdict, const bool bSayN
 			pChatArray = &gBotGlobals.m_BotChat.m_Greetings[iArrayNum];
 		}
 		else
-			return; // Already greeted this player!
+			return;
 	}
 	break;
 	case BOT_CHAT_LAUGH:
-		//if ( pClient == NULL )
-		//	pChatArray = &gBotGlobals.m_BotChat.m_Laugh[1];
-		//else if ( pChatEdict->v.flags & FL_CLIENT )
 	{
-		//	iArrayNum = BotFunc_GetRepArrayNum(m_Profile.m_Rep.GetClientRep(pClient));
 		pChatArray = &gBotGlobals.m_BotChat.m_Laugh[iArrayNum];
 	}
 	break;
@@ -2032,8 +1754,6 @@ void CBot::BotChat(eBotChatType iChatType, edict_t* pChatEdict, const bool bSayN
 		break;
 	case BOT_CHAT_UNKNOWN:
 		break;
-	//default:
-	//	return;
 	}
 
 	if (pChatArray == nullptr)
@@ -2042,7 +1762,6 @@ void CBot::BotChat(eBotChatType iChatType, edict_t* pChatEdict, const bool bSayN
 	if (pChatArray->IsEmpty())
 		return;
 
-	// ahhh!
 	assert(pChatArray->Size() > 0);
 
 	const char* pChatStr = pChatArray->Random();
@@ -2053,7 +1772,6 @@ void CBot::BotChat(eBotChatType iChatType, edict_t* pChatEdict, const bool bSayN
 	std::strncpy(m_szChatString, pChatStr, BOT_CHAT_MESSAGE_LENGTH - 1);
 	m_szChatString[BOT_CHAT_MESSAGE_LENGTH - 1] = 0;
 
-	// fill in talking player
 	if (std::strstr(m_szChatString, "%n"))
 	{
 		if (pChatEdict == nullptr)
@@ -2068,7 +1786,6 @@ void CBot::BotChat(eBotChatType iChatType, edict_t* pChatEdict, const bool bSayN
 			return;
 	}
 
-	// fill in a random player name
 	if (std::strstr(m_szChatString, "%r"))
 	{
 		const char* szPlayerName;
@@ -2086,7 +1803,6 @@ void CBot::BotChat(eBotChatType iChatType, edict_t* pChatEdict, const bool bSayN
 			return;
 	}
 
-	// fill in a player name I like
 	if (std::strstr(m_szChatString, "%g"))
 	{
 		const char* szPlayerName;
@@ -2104,7 +1820,6 @@ void CBot::BotChat(eBotChatType iChatType, edict_t* pChatEdict, const bool bSayN
 			return;
 	}
 
-	// fill in a player name I don't like
 	if (std::strstr(m_szChatString, "%b"))
 	{
 		const char* szPlayerName;
@@ -2122,7 +1837,6 @@ void CBot::BotChat(eBotChatType iChatType, edict_t* pChatEdict, const bool bSayN
 			return;
 	}
 
-	// fill in a random enemy's name
 	if (std::strstr(m_szChatString, "%e"))
 	{
 		const char* szPlayerName;
@@ -2140,21 +1854,18 @@ void CBot::BotChat(eBotChatType iChatType, edict_t* pChatEdict, const bool bSayN
 			return;
 	}
 
-	// fill in the map name
 	if (!BotFunc_FillString(m_szChatString, "%m", STRING(gpGlobals->mapname), BOT_CHAT_MESSAGE_LENGTH))
 		return;
 
 	if (m_szChatString[0])
 	{
-		// shouldn't happen anyway after adding max len to FillString
-		/*if ( std::strlen(m_szChatString) > (BOT_CHAT_MESSAGE_LENGTH-1) )
-		{
-			m_szChatString[BOT_CHAT_MESSAGE_LENGTH-1] = 0;
 
-			BotMessage(NULL,1,"\nERROR: Memory Overflow upon filling bot chat message \"%s\"\n[%s] Chat line may be too long on some circumstances",m_szChatString,BOT_TAG);
-			BotMessage(NULL,1,"\nGame has ceased, look for the message in the %s file and decrease the length of that line",BOT_CHAT_FILE);
-			return;
-		}*/
+
+
+
+
+
+
 		if (bSayNow)
 			AddPriorityTask(CBotTask(BOT_TASK_TYPE_MESSAGE, 0, nullptr, iTeamOnly));
 		else
@@ -2162,7 +1873,7 @@ void CBot::BotChat(eBotChatType iChatType, edict_t* pChatEdict, const bool bSayN
 	}
 }
 
-bool CBot::BotCanUseBuiltStructure(const edict_t* structure) const // TODO: Experimental [APG]RoboCop[CL]
+bool CBot::BotCanUseBuiltStructure(const edict_t* structure) const
 {
 	if (!structure || FNullEnt(structure))
 		return false;
@@ -2177,11 +1888,6 @@ bool CBot::BotCanUseBuiltStructure(const edict_t* structure) const // TODO: Expe
 }
 
 const char* BotFunc_GetRandomPlayerName(CBot* pBot, const int iState)
-// Get a random playername, depending on iState...
-	// iState 0 will return any random player name
-	// iState -1 will return a random bad rep player name
-	// iState 1 will return a random good rep player name
-	// iState 2 will return a random ENEMY player name
 {
 	dataUnconstArray<const char*> arrayNames;
 
@@ -2206,8 +1912,6 @@ const char* BotFunc_GetRandomPlayerName(CBot* pBot, const int iState)
 		switch (iState)
 		{
 		case -1:
-			// Clients stored as ENTINDEX() of Players -1 so
-			// this should work to get the correct CClient*
 			pClient = gBotGlobals.m_Clients.GetClientByIndex(i - 1);
 
 			if ((iGotRep = pBot->m_Profile.m_Rep.GetClientRep(pClient)) != -1)
@@ -2235,7 +1939,6 @@ const char* BotFunc_GetRandomPlayerName(CBot* pBot, const int iState)
 		}
 	}
 
-	// no names left to use!?
 	if (!arrayNames.IsEmpty())
 	{
 		assert(arrayNames.Size() > 0);
@@ -2250,28 +1953,21 @@ const char* BotFunc_GetRandomPlayerName(CBot* pBot, const int iState)
 	return nullptr;
 }
 
-// Fill string, a neat function I made
-// fills the points of a string with %l, %r, %whatever with readable text
 bool BotFunc_FillString(char* string, const char* fill_point, const char* fill_with, const size_t max_len)
 {
-	// keep a big string to make sure everything fits
 	size_t len = std::strlen(string) + 1;
 
-	// store before and after strings, well put these in the final string
 
 	if (fill_with == nullptr)
 		return false;
 
 	char* ptr = string;
 
-	// Calculate the length of fill_point once before the loop
 	const size_t fill_point_length = std::strlen(fill_point);
 
-	// Keep searching for a point in the string
 	while ((ptr = std::strstr(ptr, fill_point)) != nullptr)
 	{
 		static char temp[1024];
-		// found a point
 		char* before = static_cast<char*>(std::malloc(sizeof(char) * len));
 		char* after = static_cast<char*>(std::malloc(sizeof(char) * len));
 
@@ -2284,41 +1980,28 @@ bool BotFunc_FillString(char* string, const char* fill_point, const char* fill_w
 				std::free(after);
 				after = nullptr;
 			}
-			// handle the error, e.g., by throwing an exception or returning [APG]RoboCop[CL]
 			throw std::bad_alloc();
 		}
 
-		// initialize them to empty (don't need to null terminate at the right point)
 		std::memset(before, 0, len);
 		std::memset(after, 0, len);
 
-		//const int start = reinterpret_cast<int>(ptr) - reinterpret_cast<int>(string);
 		const ptrdiff_t start = ptr - string;
 		std::strncpy(before, string, start);
 
-		// always null terminate the last possible character
 		string[start] = 0;
 
-		// Use fill_point_length inside the loop
 		const size_t end = start + fill_point_length;
 		std::strncpy(after, &string[end], len - end);
 		after[len - end] = 0;
 
-		// fill in new string and..
-		// update len (string size may have INCREASED
-		// if by more than 2* normal string size, could have overwritten
-		// some precious memory!)
 		len = snprintf(temp, sizeof(temp), "%s%s%s", before, fill_with, after);
 
-		// fill string now with maximum length for string
 		std::strncpy(string, temp, max_len - 1);
 		string[max_len - 1] = 0;
 
-		// MUST reset ptr incase new ptr is outside the string (if
-		// string size was reduced)
 		ptr = string;
 
-		// free memory used
 		std::free(before);
 
 		before = nullptr;
@@ -2326,32 +2009,31 @@ bool BotFunc_FillString(char* string, const char* fill_point, const char* fill_w
 		std::free(after);
 
 		after = nullptr;
-		/*
 
-				int len = std::strlen(ptr+2);
 
-				temp = NULL;
 
-				if ( len > 0 )
-				{
-					// allocate the string size, will use less space and wont crash if too big :p
-					temp = (char*)std::malloc(len + 1);
-					std::strcpy(temp,ptr+2);
-				}
 
-				string[(int)ptr - (int)&string[0]] = 0;
 
-				std::strcat(string,fill_with);
 
-				if ( temp )
-				{
-					std::strcat(string,temp);
-					std::free(temp);
-				}
-		*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	}
 
-	return true; // no point found (nothing to add) return true (string can be used)
+	return true;
 }
 
 bool CBot::builtTeleporterEntrance() const
@@ -2386,23 +2068,18 @@ edict_t* CBot::getTeleporterExit() const
 }
 
 int CBot::GetLadderDir(const bool bCheckWaypoint) const
-// Get ladder direction: determines if the bot
-// wants to go up, down, or stay.
-// Returns -1 (down), 0 (stay), 1 (up).
 {
-	constexpr float CLIMB_THRESHOLD = 8.0f; // Threshold for climbing adjustments
-	constexpr int INVALID_WAYPOINT = -1;    // Invalid waypoint identifier
+	constexpr float CLIMB_THRESHOLD = 8.0f;
+	constexpr int INVALID_WAYPOINT = -1;
 
-	// Helper lambda to determine direction based on z-coordinates
 	auto getDirection = [](const float targetZ, const float currentZ, const float threshold) -> int {
 		if (targetZ > currentZ - threshold)
-			return 1; // Up
+			return 1;
 		if (targetZ < currentZ)
-			return -1; // Down
-		return 0; // Stay
+			return -1;
+		return 0;
 		};
 
-	// Check if we should use the next waypoint
 	if (bCheckWaypoint)
 	{
 		const int iNextWaypoint = GetNextWaypoint();
@@ -2413,30 +2090,23 @@ int CBot::GetLadderDir(const bool bCheckWaypoint) const
 		}
 	}
 
-	// Default to using the move-to vector
 	return getDirection(m_vMoveToVector.z, pev->origin.z, CLIMB_THRESHOLD);
 }
 
-/*void CBot::TFC_UpdateFlagInfo()
-{
-	if (m_fUpdateFlagTime < gpGlobals->time)
-	{
-		m_fUpdateFlagTime = gpGlobals->time + 0.5f;
-	}
-	else
-	{
-		m_pFlag = UTIL_TFC_PlayerHasFlag(m_pEdict);
-		m_bHasFlag = m_pFlag != nullptr;
-	}
-}*/
+
+
+
+
+
+
+
+
+
+
+
 
 bool CBot::NotStartedGame()
-// return false if bot hasn't been able to join the game yet
-// if it cant join, it wont think, if it wont think it wont do anything except keep
-// trying to join.
 {
-	// keep checking in NS if we havent joined a team because
-	// a new round could have started and we will be back in the ready room!
 	m_iTeam = GetTeam();
 
 	if (m_bStartedGame == false)
@@ -2444,15 +2114,13 @@ bool CBot::NotStartedGame()
 
 	switch (gBotGlobals.m_iCurrentMod)
 	{
-		/*case MOD_TFC:
-			return FBitSet(pev->flags, FL_SPECTATOR) || !m_bChoseClass;
-			//return !m_bChoseClass || (pev->max_health == 1.0);
-			break;*/
+
+
+
 	case MOD_HL_RALLY:
 		return !m_bSelectedCar;
 	case MOD_NS:
 
-		// Not joined a team yet.
 		if (m_iTeam != TEAM_MARINE && m_iTeam != TEAM_ALIEN)
 		{
 			return true;
@@ -2462,7 +2130,6 @@ bool CBot::NotStartedGame()
 	case MOD_BG:
 		return !pev->playerclass && !pev->team;
 	case MOD_WW:
-		// If bot ended up in observer mode after joining, force re-join (HPB #22)
 		if (pev->iuser1)
 		{
 			m_bStartedGame = false;
@@ -2470,7 +2137,6 @@ bool CBot::NotStartedGame()
 		}
 		return false;
 	case MOD_SI:
-		// If bot ended up in observer/spectator after joining, force re-join
 		if (pev->iuser1 || FBitSet(pev->flags, FL_SPECTATOR))
 		{
 			m_bStartedGame = false;
@@ -2478,48 +2144,41 @@ bool CBot::NotStartedGame()
 		}
 		return false;
 	case MOD_TS:
-	case MOD_AHL: // AHL behaves like TS for join/observer flow
+	case MOD_AHL:
 		return false;
-		//case MOD_COUNTERSTRIKE:
-		//	break;
 	default:
 		break;
 	}
 
-	// a generic check...
 	return FBitSet(pev->flags, FL_SPECTATOR);
 }
 
 void CBot::StartGame()
-// do the neccesary stuff to start the game or join a team
-// e.g, select vgui menus etc
 {
 	switch (gBotGlobals.m_iCurrentMod)
 	{
-		/*	case MOD_RS: // how the hell do you start a game in rival species!!!?!??
-		switch ( this->m_iVguiMenu )
-		{
-		case 255:
-		//FakeClientCommand(m_pEdict, "jointeam %d", gBotGlobals.TFC_getBestTeam(m_Profile.m_iFavTeam));
-		break;
-		}
-			break;*/
+
+
+
+
+
+
+
 	case MOD_HL_RALLY:
 
-		/*if ( !m_bSelectedCar )
-		{
-		FakeClientCommand(m_pEdict,"menuselect 1");
-		FakeClientCommand(m_pEdict,"menuselect %d",RANDOM_LONG(1,8));
-		FakeClientCommand(m_pEdict,"menuselect 4");
 
-		  FakeClientCommand(m_pEdict,"menuselect 1");
-		  FakeClientCommand(m_pEdict,"menuselect 1");
 
-			m_bSelectedCar = true;
-		}*/
+
+
+
+
+
+
+
+
 
 		break;
-	case MOD_GEARBOX: // Support for OP4CTF [APG]RoboCop[CL]
+	case MOD_GEARBOX:
 
 		if (std::strncmp("op4ctf_", STRING(gpGlobals->mapname), 7) == 0 ||
 			std::strncmp("op4cp_", STRING(gpGlobals->mapname), 6) == 0)
@@ -2530,80 +2189,74 @@ void CBot::StartGame()
 		}
 		break;
 
-		// team fortress
-	/*case MOD_TFC:
-	{
-		switch (this->m_iVguiMenu)
-		{
-		case VGUI_MENU_TFC_TEAM_SELECT:
 
-			if (m_fJoinServerTime + 5.0f < gpGlobals->time)
-			{
-				FakeClientCommand(m_pEdict, "jointeam %d", RANDOM_LONG(1, 4));
-				// hack for team select bug
-				this->m_iVguiMenu = VGUI_MENU_TFC_CLASS_SELECT;
-			}
 
-			FakeClientCommand(m_pEdict, "jointeam %d", gBotGlobals.TFC_getBestTeam(m_Profile.m_iFavTeam));
-			break;
-			//	default:
-		case VGUI_MENU_TFC_CLASS_SELECT:
-		{
-			int iclass = gBotGlobals.TFC_getBestClass(m_Profile.m_iClass, pev->team);
 
-			FakeClientCommand(m_pEdict, gBotGlobals.TFC_getClassName(iclass));
 
-			m_bChoseClass = true;
-		}
-		break;
-		case 0:
 
-			if (m_fJoinServerTime + 5.0f < gpGlobals->time)
-			{
-				// hack for team select bug
-				this->m_iVguiMenu = VGUI_MENU_TFC_TEAM_SELECT;
-			}
 
-			if (RANDOM_LONG(0, 10) == 0)
-				PrimaryAttack();
-			break;
-		}
-	}
-	break;*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	case MOD_BUMPERCARS:
 	{
 		FakeClientCommand(m_pEdict, "changeclass %d", RANDOM_LONG(1, 20));
 		break;
 	}
-	// natural selection
 	case MOD_NS:
 	{
-		// Find a team to join
 
-		// setup bots final upgrade (e.g. grenade gun/hmg or onos/fade)
-		/*m_iCombatInfo = (1<<(RANDOM_LONG(0,2)));
 
-		// setup extra, e.g. wanting jetpack or armor
-		switch ( RANDOM_LONG(0,2) )
-		{
-		case 1:
-			SetWantCombatItem(BOT_COMBAT_WANT_JETPACK,true);
-			break;
-		case 2:
-			SetWantCombatItem(BOT_COMBAT_WANT_ARMOR,true);
-			break;
-		default:
-			break;
-		}
 
-		if ( RANDOM_LONG(0,1) )
-			SetWantCombatItem(BOT_COMBAT_WANT_RESUPPLY,true);
 
-		if ( RANDOM_LONG(0,1) )
-			SetWantCombatItem(BOT_COMBAT_WANT_WELDER,true);
 
-		if ( RANDOM_LONG(0,1) )
-			SetWantCombatItem(BOT_COMBAT_WANT_MINES,true);*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 		if (gBotGlobals.IsCombatMap())
 		{
@@ -2621,7 +2274,6 @@ void CBot::StartGame()
 			}
 		}
 
-		// allow time for bots to join after each other
 		if (gBotGlobals.m_fNextJoinTeam > gpGlobals->time)
 			return;
 
@@ -2636,8 +2288,6 @@ void CBot::StartGame()
 			case TEAM_ALIEN:
 				FakeClientCommand(m_pEdict, "jointeamtwo");
 
-				// if balance teams is set for bot then set fav team to other team
-				// incase it can't join to balance the teams
 				if (gBotGlobals.IsConfigSettingOn(BOT_CONFIG_BALANCE_TEAMS))
 					m_Profile.m_iFavTeam = TEAM_MARINE;
 				break;
@@ -2660,7 +2310,6 @@ void CBot::StartGame()
 		{
 			if (gBotGlobals.m_pCombatGA[m_iCombatTeam].canPick())
 			{
-				//				if (m_pCombatBits)
 				delete m_pCombatBits;
 
 				m_pCombatBits = static_cast<CIntGAValues*>(gBotGlobals.m_pCombatGA[m_iCombatTeam].pick());
@@ -2673,7 +2322,6 @@ void CBot::StartGame()
 				{
 					m_iCombatInfo = RANDOM_LONG(0, BOT_COMBAT_WANT_SENUP3 * 2 - 1);
 
-					//					if (m_pCombatBits)
 					delete m_pCombatBits;
 
 					m_pCombatBits = new CIntGAValues(m_iCombatInfo);
@@ -2691,10 +2339,8 @@ void CBot::StartGame()
 
 		return;
 	}
-	// international online soccer
 	case MOD_IOS:
 	{
-		// was going to do IOS but bots came out on ios 3.0 :P
 		switch (this->m_iVguiMenu)
 		{
 		case VGUI_MENU_IOS_SELECT_TEAM:
@@ -2705,16 +2351,14 @@ void CBot::StartGame()
 	}
 	break;
 	case MOD_TS:
-	case MOD_AHL: // AHL auto-joins like TS
+	case MOD_AHL:
 	{
 		m_bStartedGame = true;
 	}
 
 	break;
-	// battle grounds
 	case MOD_BG:
 	{
-		// dont use vgui every frame.
 		if (m_fNextUseVGUI > gpGlobals->time)
 			break;
 
@@ -2723,11 +2367,9 @@ void CBot::StartGame()
 		switch (this->m_iVguiMenu)
 		{
 		case VGUI_MENU_BG_SELECT_TEAM:
-			// select the bots favourite/designated team
 		{
 			int iTeam = m_Profile.m_iFavTeam;
 
-			// if team isn't valid then make iTeam 5. (keep it 1, 2 or 5 )
 			if (iTeam < 1 || iTeam > 5 || iTeam == 3 || iTeam == 4)
 				iTeam = 5;
 
@@ -2736,9 +2378,7 @@ void CBot::StartGame()
 		break;
 		case VGUI_MENU_BG_SELECT_AMERICAN_CLASS:
 		case VGUI_MENU_BG_SELECT_BRITISH_CLASS:
-			// select a random class
 			FakeClientCommand(m_pEdict, "joinclass %d", RANDOM_LONG(1, 3));
-			// should have started the game now
 			m_bStartedGame = true;
 
 			m_fNextUseVGUI = gpGlobals->time + 3.0f;
@@ -2761,7 +2401,6 @@ void CBot::StartGame()
 		{
 		case VGUI_MENU_WW_TEAM_SELECT:
 		{
-			// Let the mod auto-assign if no preferred team, else pick 1-4 or 5 (auto)
 			int iTeam = m_Profile.m_iFavTeam;
 			if (iTeam < 1 || iTeam > 5)
 				iTeam = 5;
@@ -2770,7 +2409,6 @@ void CBot::StartGame()
 		break;
 		case VGUI_MENU_WW_CLASS_SELECT:
 		{
-			// Pick a random Wizard Wars class (1=Wind .. 10=Archmage)
 			int iClass = m_Profile.m_iClass;
 			if (iClass < 1 || iClass > static_cast<int>(WWCLASS_ARCHMAGE))
 				iClass = RANDOM_LONG(1, static_cast<int>(WWCLASS_ARCHMAGE));
@@ -2779,7 +2417,6 @@ void CBot::StartGame()
 		}
 		break;
 		default:
-			// No VGUI menu yet; wait for the mod to send one, nudge with team select
 			if (m_fJoinServerTime + 3.0f < gpGlobals->time)
 			{
 				FakeClientCommand(m_pEdict, "jointeam 5");
@@ -2790,17 +2427,13 @@ void CBot::StartGame()
 	break;
 	case MOD_SI:
 	{
-		// Use a state machine for joining, matching GraveBot's approach
-		// m_iVguiMenu starts at 0, so first entry goes to default -> set to MSG_SI_IDLE
 		switch (this->m_iVguiMenu)
 		{
 		case MSG_SI_IDLE:
 		{
-			// Go into spectator mode first to fix rejoin bug
 			if (m_pEdict->v.view_ofs != g_vecZero)
 				FakeClientCommand(m_pEdict, "spectate");
 
-			// Wait 1 second after creation before selecting team
 			if (m_fJoinServerTime + 1.0f <= gpGlobals->time)
 				this->m_iVguiMenu = MSG_SI_TEAM_SELECT;
 			break;
@@ -2811,15 +2444,13 @@ void CBot::StartGame()
 
 			int iTeam = m_Profile.m_iFavTeam;
 
-			// If preferred team isn't valid (1=MCL, 2=AFD, 3=auto), default to auto
 			if (iTeam < 1 || iTeam > 3)
 			{
-				// Pick team with fewest players
 				const int iTeam1Players = UTIL_PlayersOnTeam(0);
 				const int iTeam2Players = UTIL_PlayersOnTeam(1);
 
 				if (iTeam1Players == iTeam2Players)
-					iTeam = 3; // auto-assign
+					iTeam = 3;
 				else if (iTeam1Players < iTeam2Players)
 					iTeam = 1;
 				else
@@ -2833,7 +2464,6 @@ void CBot::StartGame()
 		{
 			this->m_iVguiMenu = MSG_SI_IDLE;
 
-			// Random model (1-6)
 			const int iModel = RANDOM_LONG(1, 6);
 			FakeClientCommand(m_pEdict, "setmodel %d", iModel);
 
@@ -2842,28 +2472,21 @@ void CBot::StartGame()
 			break;
 		}
 		default:
-			// First entry - initialize the state machine
 			this->m_iVguiMenu = MSG_SI_IDLE;
 			break;
 		}
 		return;
 	}
-	//break;
 	}
 
-	// generic case, just press fire :)
 	if (RANDOM_LONG(0, 100) < 50)
 	{
 		PrimaryAttack();
 		m_bStartedGame = true;
-		// set the boolean to say we've joined the game.
 	}
 }
 
 eClimbType CBot::GetClimbType() const
-// return a type of climbing or flying info
-// if it is not BOT_CLIMB_NONE then the bot is
-// trying to climb or fly
 {
 	if (m_pEnemy != nullptr)
 		return BOT_CLIMB_NONE;
@@ -2873,7 +2496,6 @@ eClimbType CBot::GetClimbType() const
 	case MOD_NS:
 		if (IsSkulk())
 		{
-			// if bot is sticking to a wall
 			if (IsWallSticking())
 				return BOT_CLIMB_WALL_STICKING;
 			if (m_iCurrentWaypointIndex != -1 && m_iCurrentWaypointFlags & W_FL_WALL_STICK)
@@ -2903,7 +2525,6 @@ eClimbType CBot::GetClimbType() const
 		}
 		break;
 	case MOD_GEARBOX:
-		// Op4 Grapple: treat Fly waypoints as flying when bot has the Grapple weapon - [APG]RoboCop[CL]
 		if (m_iCurrentWaypointIndex != -1 && m_iCurrentWaypointFlags & W_FL_FLY)
 		{
 			if (HasWeapon(static_cast<int>(GearboxWeapon::GRAPPLE)))
@@ -2916,11 +2537,9 @@ eClimbType CBot::GetClimbType() const
 		break;
 	}
 
-	// bot is already climbing a ladder
 	if (IsOnLadder())
 		return BOT_CLIMB_CLIMBING;
 
-	// bot is about to climb a ladder but not on it yet
 	if (m_iCurrentWaypointIndex != -1 && m_iCurrentWaypointFlags & W_FL_LADDER)
 	{
 		if (gBotGlobals.IsNS() && IsSkulk())
@@ -2935,8 +2554,6 @@ eClimbType CBot::GetClimbType() const
 }
 
 void CBot::Think()
-// Bot think
-// without this function... bots will do nothing!
 {
 	static TraceResult tr;
 
@@ -2945,26 +2562,17 @@ void CBot::Think()
 
 	m_bLookForNewTasks = true;
 
-	// Reset bots main forward move speed
 	m_fMoveSpeed = 0.0f;
 
-	// If stuck code has not overidden upspeed (while swimming)
-	// reset it to 0
 	if (m_fUpTime < gpGlobals->time)
 		m_fUpSpeed = 0.0f;
 
-	// Save last buttons held in incase some need to be held in after
-	// resetting (for ladder climbing etc)
 	m_iLastButtons = pev->button;
 
-	// Bots must have this flag set at all times
 	pev->flags |= FL_FAKECLIENT;
 
-	// Reset the bots squad leader (even if it has a squad it will be updated after)
 	m_pSquadLeader = nullptr;
 
-	// If not started the game (e.g. not chosen team or class yet)
-	// do it before continuing.
 	if (NotStartedGame())
 	{
 		StartGame();
@@ -2972,25 +2580,17 @@ void CBot::Think()
 		return;
 	}
 
-	// Haven't added another goal waypoint to our list of failed waypoint goals
-	// Clear the list so we have a chance of checking them again to see if we dont
-	// fail them next time
 	if (!m_FailedGoals.IsEmpty() && m_fNextClearFailedGoals < gpGlobals->time)
 	{
 		m_FailedGoals.Destroy();
-		//m_fNextClearFailedGoals
 	}
 
-	// Does bot have a squad?
 	if (m_stSquad)
 	{
-		// If I am not the leader of the squad update the squad leader
 		if (!m_stSquad->IsLeader(m_pEdict))
 			m_pSquadLeader = m_stSquad->GetLeader();
 		else
 		{
-			// See if I have to say some stuff to my squad if I am leader
-			// e.g. "let's move out!"
 			if (!m_bSaidMoveOut && m_fNextUseSayMessage < gpGlobals->time)
 			{
 				switch (gBotGlobals.m_iCurrentMod)
@@ -2999,7 +2599,6 @@ void CBot::Think()
 					Impulse(SAYING_8);
 					break;
 				case MOD_AHL:
-					// AHL's Host_Say crashes on fake clients (segfault in ahl_i386.so) [APG]RoboCop[CL]
 					break;
 				default:
 					FakeClientCommand(m_pEdict, "say_team \"Let's go!\"");
@@ -3011,11 +2610,8 @@ void CBot::Think()
 			}
 		}
 
-		// If I am following a leader, check the conditions
 		if (m_pSquadLeader)
 		{
-			// If the leader is alive update the condition, if it's a commander in NS
-			// then we can't follow so assume not alive too...
 			if (EntityIsAlive(m_pSquadLeader))
 			{
 				if ((gBotGlobals.IsNS() && EntityIsCommander(m_pSquadLeader)) || IsEnemy(m_pSquadLeader))
@@ -3028,26 +2624,21 @@ void CBot::Think()
 		}
 	}
 
-	// Update condition if bot wants to leave the game
 	if (!HasCondition(BOT_CONDITION_WANT_TO_LEAVE_GAME) && gBotGlobals.IsConfigSettingOn(BOT_CONFIG_BOTS_LEAVE_AND_JOIN))
 	{
 		if (WantToLeaveGame())
 			UpdateCondition(BOT_CONDITION_WANT_TO_LEAVE_GAME);
 	}
 
-	//	try
-	//	{
 	m_fCombatFitness = pev->frags / static_cast<float>(m_iNumDeaths);
 
-	// Not alive anymore
 	if (!IsAlive())
 	{
 		constexpr bool feigned = false;
 
-		/*if (gBotGlobals.IsMod(MOD_TFC))
-		{
-			feigned = pev->iuser3 == 1 && pev->playerclass == TFC_CLASS_SPY;
-		}*/
+
+
+
 
 		if constexpr (!feigned)
 		{
@@ -3100,11 +2691,10 @@ void CBot::Think()
 
 				m_fSpawnTime = 0;
 
-				/// doesn't work... ??
 				if (gBotGlobals.IsMod(MOD_TS))
 				{
 					FakeClientCommand(m_pEdict, "buy");
-					FakeClientCommand(m_pEdict, "menuselect 7"); // buy random
+					FakeClientCommand(m_pEdict, "menuselect 7");
 				}
 			}
 
@@ -3117,7 +2707,6 @@ void CBot::Think()
 				}
 			}
 
-			// keep pressing attack occasionally releasing attack key
 			if (RANDOM_LONG(0, 1))
 				pev->button = IN_ATTACK;
 			else
@@ -3125,8 +2714,6 @@ void CBot::Think()
 
 			return;
 		}
-		//else
-		//m_CurrentLookTask = BOT_LOOK_TASK_NONE;
 	}
 
 	if (m_fSpawnTime == 0.0f)
@@ -3138,18 +2725,10 @@ void CBot::Think()
 		m_vSpawnPosition.SetVector(pev->origin);
 	}
 
-	//	}
-	//	catch (...)
-	//	{
-	//		BugMessage(NULL,"GOTCHA!!!! (respawn)");
-	//	}
 
-		//m_iLastCurrentWaypoint = m_iCurrentWaypointIndex;
 
 	m_bNeedToInit = true;
 
-	//if (gBotGlobals.IsMod(MOD_TFC))
-	//	m_fMaxSpeed = pev->maxspeed;
 
 	if (m_stSquad)
 	{
@@ -3163,24 +2742,14 @@ void CBot::Think()
 		return;
 	}
 
-	// do some stuck check code...
-	// (cant do if bot is an NS commander)
-	// A commander still wants to have think time and press buttons
 
-	//////////////////////
-	// MOVE/LOOK CODE
 
 	WorkViewAngles();
 
 	WorkMoveDirection();
 
-	//////////////////////////////////////////////
-	// Check if stuck and do stuff to get unstuck
-	// if need be
 	CheckStuck();
-	///////////////////////////////////////////
 
-	//// Thought a brief moment ago
 	if (m_fLastThinkTime >= gpGlobals->time)
 	{
 		return;
@@ -3238,13 +2807,10 @@ void CBot::Think()
 		}
 	}
 
-	// Reset ideal move speed to max speed, can be changed in some tasks.
 	m_fIdealMoveSpeed = m_fMaxSpeed;
 
 	UpdateConditions();
 
-	//try
-	//{
 	if (m_fUpdateVisiblesTime < gpGlobals->time)
 	{
 		m_fUpdateVisiblesTime = gpGlobals->time + m_Profile.m_fVisionTime;
@@ -3256,214 +2822,198 @@ void CBot::Think()
 		}
 	}
 
-	//}
-	//catch(...)
-	//{
-	//	BugMessage(NULL,"GOTCHA!!!! (update visibles)");
-	//}
 
-	// if no new buttons pressed before this statement
-	// reset buttons
 	if (m_iLastButtons == pev->button)
 		pev->button = 0;
 
-	////////////////////////////////////
-	// MOD Specific set-up / per-frame
-	//
 	switch (gBotGlobals.m_iCurrentMod)
 	{
-		/*case MOD_TFC:
 
-			if (pev->playerclass == TFC_CLASS_SPY && m_bIsDisguised)
-			{
-				if (ThrowingGrenade())
-					StopMoving();
-			}
-			else if (!m_bHasFlag && pev->playerclass == TFC_CLASS_ENGINEER)
-			{
-				if (m_fNextCheckTeleporterExitTime < gpGlobals->time)
-				{
-					if (builtTeleporterExit() && !m_Tasks.HasSchedule(BOT_SCHED_MAKE_NEW_TELE_EXIT))
-					{
-						CRememberPosition* pos = m_vRememberedPositions.positionNearest(gBotGlobals.TFCGoals[m_iTeam].GetVector(), GetGunPosition());
 
-						if (pos)
-						{
-							Vector v_dest = pos->getVector();
-							float h = (v_dest - gBotGlobals.TFCGoals[m_iTeam].GetVector()).Length() + (v_dest - GetGunPosition()).Length();
-							float g = (m_vTeleporter - gBotGlobals.TFCGoals[m_iTeam].GetVector()).Length() + (m_vTeleporter - GetGunPosition()).Length();
 
-							if (h + 256.0f < g)
-							{
-								int iWpt = WaypointLocations.GetCoverWaypoint(v_dest, v_dest, &m_FailedGoals);
 
-								if (iWpt != -1)
-								{
-									int iNewScheduleId = m_Tasks.GetNewScheduleId();
 
-									//eBotTask iTask, int iScheduleId = 0, edict_t *pInfo = NULL, int iInfo = 0, float fInfo = 0, Vector vInfo = Vector(0,0,0), float fTimeToComplete = -1.0
-									AddPriorityTask(CBotTask(BOT_TASK_TFC_BUILD_TELEPORT_EXIT, iNewScheduleId, NULL, 0, 0, Vector(0, 0, 0), 120.0));
-									AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, NULL, iWpt, -1));
-									AddPriorityTask(CBotTask(BOT_TASK_TFC_DETONATE_EXIT_TELEPORT, iNewScheduleId));
 
-									m_Tasks.GiveSchedIdDescription(iNewScheduleId, BOT_SCHED_MAKE_NEW_TELE_EXIT);
-								}
-							}
-						}
-					}
 
-					m_fNextCheckTeleporterExitTime = gpGlobals->time + 10.0;
-				}
-			}
 
-			if (
-				DistanceFrom(pev->origin + pev->velocity.Normalize() * DistanceFrom(m_vMoveToVector, true), true) < 32.0f
-				&& pev->velocity.Length2D() > 300
-				&& (m_bHasFlag || (pev->playerclass == TFC_CLASS_SCOUT || pev->playerclass == TFC_CLASS_MEDIC)))
-			{
-				if (pev->movetype == MOVETYPE_WALK && !pev->waterlevel && pev->flags & FL_ONGROUND)
-				{
-					if (RANDOM_LONG(0, 5) == 0)
-						Jump(); // bunny hop
-				}
-			}
 
-			if ( (pev->playerclass == TFC_CLASS_SPY) && (m_fNextCheckFeignTime < gpGlobals->time) )
-			{
-				m_fNextCheckFeignTime = gpGlobals->time+1.0;
 
-				vector<ga_value> weights;
 
-				weights.emplace_back(m_GASurvival->get(16));
-				weights.emplace_back(m_GASurvival->get(17));
-				weights.emplace_back(m_GASurvival->get(18));
-				weights.emplace_back(m_GASurvival->get(19));
 
-				dec_feign->setWeights(weights);
-				vector<ga_value> inputs;
-				inputs.emplace_back(pev->health/pev->max_health);
-				inputs.emplace_back((float)m_bIsDisguised);
-				inputs.emplace_back((float)pev->iuser3);
-				dec_feign->input(inputs);
-				dec_feign->execute();
 
-				if ( gBotGlobals.m_enemyCostGAsForTeam[team].canPick() )
-				{
-					IIndividual *costs = gBotGlobals.m_enemyCostGAsForTeam[team].pick();
 
-					m_GASurvival->freeMemory();
-					delete m_GASurvival;
 
-					m_GASurvival = (CBotGAValues*)costs;
-					m_GASurvival->setFitness(0);
-				}
 
-				if ( dec_feign->fired() )
-					AddPriorityTask(BOT_TASK_TFC_FEIGN_DEATH);
-			}
-			TFC_UpdateFlagInfo();
 
-			if (m_fNextUseSayMessage < gpGlobals->time)
-			{
-				// Shout for medic if less than 50% health
-				if (pev->health < pev->max_health * 0.5)
-				{
-					FakeClientCommand(m_pEdict, "saveme");
-					m_bAcceptHealth = true;
-					m_fNextUseSayMessage = gpGlobals->time + RANDOM_FLOAT(11.0, 13.0);
-				}
-			}
-			break;*/
-			//Sven Co-op 5.xx no longer supports Metamod [APG]RoboCop[CL]
-			/*case MOD_SVENCOOP:
-			{
-				// check if im using the minigun
-				// if its out of ammo then drop it as it will just slow me down
-				if (m_pCurrentWeapon)
-				{
-					if (m_pCurrentWeapon->HasWeapon(m_pEdict))
-					{
-						if (m_pCurrentWeapon->GetID() == SVEN_WEAPON_MINIGUN)
-						{
-							// need to drop mini gun if out of ammo or trying to jump...
-							if (m_pCurrentWeapon->OutOfAmmo() || pev->button & IN_JUMP || m_iCurrentWaypointFlags & W_FL_JUMP || m_iCurrentWaypointFlags & W_FL_CROUCHJUMP)
-							{
-								FakeClientCommand(m_pEdict, "drop");
-							}
-						}
-					}
-				}
 
-				// keep checking for cover and shout for grenades
-				if (m_pAvoidEntity && m_fNextCheckCover < gpGlobals->time)
-				{
-					char* szClassname = const_cast<char*>(STRING(m_pAvoidEntity->v.classname));
-					bool is_grenade = UTIL_IsGrenadeRocket(m_pAvoidEntity);
 
-					// run for cover from grenades and exploding robo grunts
-					if (is_grenade || m_pAvoidEntity->v.deadflag != DEAD_NO && std::strcmp(szClassname, "monster_robogrunt") == 0)
-					{
-						// say "take cover" message
-						FakeClientCommand(m_pEdict, "grenade");
-						m_fNextUseSayMessage = gpGlobals->time + RANDOM_FLOAT(8.0, 12.0);
 
-						is_grenade = m_pAvoidEntity->v.owner == NULL ||
-							m_pAvoidEntity->v.owner == m_pEdict ||
-							!(m_pAvoidEntity->v.owner->v.flags & FL_CLIENT);
-						// guess final position of grenade
 
-						Vector v_src = EntityOrigin(m_pAvoidEntity);
 
-						if (is_grenade)
-						{
-							//UTIL_TraceLine(v_src,v_src+m_pAvoidEntity->v.velocity*5.0,ignore_monsters,dont_ignore_glass,m_pAvoidEntity,&tr);
-							//UTIL_TraceLine(tr.vecEndPos,tr.vecEndPos-Vector(0,0,800),ignore_monsters,dont_ignore_glass,m_pAvoidEntity,&tr);
-							BotFunc_TraceToss(m_pAvoidEntity, NULL, &tr);
 
-							RunForCover(tr.vecEndPos, true);
-						}
-						else
-							RunForCover(v_src, true);
 
-						int iCoverWpt = WaypointLocations.GetCoverWaypoint(pev->origin,tr.vecEndPos,&m_FailedGoals);
 
-						if ( iCoverWpt != -1 )
-						{
-							AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH,0,NULL,iCoverWpt,-2));
-							m_fNextCheckCover = gpGlobals->time + 1.0;
-						}
-					}
-				}
 
-				if (m_fNextUseSayMessage < gpGlobals->time)
-				{
-					// Shout for medic if less than 50% health
-					if (pev->health < pev->max_health * 0.5)
-					{
-						FakeClientCommand(m_pEdict, "medic");
-						m_bAcceptHealth = true;
-						m_fNextUseSayMessage = gpGlobals->time + RANDOM_FLOAT(11.0, 13.0);
-					}
-				}
-			}
-			break;*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	case MOD_NS:
 	{
 		const int iSpecies = pev->iuser3;
 
-		// clamatius : getting Resources
 		m_iResources = pev->vuser4.z / 100.0f;
-		// clamatius : getting Experience
 		m_iExperience = pev->vuser4.z;
-		// ns get level from experience
 		m_iLevel = NS_GetPlayerLevel(m_iExperience);
 
 		if (IsGestating())
-			return; // dont think if gestating
+			return;
 
 		if (gBotGlobals.IsNS() && m_iCurrentWaypointIndex != -1 && !(m_iCurrentWaypointFlags & W_FL_WALL_STICK))
 		{
-			if (IsWallSticking()) // dont want to wall stick if waypoint i want to use is not a wall stick waypoint
+			if (IsWallSticking())
 				Duck();
 		}
 
@@ -3471,8 +3021,6 @@ void CBot::Think()
 		{
 			if (m_iLastSpecies != iSpecies)
 			{
-				// changed species, might as well flush tasks for bot to get
-				// more species specific tasks.
 				m_Tasks.FlushTasks();
 			}
 			m_iLastSpecies = iSpecies;
@@ -3486,60 +3034,53 @@ void CBot::Think()
 			{
 				if (m_fNextUseSayMessage < gpGlobals->time)
 				{
-					// Shout for medic if less than 50% health
 					if (pev->health < pev->max_health * 0.25f)
 					{
 						Impulse(10);
 						m_fNextUseSayMessage = gpGlobals->time + RANDOM_FLOAT(18.0f, 26.0f);
 
-						// check out commander, give him a tip
 
 						if (CClient* pClient = gBotGlobals.m_Clients.GetClientByEdict(pCommander))
 							pClient->AddNewToolTip(BOT_TOOL_TIP_COMMANDER_HEALTH);
 					}
 				}
 			}
-			/*
-			// keep checking for cover and shout for grenades
-			if ( (m_fNextCheckCover < gpGlobals->time) && m_pAvoidEntity )
-			{
-				char *szClassname = (char*)STRING(m_pAvoidEntity->v.classname);
 
-				// run for cover from grenades and exploding robo grunts
-				if ( std::strcmp(szClassname,"sporegunprojectile") )
-				{
-					// say "take cover" message
-					FakeClientCommand(m_pEdict,"grenade");
-					m_fNextUseSayMessage = gpGlobals->time + RANDOM_FLOAT(8.0,12.0);
 
-					int iCoverWpt = WaypointLocations.GetCoverWaypoint(pev->origin,EntityOrigin(m_pAvoidEntity),&m_FailedGoals);
 
-					if ( iCoverWpt != -1 )
-					{
-						AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH,0,NULL,iCoverWpt,-2));
-						m_fNextCheckCover = gpGlobals->time + 1.0;
-					}
-				}
-			}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 		}
 	}
 	break;
 	case MOD_TS:
 	{
-		// keep checking for cover
 		if (m_pAvoidEntity && m_fNextCheckCover < gpGlobals->time)
 		{
-			//char *szClassname = (char*)STRING(m_pAvoidEntity->v.classname);
 
-			// run for cover from grenades and exploding robo grunts
 			if (UTIL_IsGrenadeRocket(m_pAvoidEntity))
 			{
 				TraceResult traceResult;
 				BotFunc_TraceToss(m_pAvoidEntity, nullptr, &traceResult);
-				RunForCover(traceResult.vecEndPos, /* immediate */ true);
+				RunForCover(traceResult.vecEndPos,  true);
 			}
 
-			// cant get Damage message, do it manually
 			if (!m_pEnemy && pev->health < m_fPrevHealth)
 			{
 				UTIL_MakeVectors(pev->v_angle);
@@ -3549,39 +3090,32 @@ void CBot::Think()
 			}
 		}
 
-		// Handle weapon reload/switch during combat
 		if (m_pCurrentWeapon && !m_pCurrentWeapon->IsMelee())
 		{
 			const bool bClipEmpty = m_pCurrentWeapon->ClipIsEmpty();
 			const bool bCanReload = m_pCurrentWeapon->CanReload();
 			const bool bOutOfAmmo = m_pCurrentWeapon->OutOfAmmo();
 
-			// If current weapon's clip is empty
 			if (bClipEmpty)
 			{
-				// Try to switch to another weapon with ammo first during combat
 				if (m_pEnemy)
 				{
 					const int iBestWeapon = m_Weapons.GetBestWeaponId(this, m_pEnemy);
 
-					// Found a different weapon that's ready to fire
 					if (iBestWeapon != 0 && iBestWeapon != m_pCurrentWeapon->GetID())
 					{
 						SwitchWeapon(static_cast<byte>(iBestWeapon));
 					}
-					// No alternative weapon, must reload current
 					else if (bCanReload && !bOutOfAmmo)
 					{
 						pev->button |= IN_RELOAD;
 					}
 				}
-				// Not in combat, safe to reload
 				else if (bCanReload && !bOutOfAmmo)
 				{
 					pev->button |= IN_RELOAD;
 				}
 			}
-			// Proactive reload: low on ammo and not in combat
 			else if (!m_pEnemy && m_pCurrentWeapon->LowOnAmmo() && bCanReload)
 			{
 				pev->button |= IN_RELOAD;
@@ -3591,12 +3125,10 @@ void CBot::Think()
 	break;
 	case MOD_GEARBOX:
 	{
-		// Auto-toggle Desert Eagle laser sight ON after spawn.
-		// The laser defaults to OFF; toggle it once per life for better accuracy.
 		if (m_pCurrentWeapon &&
 			m_pCurrentWeapon->GetID() == static_cast<int>(GearboxWeapon::EAGLE) &&
 			!m_bNeedToToggleLaser &&
-			m_fToggleLaserTime < 0.1f) // Use threshold instead of == 0.0f
+			m_fToggleLaserTime < 0.1f)
 		{
 			UseWeaponLaser();
 		}
@@ -3606,11 +3138,7 @@ void CBot::Think()
 		break;
 	}
 
-	///////////////////////////////////
-	// per-frame condition updates
-	//
 
-	// Update see Waypoint condition
 	if (m_iCurrentWaypointIndex == -1 || !(m_iCurrentWaypointFlags & W_FL_LADDER))
 	{
 		UTIL_TraceLine(pev->origin, m_vMoveToVector, ignore_monsters, ignore_glass, m_pEdict, &tr);
@@ -3626,11 +3154,8 @@ void CBot::Think()
 
 			if (tr.pHit)
 			{
-				// waypoint through a door I can walk through
 				if (std::strcmp(STRING(tr.pHit->v.classname), "worldspawn") != 0)
-					// not worldspawn
 				{
-					// if entity is moving or is a door...
 					if (BotFunc_EntityIsMoving(&tr.pHit->v) ||
 						std::strncmp(STRING(tr.pHit->v.classname), "func_door", 8) == 0)
 						bRemove = false;
@@ -3681,15 +3206,11 @@ void CBot::Think()
 			if (m_pCurrentWeapon && m_pCurrentWeapon->IsMelee())
 				bFollowLeader = false;
 
-			// don't upgrade while attacking
 			bCanUpgrade = false;
 		}
 	}
 
-	//
-	///////////////////////////////////////////////////
 
-	// keep checking upgrades
 	if (gBotGlobals.IsNS() && bCanUpgrade && gBotGlobals.IsCombatMap() && m_fUpgradeTime < gpGlobals->time)
 	{
 		AddPriorityTask(CBotTask(BOT_TASK_COMBAT_UPGRADE, 0));
@@ -3698,7 +3219,6 @@ void CBot::Think()
 
 	if (bFollowLeader && m_stSquad && m_pSquadLeader && HasCondition(BOT_CONDITION_SEE_SQUAD_LEADER) && !HasCondition(BOT_CONDITION_SQUAD_LEADER_DEAD))
 	{
-		// Dont follow waypoints if following a leader.
 
 		const Vector vMoveTo = m_stSquad->GetFormationVector(m_pEdict);
 
@@ -3716,14 +3236,10 @@ void CBot::Think()
 		if (IsSquadLeader())
 			BotSquadLeaderThink();
 
-		// Check if it's time to update the waypoint
 		if (m_fUpdateWaypointTime < gpGlobals->time)
 		{
 			if (const bool waypointUpdated = BotNavigate_UpdateWaypoint(this); !waypointUpdated)
 			{
-				// TODO: Investigate potential crash here [APG]RoboCopCL]
-				// Consider enabling StopMoving() if necessary to prevent further issues
-				// StopMoving();
 				m_fUpdateWaypointTime = gpGlobals->time + 0.5f;
 			}
 		}
@@ -3731,7 +3247,6 @@ void CBot::Think()
 
 	if (m_pEnemy == nullptr)
 	{
-		// Make sure the bot's not shooting an enemy before listening to sounds.
 		edict_t* pPlayer;
 
 		if (GetClimbType() == BOT_CLIMB_NONE && (!PlayerStandingOnMe() && !StandingOnPlayer()) && m_fListenToSoundTime < gpGlobals->time && !m_iOrderType)
@@ -3750,7 +3265,7 @@ void CBot::Think()
 		{
 			if (!m_Tasks.HasTask(BOT_TASK_TYPE_MESSAGE))
 			{
-				m_fChatMessageTime = gpGlobals->time + RANDOM_FLOAT(10, 20);//Use RANDOM_FLOAT instead? [APG]RoboCop[CL]
+				m_fChatMessageTime = gpGlobals->time + RANDOM_FLOAT(10, 20);
 
 				if (RANDOM_LONG(0, 100) < gBotGlobals.m_iBotChatPercent)
 				{
@@ -3761,10 +3276,8 @@ void CBot::Think()
 		}
 		else
 		{
-			// Check if it's safe to reload
 			if (m_fLastSeeEnemyTime > 0 && m_fLastSeeEnemyTime + 5.0f < gpGlobals->time) {
 
-				// Check if the current weapon can reload and is out of ammo
 				if (m_pCurrentWeapon && m_pCurrentWeapon->CanReload() && m_pCurrentWeapon->OutOfAmmo()) {
 					AddPriorityTask(CBotTask(BOT_TASK_RELOAD));
 					m_fLastSeeEnemyTime = 0.0f;
@@ -3785,7 +3298,6 @@ void CBot::Think()
 	{
 		if (m_stSquad->IsProneMode())
 		{
-			// if isn't proning then prone , depending on mod
 			if (m_iTS_State != TS_State_Stunt && gBotGlobals.IsMod(MOD_TS))
 				AltButton();
 		}
@@ -3803,62 +3315,36 @@ void CBot::Think()
 			RemoveCondition(BOT_CONDITION_CANT_SHOOT);
 	}
 
-	// Remove this condition, will be updated in tasks
 	RemoveCondition(BOT_CONDITION_CANT_SHOOT);
-	///////////////////////
-	// Reset enemy
-	//
-	// Reset enemy so we can make sure it loses enemy if normal_attack cant update it
 	m_pEnemy = nullptr;
-	////////////////////////////////
-	// Task Code
 	DoTasks();
 
-	// done tasks
 	RemoveCondition(BOT_CONDITION_TASK_EDICT_PAIN);
 
-	//try
-	//{
-	///////////////////////////////
-	// Get New Task
 	if (m_bLookForNewTasks)
 	{
 		LookForNewTasks();
 	}
-	//}
 
-	//catch(...)
-	//{
-	//	BugMessage(NULL,"GOTCHA!!!! (m_bLookForNewTasks)");
-	//}
 
-	/*try
-	{*/
 
-	///////////////////////
-	// Find an enemy
+
 	if (WantToFindEnemy())
 	{
-		// we can find an enemy...
 		m_pEnemy = NavPreferCarrier(this, FindEnemy());
 	}
 	else
 		m_pEnemy = nullptr;
-	//}
 
-	/*catch(...)
-	{
-		BugMessage(NULL,"GOTCHA!!!! (FindEnemy)");
-	}*/
+
+
+
 
 	if (gBotGlobals.IsNS())
 	{
-		// check my last species in NS
-		// this is so we can check if we have evolved successfully.
 		m_iLastSpecies = pev->iuser3;
 	}
 
-	// hlrefactor: no shot but at the one who has hurt him, or at a player enemy with free fire
 	{
 		const edict_t* pFoe = NavFoe(pev);
 		const edict_t* pAt = m_pEnemy;
@@ -3866,14 +3352,11 @@ void CBot::Think()
 			pev->button &= ~(IN_ATTACK | IN_ATTACK2);
 	}
 
-	// Last thing before RunPlayerMove hands pev->button to the engine.
 	ProcessLaserToggle();
-	// rcr: a weapon switched off in the menu leaves his hands, with or without an enemy
 	if (m_pCurrentWeapon && !RcrWeaponAllowed(m_pCurrentWeapon->GetID()))
 	{
 		static float s_next[33];
 		float& next = s_next[ENTINDEX(m_pEdict)];
-		// twice a second; the second test lets a new map start over
 		if (gpGlobals->time >= next || next > gpGlobals->time + 0.5f)
 		{
 			next = gpGlobals->time + 0.5f;
@@ -3882,74 +3365,62 @@ void CBot::Think()
 				SwitchWeapon(static_cast<byte>(id));
 		}
 	}
-	// Enforce menu settings even for an already equipped weapon or an existing task.
 	if (CVAR_GET_FLOAT("rcbot_shoot") == 0 ||
 		(m_pCurrentWeapon && !RcrWeaponAllowed(m_pCurrentWeapon->GetID())))
 		pev->button &= ~(IN_ATTACK | IN_ATTACK2);
 
-	/*
-		if ( bAimStopMoving )
-			StopMoving();
-	*/
-	//return;
+
+
+
 }
 
 bool CBot::WantToFindEnemy() const
 {
-	// blinded by the flash grenade (hlrefactor: pev->fuser4 is until when)
 	if (pev->fuser4 > gpGlobals->time && pev->fuser4 < gpGlobals->time + 4.0f)
 		return false;
 
 	if (gBotGlobals.IsMod(MOD_TS)) {
 		return !gBotGlobals.IsConfigSettingOn(BOT_CONFIG_DONT_SHOOT);
 	}
-	// can't shoot, bot don't shoot setting is on?
-	// a headcrab's servant shoots even under dont_shoot: he is there to kill
 	if (HasCondition(BOT_CONDITION_CANT_SHOOT) ||
 		((CVAR_GET_FLOAT("rcbot_shoot") == 0 ||
 		  (CVAR_GET_FLOAT("rcbot_shoot") < 0 && gBotGlobals.IsConfigSettingOn(BOT_CONFIG_DONT_SHOOT) &&
 		   !RcrServant(const_cast<edict_t*>(m_pEdict)))))) {
 		return false;
 	}
-	// hlrefactor: without free fire they only hit back
 	if (!FightFreeFire() && NavFoe(pev) == nullptr) {
 		return false;
 	}
-	// Always find enemy in bumpercars, whatever the problem ;-P
 	if (gBotGlobals.IsMod(MOD_BUMPERCARS)) {
 		return true;
 	}
-	// Have a weapon?
 	if (!HasCondition(BOT_CONDITION_HAS_WEAPON)) {
 		return false;
 	}
-	/*if (gBotGlobals.IsMod(MOD_TFC))
-	{
-		if (m_bHasFlag)
-		{
-			// only shoot if heading to somewhere (keep running)
-			if (m_stBotPaths.IsEmpty() || m_fPrevHealth > pev->health)
-			{
-				return false;
-			}
-		}
-		else if (pev->playerclass == TFC_CLASS_SPY && pev->iuser3 == 1 && m_fPrevHealth > pev->health + 10)
-		{
-			return false;
-		}
-	}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 	return true;
 }
 
 void CBot::LookForNewTasks()
 {
-	// Do a big check for new tasks
 	bool bRoam = false;
 
 	StopMoving();
 
-	// Find a new task for the bot
 	Vector vOrigin;
 
 	int iBestStructureToBuild = 0;
@@ -3979,7 +3450,6 @@ void CBot::LookForNewTasks()
 	edict_t* pNearestBuildable = nullptr;
 	edict_t* pNearestAmmoDisp = nullptr;
 	edict_t* pNearestWeldable = nullptr;
-	// Nearest edict that an alien can build nearby
 	edict_t* pNearestBuildEdict = nullptr;
 	edict_t* pNearestPickupEntity = nullptr;
 	edict_t* pNearestHive = nullptr;
@@ -4013,11 +3483,9 @@ void CBot::LookForNewTasks()
 	else
 		m_CurrentLookTask = BOT_LOOK_TASK_LOOK_AROUND;
 
-	//tempStack = m_stBotVisibles;
 
 	int iToBuild = 0;
 
-	// Check Visibles for stuff right now
 	m_pVisibles->resetIter();
 
 	while ((pEntity = m_pVisibles->nextVisible()) != nullptr)
@@ -4036,8 +3504,6 @@ void CBot::LookForNewTasks()
 
 		szClassname = const_cast<char*>(STRING(pEntitypev->classname));
 
-		// --- new Tasks ---
-		// MOD specific Stuff
 		switch (iMod)
 		{
 		case MOD_DMC:
@@ -4060,123 +3526,122 @@ void CBot::LookForNewTasks()
 				}
 			}
 			break;
-			/*case MOD_TFC:
-				if (pEntity->v.flags & FL_CLIENT && (HasWeapon(TF_WEAPON_MEDIKIT) && pEntitypev->health < pEntitypev->max_health * 0.5 && !pNearestHealablePlayer || fDistance < fNearestHealablePlayerDist))
-				{
-					pNearestHealablePlayer = pEntity;
-					fNearestHealablePlayerDist = fDistance;
-					continue;
-				}
 
-				if (m_fUseButtonTime < gpGlobals->time && (!pNearestButton || fNearestButtonDist < fDistance))
-				{
-					if (std::strncmp(szClassname, "func_door", 9) == 0 && pEntity->v.spawnflags & 256 || std::strstr(szClassname, "button") != NULL)
-					{
-						fNearestButtonDist = fDistance;
-						pNearestButton = pEntity;
-						continue;
-					}
-				}
 
-				if (pEntitypev->flags & FL_MONSTER)
-				{
-					if (m_fNextBuildTime < gpGlobals->time && m_iTeam == gBotGlobals.TFC_getTeamViaColorMap(pEntity))
-					{
-						pNearestBuildable = pEntity;
-						fNearestBuildableDist = fDistance;
-					}
-				}
 
-				if (!pNearestPickupEntity || fDistance < fNearestPickupEntityDist)
-				{
-					if (CanPickup(pEntity))
-					{
-						fNearestPickupEntityDist = fDistance;
-						pNearestPickupEntity = pEntity;
-						continue;
-					}
-				}
 
-				if (!pEnemyFlag)
-				{
-					// enemy flag?
-					if (gBotGlobals.TFC_IsAvailableFlag(pEntity, pev->team, true))
-					{
-						pEnemyFlag = pEntity;
-					}
-				}
 
-				break;
-			case MOD_SVENCOOP:
-				if (pEntity->v.waterlevel < 2 && pev->waterlevel < 2 && (HasWeapon(SVEN_WEAPON_MEDKIT) && pEntitypev->health < pEntitypev->max_health * 0.5 && !pNearestHealablePlayer || fDistance < fNearestHealablePlayerDist))
-				{
-					pNearestHealablePlayer = pEntity;
-					fNearestHealablePlayerDist = fDistance;
-					continue;
-				}
 
-				if (!pNearestPickupEntity || fDistance < fNearestPickupEntityDist)
-				{
-					if (CanPickup(pEntity))
-					{
-						fNearestPickupEntityDist = fDistance;
-						pNearestPickupEntity = pEntity;
-						continue;
-					}
-				}
 
-				if (pEntity->v.frame == 0)
-				{
-					if (bNeedArmor && (!pNearestHEVcharger || fDistance < fNearestHEVchargerDist))
-					{
-						if (std::strcmp(szClassname, "func_recharge") == 0)
-						{
-							fNearestHEVchargerDist = fDistance;
-							pNearestHEVcharger = pEntity;
-						}
-					}
 
-					if (bNeedHealth && (!pNearestHealthcharger || fDistance < fNearestHealthchargerDist))
-					{
-						if (std::strcmp(szClassname, "func_healthcharger") == 0)
-						{
-							fNearestHealthchargerDist = fDistance;
-							pNearestHealthcharger = pEntity;
-						}
-					}
 
-					if (m_fUseButtonTime < gpGlobals->time && (!pNearestButton || fNearestButtonDist < fDistance))
-					{
-						if (std::strncmp(szClassname, "func_door", 9) == 0 && pEntity->v.spawnflags & 256 || std::strstr(szClassname, "button") != NULL)
-						{
-							fNearestButtonDist = fDistance;
-							pNearestButton = pEntity;
-							continue;
-						}
-					}
-				}
 
-				if (bCanUseScientist && m_fNextUseScientist < gpGlobals->time)
-				{
-					if (UTIL_EntityHasClassname(pEntity, "monster_scientist"))
-					{
-						//  if ( !UTIL_FriendlyHatesPlayer(pEntity,m_pEdict) )
-						pNearestScientist = pEntity;
-					}
-				}
 
-				if (bCanUseBarney && m_fNextUseBarney < gpGlobals->time)
-				{
-					if (UTIL_EntityHasClassname(pEntity, "monster_barney") || UTIL_EntityHasClassname(pEntity, "monster_otis"))
-					{
-						//  if ( !UTIL_FriendlyHatesPlayer(pEntity,m_pEdict) )
-						pNearestBarney = pEntity;
-					}
-				}
 
-				break;*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 		case MOD_TS:
-		case MOD_AHL: // AHL shares TS-like ground-pickup behaviour
+		case MOD_AHL:
 			if (!pNearestPickupEntity || fDistance < fNearestPickupEntityDist)
 			{
 				if (CanPickup(pEntity))
@@ -4251,7 +3716,6 @@ void CBot::LookForNewTasks()
 				}
 			}
 
-			// Detect enemy scientists to steal (not on our team, alive)
 			if (bCanUseScientist && m_fNextUseScientist < gpGlobals->time)
 			{
 				if (FStrEq(szClassname, "monster_scientist"))
@@ -4259,7 +3723,6 @@ void CBot::LookForNewTasks()
 					const int iSciTeam = UTIL_GetTeam(pEntity);
 					const int iBotTeam = GetTeam();
 
-					// Only target enemy scientists (different team) that are alive
 					if (iSciTeam != iBotTeam && EntityIsAlive(pEntity))
 					{
 						if (!pNearestScientist || fDistance < fNearestPickupEntityDist)
@@ -4366,8 +3829,6 @@ void CBot::LookForNewTasks()
 
 					if (EntityIsAlive(pEntity) && EntityIsAlien(pEntity) && pEntitypev->health < pEntitypev->max_health * 0.75f && (!pNearestHealablePlayer || fDistance < fNearestHealablePlayerDist))
 					{
-						// If not a structure, OK
-						// if is a structure, must currently be built
 						if (!EntityIsAlienStruct(pEntity) || !EntityIsBuildable(pEntity))
 						{
 							pNearestHealablePlayer = pEntity;
@@ -4384,25 +3845,22 @@ void CBot::LookForNewTasks()
 					}
 				}
 
-				// let gorge check for buildings it can build near hive too
 				if (pEntitypev->iuser3 == AVH_USER3_HIVE && (!pNearestHive || fDistance < fNearestHiveDist))
 				{
 					pNearestHive = pEntity;
 					fNearestHiveDist = fDistance;
 				}
 
-				/*if ( ...... pNearestBuildable == NULL ...... )
-				{//blah......
-				iBestStructureToBuild = AVH_USER3_OFFENSE_CHAMBER;
-				//......
-			}*/
+
+
+
+
 			}
 
 			break;
 		}
 	}
 
-	// require new schedule identifier for new task
 	int iNewScheduleId = m_Tasks.GetNewScheduleId();
 
 	switch (iMod)
@@ -4423,7 +3881,7 @@ void CBot::LookForNewTasks()
 
 			if (!m_TSObjectives.IsEmpty())
 			{
-				TSObjective pObj = m_TSObjectives.Random();//m_TSObjectives.top();
+				TSObjective pObj = m_TSObjectives.Random();
 
 				iWpt = WaypointLocations.NearestWaypoint(pObj.getOrigin(), REACHABLE_RANGE, m_iLastFailedWaypoint, false, false, true, nullptr);
 
@@ -4437,7 +3895,6 @@ void CBot::LookForNewTasks()
 
 					while ((pUse = UTIL_FindEntityInSphere(pUse, WaypointOrigin(iWpt), 100)) != nullptr)
 					{
-						// if classname is "ts_hack" or "ts_bomb"...
 						if (std::strcmp("ts_hack", STRING(pUse->v.classname)) == 0 ||
 							std::strcmp("ts_bomb", STRING(pUse->v.classname)) == 0) {
 							break;
@@ -4452,8 +3909,6 @@ void CBot::LookForNewTasks()
 					break;
 				}
 			}
-			//else
-			//	ALERT(at_console,"WTF??? %s has no objectives\n",m_szBotName);
 
 			iWpt = WaypointFindRandomGoal(pev->origin, m_pEdict, 4096.0f, -1, W_FL_ENDLEVEL, &m_FailedGoals);
 
@@ -4463,7 +3918,6 @@ void CBot::LookForNewTasks()
 				break;
 			}
 
-			//W_FL_ENDLEVEL
 		}
 
 		bRoam = true;
@@ -4483,19 +3937,15 @@ void CBot::LookForNewTasks()
 	case MOD_NS:
 		if (bIsMarine)
 		{
-			// can I see a buildable object?
 			if (pNearestBuildable)
 			{
-				// TODO:::Use real SCHEDULES.. arghhh!!!
 				AddPriorityTask(CBotTask(BOT_TASK_BUILD, iNewScheduleId, pNearestBuildable));
 				AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, pNearestBuildable, 0, 0, Vector(0, 0, 0), 30.0f));
 
 				m_Tasks.GiveSchedIdDescription(iNewScheduleId, BOT_SCHED_BUILD);
-				//m_Tasks.SetTimeToCompleteSchedule(iNewScheduleId,60.0f);
 
 				break;
 			}
-			// can I use an ammo disp?
 			if (pNearestAmmoDisp &&
 				m_pCurrentWeapon &&
 				m_pCurrentWeapon->HasWeapon(m_pEdict) &&
@@ -4505,21 +3955,17 @@ void CBot::LookForNewTasks()
 				AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, pNearestAmmoDisp));
 				break;
 			}
-			// Got something to weld?
 			if (pNearestWeldable && HasWeapon(static_cast<int>(NSWeapon::WELDER)))
 			{
 				AddPriorityTask(CBotTask(BOT_TASK_WELD_OBJECT, iNewScheduleId, pNearestWeldable, 0, 0, EntityOrigin(pNearestWeldable)));
 				AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, pNearestWeldable));
 				break;
 			}
-			// no commanding yet
-			/*else if ( gBotGlobals.IsConfigSettingOn(BOT_CONFIG_COMMANDING) && pNearestCommandStation )
-			{
-			AddPriorityTask(CBotTask(BOT_TASK_USE,iNewScheduleId,pNearestCommandStation,0,0,EntityOrigin(pNearestCommandStation)));
-			AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH,iNewScheduleId,pNearestCommandStation));
-		}*/
-		// Nothing else to do...?
-			else if (gBotGlobals.GetCommander())// a commander is in the console
+
+
+
+
+			else if (gBotGlobals.GetCommander())
 			{
 				if (gBotGlobals.IsConfigSettingOn(BOT_CONFIG_WAIT_FOR_ORDERS))
 				{
@@ -4527,11 +3973,8 @@ void CBot::LookForNewTasks()
 					{
 						if (m_fNextUseSayMessage < gpGlobals->time)
 						{
-							// Ask for a new order...
 							Impulse(ORDER_REQUEST);
-							// Asked for an order now, so don't try for another while.
 							m_bHasAskedForOrder = true;
-							// look around for some thing to do.
 							m_CurrentLookTask = BOT_LOOK_TASK_LOOK_AROUND;
 
 							m_fNextUseSayMessage = gpGlobals->time + RANDOM_FLOAT(8.0f, 12.0f);
@@ -4543,8 +3986,6 @@ void CBot::LookForNewTasks()
 						}
 					}
 
-					// Let the bot wait for his next order
-					//AddPriorityTask(CBotTask(BOT_TASK_WAIT_FOR_ORDERS,0));
 					StopMoving();
 
 					break;
@@ -4570,7 +4011,6 @@ void CBot::LookForNewTasks()
 				if (iNumResourceFountains > 0)
 					fNumResourceTowers = 1.0f - static_cast<float>(iNumAlienResourceTowers) / iNumResourceFountains;
 
-				//-au2
 
 				float fHiveResources = static_cast<float>(m_iResources) / NS_HIVE_RESOURCES;
 				float fStructResources = static_cast<float>(m_iResources) / (NS_DEFENSE_CHAMBER_RESOURCES * 2);
@@ -4578,26 +4018,24 @@ void CBot::LookForNewTasks()
 				float fBuildableHealth = 0.0f;
 				float fHealHealthUtility = 0.0f;
 
-				/*
-				gBotGlobals.m_fHiveImportance = 1.0f;
-				gBotGlobals.m_fResTowerImportance = 0.7f;
-				gBotGlobals.m_fHealingImportance = 0.75f;
-				gBotGlobals.m_fStructureBuildingImportance = 0.4f;
-				gBotGlobals.m_fRefillStructureImportance = 0.5f;
-				*/
+
+
+
+
+
+
 				fStructResources = std::min(fStructResources, 1.0f);
 
-				fStructResources *= gBotGlobals.m_fStructureBuildingImportance;//0.4f;
+				fStructResources *= gBotGlobals.m_fStructureBuildingImportance;
 
-				/*if ( iBestStructureToBuild )
-				{
-					switch ( iBest
-					UTIL_CountEntitiesInRange();
-				}*/
+
+
+
+
 
 				fResTowerResources = std::min(fResTowerResources, 1.0f);
 
-				fResTowerResources *= fNumResourceTowers * gBotGlobals.m_fResTowerImportance;//0.7);//0.75f;
+				fResTowerResources *= fNumResourceTowers * gBotGlobals.m_fResTowerImportance;
 
 				fHiveResources = std::min(fHiveResources, 1.0f);
 
@@ -4606,12 +4044,12 @@ void CBot::LookForNewTasks()
 				if (pNearestBuildable)
 					fBuildableHealth = 1.0f - pNearestBuildable->v.fuser1 / 1000;
 
-				fBuildableHealth *= gBotGlobals.m_fRefillStructureImportance;//0.5;
+				fBuildableHealth *= gBotGlobals.m_fRefillStructureImportance;
 
 				if (pNearestHealablePlayer)
 					fHealHealthUtility = (1.0f - pNearestHealablePlayer->v.health / pNearestHealablePlayer->v.max_health) * 0.5f;
 
-				fHealHealthUtility *= gBotGlobals.m_fHealingImportance;//0.75;
+				fHealHealthUtility *= gBotGlobals.m_fHealingImportance;
 
 				actions.add(BOT_CAN_HEAL, iNumAlienResourceTowers && pNearestHealablePlayer != nullptr, fHealHealthUtility);
 				actions.add(BOT_CAN_BUILD_HIVE, iNumAlienResourceTowers && !gBotGlobals.IsCombatMap() && pNearestHive && UTIL_CanBuildHive(&pNearestHive->v), fHiveResources);
@@ -4621,62 +4059,59 @@ void CBot::LookForNewTasks()
 
 				eCanDoStuff action = actions.getBestAction();
 
-				/*
-				int iRand;
-				dataUnconstArray<eCanDoStuff> iThingsICanDo;
 
-				// heal a player
-				if ( pNearestHealablePlayer )
-				{
-					iThingsICanDo.Add(BOT_CAN_HEAL);
-				}
 
-				if ( bNotCombatMap )
-				{
-					//if ( iNumResourceTowers >= 2 )
-					//{
-					if ( pNearestHive )
-					{
-						if ( UTIL_CanBuildHive(&pNearestHive->v))
-						{
-							iThingsICanDo.Add(BOT_CAN_BUILD_HIVE);
-						}
-					}
 
-					if ( iBestStructureToBuild != 0 )
-					{
-						iThingsICanDo.Add(BOT_CAN_BUILD_STRUCT);
-					}
-					//}
 
-					if ( pNearestBuildable )
-						// build a non-built offensechamber etc..
-					{
-						iThingsICanDo.Add(BOT_CAN_REFILL_STRUCT);
-					}
 
-					if ( pNearestResourceFountain )
-					{
-						if ( !UTIL_FuncResourceIsOccupied(pNearestResourceFountain) )
-						{
-							iThingsICanDo.Add(BOT_CAN_BUILD_RESOURCE);
-						}
-					}
-				}
-				*/
-				// stop going gorge, look for a new species to evolve into
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 				if (bNotCombatMap && UTIL_SpeciesOnTeam(AVH_USER3_ALIEN_PLAYER2, true) > UTIL_PlayersOnTeam(TEAM_ALIEN) * gBotGlobals.m_fGorgeAmount)
 				{
 					m_bHasGestated = false;
 				}
-				else if (action != BOT_CAN_NONE)//!iThingsICanDo.IsEmpty() )
+				else if (action != BOT_CAN_NONE)
 				{
-					switch (action)//iThingsICanDo.Random() )
+					switch (action)
 					{
 					case BOT_CAN_BUILD_HIVE:
 						if (bNotCombatMap)
 						{
-							//see if hive is undefended...
 							AddTask(CBotTask(BOT_TASK_WAIT_FOR_RESOURCES, iNewScheduleId, nullptr, NS_HIVE_RESOURCES));
 							AddTask(CBotTask(BOT_TASK_BUILD_ALIEN_STRUCTURE, iNewScheduleId, pNearestHive, ALIEN_BUILD_HIVE));
 
@@ -4693,15 +4128,13 @@ void CBot::LookForNewTasks()
 							m_Tasks.GiveSchedIdDescription(iNewScheduleId, BOT_SCHED_BUILD);
 						}
 						break;
-					case BOT_CAN_REFILL_STRUCT: // already built but needs health
+					case BOT_CAN_REFILL_STRUCT:
 						if (bNotCombatMap)
 						{
 							AddPriorityTask(CBotTask(BOT_TASK_BUILD, iNewScheduleId, pNearestBuildable));
 							AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, pNearestBuildable));
 							m_Tasks.GiveSchedIdDescription(iNewScheduleId, BOT_SCHED_BUILD);
 
-							// should be nearby and shouldn't take to long to complete
-							// if takes too long then forget it for now (set the time)
 							m_Tasks.SetTimeToCompleteSchedule(iNewScheduleId, RANDOM_FLOAT(25.0f, 35.0f));
 							break;
 						}
@@ -4709,7 +4142,7 @@ void CBot::LookForNewTasks()
 					case BOT_CAN_BUILD_STRUCT:
 						if (bNotCombatMap)
 						{
-							if (fNearestBuildPositionDist < 96) // too close
+							if (fNearestBuildPositionDist < 96)
 								AddPriorityTask(CBotTask(BOT_TASK_AVOID_OBJECT, iNewScheduleId, pNearestBuildEdict, 0, 2.0f));
 
 							AddPriorityTask(CBotTask(BOT_TASK_BUILD_ALIEN_STRUCTURE, iNewScheduleId, nullptr, iBestStructureToBuild));
@@ -4756,29 +4189,28 @@ void CBot::LookForNewTasks()
 				{
 					CActionUtilities buildactions;
 
-					/*float fNumHives = 1.0f - (float)UTIL_GetNumHives()/3;
-					float fHiveUtility = ((float)m_iResources/NS_HIVE_RESOURCES);
-					float fResTowerUtility = ((float)m_iResources/NS_RESOURCE_TOWER_RESOURCES);
-					float fHealHealthUtility = 0.0f;
 
-					  if ( fResTowerUtility > 1.0f )
-					  fResTowerUtility = 1.0f;
 
-						//fResTowerUtility *= 0.75f;
 
-						  if ( fHiveUtility > 1.0f )
-						  fHiveUtility = 1.0f;
 
-							fHiveUtility *= fNumHives;
-							fResTowerUtility *= (fNumResourceTowers*0.7);
-					*/
+
+
+
+
+
+
+
+
+
+
+
 					if (fHiveResources == 0.0f && UTIL_GetNumHives() < 3)
 						fHiveResources = gBotGlobals.m_fHiveImportance / static_cast<float>(UTIL_GetNumHives() + 1);
 					if (fResTowerResources == 0.0f)
 						fResTowerResources = gBotGlobals.m_fResTowerImportance / static_cast<float>(UTIL_CountEntities("alienresourcetower") + 1);
 
-					actions.add(BOT_CAN_BUILD_HIVE, iNumAlienResourceTowers && !gBotGlobals.IsCombatMap(), fHiveResources);//fHiveUtility);
-					actions.add(BOT_CAN_BUILD_RESOURCE, !gBotGlobals.IsCombatMap(), fResTowerResources);//fResTowerUtility);
+					actions.add(BOT_CAN_BUILD_HIVE, iNumAlienResourceTowers && !gBotGlobals.IsCombatMap(), fHiveResources);
+					actions.add(BOT_CAN_BUILD_RESOURCE, !gBotGlobals.IsCombatMap(), fResTowerResources);
 
 					action = actions.getBestAction();
 
@@ -4786,16 +4218,14 @@ void CBot::LookForNewTasks()
 
 					if (action == BOT_CAN_NONE)
 						iRand = RANDOM_LONG(1, 2);
-					/*
-					int iRand;
-					// capture 3 resource towers before attempting hive
-					if ( iNumResourceTowers >= 3 )
-						iRand = RANDOM_LONG(0,1);
-					else
-						iRand = 1;
-					*/
-					// Find un-built Hives/resource fountains
-					if (action == BOT_CAN_BUILD_HIVE || iRand == 1)//iRand == 0 )
+
+
+
+
+
+
+
+					if (action == BOT_CAN_BUILD_HIVE || iRand == 1)
 					{
 						if (UTIL_GetNumHives() < 3)
 						{
@@ -4810,7 +4240,7 @@ void CBot::LookForNewTasks()
 							}
 						}
 					}
-					else// if ( (action == BOT_CAN_BUILD_RESOURCE) || (iRand == 2) )
+					else
 					{
 						if (edict_t* pFuncResource = UTIL_FindRandomUnusedFuncResource(this))
 						{
@@ -4839,14 +4269,11 @@ void CBot::LookForNewTasks()
 				{
 					int iRand = RANDOM_LONG(0, 100);
 
-					// Not enough gorges on team?
 					bool bGoGorge = true;
 
 					if (UTIL_SpeciesOnTeam(AVH_USER3_ALIEN_PLAYER2) >= UTIL_PlayersOnTeam(TEAM_ALIEN) *
 						gBotGlobals.m_fGorgeAmount)
 						bGoGorge = false;
-					//else if (this->m_Profile.m_GorgePercent > 0)
-					//	bGoGorge = true;
 
 					if (bGoGorge)
 					{
@@ -4854,13 +4281,12 @@ void CBot::LookForNewTasks()
 							bGoGorge = false;
 					}
 
-					if (bGoGorge /*&& !gBotGlobals.IsCombatMap()*/)
+					if (bGoGorge )
 					{
 						AddPriorityTask(CBotTask(BOT_TASK_ALIEN_EVOLVE, 0, nullptr, ALIEN_LIFEFORM_TWO));
 						m_fAttemptEvolveTime = gpGlobals->time + 1.0f;
 						break;
 					}
-					// pick a new species to go..
 					if (m_iResources >= NS_ONOS_RESOURCES && iRand <= this->m_Profile.m_OnosPercent)
 					{
 						AddPriorityTask(CBotTask(BOT_TASK_ALIEN_EVOLVE, 0, nullptr, ALIEN_LIFEFORM_FIVE));
@@ -4915,367 +4341,366 @@ void CBot::LookForNewTasks()
 			bRoam = m_Tasks.NoTasksLeft();
 		}
 		break;
-		/*case MOD_TFC:
-
-			if (m_bHasFlag)
-			{
-				bRoam = true;
-				break;
-			}
-
-			switch (pev->playerclass)
-			{
-			case TFC_CLASS_DEMOMAN:
-
-				if (m_bPlacedPipes)
-				{
-				}
-				else if (pEnemyFlag)
-				{
-					AddTask(CBotTask(BOT_TASK_TFC_PLACE_PIPES, iNewScheduleId, pEnemyFlag, 0, 0, EntityOrigin(pEnemyFlag)));
-				}
-
-				if (m_fLastPlaceDetpack + 60.0f < gpGlobals->time && !iDetPackWaypoints.IsEmpty())
-				{
-					int wpt = iDetPackWaypoints.Random();
-					AddTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, NULL, wpt, -1));
-					AddTask(CBotTask(BOT_TASK_TFC_PLACE_DETPACK, iNewScheduleId));
-				}
-
-				break;
-			case TFC_CLASS_ENGINEER:
-
-				if (getSentry() && SentryNeedsRepaired())
-				{
-					RepairSentry(iNewScheduleId);
-				}
-				else if (pNearestBuildable)
-				{
-					AddTask(CBotTask(BOT_TASK_TFC_REPAIR_BUILDABLE, iNewScheduleId, pNearestBuildable));
-				}
-
-				break;
-				case TFC_CLASS_MEDIC:
-				{
-					if (pNearestHealablePlayer && pNearestHealablePlayer != m_pEdict)
-					{
-						CBotWeapon* pWeapon = m_Weapons.GetWeapon(TF_WEAPON_MEDIKIT);
-
-						// check if I've got the medkit
-						if (pWeapon)
-						{
-							AddTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, pNearestHealablePlayer));
-							AddTask(CBotTask(BOT_TASK_HEAL_PLAYER, iNewScheduleId, pNearestHealablePlayer));
-							break;
-						}
-					}
-				}
-				break;
-				case TFC_CLASS_SNIPER:
-
-					break;
-				case TFC_CLASS_SPY:
-
-					if (!m_bIsDisguised)
-					{
-						if (m_pLastEnemy && pev->iuser3 != 1 && pev->waterlevel == 0)
-							AddTask(CBotTask(BOT_TASK_TFC_FEIGN_DEATH, iNewScheduleId));
-
-						// disguise
-						AddTask(CBotTask(BOT_TASK_TFC_DISGUISE, iNewScheduleId));
-					}
-					else if (m_bIsDisguised && pev->iuser3 == 1)
-						AddTask(CBotTask(BOT_TASK_TFC_FEIGN_DEATH, iNewScheduleId));
-					else
-					{
-						CRememberPosition* position = m_vRememberedPositions.getSentryPosition();
-
-						if (position && position->getEntity())
-						{
-							Vector vPos = position->getEntity()->v.origin;
-							int iCoverWpt = WaypointLocations.GetCoverWaypoint(vPos, vPos, &m_FailedGoals);
-
-							if (iCoverWpt != -1)
-							{
-								AddTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, NULL, iCoverWpt, -1));
-								AddTask(CBotTask(BOT_TASK_THROW_GRENADE, iNewScheduleId, NULL, 0, 0, vPos));
-
-								if (position->getEntity())
-									AddTask(CBotTask(BOT_TASK_NORMAL_ATTACK, iNewScheduleId, position->getEntity()));
-							}
-						}
-					}
-					break;
-			default:
-				break;
-			}
-
-			// A button nearby?
-			if (pNearestButton)
-			{
-				AddTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, pNearestButton));
-				AddTask(CBotTask(BOT_TASK_USE, iNewScheduleId, pNearestButton));
-
-				m_fUseButtonTime = gpGlobals->time + 5.0;
-
-				break;
-			}
-
-			// need health and a health waypoint nearby ?
-			if (bNeedHealth)
-			{
-				int iWpt = WaypointFindNearestGoal(pev->origin, m_pEdict, 2000.0, -1, W_FL_HEALTH, &m_FailedGoals);
-
-				if (m_iCurrentWaypointIndex != iWpt && iWpt != -1)
-				{
-					AddTask(CBotTask(BOT_TASK_FIND_PATH, 0, NULL, iWpt, -1));
-					break;
-				}
-			}
-
-			if (pNearestPickupEntity)
-			{
-				AddTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, pNearestPickupEntity));
-				AddTask(CBotTask(BOT_TASK_PICKUP_ITEM, iNewScheduleId, pNearestPickupEntity));
-				break;
-			}
-
-			bRoam = m_Tasks.NoTasksLeft();
-			break;
-			case MOD_SVENCOOP:
-				// If bot NEEDS some weapons to kill something
-				if (HasCondition(BOT_CONDITION_NEED_WEAPONS))
-				{
-					// look for weapons
-
-					int i;
-					char* szWeapon;
-					CWeapon* pWeapon;
-					edict_t* pSearchWeapon;
-					edict_t* pFoundWeapon = NULL;
-					float fWeaponDist;
-					float fNearestWeaponDist = 4096;
-
-					// find a weapon in my list of weapons I need
-					for (i = 1; i < MAX_WEAPONS; i++)
-					{
-						if (m_iWeaponsNeeded[i] == 1)
-						{
-							pWeapon = gBotGlobals.m_Weapons.GetWeapon(i);
-
-							if (!pWeapon)
-								continue;
-
-							szWeapon = pWeapon->GetClassname();
-
-							if (!szWeapon)
-								continue;
-
-							pSearchWeapon = NULL;
-
-							// find a weapon I need
-							while ((pSearchWeapon = UTIL_FindEntityByClassname(pSearchWeapon, szWeapon)) != NULL)
-							{
-								if (!CanPickup(pSearchWeapon))
-									continue;
-
-								if ((fWeaponDist = DistanceFromEdict(pSearchWeapon)) < fNearestWeaponDist)
-								{
-									fNearestWeaponDist = fWeaponDist;
-									pFoundWeapon = pSearchWeapon;
-								}
-							}
-						}
-					}
-
-					// found?
-					if (pFoundWeapon)
-					{
-						int iNewScheduleId = m_Tasks.GetNewScheduleId();
-						int iWpt = WaypointLocations.NearestWaypoint(EntityOrigin(pFoundWeapon), REACHABLE_RANGE, m_iLastFailedWaypoint, true, false, true, &m_FailedGoals);
-
-						if (iWpt != -1)
-						{
-							// get it
-							AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, pFoundWeapon));
-							RemoveCondition(BOT_CONDITION_NEED_WEAPONS);
-							break; // done got a task...
-						}
-					}
-				}
-
-				// Found a guy to heal?
-				if (pNearestHealablePlayer && pNearestHealablePlayer != m_pEdict)
-				{
-					CBotWeapon* pWeapon = m_Weapons.GetWeapon(SVEN_WEAPON_MEDKIT);
-
-					// check if I've got the medkit
-					if (pWeapon && !pWeapon->OutOfAmmo())
-					{
-						AddTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, pNearestHealablePlayer));
-						AddTask(CBotTask(BOT_TASK_HEAL_PLAYER, iNewScheduleId, pNearestHealablePlayer));
-						break;
-					}
-				}
-
-				// something I can pick up?
-				if (pNearestPickupEntity)
-				{
-					AddTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, pNearestPickupEntity));
-					AddTask(CBotTask(BOT_TASK_PICKUP_ITEM, iNewScheduleId, pNearestPickupEntity));
-					break;
-				}
-
-				// Hev charger nearby and I need armour...?
-				if (pNearestHEVcharger)
-				{
-					AddTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, pNearestHEVcharger));
-					AddTask(CBotTask(BOT_TASK_USE_HEV_CHARGER, iNewScheduleId, pNearestHEVcharger));
-					break;
-				}
-
-				// Health charger nearby and need armour?
-				if (pNearestHealthcharger)
-				{
-					AddTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, pNearestHealthcharger));
-					AddTask(CBotTask(BOT_TASK_USE_HEALTH_CHARGER, iNewScheduleId, pNearestHealthcharger));
-					break;
-				}
-
-				// A button nearby?
-				if (pNearestButton)
-				{
-					AddTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, pNearestButton));
-
-					if (std::strncmp(STRING(pNearestButton->v.classname), "momentary", 9))
-						AddTask(CBotTask(BOT_TASK_USE, iNewScheduleId, pNearestButton));
-					else
-						AddTask(CBotTask(BOT_TASK_USE, iNewScheduleId, pNearestButton, 0, RANDOM_FLOAT(10.0, 15.0)));
-
-					m_fUseButtonTime = gpGlobals->time + 5.0;
-
-					break;
-				}
-
-				// Haven't got a weapon???
-				if (!HasCondition(BOT_CONDITION_HAS_WEAPON))
-				{
-					// find one
-					int iWpt = WaypointFindNearestGoal(pev->origin, m_pEdict, 4096.0, -1, W_FL_WEAPON, &m_FailedGoals);
-
-					// waypoint valid?
-					if (m_iCurrentWaypointIndex != iWpt && iWpt != -1)
-					{
-						AddTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, NULL, iWpt, -1));
-						break;
-					}
-				}
-
-				if (pNearestScientist)
-				{
-					int iWpt;
-
-					//get nearest Scientist point waypoint
-
-					iWpt = WaypointFindNearestGoal(GetGunPosition(), m_pEdict, 3000.0, -1, W_FL_SCIENTIST_POINT, &m_FailedGoals);
-
-					if (iWpt != -1)
-					{
-						char* szClassnames[1] = { "monster_scientist" };
-
-						edict_t* pSci = UTIL_FindNearestEntity(szClassnames, 1, WaypointOrigin(iWpt), 64.0, true);
-
-						m_fNextUseScientist = gpGlobals->time + RANDOM_FLOAT(10.0, 20.0);
-
-						if (pSci == NULL)
-						{
-							AddTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, pNearestScientist));
-							AddTask(CBotTask(BOT_TASK_USE, iNewScheduleId, pNearestScientist));
-							AddTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, pNearestScientist));
-
-							m_Tasks.GiveSchedIdDescription(iNewScheduleId, BOT_SCHED_USING_SCIENTIST);
-
-							break;
-						}
-					}
-					else
-						m_fNextUseScientist = gpGlobals->time + RANDOM_FLOAT(5.0, 10.0);
-				}
-
-				if (pNearestBarney)
-				{
-					int iWpt;
-
-					//get nearest Scientist point waypoint
-
-					iWpt = WaypointFindNearestGoal(GetGunPosition(), m_pEdict, 3000.0, -1, W_FL_BARNEY_POINT, &m_FailedGoals);
-
-					if (iWpt != -1)
-					{
-						char* szClassnames[2] = { "monster_barney","monster_otis" };
-
-						edict_t* pBarney = UTIL_FindNearestEntity(szClassnames, 2, WaypointOrigin(iWpt), 64.0, true);
-
-						m_fNextUseBarney = gpGlobals->time + RANDOM_FLOAT(10.0, 20.0);
-
-						if (pBarney == NULL)
-						{
-							AddTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, pNearestBarney));
-							AddTask(CBotTask(BOT_TASK_USE, iNewScheduleId, pNearestBarney));
-							AddTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, pNearestBarney));
-
-							m_Tasks.GiveSchedIdDescription(iNewScheduleId, BOT_SCHED_USING_BARNEY);
-
-							break;
-						}
-					}
-					else
-						m_fNextUseBarney = gpGlobals->time + RANDOM_FLOAT(5.0, 10.0);
-				}
-
-				// need health and a health waypoint nearby ?
-				if (bNeedHealth)
-				{
-					int iWpt = WaypointFindNearestGoal(pev->origin, m_pEdict, 2000.0, -1, W_FL_HEALTH, &m_FailedGoals);
-
-					if (m_iCurrentWaypointIndex != iWpt && iWpt != -1)
-					{
-						AddTask(CBotTask(BOT_TASK_FIND_PATH, 0, NULL, iWpt, -1));
-						break;
-					}
-				}
-
-				if (pNearestScientist)
-				{
-					//if ( UTIL_EntityHasClassname(pEntity,"monster_scientist") )
-					//{
-					m_fNextUseScientist = gpGlobals->time + RANDOM_FLOAT(10.0, 20.0);
-					//}
-				}
-
-				if (pNearestBarney)
-				{
-					//if ( UTIL_EntityHasClassname(pEntity,"monster_barney") || UTIL_EntityHasClassname(pEntity,"monster_otis") )
-					//{
-					m_fNextUseScientist = gpGlobals->time + RANDOM_FLOAT(10.0, 20.0);
-					//}
-				}
-
-				// need armor and batteries/hev charger (armor waypoint) near?
-				if (bNeedArmor)
-				{
-					int iWpt = WaypointFindNearestGoal(pev->origin, m_pEdict, 2000.0, -1, W_FL_ARMOR, &m_FailedGoals);
-
-					if (m_iCurrentWaypointIndex != iWpt && iWpt != -1)
-					{
-						AddTask(CBotTask(BOT_TASK_FIND_PATH, 0, NULL, iWpt, -1));
-						break;
-					}
-				}
-
-				bRoam = true;
-
-				break;*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	case MOD_HL_RALLY:
 	{
 		int iWpt;
@@ -5305,7 +4730,7 @@ void CBot::LookForNewTasks()
 	break;
 	case MOD_GEARBOX:
 	{
-		if (m_bHasFlag)//Important? [APG]RoboCop[CL]
+		if (m_bHasFlag)
 		{
 			bRoam = true;
 			break;
@@ -5333,7 +4758,6 @@ void CBot::LookForNewTasks()
 			break;
 		}
 
-		// Health charger (func_healthcharger) nearby and bot needs health
 		if (pNearestHealthcharger)
 		{
 			AddTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, pNearestHealthcharger));
@@ -5341,7 +4765,6 @@ void CBot::LookForNewTasks()
 			break;
 		}
 
-		// need health and a health waypoint nearby ?
 		if (bNeedHealth)
 		{
 			int iHealthWpt = WaypointFindNearestGoal(pev->origin, m_pEdict, 2000.0f, -1, W_FL_HEALTH, &m_FailedGoals);
@@ -5353,11 +4776,10 @@ void CBot::LookForNewTasks()
 			}
 		}
 
-		bRoam = m_Tasks.NoTasksLeft(); //Important in order for bots to keep capping [APG]RoboCop[CL]
+		bRoam = m_Tasks.NoTasksLeft();
 		break;
 	}
 	case MOD_DMC:
-		// need health and a health waypoint nearby ?
 		if (bNeedHealth)
 		{
 			int iWpt = WaypointFindNearestGoal(pev->origin, m_pEdict, 2000.0f, -1, W_FL_HEALTH, &m_FailedGoals);
@@ -5368,7 +4790,6 @@ void CBot::LookForNewTasks()
 				break;
 			}
 		}
-		// something I can pick up?
 		if (pNearestPickupEntity)
 		{
 			AddTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, pNearestPickupEntity));
@@ -5379,14 +4800,9 @@ void CBot::LookForNewTasks()
 		break;
 	case MOD_SI:
 	{
-		// SI core gameplay: steal enemy scientists and bring them to own GMan (info_administrator)
-		// Also: use health/armour chargers, pick up weapons - [APG]RoboCop[CL]
 
-		// If carrying a scientist or resource, find our team's GMan to deliver it
 		if (m_iSICarryType == SI_CARRY_SCI || m_iSICarryType == SI_CARRY_RSRC)
 		{
-			// Find our team's GMan (info_administrator) waypoint — uses W_FL_BARNEY_POINT
-			// Team-specific: bot delivers to its OWN team's GMan
 			const int iBotTeam = GetTeam();
 			const int iGmanWpt = WaypointFindNearestGoal(pev->origin, m_pEdict, 8192.0f, iBotTeam, W_FL_BARNEY_POINT, &m_FailedGoals);
 
@@ -5397,7 +4813,6 @@ void CBot::LookForNewTasks()
 			}
 		}
 
-		// A button nearby?
 		if (pNearestButton)
 		{
 			AddTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, pNearestButton));
@@ -5406,7 +4821,6 @@ void CBot::LookForNewTasks()
 			break;
 		}
 
-		// Haven't got a weapon? Find one
 		if (!HasCondition(BOT_CONDITION_HAS_WEAPON))
 		{
 			const int iWeaponWpt = WaypointFindNearestGoal(pev->origin, m_pEdict, 4096.0f, -1, W_FL_WEAPON, &m_FailedGoals);
@@ -5418,22 +4832,18 @@ void CBot::LookForNewTasks()
 			}
 		}
 
-		// Found an enemy scientist nearby — go steal it with briefcase
 		if (pNearestScientist)
 		{
 			m_fNextUseScientist = gpGlobals->time + RANDOM_FLOAT(10.0f, 20.0f);
 
-			// Navigate to the scientist — combat system handles briefcase attack
 			AddTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, pNearestScientist));
 
 			m_Tasks.GiveSchedIdDescription(iNewScheduleId, BOT_SCHED_USING_SCIENTIST);
 			break;
 		}
 
-		// No scientist visible — try navigating to an enemy scientist waypoint
 		if (bCanUseScientist && m_fNextUseScientist < gpGlobals->time)
 		{
-			// Team-specific: bot goes to the ENEMY team's scientist area
 			const int iEnemyTeam = (GetTeam() == 0) ? 1 : 0;
 			const int iSciWpt = WaypointFindNearestGoal(pev->origin, m_pEdict, 8192.0f, iEnemyTeam, W_FL_SCIENTIST_POINT, &m_FailedGoals);
 
@@ -5445,7 +4855,6 @@ void CBot::LookForNewTasks()
 			}
 		}
 
-		// Pickup nearby items (weapons, etc.)
 		if (pNearestPickupEntity)
 		{
 			AddTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, pNearestPickupEntity));
@@ -5453,8 +4862,6 @@ void CBot::LookForNewTasks()
 			break;
 		}
 
-		// Only use chargers when actually low — not just slightly depleted
-		// Use health charger if critically low (below 40%)
 		if (pNearestHealthcharger && pev->health < pev->max_health * 0.4f)
 		{
 			AddTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, pNearestHealthcharger));
@@ -5462,7 +4869,6 @@ void CBot::LookForNewTasks()
 			break;
 		}
 
-		// Use armor charger if critically low (below 25%)
 		if (pNearestHEVcharger && pev->armorvalue < static_cast<float>(VALVE_MAX_NORMAL_BATTERY) * 0.25f)
 		{
 			AddTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, pNearestHEVcharger));
@@ -5470,7 +4876,6 @@ void CBot::LookForNewTasks()
 			break;
 		}
 
-		// Need health? Go to health waypoint
 		if (bNeedHealth)
 		{
 			const int iHealthWpt = WaypointFindNearestGoal(pev->origin, m_pEdict, 2000.0f, -1, W_FL_HEALTH, &m_FailedGoals);
@@ -5482,7 +4887,6 @@ void CBot::LookForNewTasks()
 			}
 		}
 
-		// Need armor? Go to armor waypoint
 		if (bNeedArmor)
 		{
 			const int iArmorWpt = WaypointFindNearestGoal(pev->origin, m_pEdict, 2000.0f, -1, W_FL_ARMOR, &m_FailedGoals);
@@ -5501,155 +4905,137 @@ void CBot::LookForNewTasks()
 		bRoam = true;
 	}
 
-	//  if ( m_Tasks.NoTasksLeft() )
-	//  {
-	//      AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH,NULL,-1,-1));
-	//  }
 
-	// nothing specific I can do... ROAM ... ("rambo"!)
-	// If I an roam around...
 	if (bRoam)
 	{
-		// in a squad, follow leader.
 		if (m_pSquadLeader)
 		{
 			AddTask(CBotTask(BOT_TASK_FOLLOW_LEADER, iNewScheduleId));
 		}
 		else
 		{
-			//int iIndex;
 			m_bLookingForEnemy = false;
 
-			// flip a coin between finding enemy or doing something else constructive (random_long(0,1)
 			bool bCheckEnemy = RANDOM_LONG(0, 1) && (!IsGorge() && m_vRememberedPositions.gotPosition());
 
 			if (bCheckEnemy)
 			{
-				/*if (gBotGlobals.IsMod(MOD_TFC))
-				{
-					if (m_bHasFlag)
-						bCheckEnemy = false;
-					else
-					{
-						switch (pev->playerclass)
-						{
-						case TFC_CLASS_SNIPER:
-							bCheckEnemy = RANDOM_LONG(0, 4) == 0;
-							break;
-						case TFC_CLASS_ENGINEER:
-							if (getSentry() && getSentry()->v.euser1 && UTIL_SentryLevel(getSentry()) < 3)
-								bCheckEnemy = false;
-							else
-								bCheckEnemy = RANDOM_LONG(0, 4) == 0;
-							break;
-						case TFC_CLASS_SCOUT:
-							bCheckEnemy = false;
-							break;
-						case TFC_CLASS_MEDIC:
-							bCheckEnemy = RANDOM_LONG(0, 2) == 0;
-							break;
-						}
-					}
-				}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 			}
 
-			// iIndex determines the enemy position I have stored
-			// if -1 it is invalid
 
-			// dont look for enemy positions as a gorge...
-			/*if (( gBotGlobals.IsNS() ) && (IsGorge()) )
-			iIndex = -1; // make invalid
-			else
-			iIndex = RANDOM_LONG(0,(int)m_iEnemyPositions) - 1;
-			*/
-			if (!bCheckEnemy) //iIndex == -1 )
+
+
+
+
+			if (!bCheckEnemy)
 			{
-				// mod specific stuff again...
 				switch (gBotGlobals.m_iCurrentMod)
 				{
-					/*case MOD_SVENCOOP:
-					{
-						int iWpt;
 
-						// Find the end of the level
-						iWpt = WaypointFindRandomGoal(m_pEdict, -1, W_FL_ENDLEVEL, &m_FailedGoals);
 
-						bRoam = false;
 
-						if (iWpt != -1)
-						{
-							// found, go there
-							AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, NULL, iWpt, -1));
-						}
-						else
-							bRoam = true;
 
-						if (bRoam)
-						{
-							// Try finding a changelevel entity
-							edict_t* pChangeLevel;
 
-							pChangeLevel = UTIL_FindEntityByClassname(static_cast<edict_t*>(NULL), "trigger_changelevel");
 
-							if (pChangeLevel)
-							{
-								if ((iWpt = WaypointLocations.NearestWaypoint(EntityOrigin(pChangeLevel), pChangeLevel->v.size.Length(), -1)) != -1)
-								{
-									if (!m_FailedGoals.IsMember(iWpt))
-										AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, NULL, iWpt, -1));
-								}
-							}
-							else
-							{
-								// hmm... try...
-								// findind something that triggers a game_end entity...
 
-								edict_t* pGameEnd = UTIL_FindEntityByClassname(static_cast<edict_t*>(NULL), "game_end");
 
-								if (pGameEnd)
-								{
-									const char* szTargetname = STRING(pGameEnd->v.targetname);
 
-									pChangeLevel = UTIL_FindEntityByTarget(static_cast<edict_t*>(NULL), szTargetname);
 
-									if (pChangeLevel)
-									{
-										if ((iWpt = WaypointLocations.NearestWaypoint(EntityOrigin(pChangeLevel), pChangeLevel->v.size.Length(), -1)) != -1)
-										{
-											if (!m_FailedGoals.IsMember(iWpt))
-												AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, NULL, iWpt, -1));
-										}
-									}
-									else
-									{
-										pChangeLevel = BotFunc_FindNearestButton(pev->origin, &pGameEnd->v);
 
-										if (pChangeLevel)
-										{
-											if ((iWpt = WaypointLocations.NearestWaypoint(EntityOrigin(pChangeLevel), pChangeLevel->v.size.Length(), -1)) != -1)
-											{
-												if (!m_FailedGoals.IsMember(iWpt))
-													AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, NULL, iWpt, -1));
-											}
-										}
-									}
-								}
-							}
-						}
-					}
-					break;*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 				case MOD_GEARBOX:
 				{
 					if (hasFlag())
 					{
-						// Find the waypoint for the capture point
 						int iWpt = WaypointFindNearestGoal(pev->origin, m_pEdict, 4096.0f, -1, W_FL_RESCUE, &m_FailedGoals);
 
 						bRoam = false;
 
 						if (m_iCurrentWaypointIndex != iWpt && iWpt != -1)
 						{
-							// Add a task to go to the capture point
 							AddTask(CBotTask(BOT_TASK_FIND_PATH, 0, nullptr, iWpt, -1));
 							return;
 						}
@@ -5658,7 +5044,6 @@ void CBot::LookForNewTasks()
 				break;
 				case MOD_DMC:
 				{
-					// go for a new weapon
 					int iWpt = WaypointFindRandomGoal(m_pEdict, -1, W_FL_WEAPON, &m_FailedGoals);
 
 					if (iWpt != -1)
@@ -5669,15 +5054,12 @@ void CBot::LookForNewTasks()
 				break;
 				case MOD_WW:
 				{
-					//TODO: Might need to use Op4CTF code for capping [APG]RoboCop[CL]
-					// go for a capture point
 					int iWpt = WaypointFindRandomGoal(m_pEdict, -1, W_FL_IMPORTANT, &m_FailedGoals);
 
 					bRoam = false;
 
 					if (iWpt != -1)
 					{
-						// wait for 8 seconds or something for capture
 						AddPriorityTask(CBotTask(BOT_TASK_WAIT, iNewScheduleId, nullptr, 0, RANDOM_FLOAT(8.0f, 12.0f)));
 						AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, nullptr, iWpt, -1));
 					}
@@ -5685,7 +5067,6 @@ void CBot::LookForNewTasks()
 				break;
 				case MOD_HL_DM:
 				{
-					// go for a new weapon
 					int iWpt = NavRoamGoal(this, WaypointFindRandomGoal(m_pEdict, -1, W_FL_WEAPON, &m_FailedGoals));
 
 					if (iWpt != -1)
@@ -5696,21 +5077,18 @@ void CBot::LookForNewTasks()
 				break;
 				case MOD_BG:
 				{
-					// go for a capture point
 					int iWpt = WaypointFindRandomGoal(m_pEdict, -1, W_FL_ENDLEVEL, &m_FailedGoals);
 
 					bRoam = false;
 
 					if (iWpt != -1)
 					{
-						// wait for 8 seconds or something for capture
 						AddPriorityTask(CBotTask(BOT_TASK_WAIT, iNewScheduleId, nullptr, 0, RANDOM_FLOAT(8.0f, 12.0f)));
 						AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, nullptr, iWpt, -1));
 					}
 				}
 				break;
 				case MOD_NS:
-					// marine specific (go to a hive)
 					if (IsMarine())
 					{
 						if (gBotGlobals.IsConfigSettingOn(BOT_CONFIG_ABNORMAL_GAME))
@@ -5736,7 +5114,6 @@ void CBot::LookForNewTasks()
 						}
 						else
 						{
-							// find a random hive
 
 							if (edict_t* pHive = BotFunc_FindRandomEntity("team_hive"))
 							{
@@ -5749,7 +5126,7 @@ void CBot::LookForNewTasks()
 							}
 						}
 					}
-					else if (IsAlien())  // go to marine spawn and bite some marine ass :P
+					else if (IsAlien())
 					{
 						if (gBotGlobals.IsConfigSettingOn(BOT_CONFIG_ABNORMAL_GAME))
 						{
@@ -5774,7 +5151,6 @@ void CBot::LookForNewTasks()
 						}
 						else if (gBotGlobals.m_pMarineStart && (!IsGorge() || gBotGlobals.IsCombatMap()) && RANDOM_LONG(0, 100) > 50)
 						{
-							// goto the marine start to fight some marines...!
 							int iWpt = WaypointLocations.NearestWaypoint(EntityOrigin(gBotGlobals.m_pMarineStart), REACHABLE_RANGE, -1, false);
 
 							if (iWpt != -1)
@@ -5790,12 +5166,9 @@ void CBot::LookForNewTasks()
 					break;
 				}
 
-				// Nothing else to do.... at all
 				if (m_Tasks.NoTasksLeft())
 				{
-					// Can I make a squad..?
 					bool bCanMakeSquad = !gBotGlobals.IsConfigSettingOn(BOT_CONFIG_DISABLE_BOT_SQUADS) && (m_fLookForSquadTime < gpGlobals->time &&
-						//gBotGlobals.m_iCurrentMod != MOD_SVENCOOP &&
 						gBotGlobals.m_iCurrentMod != MOD_RC &&
 						gBotGlobals.m_iCurrentMod != MOD_RC2 &&
 						gBotGlobals.m_iCurrentMod != MOD_BUMPERCARS &&
@@ -5806,28 +5179,21 @@ void CBot::LookForNewTasks()
 						gBotGlobals.m_iCurrentMod != MOD_WW &&
 						gBotGlobals.m_iCurrentMod != MOD_FLF &&
 						gBotGlobals.m_iCurrentMod != MOD_GEARBOX &&
-						gBotGlobals.m_iCurrentMod != MOD_HL_DM &&  // pure DM - no teams [APG]RoboCop[CL]
-						gBotGlobals.m_iCurrentMod != MOD_AHL);     // AHL DM - teams may not exist [APG]RoboCop[CL]
+						gBotGlobals.m_iCurrentMod != MOD_HL_DM &&
+						gBotGlobals.m_iCurrentMod != MOD_AHL);
 
-					// Belt & braces: even in mods we allow above, never form squads when teamplay is off.
-					// Without teamplay, UTIL_GetTeam returns 0 for everyone so the squad-search treats
-					// the human player and rival bots as friends. [APG]RoboCop[CL]
 					if (bCanMakeSquad && !gBotGlobals.m_bTeamPlay && !gBotGlobals.isMapType(NON_TS_TEAMPLAY))
 						bCanMakeSquad = false;
-					//gBotGlobals.m_iCurrentMod != MOD_TFC
 
-				/*if ( gBotGlobals.IsMod(MOD_TFC) )
-				{
-				// assemble squad on civilian on hunted maps
-				if ( gBotGlobals.IsMapType(
-		}*/
 
-		// if Natural Selction is the MOD..
+
+
+
+
 					if (bCanMakeSquad && gBotGlobals.IsNS())
 					{
 						if (IsFade())
 						{
-							// fades with all abilities always attack
 							if (pev->iuser4 & MASK_UPGRADE_11 &&
 								pev->iuser4 & MASK_UPGRADE_13 &&
 								pev->iuser4 & MASK_UPGRADE_15)
@@ -5837,15 +5203,12 @@ void CBot::LookForNewTasks()
 						}
 						else
 						{
-							// onos' always attack
-							// gorges always defend and build
 							bCanMakeSquad = !IsOnos() && !IsGorge();
 						}
 					}
 
 					if (bCanMakeSquad)
 					{
-						// Get bot to look for other players to group
 						AddTask(CBotTask(BOT_TASK_ASSEMBLE_SQUAD, iNewScheduleId));
 						m_fLookForSquadTime = gpGlobals->time + RANDOM_FLOAT(10.0f, 20.0f);
 					}
@@ -5853,8 +5216,7 @@ void CBot::LookForNewTasks()
 						AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, nullptr, -1, -1));
 				}
 			}
-			// Check a remembered position
-			else //if ( m_iEnemyPositions > 0 )
+			else
 			{
 				Vector vPos;
 				CRememberPosition* position = m_vRememberedPositions.getNewest();
@@ -5872,12 +5234,8 @@ void CBot::LookForNewTasks()
 				if (iWpt != -1)
 				{
 					bool bNormal = true;
-					// saw a sentry at this point
-					// throw a gren at it from a safe point and attack
 					if (position->hasFlags(BOT_REMEMBER_SENTRY))
 					{
-						//killSentry(position->getEntity());
-						// Find nearest cover waypoint to vPOS and from vPOS location
 						int iCoverWpt = WaypointLocations.GetCoverWaypoint(vPos, vPos, &m_FailedGoals);
 
 						if (iCoverWpt != -1)
@@ -5894,7 +5252,6 @@ void CBot::LookForNewTasks()
 
 					if (bNormal && !m_FailedGoals.IsMember(iWpt))
 					{
-						// find most recent spot
 
 						if (vSpottedOrigin != vPos)
 						{
@@ -5905,60 +5262,53 @@ void CBot::LookForNewTasks()
 
 						m_bLookingForEnemy = true;
 
-						///////// pre-lim
-						/*if ( pev->playerclass == TFC_CLASS_ENGINEER )
-						{
-						AddTask(CBotTask(BOT_TASK_BUILD_SENTRY));
-					}*/
-					///////////
+
+
+
 					}
 				}
 
-				/*
-				// Look for a place where we saw an enemy last...
-				int iWpt = WaypointLocations.NearestWaypoint(m_vEnemyPositions[iIndex].GetVector(),REACHABLE_RANGE,-1);
-				int i = 0;
 
-				  if ( iWpt != -1 )
-				  {
-				  if ( !m_FailedGoals.IsMember(iWpt) )
-				  {
-				  AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH,iNewScheduleId,NULL,iWpt,-1));
-				  m_bLookingForEnemy = true;
-				  }
-				  }
 
-					i = iIndex;
 
-					  // Remove this position from the list so we dont
-					  // keep returning to the same places
-					  m_vEnemyPositions[i].SetVector(Vector(0,0,0));
 
-						// so we dont go out bounds of array here
-						m_iEnemyPositions--;
 
-						  // moving them down a slot
-						  while ( i < m_iEnemyPositions )
-						  {
-						  m_vEnemyPositions[i].SetVector(m_vEnemyPositions[i+1].GetVector());
-						  i++;
-						  }
 
-							// free the rest
-							while ( i < MAX_REMEMBER_POSITIONS )
-				m_vEnemyPositions[i++].SetVector(Vector(0,0,0));*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 			}
 
-			// totally lost now...
 			if (m_Tasks.NoTasksLeft())
 			{
-				// go anywhere, i don't care!
 				AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, nullptr, -1, -1));
 			}
 
 			if (m_bLookingForEnemy)
 			{
-				// Have a look for an enemy there since we are going to an enemy position
 				AddTask(CBotTask(BOT_TASK_SEARCH_FOR_ENEMY, iNewScheduleId));
 
 				if (gBotGlobals.IsNS())
@@ -5966,39 +5316,31 @@ void CBot::LookForNewTasks()
 					if (IsMarine() && HasWeapon(static_cast<int>(NSWeapon::MINE)))
 						AddTask(CBotTask(BOT_TASK_DEPLOY_MINES, iNewScheduleId, nullptr, 0, 0, Vector(0, 0, 0), 10.0f));
 				}
-				/*else if (gBotGlobals.IsMod(MOD_TFC))
-				{
-					if (!m_bPlacedPipes && pev->playerclass == TFC_CLASS_DEMOMAN)
-					{
-						AddTask(CBotTask(BOT_TASK_TFC_PLACE_PIPES, iNewScheduleId, NULL, 0, 0, vPos));
-					}
-				}*/
+
+
+
+
+
+
 			}
 		}
 
 		if (IsGorge() && hasWeb())
-			AddTask(CBotTask(BOT_TASK_WEB, iNewScheduleId)); // do a little webbing
+			AddTask(CBotTask(BOT_TASK_WEB, iNewScheduleId));
 	}
 }
 
 bool CBot::UpdateVisibles()
-//
-// Update the bots visible list with the entities it can see
-//
 {
 	unsigned char* pvs;
 	unsigned char* pas;
 
 	Vector vOrigin;
 
-	//
-	// static variables for concurrency
-	//
 
 	static edict_t* pNearestBuildable = nullptr;
 	static float fNearestBuildableDist = 0;
 
-	// Lots of stuff for quick bot reactions
 
 	static float fDistance = 0.0f;
 	static float fNearestAvoidEntity = 0.0f;
@@ -6014,15 +5356,10 @@ bool CBot::UpdateVisibles()
 	static int iToBuild = 0;
 	static int iBestStructureToBuild = 0;
 	static edict_t* pTeleporter = nullptr;
-	//float fNearestTeleporter = 0.0f;
 
-	//bool bIsTFC = gBotGlobals.IsMod(MOD_TFC);
 	const bool bIsNS = gBotGlobals.IsNS();
 	const bool bIsGorge = bIsNS && IsGorge();
 	bool bSeeLeader = false;
-	//edict_t* pNearestSentry = nullptr;
-	//float fNearestSentry = 0;
-	// dont go back to leader if checking out hive / structure
 	const bool bNeedToFollowLeader = !m_Tasks.HasTask(BOT_TASK_FOLLOW_LEADER) && m_pSquadLeader &&
 		!m_Tasks.HasSchedule(BOT_SCHED_NS_CHECK_HIVE) &&
 		!m_Tasks.HasSchedule(BOT_SCHED_NS_CHECK_STRUCTURE);
@@ -6031,36 +5368,26 @@ bool CBot::UpdateVisibles()
 	static float fNearestHiveDist = 0;
 	int iNeededmetal = 0;
 
-	// used for setting up engine visibility
 	pvs = nullptr;
 	pas = nullptr;
 
 	bool bWorkEnemyCosts = false;
 
-	// initialise
 
-	// only build if not currently trying to build
-	// [update each time]
 	bLookForBuildable = !m_Tasks.HasSchedule(BOT_SCHED_BUILD) &&
 		(
 			(bIsGorge || IsMarine()) && gBotGlobals.IsNS()
 			&& m_fLookForBuildableTime < gpGlobals->time);
 
-	// Trying to do a bit of the list each frame so keep info until we've
-	// searched everything...
 
-	// Bot restarting visible check from beginning of entity list
 	if (m_iVisUpdateRevs == 0)
 	{
-		// free all the objects in the current visible list.
-		//m_stBotVisibles.Destroy();
-		m_iVisUpdateRevs = 1; // start from 1
+		m_iVisUpdateRevs = 1;
 		fDistance = 0.0f;
 		m_pAvoidEntity = nullptr;
 
 		fPlayerAvoidDist = pev->size.Length2D() * 3;
 
-		// Remove conditions related to seeing.
 		RemoveCondition(BOT_CONDITION_SEE_ENEMY);
 		RemoveCondition(BOT_CONDITION_SEE_ENEMY_HEAD);
 
@@ -6103,8 +5430,6 @@ bool CBot::UpdateVisibles()
 
 	if (bIsNS)
 	{
-		// If NS, is a marine and standing on an infantry portal, move
-		// out of its way, marines will spawn here...
 		if (IsMarine() && pev->groundentity)
 		{
 			if (pev->groundentity->v.iuser3 == AVH_USER3_INFANTRYPORTAL)
@@ -6112,25 +5437,18 @@ bool CBot::UpdateVisibles()
 		}
 	}
 
-	// Setup the bots visibility, for quick vis checking
 	(*gFunctionTable.pfnSetupVisibility)(nullptr, m_pEdict, &pvs, &pas);
 
-	// the maximum entity index we will look at this run
-	int iMax = m_iVisUpdateRevs + m_Profile.m_iVisionRevs;//gBotGlobals.m_iMaxVisUpdateRevs;
+	int iMax = m_iVisUpdateRevs + m_Profile.m_iVisionRevs;
 
-	// if it's bigger than the max allowed then cap it.
 	iMax = std::min(iMax, gpGlobals->maxEntities);
 
-	// quick access to pev
 	bool bFinished = false;
-	//return true;
 
 	CRememberPosition* pos = m_vRememberedPositions.positionNearest(m_vGoalOrigin.GetVector(), pev->origin);
 
 	if (pos != nullptr)
 	{
-		// quick visible checking
-		//pvs = ENGINE_SET_PVS ( (float *)&(pos->getVector()) ); // No longer required? [APG]RoboCop[CL]
 
 		if (ENGINE_CHECK_VISIBILITY(m_pEdict, pvs))
 		{
@@ -6138,14 +5456,12 @@ bool CBot::UpdateVisibles()
 			m_bNearestRememberPointVisible = true;
 		}
 
-		//m_bNearestRememberPointVisible = false;
 	}
 	else
 	{
 		m_bNearestRememberPointVisible = false;
 	}
 
-	// search through the entities we want
 	for (int i = m_iVisUpdateRevs; i <= iMax; i++)
 	{
 		edict_t* pEntity = INDEXENT(i);
@@ -6166,7 +5482,6 @@ bool CBot::UpdateVisibles()
 			m_pVisibles->setVisible(i, false);
 			continue;
 		}
-		// it's invisible?
 		if (pEntity->v.effects & EF_NODRAW)
 		{
 			m_pVisibles->setVisible(i, false);
@@ -6187,7 +5502,6 @@ bool CBot::UpdateVisibles()
 
 		if (bIsGorge)
 		{
-			// make gorges always see hive
 			bCheckInFOV = pEntity->v.iuser3 != AVH_USER3_HIVE;
 		}
 		else if (bIsNS && pEntity->v.iuser3 == AVH_USER3_BREAKABLE)
@@ -6195,8 +5509,6 @@ bool CBot::UpdateVisibles()
 
 		if (bCheckInFOV)
 		{
-			// use FInViewCone to check if the object in the view cone
-			// how wide he sees players depends on the difficulty
 			if (pEntity->v.flags & FL_CLIENT ? DotProductFromOrigin(&vOrigin) <= FightCurrent().viewCos : !FInViewCone(&vOrigin))
 			{
 				m_pVisibles->setVisible(i, false);
@@ -6204,7 +5516,6 @@ bool CBot::UpdateVisibles()
 			}
 		}
 
-		// quick visible checking
 		pvs = ENGINE_SET_PVS(reinterpret_cast<float*>(&vOrigin));
 
 		if (!ENGINE_CHECK_VISIBILITY(m_pEdict, pvs))
@@ -6213,22 +5524,17 @@ bool CBot::UpdateVisibles()
 			continue;
 		}
 
-		// Use the bots vision to advantage
-		// and add the structures it sees in NS to the hivemind
 		if (bIsNS && EntityIsAlienStruct(pEntity))
 			gBotGlobals.m_HiveMind.AddStructure(pEntity, i);
 
-		// finally run a traceline
 		if (!FVisible(pEntity))
 		{
 			m_pVisibles->setVisible(i, false);
 			continue;
 		}
 
-		// I see my enemy
 		if (pEntity == m_pEnemy)
 		{
-			// update the condition
 			UpdateCondition(BOT_CONDITION_SEE_ENEMY);
 		}
 
@@ -6237,16 +5543,12 @@ bool CBot::UpdateVisibles()
 			if (CanAvoid(pEntity, fDistance, fPlayerAvoidDist) && m_fAvoidTime < gpGlobals->time)
 			{
 				fNearestAvoidEntity = fDistance;
-				// something to avoid walking into
 				m_pAvoidEntity = pEntity;
 			}
 		}
 
-		// Only search for things to do in this function if bot already has a task
-		// if it doesnt have a task it will check when tasks are empty anyway
 		if (m_CurrentTask && bLookForBuildable)
 		{
-			// update entity pev in here, not used elsewhere
 			const entvars_t* pEntitypev = &pEntity->v;
 
 			if (CanBuild(pEntity, &iNeededmetal))
@@ -6257,10 +5559,8 @@ bool CBot::UpdateVisibles()
 					pNearestBuildable = pEntity;
 				}
 			}
-			// don't build in combat map, man
 			else if (bIsGorge && !gBotGlobals.IsCombatMap())
 			{
-				// Check buildings I see
 				if (m_fNextBuildTime < gpGlobals->time && (!pNearestBuildEdict || fDistance < fNearestBuildPositionDist))
 				{
 					iToBuild = BotFunc_GetStructureForGorgeBuild(pev, &pEntity->v);
@@ -6298,80 +5598,76 @@ bool CBot::UpdateVisibles()
 			}
 		}
 
-		/*if (bIsTFC)
-		{
-			// if I see the flag then pick it up.
-			if (gBotGlobals.TFC_IsAvailableFlag(pEntity, pev->team))
-			{
-				m_seenFlagPos.SetVector(EntityOrigin(pEntity));
 
-				if (!m_Tasks.HasSchedule(BOT_SCHED_PICKUP_FLAG))
-				{
-					int iScheduleId = m_Tasks.GetNewScheduleId();
 
-					AddPriorityTask(CBotTask(BOT_TASK_PICKUP_ITEM, iScheduleId, pEntity));
-					AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH, iScheduleId, pEntity));
 
-					m_Tasks.GiveSchedIdDescription(iScheduleId, BOT_SCHED_PICKUP_FLAG);
-					m_Tasks.SetTimeToCompleteSchedule(iScheduleId, RANDOM_FLOAT(15.0, 30.0));
-				}
-			}
-			else if (!m_bHasFlag && std::strcmp(STRING(pEntity->v.classname), "building_teleporter") == 0 && !m_Tasks.HasTask(BOT_TASK_USE_TELEPORTER))
-			{
-				if (pEntity->v.iuser1 == 1 && pEntity->v.euser1)
-				{
-					if (DistanceFrom(pEntity->v.origin) < DistanceFrom(pEntity->v.euser1->v.origin))
-					{
-						if (!m_vGoalOrigin.IsVectorSet() || (pEntity->v.euser1->v.origin - m_vGoalOrigin.GetVector()).Length() + 256.0 < (pev->origin - m_vGoalOrigin.GetVector()).Length())
-						{
-							if (!pTeleporter || fDistance < fNearestTeleporter)
-							{
-								if (!hasUsedTeleporter(pTeleporter))
-								{
-									if (!UTIL_PlayerStandingOnEntity(pTeleporter, m_iTeam, m_pEdict))
-									{
-										if (pev->team == gBotGlobals.TFC_getTeamViaColorMap(pEntity))
-										{
-											fNearestTeleporter = fDistance;
-											pTeleporter = pEntity;
-										}
-									}
-								}
-							}
-						}
-					}
-				}
-			}
 
-			if (pev->playerclass != TFC_CLASS_ENGINEER)
-			{
-				if (gBotGlobals.TFC_getTeamViaColorMap(pEntity) == pev->team) || ((pev->playerclass == TFC_CLASS_SPY) && m_bIsDisguised ) )
-				{
-					if (FStrEq(STRING(pEntity->v.classname), "building_sentrygun_base"))
-					{
-						if (!pNearestSentry || fDistance < fNearestSentry)
-						{
-							pNearestSentry = pEntity;
-							fNearestSentry = fDistance;
-						}
-					}
-				}
-			}
-		}*/
 
-		// Update the fact that I saw my squad leader
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 		if (!bSeeLeader && m_pSquadLeader == pEntity)
 			bSeeLeader = true;
 
 		m_pVisibles->setVisible(i, true);
 
-		//m_stBotVisibles.Push(pEntity);
 
 		if (bWorkEnemyCosts)
 			workEnemyCosts(pEntity, vOrigin, fDistance);
 	}
 
-	// Update the start of the entitiy list check for next run
 	if (iMax >= gpGlobals->maxEntities)
 	{
 		m_iVisUpdateRevs = 0;
@@ -6380,9 +5676,7 @@ bool CBot::UpdateVisibles()
 	else
 		m_iVisUpdateRevs = iMax + 1;
 
-	//int iNumResourceTowers = UTIL_CountEntities("alienresourcetower");
 
-	// possible tasks we found by seeing stuff
 	if (bLookForBuildable && !gBotGlobals.IsCombatMap())
 	{
 		if (gBotGlobals.IsNS())
@@ -6397,14 +5691,12 @@ bool CBot::UpdateVisibles()
 			if (iNumResourceFountains > 0)
 				fNumResourceTowers = 1.0f - static_cast<float>(iNumAlienResourceTowers) / static_cast<float>(iNumResourceFountains);
 
-			/*
-			gBotGlobals.m_fHiveImportance = 1.0f;
-			gBotGlobals.m_fResTowerImportance = 0.7f;
-			gBotGlobals.m_fHealingImportance = 0.75f;
-			gBotGlobals.m_fStructureBuildingImportance = 0.4f;
-			gBotGlobals.m_fRefillStructureImportance = 0.5f;
-			*/
-			//-au1
+
+
+
+
+
+
 
 			float fHiveResources = static_cast<float>(m_iResources) / NS_HIVE_RESOURCES;
 			float fStructResources = static_cast<float>(m_iResources) / (NS_DEFENSE_CHAMBER_RESOURCES * 2);
@@ -6413,11 +5705,11 @@ bool CBot::UpdateVisibles()
 
 			fStructResources = std::min(fStructResources, 1.0f);
 
-			fStructResources *= gBotGlobals.m_fStructureBuildingImportance;//0.4f;
+			fStructResources *= gBotGlobals.m_fStructureBuildingImportance;
 
 			fResTowerResources = std::min(fResTowerResources, 1.0f);
 
-			fResTowerResources *= fNumResourceTowers * gBotGlobals.m_fResTowerImportance;//0.6;//0.75f;
+			fResTowerResources *= fNumResourceTowers * gBotGlobals.m_fResTowerImportance;
 
 			fHiveResources = std::min(fHiveResources, 1.0f);
 
@@ -6434,47 +5726,46 @@ bool CBot::UpdateVisibles()
 			actions.add(BOT_CAN_BUILD_RESOURCE, !gBotGlobals.IsCombatMap() && bIsGorge && pNearestResourceFountain, fResTowerResources);
 
 			const eCanDoStuff action = actions.getBestAction();
-			/*
-						dataUnconstArray<eCanDoStuff> iThingsICanDo;
 
-						if ( bIsGorge && pNearestHive )
-						{
-							if ( UTIL_CanBuildHive(&pNearestHive->v) )
-							{
-								iThingsICanDo.Add(BOT_CAN_BUILD_HIVE);
-							}
-							//see if hive is undefended...
-						}
 
-						if ( pNearestBuildable )
-						{
-							iThingsICanDo.Add(BOT_CAN_REFILL_STRUCT);
-							//m_Tasks.SetTimeToCompleteSchedule(iNewScheduleId,60.0);
-						}
-						else if ( bIsGorge )
-						{
-							//			if ( iNumResourceTowers >= 2 )
-							//			{
-							if ( iBestStructureToBuild != 0 )
-							{
-								iThingsICanDo.Add(BOT_CAN_BUILD_STRUCT);
-							}
-							//			}
 
-							if ( pNearestResourceFountain )
-							{
-								if ( !UTIL_FuncResourceIsOccupied(pNearestResourceFountain) )
-								{
-									iThingsICanDo.Add(BOT_CAN_BUILD_RESOURCE);
-								}
-							}
-						}
 
-						if ( !iThingsICanDo.IsEmpty() )
-						{*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 			const int iNewScheduleId = m_Tasks.GetNewScheduleId();
 
-			switch (action)// iThingsICanDo.Random() )
+			switch (action)
 			{
 			case BOT_CAN_BUILD_HIVE:
 				AddTask(CBotTask(BOT_TASK_WAIT_FOR_RESOURCES, iNewScheduleId, nullptr, NS_HIVE_RESOURCES));
@@ -6490,15 +5781,14 @@ bool CBot::UpdateVisibles()
 
 				m_Tasks.GiveSchedIdDescription(iNewScheduleId, BOT_SCHED_BUILD);
 				break;
-			case BOT_CAN_REFILL_STRUCT: // already built but needs health
+			case BOT_CAN_REFILL_STRUCT:
 				m_Tasks.AddTaskToFront(CBotTask(BOT_TASK_BUILD, iNewScheduleId, pNearestBuildable));
 				m_Tasks.AddTaskToFront(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, pNearestBuildable));
 				m_Tasks.GiveSchedIdDescription(iNewScheduleId, BOT_SCHED_BUILD);
 				break;
 			case BOT_CAN_BUILD_STRUCT:
-				if (fNearestBuildPositionDist < 85) // too close
+				if (fNearestBuildPositionDist < 85)
 				{
-					// avoid the object first
 					AddPriorityTask(CBotTask(BOT_TASK_AVOID_OBJECT, iNewScheduleId, pNearestBuildEdict, 0, 2.0f));
 				}
 
@@ -6527,47 +5817,40 @@ bool CBot::UpdateVisibles()
 				{
 					if (!UTIL_FuncResourceIsOccupied(pNearestResourceFountain) && !m_Tasks.HasTask(BOT_TASK_WAIT_FOR_RESOURCE_TOWER_BUILD))
 					{
-						//AddPriorityTask(CBotTask(BOT_TASK_IMPULSE,iNewScheduleId,NULL,(int)ORDER_REQUEST));
 						AddPriorityTask(CBotTask(BOT_TASK_WAIT_FOR_RESOURCE_TOWER_BUILD, iNewScheduleId, pNearestResourceFountain));
 						AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, pNearestResourceFountain));
 					}
 				}
 			}
-			/*	}
 
-				// Free memory used
-				iThingsICanDo.Clear();*/
+
+
 		}
-		/*else if (gBotGlobals.IsMod(MOD_TFC))
-		{
-			if (!m_bHasFlag && pev->playerclass == TFC_CLASS_ENGINEER)
-			{
-				if (pNearestBuildable && !m_Tasks.HasTask(BOT_TASK_TFC_REPAIR_BUILDABLE))
-				{
-					int iNewScheduleId = m_Tasks.GetNewScheduleId();
 
-					AddPriorityTask(CBotTask(BOT_TASK_TFC_REPAIR_BUILDABLE, iNewScheduleId, pNearestBuildable));
-					AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, pNearestBuildable));
 
-					CBotWeapon* pSpanner = m_Weapons.GetWeapon(TF_WEAPON_SPANNER);
 
-					if (pSpanner && pSpanner->PrimaryAmmo() < iNeededmetal)
-						NeedMetal(false, true, iNewScheduleId);
-				}
-			}
-		}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	}
 
-	// Ohh... can I see my squad leader and I lost sight of him earlier
-	// begin to follow him again.
 	if (bSeeLeader && bNeedToFollowLeader)
 	{
-		// make sure he didn't suddenly turn against him
 		if (!IsEnemy(m_pSquadLeader))
 		{
 			AddPriorityTask(CBotTask(BOT_TASK_FOLLOW_LEADER, m_Tasks.GetNewScheduleId(), m_pSquadLeader));
 
-			// re-say "in position" when he gets back in position of the squad
 			m_bSaidInPosition = false;
 		}
 	}
@@ -6583,37 +5866,30 @@ bool CBot::UpdateVisibles()
 		m_Tasks.SetTimeToCompleteSchedule(iSched, 15.0f);
 	}
 
-	/*if (pNearestSentry && !m_Tasks.HasTask(BOT_TASK_TFC_DISCARD))
-	{
-		AddPriorityTask(CBotTask(BOT_TASK_TFC_DISCARD, 0, nullptr, 0, 0, pNearestSentry->v.origin));
-	}*/
+
+
+
 
 	return bFinished;
 }
 
 bool CBot::CanAvoid(edict_t* pEntity, const float fDistanceToEntity, const float fAvoidDistance) const
-// return
 {
 	char* szClassname;
 
 	assert(pEntity != NULL);
 
-	// if the bot is walking along a func_wall or something, ignore it.
 	if (pev->groundentity == pEntity)
 		return false;
 
-	// Reliability checking...
 	if (pEntity == nullptr)
 		return false;
-	// dont avoid yourself!
 	if (pEntity == m_pEdict)
 		return false;
-	// cant see it...
 	if (pEntity->v.effects & EF_NODRAW)
 		return false;
 	if (m_stSquad)
 	{
-		// dont avoid squad members
 		if (m_stSquad->IsMember(pEntity))
 		{
 			return false;
@@ -6621,29 +5897,19 @@ bool CBot::CanAvoid(edict_t* pEntity, const float fDistanceToEntity, const float
 	}
 	if (pEntity == m_pEnemy && m_pCurrentWeapon && m_pCurrentWeapon->IsMelee())
 	{
-		// trying to melee an enemy (Don't avoid, I want to hit it, man!)
 		return false;
 	}
 
 	szClassname = const_cast<char*>(STRING(pEntity->v.classname));
 
-	//bool bIsSvenCoop = gBotGlobals.IsMod(MOD_SVENCOOP);
-	// check for grenades.
 
 	if (gBotGlobals.IsMod(MOD_HL_DM))
 	{
-		//	if ( bIsSvenCoop )
-		//	{
-				//if ( pEntity->v.movetype != MOVETYPE_WALK ) // ? ?why was this here?
-				//{
-				//bool bAvoid = true;
 
-				// NOT a weapon or ammo (strncmp will return -1 or 1)... save time!
 		if (std::strncmp(szClassname, "weapon_", 7) != 0 &&
 			std::strncmp(szClassname, "ammo_", 5) != 0)
 		{
-			// oh crap, a grenade!
-			if (UTIL_IsGrenadeRocket(pEntity))//std::strstr(szClassname,"grenade") != NULL )
+			if (UTIL_IsGrenadeRocket(pEntity))
 			{
 				if (fDistanceToEntity > 512.0f)
 					return false;
@@ -6654,9 +5920,8 @@ bool CBot::CanAvoid(edict_t* pEntity, const float fDistanceToEntity, const float
 
 				if (DistanceFrom(tr.vecEndPos) < EXPLODE_RADIUS)
 				{
-					if (/*bIsSvenCoop &&*/pEntity->v.owner)
+					if ( pEntity->v.owner)
 					{
-						// Dont avoid a grenade if a player threw it (doesnt work?!)
 						return pEntity->v.owner == m_pEdict || !(pEntity->v.owner->v.flags & FL_CLIENT);
 					}
 				}
@@ -6664,20 +5929,15 @@ bool CBot::CanAvoid(edict_t* pEntity, const float fDistanceToEntity, const float
 				return true;
 			}
 		}
-		//}
-	//}
 
-	// NOT a weapon or ammo (strncmp will return -1 or 1)
 		if (std::strncmp(szClassname, "rpg_rocket", 10) != 0)
 		{
 			if (BotFunc_EntityIsMoving(&pEntity->v))
 			{
-				// rocket coming this way?
 				if (DistanceFrom(pEntity->v.origin + pEntity->v.velocity * DistanceFromEdict(pEntity)) < EXPLODE_RADIUS)
 				{
-					if (/*bIsSvenCoop &&*/ pEntity->v.owner)
+					if ( pEntity->v.owner)
 					{
-						// Dont avoid a grenade if a player threw it (doesnt work?!)
 						return (pEntity->v.owner->v.flags & FL_CLIENT) != FL_CLIENT;
 					}
 
@@ -6685,13 +5945,10 @@ bool CBot::CanAvoid(edict_t* pEntity, const float fDistanceToEntity, const float
 				}
 			}
 		}
-		//}
 	}
-	// Too far from me
 	if (fDistanceToEntity > fAvoidDistance)
 		return false;
 
-	// dont avoid on a ladder
 	if (IsOnLadder())
 		return false;
 	if (m_iCurrentWaypointFlags & W_FL_LADDER)
@@ -6703,17 +5960,13 @@ bool CBot::CanAvoid(edict_t* pEntity, const float fDistanceToEntity, const float
 			return false;
 	}
 
-	// MOD specific...
 
-	// bumper cars stuff atm.
 	switch (gBotGlobals.m_iCurrentMod)
 	{
 	case MOD_BUMPERCARS:
 	{
-		// hurts and crashes.. TRY to avoid them
 		if (std::strncmp("trigger_", szClassname, 8) == 0)
 		{
-			// if classname is "crash" or "hurt"...
 			if (std::strcmp("crash", &szClassname[8]) == 0 ||
 				std::strcmp("hurt", &szClassname[8]) == 0) {
 				return true;
@@ -6722,25 +5975,22 @@ bool CBot::CanAvoid(edict_t* pEntity, const float fDistanceToEntity, const float
 	}
 	break;
 	case MOD_TS:
-		/*case MOD_TFC:
-		{
-			if (UTIL_IsGrenadeRocket(pEntity))//std::strstr(szClassname,"grenade") )
-				return true;
-		}
-		break;*/
+
+
+
+
+
 	default:
 		break;
 	}
 
-	//  is the entity solid or not?
 	if (pEntity->v.solid == SOLID_NOT)
 		return false;
-	// not solid again, can walk through it
 	if (pEntity->v.solid == SOLID_TRIGGER)
 		return false;
 
 	if (std::strncmp(szClassname, "func_door", 9) == 0)
-		return false; // we want to walk INTO doors
+		return false;
 
 	if (pEntity->v.flags & FL_WORLDBRUSH)
 	{
@@ -6753,7 +6003,6 @@ bool CBot::CanAvoid(edict_t* pEntity, const float fDistanceToEntity, const float
 		}
 
 		const Vector vEntOrigin = EntityOrigin(pEntity);
-		// only if in front of me
 		return DotProductFromOrigin(&vEntOrigin) > 0.9f;
 	}
 
@@ -6761,24 +6010,18 @@ bool CBot::CanAvoid(edict_t* pEntity, const float fDistanceToEntity, const float
 }
 
 void CBot::BotSquadLeaderThink()
-// what does a bot want to do when leading
-// a squad.. hmm.
 {
 	if (m_CurrentTask)
 	{
-		// get task
 		switch (m_CurrentTask->Task())
 		{
-			// listening to sound
 		case BOT_TASK_LISTEN_TO_SOUND:
 		{
 			edict_t* pEntity = m_CurrentTask->TaskEdict();
 
 			if (pEntity && IsEnemy(pEntity))
 			{
-				// go stealth
 				m_stSquad->ChangeFormation(SQUAD_FORM_VEE);
-				//m_stSquad->SetCombatType(COMBAT_STEALTH);
 			}
 		}
 		break;
@@ -6788,44 +6031,37 @@ void CBot::BotSquadLeaderThink()
 	}
 	return;
 }
-/*
-float CBot :: timeToPositionCrossHair ( Vector vTarget )
-{
-	float a;
-	float b;
-	float A;
-	float W;
 
-	UTIL_MakeVectors(pev->v_angle);
 
-	Vector ideal_aim = vTarget - GetGunPosition();
 
-	Vector angles = UTIL_VecToAngles(ideal_aim);
 
-	UTIL_MakeVectors();
 
-	a = m_fReactionTime;
-	b = 0.96;
-	A = Length2D()
 
-	float MT = a + (b*log((2*A)/W));
 
-	return MT;
-}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 Vector CBot::GetAimVector(const edict_t* pBotEnemy)
-//
-// Get the vector we want to aim at to attack the enemy
-//
 {
 	Vector vEnemyOrigin;
 
-	if (/*gBotGlobals.IsMod(MOD_SVENCOOP) &&*/ gBotGlobals.IsMod(MOD_GEARBOX) && pBotEnemy->v.flags & FL_MONSTER)
+	if ( gBotGlobals.IsMod(MOD_GEARBOX) && pBotEnemy->v.flags & FL_MONSTER)
 	{
-		// shoot cockpit of the osprey
 
-		//if (HasCondition(BOT_CONDITION_ENEMY_IS_OSPREY))
-		//	vEnemyOrigin = pBotEnemy->v.origin + pBotEnemy->v.view_ofs;
 
 		if (!HasCondition(BOT_CONDITION_SEE_ENEMY_BODY) && HasCondition(BOT_CONDITION_SEE_ENEMY_HEAD))
 			vEnemyOrigin = pBotEnemy->v.origin + pBotEnemy->v.view_ofs;
@@ -6844,11 +6080,10 @@ Vector CBot::GetAimVector(const edict_t* pBotEnemy)
 			vEnemyOrigin = vEnemyOrigin + pBotEnemy->v.velocity / 2 + gpGlobals->v_forward * RANDOM_FLOAT(0, 16);
 		}
 	}
-	/*else if (gBotGlobals.IsMod(MOD_TFC) && (pev->playerclass == TFC_CLASS_SOLDIER && IsCurrentWeapon(TF_WEAPON_RPG) || pev->playerclass == TFC_CLASS_PYRO && IsCurrentWeapon(TF_WEAPON_IC) || pev->playerclass == TFC_CLASS_DEMOMAN && IsCurrentWeapon(TF_WEAPON_GL)))
-	{
-		vEnemyOrigin = pBotEnemy->v.origin - Vector(0, 0, pBotEnemy->v.size.z / 4);
-		vEnemyOrigin = vEnemyOrigin + pBotEnemy->v.velocity / 2;//( (DistanceFromEdict(pBotEnemy)/RANDOM_FLOAT(400.0,500.0))*(pBotEnemy->v.velocity));
-	}*/
+
+
+
+
 	else
 	{
 		vEnemyOrigin = EntityOrigin(pBotEnemy);
@@ -6856,9 +6091,6 @@ Vector CBot::GetAimVector(const edict_t* pBotEnemy)
 
 	switch (gBotGlobals.m_iCurrentMod)
 	{
-		//case MOD_TFC:
-		//	break;
-		//case MOD_SVENCOOP:
 	case MOD_RC:
 	case MOD_RC2:
 		if (m_pCurrentWeapon)
@@ -6870,8 +6102,6 @@ Vector CBot::GetAimVector(const edict_t* pBotEnemy)
 				vEnemyOrigin = vEnemyOrigin + (vEnemyOrigin - pev->origin).Length() / 320 * pBotEnemy->v.velocity;
 				vEnemyOrigin.z += zComp;
 
-				// higher than jump distance
-				// jump to throw grenade higher
 				if (zComp > MAX_JUMP_HEIGHT)
 				{
 					Jump();
@@ -6882,7 +6112,6 @@ Vector CBot::GetAimVector(const edict_t* pBotEnemy)
 	case MOD_DMC:
 		if (m_pCurrentWeapon)
 		{
-			// aim at feet
 			if (m_pCurrentWeapon->GetID() == static_cast<int>(DMCWeapon::ROCKET1))
 			{
 				TraceResult tr;
@@ -6902,19 +6131,14 @@ Vector CBot::GetAimVector(const edict_t* pBotEnemy)
 		break;
 	}
 
-	// time to update aim offset
 	if (m_fGetAimVectorTime < gpGlobals->time)
 	{
 		float fSpeed;
 
-		// Store the enemy details, instead of working them out each time
-		// Get bot's reputation with this guy...
 
-		if (m_pEnemyRep == nullptr) // Isn't a player (monster or breakable...)
+		if (m_pEnemyRep == nullptr)
 		{
-			// Aim factor dependant on skill
 			m_fAimFactor = static_cast<float>(MAX_BOT_SKILL) - static_cast<float>(m_Profile.m_iSkill);
-			// get a 0 to 1 representation factor.
 			m_fAimFactor /= MAX_BOT_SKILL;
 
 			fSpeed = 0.5f;
@@ -6922,9 +6146,7 @@ Vector CBot::GetAimVector(const edict_t* pBotEnemy)
 		else
 		{
 			const int iRep = m_pEnemyRep->CurrentRep();
-			// Aim factor dependant on skill and reputation.
 			m_fAimFactor = static_cast<float>(MAX_BOT_SKILL) - static_cast<float>(m_Profile.m_iSkill) + static_cast<float>(BOT_MAX_REP - iRep);
-			// get a 0 to 1 representation factor.
 			m_fAimFactor /= MAX_BOT_SKILL + BOT_MAX_REP;
 
 			fSpeed = static_cast<float>(iRep) / BOT_MAX_REP;
@@ -6936,9 +6158,6 @@ Vector CBot::GetAimVector(const edict_t* pBotEnemy)
 		const FightLevel& level = FightCurrent();
 		const Vector vEnemyFactors = pBotEnemy->v.size / 2 + (level.velocityError ? pBotEnemy->v.velocity : Vector(0, 0, 0));
 
-		// snipers better aim,
-		//if (gBotGlobals.IsMod(MOD_TFC) && pev->playerclass == TFC_CLASS_SNIPER)
-		//	vEnemyFactors = vEnemyFactors / 3;
 
 		m_fAimFactor *= 1 - level.aimSkill;
 
@@ -6955,7 +6174,6 @@ Vector CBot::GetAimVector(const edict_t* pBotEnemy)
 		if (m_bZoom)
 			m_vOffsetVector = m_vOffsetVector * 0.5f;
 
-		// Wait another while before picking up a new offset vector
 		m_fGetAimVectorTime = gpGlobals->time + RANDOM_FLOAT(level.aimTime - 0.2f, level.aimTime + 0.2f) * fSpeed;
 	}
 
@@ -6964,9 +6182,8 @@ Vector CBot::GetAimVector(const edict_t* pBotEnemy)
 
 float CBot::DistanceFrom(const Vector& vOrigin, const bool twoD) const
 {
-	// get distance from origin
 
-	if (twoD) // 2 d distance (x and y) only?
+	if (twoD)
 		return (vOrigin - GetGunPosition()).Length2D();
 
 	return (vOrigin - GetGunPosition()).Length();
@@ -6977,41 +6194,36 @@ edict_t* CBot::BotCheckForWeldables()
 	constexpr float MAX_WELDABLE_DISTANCE = 80.0f;
 	edict_t* pWeldable = nullptr;
 
-	// Iterate through all entities of type "func_weldable"
 	while ((pWeldable = UTIL_FindEntityByClassname(pWeldable, "func_weldable")) != nullptr)
 	{
-		// Check if the weldable is damaged and visible
 		if (pWeldable->v.health <= 0 || pWeldable->v.health >= pWeldable->v.max_health)
 		{
-			continue; // Skip invalid weldables
+			continue;
 		}
 
 		if (!FVisible(pWeldable))
 		{
-			continue; // Skip if not visible
+			continue;
 		}
 
-		// Check if the weldable is within the desired distance
 		const float distance = DistanceFromEdict(pWeldable);
 
 		if (distance < MAX_WELDABLE_DISTANCE)
 		{
-			return pWeldable; // Return the first valid weldable
+			return pWeldable;
 		}
 	}
 
-	return nullptr; // No valid weldable found
+	return nullptr;
 }
 
 float CBot::DistanceFromEdict(const edict_t* pEntity) const
 {
-	// edict distance this time
 	return DistanceFrom(EntityOrigin(pEntity));
 }
 
 bool CBot::FVisible(const edict_t* pEntity)
 {
-	// is this edict visible?
 
 	if (pEntity == m_pEnemy)
 	{
@@ -7023,10 +6235,8 @@ bool CBot::FVisible(const edict_t* pEntity)
 
 	TraceResult tr;
 
-	// draw a Traceline
 	UTIL_TraceLine(GetGunPosition(), vOrigin, dont_ignore_monsters, pev->pContainingEntity, &tr);
 
-	// Hit something before the edict
 	if (tr.flFraction < 1.0f)
 	{
 		if (tr.pHit == pEntity)
@@ -7034,17 +6244,12 @@ bool CBot::FVisible(const edict_t* pEntity)
 			return true;
 		}
 
-		// this is my enemy, and i probably cant see his body area
 		if (pEntity == m_pEnemy)
 		{
-			// condition...
 			RemoveCondition(BOT_CONDITION_SEE_ENEMY_BODY);
 		}
 
-		// find out if we can see its head then
 
-		// svencoop only
-		/*if( (gBotGlobals.IsMod(MOD_SVENCOOP)) && (pEntity->v.flags & FL_MONSTER) )*/
 		{
 			bool bCanSeeHead = true;
 
@@ -7069,7 +6274,6 @@ bool CBot::FVisible(const edict_t* pEntity)
 
 	if (pEntity == m_pEnemy)
 	{
-		// see everything!
 		RemoveCondition(BOT_CONDITION_SEE_ENEMY_BODY);
 		RemoveCondition(BOT_CONDITION_SEE_ENEMY_HEAD);
 		RemoveCondition(BOT_CONDITION_SEE_ENEMY);
@@ -7080,7 +6284,6 @@ bool CBot::FVisible(const edict_t* pEntity)
 
 bool CBot::FVisible(const Vector& vecOrigin) const
 {
-	// see if vector is visible, simple traceline ..
 	TraceResult tr;
 
 	UTIL_TraceLine(GetGunPosition(), vecOrigin, ignore_monsters, pev->pContainingEntity, &tr);
@@ -7090,13 +6293,8 @@ bool CBot::FVisible(const Vector& vecOrigin) const
 
 bool CBot::FInViewCone(Vector* pOrigin) const
 {
-	//if (gBotGlobals.IsMod(MOD_SVENCOOP))
-	//{
-	//	// Use 2d LOS for svencoop for seeing ospreys etc easier
-	//	return BotFunc_FInViewCone(pOrigin, m_pEdict);
-	//}
 
-	return DotProductFromOrigin(pOrigin) > 0.5f; // 60 degree field of view
+	return DotProductFromOrigin(pOrigin) > 0.5f;
 }
 
 float CBot::DotProductFromOrigin(const Vector* pOrigin) const
@@ -7104,7 +6302,6 @@ float CBot::DotProductFromOrigin(const Vector* pOrigin) const
 	static Vector vecLOS;
 	static float flDot;
 
-	// in fov? Check angle to edict
 	UTIL_MakeVectors(pev->v_angle);
 
 	vecLOS = *pOrigin - GetGunPosition();
@@ -7115,14 +6312,9 @@ float CBot::DotProductFromOrigin(const Vector* pOrigin) const
 	return flDot;
 }
 
-// Update conditions that can be updated regularly
-// cannot update enemy damage or heavy damage conditions etc.
 void CBot::UpdateConditions()
 {
-	//int iWpn;
 
-	//////////////////
-	// Squad conditions - do every time a bot thinks...
 	if (m_pSquadLeader)
 	{
 		TraceResult tr;
@@ -7145,12 +6337,9 @@ void CBot::UpdateConditions()
 
 	if (m_Weapons.GetBestWeaponId(this, nullptr) > 0)
 	{
-		//m_pBestWeaponId = m_Weapons.GetWeapon(iWpn);
 
-		// bot has a weapon!
 		UpdateCondition(BOT_CONDITION_HAS_WEAPON);
 	}
-	//m_pBestWeaponId = NULL;
 
 	if (gBotGlobals.IsNS() && IsMarine())
 	{
@@ -7158,57 +6347,43 @@ void CBot::UpdateConditions()
 		m_iSecondaryWeaponId = m_Weapons.GetSecondaryWeaponId();
 	}
 
-	// Do i have an enemy
 	if (m_pEnemy)
 	{
-		// can i see it?
 		if (!HasCondition(BOT_CONDITION_SEE_ENEMY))
 		{
 			UpdateCondition(BOT_CONDITION_ENEMY_OCCLUDED);
 		}
 		else
 		{
-			// yep? is it dead?
 			if (!EntityIsAlive(m_pEnemy))
 			{
-				// Enemy dead...
-				// update time...
 
 				UpdateCondition(BOT_CONDITION_ENEMY_DEAD);
 			}
 		}
 	}
 
-	// Have i got a task//?
 	if ((m_CurrentTask = m_Tasks.CurrentTask()) != nullptr)
 	{
-		// check if task edict is valid
 		edict_t* pTaskEdict;
 
 		if ((pTaskEdict = m_CurrentTask->TaskEdict()) != nullptr)
 		{
 			if (FNullEnt(pTaskEdict))
 			{
-				// task edict not available anymore
-				// i.e. edict died/exploded/whatever a while back
-				// and doesnt exist anymore
 				UpdateCondition(BOT_CONDITION_TASK_EDICT_NA);
 				m_CurrentTask->SetEdict(nullptr);
 			}
 		}
 	}
 
-	// don't update conditions for another while
 	m_fLastUpdateConditions = gpGlobals->time + m_fReactionTime;
 }
 
-// changes the bot's weapon
 bool CBot::SwitchWeapon(const byte iId)
 {
-	// already using this weapon?
-	// nothing to do
 	if (IsCurrentWeapon(iId))
-		return true; // "successful"
+		return true;
 
 	if (gBotGlobals.IsMod(MOD_TS) || m_Weapons.HasWeapon(m_pEdict, iId))
 	{
@@ -7228,7 +6403,6 @@ bool CBot::SwitchWeapon(const byte iId)
 			user.weaponselect = iId;
 			user.impact_index = 0;
 			user.impact_position = Vector(0, 0, 0);
-			// send a client update command
 #ifndef RCBOT_META_BUILD
 			CmdStart(m_pEdict, &user, 0);
 			CmdEnd(m_pEdict);
@@ -7238,16 +6412,12 @@ bool CBot::SwitchWeapon(const byte iId)
 #endif
 			if (gBotGlobals.IsMod(MOD_TS))
 			{
-				// hack
 				m_pCurrentWeapon = m_Weapons.GetWeapon(iId);
 				if (m_pCurrentWeapon->GetID() == 0)
 					m_pCurrentWeapon->SetWeapon(iId, nullptr);
 			}
 		}
-		// DMC weapon switching
-		// MUCH weirder than normal mods.
 		else if (gBotGlobals.IsMod(MOD_DMC))
-			// Different method of choosing weapon in DMC.
 		{
 			usercmd_t user;
 
@@ -7263,7 +6433,6 @@ bool CBot::SwitchWeapon(const byte iId)
 			user.weaponselect = iId;
 			user.impact_index = 0;
 			user.impact_position = Vector(0, 0, 0);
-			// send a client update command
 #ifndef RCBOT_META_BUILD
 			CmdStart(m_pEdict, &user, 0);
 			CmdEnd(m_pEdict);
@@ -7271,23 +6440,19 @@ bool CBot::SwitchWeapon(const byte iId)
 			MDLL_CmdStart(m_pEdict, &user, 0);
 			MDLL_CmdEnd(m_pEdict);
 #endif
-			// hack
 			m_pCurrentWeapon = m_Weapons.GetWeapon(iId);
 		}
 		else
 		{
 			CBotWeapon* pWeapon;
 
-			// simply see if the weapon exists...
 			if ((pWeapon = m_Weapons.GetWeapon(iId)) != nullptr)
 			{
-				// get its class name from our list
 				char* szClassname = pWeapon->GetClassname();
 
-				// crap.. something wrong
 				if (szClassname == nullptr)
 					BugMessage(nullptr, "CBot::SwitchWeapon() : szClassname NULL (CBotWeapon::GetClassname() returned NULL)");
-				else // yay, select our weapon!
+				else
 					FakeClientCommand(m_pEdict, "%s\n", szClassname);
 			}
 		}
@@ -7304,28 +6469,20 @@ void CBot::WorkViewAngles()
 {
 	m_CurrentTask = m_Tasks.CurrentTask();
 
-	// We have a task for looking
-	// what do we want to look at?
 	switch (m_CurrentLookTask)
 	{
-		// nothing...
 	case BOT_LOOK_TASK_NONE:
 		break;
-	case BOT_LOOK_TASK_FACE_ENTITY: //TODO: Experimental [APG]RoboCop[CL]
+	case BOT_LOOK_TASK_FACE_ENTITY:
 	{
-		// face entity
-		// get the edict
 		const edict_t* pEdict = m_CurrentTask->TaskEdict();
 
-		// check if the edict is valid and not a null entity
 		if (pEdict && !FNullEnt(pEdict))
 		{
-			// if it is, face it
 			SetViewAngles(pEdict->v.origin);
 		}
 		else
 		{
-			// if not, clear the task
 			m_CurrentLookTask = BOT_LOOK_TASK_NONE;
 		}
 	}
@@ -7342,7 +6499,6 @@ void CBot::WorkViewAngles()
 		break;
 	case BOT_LOOK_TASK_FACE_HURT_ORIGIN:
 
-		// Spotting the shooter, or the shot going stale, ends it - [APG]RoboCop[CL]
 		if (m_pEnemy != nullptr || m_fHurtTime + BOT_FACE_HURT_TIME < gpGlobals->time)
 			m_CurrentLookTask = BOT_LOOK_TASK_NEXT_WAYPOINT;
 		else
@@ -7352,33 +6508,28 @@ void CBot::WorkViewAngles()
 	case BOT_LOOK_TASK_FACE_GROUND:
 		SetViewAngles(pev->origin - Vector(0, 0, 4096.0f));
 		break;
-		// our next waypoint?
 	case BOT_LOOK_TASK_NEXT_WAYPOINT:
 	{
-		/*	bool bLookAtCurrent = true;
-			int iNextwpt;
 
-			if ( (m_iCurrentWaypointIndex != -1) &&
-				 ((iNextwpt=GetNextWaypoint()) != -1) )
-			{
-				if ( (WaypointFlags(m_iCurrentWaypointIndex) == 0) &&
-					 (WaypointFlags(iNextwpt) == 0))
-				{
-					bLookAtCurrent = false;
 
-					SetViewAngles(WaypointOrigin(iNextwpt));
-				}
-			}
 
-			if ( bLookAtCurrent )*/
+
+
+
+
+
+
+
+
+
+
+
+
 		SetViewAngles(m_vMoveToVector);
 	}
 	break;
-	// look around for fun..
 	case BOT_LOOK_TASK_LOOK_AROUND:
 	{
-		// slow looking speed
-		//m_fTurnSpeed = 0.8f;
 
 		if (m_fLastLookTime < gpGlobals->time)
 		{
@@ -7396,7 +6547,6 @@ void CBot::WorkViewAngles()
 		SetViewAngles(m_vCurrentLookDir);
 	}
 	break;
-	// look about the same area we saw an enemy
 	case BOT_LOOK_TASK_SEARCH_FOR_LAST_ENEMY:
 
 		if (m_fSearchEnemyTime < gpGlobals->time)
@@ -7414,7 +6564,6 @@ void CBot::WorkViewAngles()
 			SetViewAngles(m_vLastSeeEnemyPosition.GetVector());
 		}
 		break;
-		// look around-ish
 	case BOT_LOOK_TASK_SEARCH_FOR_ENEMY:
 
 		if (m_fSearchEnemyTime < gpGlobals->time)
@@ -7423,19 +6572,14 @@ void CBot::WorkViewAngles()
 			break;
 		}
 
-		//		m_fTurnSpeed = 0.4; // Slow searching speed
 
 		if (m_fLastLookTime < gpGlobals->time)
 		{
-			// Don't want to jitter all the time!
-			// only set the view direction every few seconds
-			// mainly dependant on bots skill.
 
 			Vector vBaseLookOrigin;
 
 			if (m_pLastEnemy != nullptr && EntityIsAlive(m_pLastEnemy))
 			{
-				//m_fTurnSpeed = 20.0f;
 
 				vBaseLookOrigin = m_vLastSeeEnemyPosition.GetVector();
 			}
@@ -7461,27 +6605,20 @@ void CBot::WorkViewAngles()
 		SetViewAngles(m_vCurrentLookDir);
 
 		break;
-		// gotta face the enemy to shoot the thing
 	case BOT_LOOK_TASK_FACE_ENEMY:
-		// erratic look behaviour so we sometimes miss
 	{
 		const float fTempspeed = m_fTurnSpeed;
 
-		//m_fTurnSpeed = 10.0f *m_Profile.m_fAimSpeed;
 		m_fTurnSpeed = 15 * (1 - FightCurrent().turn);
 		if (m_fTurnSpeed <= 0.0f)
 			m_fTurnSpeed = 1.0f;
 
 		if (m_pEnemy)
 		{
-			// Get the aim vector of the enemy dependant
-			// on the bots skill, enemy's size and speed.
 			SetViewAngles(GetAimVector(m_pEnemy));
 		}
 		else
 		{
-			// Had an enemy but lost it or killed it
-			// search for another/same enemy again
 			m_CurrentLookTask = BOT_LOOK_TASK_SEARCH_FOR_LAST_ENEMY;
 			m_fSearchEnemyTime = gpGlobals->time + RANDOM_FLOAT(5.0f, 8.0f);
 		}
@@ -7491,7 +6628,6 @@ void CBot::WorkViewAngles()
 	break;
 
 	case BOT_LOOK_TASK_FACE_TEAMMATE:
-		//SetViewAngles(m_CurrentLookTask.vLookVec);
 		break;
 	case BOT_LOOK_TASK_FACE_TASK_VECTOR:
 		if (m_CurrentTask)
@@ -7499,16 +6635,9 @@ void CBot::WorkViewAngles()
 		else
 			m_CurrentLookTask = BOT_LOOK_TASK_NEXT_WAYPOINT;
 		break;
-		//try to face sound
 	case BOT_LOOK_TASK_FACE_GOAL_OBJECT:
-		//		if ( m_GoalTask.Task() != BOT_TASK_NONE )
-		//		{
-		//			SetViewAngles(m_GoalTask.TaskVector());
-		//		}
 		m_CurrentLookTask = BOT_LOOK_TASK_NEXT_WAYPOINT;
 		break;
-		// got a task with an edict stored that we need
-		// to face? (e.g. a button to press it)
 	case BOT_LOOK_TASK_FACE_TASK_EDICT:
 
 		m_CurrentLookTask = BOT_LOOK_TASK_FACE_TASK_VECTOR;
@@ -7519,17 +6648,14 @@ void CBot::WorkViewAngles()
 
 			if ((pTaskEdict = m_CurrentTask->TaskEdict()) != nullptr)
 			{
-				Vector vOrigin = AbsOrigin(pTaskEdict); // EntityOrigin
+				Vector vOrigin = AbsOrigin(pTaskEdict);
 
-				// could have problems for somethings
 				if (IsMarine())
 				{
 					switch (m_CurrentTask->Task())
 					{
-						// if I want to build, don't face exact origin
 					case BOT_TASK_BUILD:
 					case BOT_TASK_USE_AMMO_DISP:
-						// face origin of buildable but same height as my self
 						vOrigin = pTaskEdict->v.origin;
 						vOrigin.z = pev->origin.z;
 						break;
@@ -7546,19 +6672,14 @@ void CBot::WorkViewAngles()
 	}
 }
 
-// ChangeAngles - adapted by Whistler (http://forums.bots-united.com/member.php?u=786)
 
 void BotFunc_ChangeAngles(float* fSpeed, const float* fIdeal, float* fCurrent, float* fUpdate)
 {
-	float fCurrent180;  // current +/- 180 degrees
+	float fCurrent180;
 
-	// turn from the current v_angle yaw to the ideal_yaw by selecting
-	// the quickest way to turn to face that direction
 
-	// find the difference in the current and ideal angle
 	const float fDiff = std::fabs(*fCurrent - *fIdeal);
 
-	// check if the bot is already facing the ideal_yaw direction...
 	if (fDiff <= 0.1f)
 	{
 		*fSpeed = fDiff;
@@ -7566,14 +6687,10 @@ void BotFunc_ChangeAngles(float* fSpeed, const float* fIdeal, float* fCurrent, f
 		return;
 	}
 
-	// check if difference is less than the max degrees per turn
-	*fSpeed = std::min(fDiff, *fSpeed); // just need to turn a little bit (less than max)
+	*fSpeed = std::min(fDiff, *fSpeed);
 
-	// here we have four cases, both angle positive, one positive and
-	// the other negative, one negative and the other positive, or
-	// both negative.  handle each case separately...
 
-	if (*fCurrent >= 0 && *fIdeal >= 0)  // both positive
+	if (*fCurrent >= 0 && *fIdeal >= 0)
 	{
 		if (*fCurrent > *fIdeal)
 			*fCurrent -= *fSpeed;
@@ -7597,7 +6714,7 @@ void BotFunc_ChangeAngles(float* fSpeed, const float* fIdeal, float* fCurrent, f
 		else
 			*fCurrent -= *fSpeed;
 	}
-	else  // (current < 0) && (ideal < 0)  both negative
+	else
 	{
 		if (*fCurrent > *fIdeal)
 			*fCurrent -= *fSpeed;
@@ -7613,233 +6730,228 @@ void BotFunc_ChangeAngles(float* fSpeed, const float* fIdeal, float* fCurrent, f
 void CBot::ChangeAngles(float* fSpeed, const float* fIdeal, float* fCurrent, float* fUpdate)
 {
 	BotFunc_ChangeAngles(fSpeed, fIdeal, fCurrent, fUpdate);
-	/*
-   float fCurrent180;  // current +/- 180 degrees
-   float fDiff;
 
-   // turn from the current v_angle yaw to the ideal_yaw by selecting
-   // the quickest way to turn to face that direction
 
-   // find the difference in the current and ideal angle
-   fDiff = fabs(*fCurrent - *fIdeal);
 
-   // check if the bot is already facing the ideal_yaw direction...
-   if (fDiff <= 0.1)
-   {
-	*fSpeed = fDiff;
 
-	  return;
-   }
 
-   // check if difference is less than the max degrees per turn
-   if (fDiff < *fSpeed)
-	  *fSpeed = fDiff;  // just need to turn a little bit (less than max)
 
-   // here we have four cases, both angle positive, one positive and
-   // the other negative, one negative and the other positive, or
-   // both negative.  handle each case separately...
 
-   if ((*fCurrent >= 0) && (*fIdeal >= 0))  // both positive
-   {
-	  if (*fCurrent > *fIdeal)
-		 *fCurrent -= *fSpeed;
-	  else
-		 *fCurrent += *fSpeed;
-   }
-   else if ((*fCurrent >= 0) && (*fIdeal < 0))
-   {
-	  fCurrent180 = *fCurrent - 180;
 
-	  if (fCurrent180 > *fIdeal)
-		 *fCurrent += *fSpeed;
-	  else
-		 *fCurrent -= *fSpeed;
-   }
-   else if ((*fCurrent < 0) && (*fIdeal >= 0))
-   {
-	  fCurrent180 = *fCurrent + 180;
-	  if (fCurrent180 > *fIdeal)
-		 *fCurrent += *fSpeed;
-	  else
-		 *fCurrent -= *fSpeed;
-   }
-   else  // (current < 0) && (ideal < 0)  both negative
-   {
-	  if (*fCurrent > *fIdeal)
-		 *fCurrent -= *fSpeed;
-	  else
-		 *fCurrent += *fSpeed;
-   }
 
-   UTIL_FixFloatAngle(fCurrent);
 
-   *fUpdate = *fCurrent;*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
-/*
 
-void CBot :: ChangeAngles ( float *fSpeed, float *fIdeal, float *fCurrent, float *fUpdate )
-{
-   float fCurrent180;  // current +/- 180 degrees
-   float fDiff;
 
-   // turn from the current v_angle yaw to the ideal_yaw by selecting
-   // the quickest way to turn to face that direction
 
-   // find the difference in the current and ideal angle
-   fDiff = fabs(*fCurrent - *fIdeal);
 
-   // check if the bot is already facing the ideal_yaw direction...
-   if (fDiff <= 0.1)
-   {
-	   *fSpeed = fDiff;
 
-	  return;  // return number of degrees turned
-   }
 
-   // check if difference is less than the max degrees per turn
-   if (fDiff < *fSpeed)
-	  *fSpeed = fDiff;  // just need to turn a little bit (less than max)
 
-   // here we have four cases, both angle positive, one positive and
-   // the other negative, one negative and the other positive, or
-   // both negative.  handle each case separately...
 
-   if ((*fCurrent >= 0) && (*fIdeal >= 0))  // both positive
-   {
-	  if (*fCurrent > *fIdeal)
-		 *fCurrent -= *fSpeed;
-	  else
-		 *fCurrent += *fSpeed;
-   }
-   else if ((*fCurrent >= 0) && (*fIdeal < 0))
-   {
-	  fCurrent180 = *fCurrent - 180;
 
-	  if (fCurrent180 > *fIdeal)
-		 *fCurrent += *fSpeed;
-	  else
-		 *fCurrent -= *fSpeed;
-   }
-   else if ((*fCurrent < 0) && (*fIdeal >= 0))
-   {
-	  fCurrent180 = *fCurrent + 180;
-	  if (fCurrent180 > *fIdeal)
-		 *fCurrent += *fSpeed;
-	  else
-		 *fCurrent -= *fSpeed;
-   }
-   else  // (current < 0) && (ideal < 0)  both negative
-   {
-	  if (*fCurrent > *fIdeal)
-		 *fCurrent -= *fSpeed;
-	  else
-		 *fCurrent += *fSpeed;
-   }
 
-   UTIL_FixFloatAngle(fCurrent);
 
-   *fUpdate = *fCurrent;
-}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void CBot::SetViewAngles(const Vector& pOrigin)
-// make the bot face pOrigin.
 {
-	/*
-	vector<ga_value> inputs;
-	vector<ga_value> outputs;
 
-	UTIL_MakeVectors(pev->v_angle);
 
-	Vector v_comp = ((pOrigin-GetGunPosition()).Normalize() - gpGlobals->v_forward).Normalize();
 
-	inputs.emplace_back(v_comp.x);
-	inputs.emplace_back(v_comp.y);
-	inputs.emplace_back(v_comp.z);
 
-	vector <ga_value> weights;
 
-	bool bGiveUpdate = false;
 
-	bool bExecute = true;
 
-	if ( bSetPrevAimOrigin == false )
-	{
-		bSetPrevAimOrigin = true;
-		vPrevAimOrigin = pOrigin;
-	}
 
-	if ( m_fAimLearnTime < gpGlobals->time )
-	{
-		float fFitness = 8192.0f / ( (GetGunPosition()+(gpGlobals->v_forward*DistanceFrom(vPrevAimOrigin)))-pOrigin).Length();
 
-		bAimStopMoving = (fFitness<750.0f);
 
-		bGiveUpdate = true;
 
-		m_pAimingGAVals->setFitness(fFitness);
 
-		BotMessage(NULL,0,"Fitness : %0.2f",fFitness);
 
-		m_pAimingGA->addToPopulation(m_pAimingGAVals->copy());
 
-		if ( m_pAimingGA->canPick() )
-		{
-			IIndividual *ind = m_pAimingGA->pick();
 
-			m_pAimingGAVals->freeMemory();
-			delete m_pAimingGAVals;
 
-			m_pAimingGAVals = (CBotGAValues*)ind;
-			m_pAimingGAVals->setFitness(0);
 
-			m_pAiming->trainOutputs(m_pAimingGAVals->returnVector());
-		}
-		else
-		{
-			vector<ga_value> weights;
-			m_pAiming->randomize();
 
-			m_pAimingGAVals->setVector(weights);
-			m_pAimingGAVals->setFitness(0);
-			m_pAiming->execute(&outputs,&inputs);
 
-			m_pAiming->getOutputs(m_pAimingGAVals->returnVector());
 
-			bExecute = false; // done already
-		}
 
-		//m_pAimingGAVals->getVector(&weights);
 
-		//m_pAiming->setWeights(weights);
 
-		vPrevAimOrigin = pOrigin;
 
-		m_fAimLearnTime = gpGlobals->time + 0.333f;
-	}
 
-	if ( bExecute )
-		m_pAiming->execute(&outputs,&inputs);
 
-	pev->v_angle.x = (outputs[0]*360)-180.0f;
-	pev->v_angle.y = (outputs[1]*360)-180.0f;
 
-	if ( pev->v_angle.x < -90.0f )
-		pev->v_angle.x = -90.0f;
-	if ( pev->v_angle.x > 90.0f )
-		pev->v_angle.x = 90.0f;
 
-	if ( bGiveUpdate )
-	{
-		BotMessage(NULL,0,"x: %0.2f, y: %0.2f",pev->v_angle.x,pev->v_angle.y);
-	}
 
-	pev->angles.x = -pev->v_angle.x/3;
-	pev->angles.y = pev->v_angle.y;
 
-	UTIL_FixAngles(&pev->v_angle);
-	UTIL_FixAngles(&pev->angles);//*/
 
-	///*
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 	Vector vComponent;
 	Vector vAngles;
@@ -7850,22 +6962,17 @@ void CBot::SetViewAngles(const Vector& pOrigin)
 	const eClimbType iClimbType = GetClimbType();
 	const bool bCanClimb = iClimbType != BOT_CLIMB_NONE;
 
-	// if possible, stay looking one direction when climbing ladder ("ladder angles")
-	// best results is 0
 	if (constexpr double epsilon = 0.00001; std::abs(gBotGlobals.m_fUpdateLadderTime - (-1)) > epsilon && m_fUpdateLadderAngleTime < gpGlobals->time)
 	{
 		UnSetLadderAngleAndMovement();
 		m_fUpdateLadderAngleTime = gpGlobals->time + gBotGlobals.m_fUpdateLadderTime;
 	}
 
-	if (IsSkulk() && (iClimbType == BOT_CLIMB_WALL_STICKING || // current wall-sticking
+	if (IsSkulk() && (iClimbType == BOT_CLIMB_WALL_STICKING ||
 		iClimbType == BOT_CLIMB_TRYING_WALL_STICK) &&
-		m_CurrentLookTask != BOT_LOOK_TASK_FACE_ENEMY) // trying to wall-stick
+		m_CurrentLookTask != BOT_LOOK_TASK_FACE_ENEMY)
 	{
-		// stay facing the wall
 
-		// let "move up" and "move down" do the work
-		//vAngles.x = 0;
 
 		vComponent = m_vMoveToVector - GetGunPosition();
 		vAngles = UTIL_VecToAngles(vComponent);
@@ -7876,7 +6983,6 @@ void CBot::SetViewAngles(const Vector& pOrigin)
 		vAngles = GetLadderAngles();
 
 		bUsePitch = true;
-		//	m_fTurnSpeed = 12.0f;
 	}
 	else
 	{
@@ -7886,15 +6992,13 @@ void CBot::SetViewAngles(const Vector& pOrigin)
 
 		UTIL_FixAngles(&vAngles);
 
-		// ladder angles
 		if (bCanClimb && m_CurrentLookTask == BOT_LOOK_TASK_NEXT_WAYPOINT)
 		{
-			constexpr float LADDER_ANGLE_UP = 40.0f;   // Angle of elevation
-			constexpr float LADDER_ANGLE_DOWN = -40.0f; // Angle of depression
+			constexpr float LADDER_ANGLE_UP = 40.0f;
+			constexpr float LADDER_ANGLE_DOWN = -40.0f;
 
-			const int iLadderDir = GetLadderDir(); // Ladder Direction
+			const int iLadderDir = GetLadderDir();
 
-			// Set ladder angles based on direction
 			if (iLadderDir == 1)
 				vAngles.x = LADDER_ANGLE_UP;
 			else if (iLadderDir == -1)
@@ -7903,7 +7007,6 @@ void CBot::SetViewAngles(const Vector& pOrigin)
 
 			bUsePitch = true;
 
-			// Ensure MAX_JUMP_HEIGHT is appropriate for turn speed
 			m_fTurnSpeed = MAX_JUMP_HEIGHT;
 		}
 		else if (LadderAnglesSet())
@@ -7912,9 +7015,6 @@ void CBot::SetViewAngles(const Vector& pOrigin)
 
 	m_CurrentTask = m_Tasks.CurrentTask();
 
-	// get the current task name
-	//if (m_CurrentTask != nullptr)
-	//	eBotTask iCurrentTask = m_CurrentTask->Task();
 
 	vAngles.z = 0;
 	pev->v_angle.z = 0;
@@ -7951,7 +7051,6 @@ void CBot::SetViewAngles(const Vector& pOrigin)
 
 	if (bUsePitch == false)
 	{
-		// Bot is swimming need to look up/down.
 		if (pev->waterlevel > 0)
 		{
 			bUsePitch = true;
@@ -7969,7 +7068,6 @@ void CBot::SetViewAngles(const Vector& pOrigin)
 
 	pev->ideal_yaw = vAngles.y;
 
-	// change angles smoothly
 	const float yaw_diff = UTIL_AngleDiff(pev->ideal_yaw, pev->v_angle.y);
 	fTurnSpeed = std::fabs(yaw_diff) / m_fTurnSpeed;
 	ChangeAngles(&fTurnSpeed, &pev->ideal_yaw, &pev->v_angle.y, &pev->angles.y);
@@ -7978,7 +7076,6 @@ void CBot::SetViewAngles(const Vector& pOrigin)
 	fTurnSpeed = std::fabs(pitch_diff) / m_fTurnSpeed;
 	ChangeAngles(&fTurnSpeed, &pev->idealpitch, &pev->v_angle.x, &pev->angles.x);
 
-	// reset turn speed
 	m_fTurnSpeed = gBotGlobals.m_fTurnSpeed;
 	pev->angles.x = -pev->v_angle.x / 3;
 	pev->angles.y = pev->v_angle.y;
@@ -7992,13 +7089,11 @@ void CBot::touchedWpt()
 
 		if (m_pSquadLeader)
 			bLeaderWalking = UTIL_OnGround(&m_pSquadLeader->v);
-		//dec_flapWings->train(1.0f);
 		m_bFlappedWings = false;
 
 		if ((!bLeaderWalking && DistanceFrom(m_vMoveToVector) < BOT_WAYPOINT_TOUCH_DIST)
 			|| (m_iCurrentWaypointFlags & (W_FL_WALL_STICK | W_FL_FLY | W_FL_LADDER)))
 		{
-			//BotMessage(NULL,0,"%s touched ma wpt",m_szBotName);
 
 			m_pFlyGAVals->setFitness(1000.0f);
 
@@ -8027,8 +7122,6 @@ void CBot::touchedWpt()
 				m_pFlyGAVals->set(0, x1);
 				m_pFlyGAVals->set(1, x2);
 
-				//BotMessage(NULL,0,"hold time : %0.4f",m_pFlyGAVals->get(0));
-				//BotMessage(NULL,0,"let go time : %0.4f",m_pFlyGAVals->get(1));
 			}
 			else
 			{
@@ -8038,48 +7131,41 @@ void CBot::touchedWpt()
 	}
 }
 
-void CBot::gotStuck() // Handles the bot being stuck
+void CBot::gotStuck()
 {
-	// Check if the bot is stuck and has a previous waypoint to revert to
 	if (m_iCurrentWaypointIndex > 0)
 	{
-		--m_iCurrentWaypointIndex; // Move to the previous waypoint
+		--m_iCurrentWaypointIndex;
 	}
-	m_bNotFollowingWaypoint = true; // Mark as not following the current waypoint
+	m_bNotFollowingWaypoint = true;
 }
 
 void CBot::WorkMoveDirection()
 {
-	// Move Direction Related To View Direction!!!
 
-	//float angle;
 
 	float fAngle;
 
-	//Vector vAngle;
 
 	bool bNullMove = false;
 
-	// climbing/trying to climb/flying etc..?
 	const eClimbType iCurrentClimbState = GetClimbType();
 
 	if (!m_bNotFollowingWaypoint && iCurrentClimbState == BOT_CLIMB_NONE)
 	{
 		if (m_iCurrentWaypointIndex == -1)
 		{
-			/*	if ( !m_bMoveToIsValid )
-				{
-					if ( !HasCondition(BOT_CONDITION_SEE_SQUAD_LEADER) && DistanceFrom(m_vLowestEnemyCostVec) > BOT_WAYPOINT_TOUCH_DIST )
-					{
-						if ( UTIL_PointContents(m_vMoveToVector) == CONTENTS_SOLID )
-							Duck();
 
-						SetMoveVector(m_vLowestEnemyCostVec);
-					}
-				}*/
+
+
+
+
+
+
+
+
 			if (DistanceFrom(m_vMoveToVector) < BOT_WAYPOINT_TOUCH_DIST)
 			{
-				// reached target, need to work out next move.
 				StopMoving();
 			}
 		}
@@ -8161,8 +7247,8 @@ void CBot::WorkMoveDirection()
 					const float fEnergy = NS_AmountOfEnergy();
 
 					inputs.emplace_back(fEnergy * 0.01f);
-					inputs.emplace_back(m_vMoveToVector.z - pev->absmin.z);///(pev->size.z/2));
-					inputs.emplace_back(pev->velocity.z);///(pev->maxspeed*0.33));
+					inputs.emplace_back(m_vMoveToVector.z - pev->absmin.z);
+					inputs.emplace_back(pev->velocity.z);
 					inputs.emplace_back(m_pFlyGAVals->get(1));
 
 					dec_flapWings->setWeights(m_pFlyGAVals, 2, 4);
@@ -8170,14 +7256,12 @@ void CBot::WorkMoveDirection()
 					dec_flapWings->input(inputs);
 					dec_flapWings->execute();
 
-					if (fEnergy == 100.0f || (!dec_flapWings->trained() || dec_flapWings->fired()))//(NS_AmountOfEnergy()*0.01 > m_pFlyGAVals->get(2)) )//!dec_flapWings->trained() || dec_flapWings->fired () )
+					if (fEnergy == 100.0f || (!dec_flapWings->trained() || dec_flapWings->fired()))
 					{
 						FlapWings();
-						//BotMessage(NULL,0,"%s flappin ma wings",m_szBotName);
 					}
 					else
 					{
-						//BotMessage(NULL,0,"%s havin' a rest",m_szBotName);
 						StopMoving();
 
 						if (m_CurrentLookTask == BOT_LOOK_TASK_NEXT_WAYPOINT)
@@ -8186,33 +7270,30 @@ void CBot::WorkMoveDirection()
 
 					inputs.clear();
 				}
-				// check again
-				/*else if ( !(m_iCurrentWaypointFlags & W_FL_LADDER) && (IsMarine() && HasJetPack()) )
-				{
-					// enough fuel?
-					if ( NS_AmountOfEnergy() > 75 )
-					{
-						// hold in jump most of the time (use jetpack)
-						if ( RANDOM_LONG(0,50) > 1 )
-							Jump();
-					}
-					// Don't stop moving If I am trying to shoot an enemy with melee weapon
-					else if ( !m_pEnemy || !m_pCurrentWeapon || !m_pCurrentWeapon->IsMelee() )
-					{
-						// get some jet pack fuel back first
-						StopMoving();
 
-						if ( m_CurrentLookTask == BOT_LOOK_TASK_NEXT_WAYPOINT )
-							m_CurrentLookTask = BOT_LOOK_TASK_LOOK_AROUND;
-					}
-				}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 			}
 		}
 	}
 	break;
 	case MOD_GEARBOX:
 	{
-		//w00tguy
 		if (iCurrentClimbState == BOT_CLIMB_FLYING && m_CurrentTask && m_iCurrentWaypointIndex != -1) {
 			const Vector wapointOri = WaypointOrigin(m_iCurrentWaypointIndex);
 			const bool isAboveGrapplePoint = wapointOri.z < pev->origin.z;
@@ -8247,7 +7328,6 @@ void CBot::WorkMoveDirection()
 			bNullMove = false;
 		else
 		{
-			// Hasn't got a waypoint or desired vector to move to
 			bNullMove = true;
 
 			if (IsMarine() && pev->groundentity)
@@ -8258,14 +7338,14 @@ void CBot::WorkMoveDirection()
 		}
 	}
 
-	if ((m_vMoveToVector - pev->origin).Length() < 4) // close enough
+	if ((m_vMoveToVector - pev->origin).Length() < 4)
 		bNullMove = true;
 	else if (m_bNotFollowingWaypoint)
 		bNullMove = false;
-	if (m_pAvoidEntity && m_bMoveToIsValid) // trying to avoid something
+	if (m_pAvoidEntity && m_bMoveToIsValid)
 		bNullMove = false;
 
-	if (bNullMove) // a frozen bot still walks: pm_shared slows its commands to a tenth
+	if (bNullMove)
 	{
 		m_fMoveSpeed = 0.0f;
 		m_fStrafeSpeed = 0.0f;
@@ -8286,16 +7366,14 @@ void CBot::WorkMoveDirection()
 				m_vMoveToVector = WaypointOrigin(m_iCurrentWaypointIndex);
 		}
 	}
-	/*else if ( IsSkulk() && ((m_vMoveToVector.z - pev->origin.z) > MAX_JUMP_HEIGHT) )
-	{
-		m_CurrentLookTask = BOT_LOOK_TASK_NEXT_WAYPOINT;
-		m_vMoveToVector = WaypointOrigin(m_iCurrentWaypointIndex);
 
-		pev->button |= IN_FORWARD;
-	}*/
+
+
+
+
+
 
 	const bool bOnLadder = m_iCurrentWaypointFlags & W_FL_LADDER;
-	// better ladder handling, man...
 	if (m_iCurrentWaypointIndex != -1 && bOnLadder && IsLerk())
 	{
 		if (WaypointOrigin(m_iCurrentWaypointIndex).z > pev->origin.z)
@@ -8307,24 +7385,23 @@ void CBot::WorkMoveDirection()
 		}
 	}
 
-	/*	else if ( bOnLadder && (m_iPrevWaypointIndex != -1) )
-		{
-		// better ladder climbing???
-			Vector vMoveTo;
-			Vector vComp;
-			Vector vWptOrigin = WaypointOrigin(m_iCurrentWaypointIndex);
-			Vector vTemp = WaypointOrigin(m_iPrevWaypointIndex);
 
-			vTemp.z = vWptOrigin.z;
-			vComp = (vWptOrigin - vTemp).Normalize();
 
-			// make sure we WALK INTO the ladder ALWAYS
-			// by finding the component from our previous waypoint.
-			vMoveTo = (vWptOrigin+(vComp*32));
 
-			fAngle = UTIL_YawAngleBetweenOrigin(pev,vMoveTo);
-		}
-		else*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 	if (m_pCurrentWeapon && m_pCurrentWeapon->IsMelee())
 		m_pAvoidEntity = nullptr;
@@ -8338,20 +7415,17 @@ void CBot::WorkMoveDirection()
 			{
 				if (m_pAvoidEntity->v.velocity.x || m_pAvoidEntity->v.velocity.y)
 				{
-					// leave some space to walk by (my size plus a bit)
 					m_vAvoidMoveTo = ((m_vMoveToVector - pev->origin).Normalize() + (pev->origin - EntityOrigin(m_pAvoidEntity)).Normalize()) * (pev->size.Length2D() * 1.1f);
 					m_vAvoidMoveTo = pev->origin + m_vAvoidMoveTo;
 					m_vAvoidMoveTo.z = pev->origin.z;
 
-					// check again in 0.2 seconds...
 					m_fAvoidTime = gpGlobals->time + 0.2f;
 				}
 			}
 		}
 
-		// avoiding enemy?
 		if (m_fAvoidTime > gpGlobals->time)
-			fAngle = UTIL_YawAngleBetweenOrigin(pev, m_vAvoidMoveTo); // move around enemy related to waypoint
+			fAngle = UTIL_YawAngleBetweenOrigin(pev, m_vAvoidMoveTo);
 		else
 			fAngle = UTIL_GetAvoidAngle(m_pEdict, EntityOrigin(m_pAvoidEntity));
 	}
@@ -8374,7 +7448,6 @@ void CBot::WorkMoveDirection()
 			}
 		}
 
-		// If bot is trying to get back on land, decrease the up speed to water accelerate
 		if (m_fUpSpeed > 0)
 		{
 			if (UTIL_PointContents(m_vMoveToVector) != CONTENTS_WATER)
@@ -8386,10 +7459,8 @@ void CBot::WorkMoveDirection()
 			}
 		}
 	}
-	// skulk wanting to climb?
 	else if (IsSkulk() && iCurrentClimbState != BOT_CLIMB_NONE)
 	{
-		// use up-speed
 		if (m_vMoveToVector.z < pev->origin.z)
 		{
 			m_fUpSpeed = -m_fMaxSpeed;
@@ -8402,59 +7473,53 @@ void CBot::WorkMoveDirection()
 
 	UTIL_FixFloatAngle(&fAngle);
 
-	// botmans code! (me maths suxorz...sorta)
-	const float radians = fAngle * static_cast<float>(M_PI) / 180.0f; // degrees to radians
+	const float radians = fAngle * static_cast<float>(M_PI) / 180.0f;
 	const float flMove = std::cos(radians);
 	const float flSide = std::sin(radians);
-	//
 
-	/* // <-- add extra slash to uncomment this code
-	// Spread the angle onto a scale from -1 to 1 (-1 being left, 1 being right)
-	flSide = fAngle;
 
-	if ( flSide < -90.0f )
-	{
-		while (flSide < -90.0f)
-			flSide+=90.0f;
 
-		flSide = -90.0f - flSide;
-	}
 
-	if ( flSide > 90.0f )
-	{
-		while (flSide > 90.0f)
-			flSide-=90.0f;
 
-		flSide = 90.0f - flSide;
-	}
 
-	flSide/=90.0f;
 
-	// wrap angle onto a scale for -1 being backwards and 1 being forwards
-	// Flip scale for forward/back
 
-	if( fAngle >= 0.0f )
-		flMove = 1 - (fAngle/90.0f);
-	else
-		flMove = 1 + (fAngle/90.0f);
 
-	if( flMove < -1.0f )
-		flMove += 1.0f;
-	else if ( flMove  > 1.0f )
-		flMove -= 1.0f;
 
-	//*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 	m_fMoveSpeed = m_fIdealMoveSpeed * flMove;
 
-	// dont want this to override strafe speed if we're trying
-	// to strafe to avoid a wall for instance.
 	if (m_fStrafeTime < gpGlobals->time)
 		m_fStrafeSpeed = m_fIdealMoveSpeed * flSide;
 
-	if (iCurrentClimbState == BOT_CLIMB_CLIMBING && !IsSkulk())//|| (IsSkulk()&&(iCurrentClimbState == BOT_CLIMB_NOT_TOUCHING)) )
+	if (iCurrentClimbState == BOT_CLIMB_CLIMBING && !IsSkulk())
 	{
-		// need to hold in forward button to make bot move on ladder
 		pev->button |= IN_FORWARD;
 	}
 
@@ -8466,8 +7531,6 @@ void CBot::WorkMoveDirection()
 	if (fStrafeSpeed < 0.0f)
 		fStrafeSpeed = -fStrafeSpeed;
 
-	// moving less than 1.0 units/sec? just stop to
-	// save bot jerking around..
 	if (fMoveSpeed < 1.0f)
 		m_fMoveSpeed = 0.0f;
 	if (fStrafeSpeed < 1.0f)
@@ -8495,7 +7558,6 @@ void CBot::WorkMoveDirection()
 			}
 		}
 
-		// go into reverse!!!
 		if (m_iGear > -1)
 		{
 			if (m_fMoveSpeed < 0.0f)
@@ -8511,7 +7573,6 @@ void CBot::WorkMoveDirection()
 
 bool CBot::CanPickup(const edict_t* pPickup) const
 {
-	// if entity can be picked up by player return true,
 	if (pPickup == nullptr)
 		return false;
 
@@ -8523,7 +7584,6 @@ bool CBot::CanPickup(const edict_t* pPickup) const
 
 	if (pPickup->v.origin.z > pev->origin.z + MAX_JUMP_HEIGHT)
 		return false;
-	// too high up
 
 	switch (gBotGlobals.m_iCurrentMod)
 	{
@@ -8537,58 +7597,55 @@ bool CBot::CanPickup(const edict_t* pPickup) const
 		if (std::strcmp("item_powerup", STRING(pPickup->v.netname)) == 0)
 			return true;
 		break;
-		/*case MOD_TFC:
-		{
-			char* szClassname = const_cast<char*>(STRING(pPickup->v.classname));
 
-			if (pev->playerclass == TFC_CLASS_ENGINEER)
-			{
-				if (FStrEq(szClassname, "weaponbox"))
-					return true;
-			}
-			if (std::strncmp(szClassname, "item_armor", 10) == 0)
-			{
-				if (pev->armorvalue < UTIL_TFC_getMaxArmor(m_pEdict))
-					return true;
-			}
-			else if (FStrEq(szClassname, "item_healthkit"))
-				return pev->health < pev->max_health;
-			else if (gBotGlobals.TFC_IsAvailableFlag(pPickup, pev->team))
-				return true;
-		}
-		break;*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	case MOD_RC:
 	case MOD_RC2:
-		/*case MOD_SVENCOOP:
-		{
-			char* szClassname = const_cast<char*>(STRING(pPickup->v.classname));
 
-			// i can pick up weapons...
-			if (std::strncmp(szClassname, "weapon_", 7) == 0)
-			{
-				if (!m_Weapons.HasWeapon(m_pEdict, szClassname))
-					return true;
-			}
-			else if (std::strncmp(szClassname, "item_", 5) == 0)
-			{
-				if (FStrEq(&szClassname[5], "healthkit"))
-					return pev->health < pev->max_health;
-				else if (FStrEq(&szClassname[5], "longjump"))
-				{
-					// if bot doesnt have the longjump then pick it up.
-					// otherwise, ignore it
-					return !m_bHasLongJump;
-				}
-			}
 
-			// ammo....?
-		}
-		break;*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	case MOD_DMC:
 	{
 		const char* szClassname = const_cast<char*>(STRING(pPickup->v.classname));
 
-		// quad damage etc..
 		if (std::strncmp(szClassname, "item_artifact", 13) == 0)
 			return true;
 	}
@@ -8597,7 +7654,6 @@ bool CBot::CanPickup(const edict_t* pPickup) const
 	{
 		const char* szClassname = const_cast<char*>(STRING(pPickup->v.classname));
 
-		// quad damage etc..
 		if (std::strncmp(szClassname, "ts_powerup", 10) == 0)
 			return true;
 		if (std::strcmp(szClassname, "ts_groundweapon") == 0)
@@ -8606,20 +7662,14 @@ bool CBot::CanPickup(const edict_t* pPickup) const
 	break;
 	case MOD_AHL:
 	{
-		// Action Half-Life pickups [APG]RoboCop[CL]
-		// TODO: confirm AHL entity classnames against a live server
 		const char* szClassname = const_cast<char*>(STRING(pPickup->v.classname));
 
-		// Standard HL-style weapons
 		if (std::strncmp(szClassname, "weapon_", 7) == 0)
 			return !m_Weapons.HasWeapon(m_pEdict, szClassname);
-		// Ammo
 		if (std::strncmp(szClassname, "ammo_", 5) == 0)
 			return true;
-		// Bandages — central to AHL gameplay (heals bleeding); pick up if not full health
 		if (FStrEq(szClassname, "item_bandage"))
 			return pev->health < pev->max_health;
-		// Generic health/armor
 		if (FStrEq(szClassname, "item_healthkit"))
 			return pev->health < pev->max_health;
 		if (std::strncmp(szClassname, "item_armor", 10) == 0 || FStrEq(szClassname, "item_battery"))
@@ -8630,21 +7680,16 @@ bool CBot::CanPickup(const edict_t* pPickup) const
 	{
 		const char* szClassname = const_cast<char*>(STRING(pPickup->v.classname));
 
-		// Pick up weapons we don't already have
 		if (std::strncmp(szClassname, "weapon_", 7) == 0)
 		{
 			return !m_Weapons.HasWeapon(m_pEdict, szClassname);
 		}
-		// Pick up ammo
 		if (std::strncmp(szClassname, "ammo_", 5) == 0)
 			return true;
-		// Pick up health kits if we need health
 		if (FStrEq(szClassname, "item_healthkit"))
 			return pev->health < pev->max_health;
-		// Pick up generic items
 		if (FStrEq(szClassname, "weapon_generic"))
 			return true;
-		// S&I core: loose resources on the floor (free for either team to grab and run home)
 		if (FStrEq(szClassname, "item_resource"))
 			return true;
 	}
@@ -8661,16 +7706,12 @@ bool CBot::CanPickup(const edict_t* pPickup) const
 	{
 		const char* szClassname = const_cast<char*>(STRING(pPickup->v.classname));
 
-		// Spell books (mana/ammo pickups on the ground and in spawn rooms)
 		if (FStrEq(szClassname, "ammo_spellbook"))
 			return true;
-		// Health kits
 		if (FStrEq(szClassname, "item_healthkit"))
 			return pev->health < pev->max_health;
-		// Armor
 		if (std::strncmp(szClassname, "item_armor", 10) == 0)
 			return pev->armorvalue < 100;
-		// CTF-style flags (item_tfgoal)
 		if (FStrEq(szClassname, "item_tfgoal"))
 			return true;
 	}
@@ -8688,31 +7729,28 @@ bool CBot::Touch(edict_t* pentTouched)
 
 	char* szClassname = const_cast<char*>(STRING(pentTouched->v.classname));
 
-	// to avoid sticking to other bots..
-	/*if (gBotGlobals.IsConfigSettingOn(BOT_CONFIG_UNSTICK))
-	{
-		// dont jump while holding minigun (forces bot to drop minigun)
-		if (!IsHoldingMiniGun() && m_fMoveSpeed && pentTouchedpev->flags & FL_FAKECLIENT && pev->flags & FL_ONGROUND
-			&& pentTouchedpev->flags & FL_ONGROUND && !IsOnLadder() && pev->groundentity != pentTouched)
-		{
-			if (!m_CurrentTask || m_CurrentTask->Task() != BOT_TASK_HUMAN_TOWER)
-			{
-				if (RANDOM_LONG(0, 1))
-				{
-					JumpAndDuck();
-				}
-				else
-				{
-					pev->button &= ~IN_JUMP;
-					pev->button &= ~IN_DUCK;
-				}
-			}
-		}
-	}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 	if (pentTouched->v.solid == SOLID_TRIGGER)
 	{
-		// update our long jump state so we know we have it.
 		if (std::strcmp(szClassname, "item_longjump") == 0 ||
 			std::strcmp(szClassname, "item_ctflongjump") == 0)
 			m_bHasLongJump = true;
@@ -8744,7 +7782,6 @@ bool CBot::Touch(edict_t* pentTouched)
 	if (gBotGlobals.IsDebugLevelOn(BOT_DEBUG_TOUCH_LEVEL))
 		DebugMessage(BOT_DEBUG_TOUCH_LEVEL, nullptr, 0, "Touch() %s touched %s", m_szBotName, szClassname);
 
-	// touched the thing i want to pick up
 	if (m_pPickupEntity == pentTouched)
 	{
 		if ((m_CurrentTask = m_Tasks.CurrentTask()) != nullptr)
@@ -8778,10 +7815,8 @@ bool CBot::Touch(edict_t* pentTouched)
 
 		if (bIsDoor && m_iCurrentWaypointIndex != -1)
 		{
-			// not still trying to use a lift
 			if (pentTouched->v.movedir.z && !NavIsLift(pentTouched))
 			{
-				// traceline spammage
 				if (WaypointOrigin(m_iCurrentWaypointIndex).z > GetGunPosition().z + MAX_JUMP_HEIGHT || !FVisible(m_vMoveToVector))
 				{
 					if (edict_t* pBestTarget = BotFunc_FindNearestButton(pev->origin, &pentTouched->v))
@@ -8789,13 +7824,10 @@ bool CBot::Touch(edict_t* pentTouched)
 						const int iNewScheduleId = m_Tasks.GetNewScheduleId();
 
 						if constexpr (false)
-							// lift is already moving, dont need to press the button anymore
-							// remove the lift schedule
 						{
 							m_Tasks.FinishSchedule(BOT_SCHED_USE_LIFT);
 						}
 						else if (!bUsingLift)
-							// Add the lift schedule
 						{
 							AddPriorityTask(CBotTask(BOT_TASK_USE, iNewScheduleId, pBestTarget));
 							AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, pBestTarget));
@@ -8825,7 +7857,6 @@ bool CBot::Touch(edict_t* pentTouched)
 
 								m_Tasks.FlushTasks();
 
-								//AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH,
 								AddTask(CBotTask(BOT_TASK_FIND_PATH, iScheduleId, pButton));
 								AddTask(CBotTask(BOT_TASK_USE, iScheduleId, pButton));
 
@@ -8874,12 +7905,10 @@ bool CBot::Touch(edict_t* pentTouched)
 			}
 			else
 			{
-				// Use only door
 				if (gBotGlobals.IsMod(MOD_DMC) && (pentTouched->v.health > 0 || pentTouched->v.spawnflags & 256))
 				{
 					const Vector vOrigin = EntityOrigin(pentTouched);
 
-					// If the door is blocking a path I can't walk by..
 					if (vOrigin.z > pev->absmin.z + 16)
 					{
 						const CBotTask UseTask = CBotTask(BOT_TASK_USE, 0, pentTouched, -1);
@@ -8892,11 +7921,9 @@ bool CBot::Touch(edict_t* pentTouched)
 		}
 	}
 
-	// touching a hurt that hurst me (doesnt give health...)
-	/*if ( (std::strcmp(szClassname,"trigger_hurt") == 0) && (pentTouched->v.dmg > 0) && (!m_pEnemy))
-	{
-		m_pAvoidEntity = pentTouched; // avoid it...
-	}*/
+
+
+
 
 	return false;
 }
@@ -8925,9 +7952,8 @@ void CBot::Blocked(const edict_t* pentBlocked)
 		DebugMessage(BOT_DEBUG_BLOCK_LEVEL, nullptr, 0, "Block() %s blocked by %s", szClassname, m_szBotName);
 }
 
-/*void CBot :: workButtons ()
-{
-}*/
+
+
 
 bool CBot::hasBlink() const
 {
@@ -8938,11 +7964,10 @@ void CBot::RunPlayerMove()
 {
 	UpdateMsec();
 
-	//Fix by w00tguy https://github.com/wootguy/rcbot/commit/e3ebac2372b8639f8a2d56f51b32bc7bdb3543ea
 	constexpr int MIN_MSEC_THRESHOLD = 10;
 
 	if (m_iMsecVal < MIN_MSEC_THRESHOLD) {
-		return; // wait for more time to pass to prevent slow motion at high framerates
+		return;
 	}
 
 	m_fLastCallRunPlayerMove = gpGlobals->time;
@@ -8957,10 +7982,6 @@ void CBot::RunPlayerMove()
 	else
 		m_fIdealMoveSpeed = m_fMaxSpeed;
 
-	//
-	// If duck and jump times are in range then duck or jump!
-	//{{
-	// dont want skulks to accidently fall off walls (crouch lets them unwall stick)
 	if ((!IsSkulk() && m_iCurrentWaypointFlags & W_FL_CROUCH) || (m_fStartDuckTime <= gpGlobals->time && m_fEndDuckTime > gpGlobals->time))
 	{
 		Duck();
@@ -8969,14 +7990,7 @@ void CBot::RunPlayerMove()
 	if (m_fStartJumpTime <= gpGlobals->time && m_fEndJumpTime > gpGlobals->time) {
 		Jump();
 	}
-	//}}
 
-	// AHL stunt-dive prevention: pressing IN_DUCK + IN_JUMP together while moving
-	// triggers AHL's stunt-dive in pm_shared, which applies a huge velocity boost
-	// (visible as "speedhacking" — bot warps forward at 700+ vel against maxs=280).
-	// When both buttons are set on the same tick in MOD_AHL, drop IN_DUCK so we
-	// only get a regular jump. The bot's nav rarely needs both simultaneously
-	// — anywhere it does, JUMP is the more important nav input. [APG]RoboCop[CL]
 	if (gBotGlobals.IsMod(MOD_AHL) && (pev->button & IN_JUMP) && (pev->button & IN_DUCK))
 	{
 		pev->button &= ~IN_DUCK;
@@ -8985,24 +7999,22 @@ void CBot::RunPlayerMove()
 	if (m_fHoldAttackTime > gpGlobals->time) {
 		PrimaryAttack();
 	}
-	/*if (gBotGlobals.IsMod(MOD_TFC))
-	{
-		if (m_iGrenadeHolding && m_fGrenadePrimeTime <= gpGlobals->time)
-		{
-			if (m_iGrenadeHolding == 1)
-			{
-				//	FakeClientCommand(m_pEdict,"+gren1");
-				FakeClientCommand(m_pEdict, "-gren1");
-			}
-			else if (m_iGrenadeHolding == 2)
-			{
-				//	FakeClientCommand(m_pEdict,"+gren2");
-				FakeClientCommand(m_pEdict, "-gren2");
-			}
-		}
-	}*/
 
-	// hlrefactor: no jumps; waypoints where the bot runs
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	NavFrame(this);
 	NavTrips(this);
 	AttackFrame(this);
@@ -9010,7 +8022,6 @@ void CBot::RunPlayerMove()
 	FightFrame(this);
 	NavGuard(this);
 
-	// a living bot only: a dead one needs its buttons to spawn again
 	if (pev->deadflag == DEAD_NO && CVAR_GET_FLOAT("rcbot_freeze") != 0)
 	{
 		m_fMoveSpeed = m_fStrafeSpeed = m_fUpSpeed = 0;
@@ -9018,27 +8029,17 @@ void CBot::RunPlayerMove()
 		pev->impulse = 0;
 	}
 
-	//TODO: Don't convert `pev->button` and `pev->impulse` into C++ casts
-	//otherwise TS bots won't stunt dive [APG]RoboCop[CL]
 	(*g_engfuncs.pfnRunPlayerMove)(m_pEdict, pev->angles, m_fMoveSpeed, m_fStrafeSpeed, m_fUpSpeed, pev->button,
 		pev->impulse, m_iMsecVal);
 
-	// Diagnostic: uncomment to see per-tick movement values for the first bot only.
-	// Useful for chasing AHL-style stutter / speedhack symptoms. [APG]RoboCop[CL]
-	//if (this == &gBotGlobals.m_Bots[0])
-	//	BotMessage(nullptr, 0, "move t=%.2f msec=%u vel=%.0f maxs=%.0f move=%.0f strafe=%.0f btn=0x%X",
-	//		gpGlobals->time, m_iMsecVal, pev->velocity.Length(), pev->maxspeed,
-	//		m_fMoveSpeed, m_fStrafeSpeed, pev->button);
 }
 
 void CBot::ThrowGrenade(const edict_t* pEnemy, int preference, const bool bDontPrime)
 {
-	// choose error
 	const float gren_speed = RANDOM_FLOAT(330.0f, 390.0f);
 	const float dist = DistanceFromEdict(pEnemy);
 	float ftime = dist / gren_speed;
 
-	// wont reach before exploding
 	if (!bDontPrime && ftime > 3.909f)
 		return;
 
@@ -9051,23 +8052,20 @@ void CBot::ThrowGrenade(const edict_t* pEnemy, int preference, const bool bDontP
 	else
 		ftime = 0.1f;
 
-	// time to hold grenade before releasing
 	m_fGrenadePrimeTime = gpGlobals->time + ftime;
 
 	if (preference == 0)
 		preference = RANDOM_LONG(1, 2);
 
-	/// TFC
-	/*if (preference == 1)
-	{
-		FakeClientCommand(m_pEdict, "+gren1");
-		m_iGrenadeHolding = 1;
-	}
-	else
-	{
-		FakeClientCommand(m_pEdict, "+gren2");
-		m_iGrenadeHolding = 2;
-	}*/
+
+
+
+
+
+
+
+
+
 
 	if (dist < 200.0f)
 	{
@@ -9082,9 +8080,6 @@ bool CBot::ThrowingGrenade() const
 
 void CBot::UpdateMsec()
 {
-	// Clamp BEFORE the cast — static_cast<unsigned char> on a float > 255 wraps,
-	// turning e.g. a 256 ms gap into 0 ms (bot doesn't move) or 300 ms into 44 ms.
-	// That manifests as occasional teleport-style stutters / "speedhacking". [APG]RoboCop[CL]
 	float fMsec = (gpGlobals->time - m_fLastCallRunPlayerMove) * 1000.0f;
 	fMsec = std::max(fMsec, 0.0f);
 	fMsec = std::min(fMsec, 255.0f);
@@ -9094,13 +8089,8 @@ void CBot::UpdateMsec()
 }
 
 edict_t* CBot::FindEnemy()
-// Search the bot visibles for a good enemy
-// ie. nearby and isn't running fast..
 {
 	const edict_t* pOldEnemy = m_pEnemy;
-	// If bot is shooting a structure in NS
-	// keep looking for more important structures to shoot
-	// OR more importantly other players
 	if (m_pEnemy && m_fNextGetEnemyTime < gpGlobals->time)
 	{
 		if (gBotGlobals.IsNS())
@@ -9122,25 +8112,18 @@ edict_t* CBot::FindEnemy()
 
 	if (m_pEnemy == nullptr)
 	{
-		// Set up priorities for enemies
-		// i.e. which enemies to choose first
 		int iBestPriority = 0;
 
 		float fBestFitness = 0;
 
-		//dataStack<edict_t*> tempStack;
 
 		edict_t* pEntity;
 
-		// search list of visibles
-		//tempStack = m_stBotVisibles;
 
 		m_pVisibles->resetIter();
-		//return NULL;
 
-		while ((pEntity = m_pVisibles->nextVisible()) != nullptr)//!tempStack.IsEmpty() )
+		while ((pEntity = m_pVisibles->nextVisible()) != nullptr)
 		{
-			//pEntity = tempStack.ChooseFromStack();
 
 			if (pEntity == pOldEnemy)
 				continue;
@@ -9148,28 +8131,24 @@ edict_t* CBot::FindEnemy()
 			if (IsEnemy(pEntity))
 			{
 				const float fDistance = DistanceFromEdict(pEntity);
-				////
-				// try to go behind enemy if spy for knife attack
-				/*if (gBotGlobals.IsMod(MOD_TFC))
-				{
-					if (pev->playerclass == TFC_CLASS_SPY)
-					{
-						if (m_bIsDisguised)
-						{
-							if (pEntity->v.flags & FL_MONSTER)
-							{
-								if (fDistance > 400.0f)
-									continue;
-							}
-							else if (fDistance > 100.0f)
-								continue;
-							else if (BotFunc_FInViewCone(&pev->origin, pEntity))
-								continue;
-						}
-					}
-				}*/
 
-				// default enemy priority
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 				int iPriority = 10;
 
 				const entvars_t* pEnemypev = &pEntity->v;
@@ -9186,7 +8165,6 @@ edict_t* CBot::FindEnemy()
 						{
 							const int iRep = pRep->CurrentRep();
 
-							// add higher priority depending on bad reputation
 							iPriority = BOT_MAX_REP - iRep;
 						}
 					}
@@ -9198,18 +8176,14 @@ edict_t* CBot::FindEnemy()
 
 				if (std::strcmp("func_breakable", szClassname) == 0)
 				{
-					// breakables are less priority than enemy monsters/players etc.
 					iPriority = 5;
 				}
 
 				switch (gBotGlobals.m_iCurrentMod)
 				{
 				case MOD_NS:
-					// lower priorities for structures.
 					if (EntityIsAlienStruct(pEntity))
 					{
-						// always shoot hive regardless of other players
-						// (hive has higher priority than players : 10)
 						if (pEntity->v.iuser3 == AVH_USER3_HIVE)
 							iPriority = 11;
 						else
@@ -9218,27 +8192,25 @@ edict_t* CBot::FindEnemy()
 					else if (EntityIsMarineStruct(pEntity))
 						iPriority = 8;
 					break;
-					/*case MOD_GEARBOX: //TODO: Allow bots to focus attacking capper [APG]RoboCop[CL]
-					if (pEntity->v.flags & FL_CLIENT)
-					{
-						// flag carrier
-						if (m_bHasFlag(pEntity))
-							iPriority = 12;
-					}
-					break;*/
-					/*case MOD_TFC:
-						// Teleporter/disp/sentry gun (quick check)
-						if (pEntity->v.flags & FL_MONSTER)
-							iPriority = 12;
-						else if (pEntity->v.flags & FL_CLIENT)
-						{
-							// flag carrier
-							if (UTIL_TFC_PlayerHasFlag(pEntity))
-								iPriority = 13;
-							else if (pev->playerclass == pEntity->v.playerclass)
-								iPriority = 11;
-						}
-						break;*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 				default:
 					break;
 				}
@@ -9249,7 +8221,6 @@ edict_t* CBot::FindEnemy()
 					fBestFitness = fFitness;
 					m_pEnemyRep = pRep;
 
-					// update best priority
 					iBestPriority = iPriority;
 				}
 			}
@@ -9264,30 +8235,29 @@ edict_t* CBot::FindEnemy()
 		}
 	}
 
-	/*if (m_pEnemy)
-	{
-		if (gBotGlobals.IsMod(MOD_TFC) && pev->playerclass == TFC_CLASS_DEMOMAN && m_bPlacedPipes)
-		{
-			if ((EntityOrigin(m_pEnemy) - m_vPipeLocation).Length() < 200)
-			{
-				SecondaryAttack();
-				m_bPlacedPipes = false;
-			}
-		}
-	}
 
-		// if something mucked up
-		if ( gBotGlobals.IsNS() )
-		{
-			if ( m_pEnemy )
-			{
-				m_CurrentTask = m_Tasks.CurrentTask();
 
-				if ( !m_CurrentTask )
-					AddPriorityTask(CBotTask(BOT_TASK_NORMAL_ATTACK,m_Tasks.GetNewScheduleId(),m_pEnemy));
-			}
-		}
-	*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	return m_pEnemy;
 }
 
@@ -9370,29 +8340,22 @@ bool EntityIsAlienStruct(const edict_t* pEdict)
 	return false;
 }
 
-//
-// IS ENEMY
-//
-// return true if pEntity is an enemy and can be damaged
-// return false if not.
 bool CBot::IsEnemy(edict_t* pEntity)
 {
-	//	int iUser3 = pEntity->v.iuser3;
 
 	if (pEntity == m_pEdict)
-		return false; // can't shoot self...!
+		return false;
 
 	if (pEntity->v.takedamage == DAMAGE_NO)
-		return false; // can't shoot it...
+		return false;
 
 	if (pEntity->v.effects & EF_NODRAW)
-		return false; // can't see it
+		return false;
 
-	// hlrefactor: only players with free fire, otherwise the one who has hurt him
 	if (!FightMayShoot(pev, pEntity))
 		return false;
 	if (!(pEntity->v.flags & FL_CLIENT))
-		return true; // somebody's turret
+		return true;
 
 	switch (gBotGlobals.m_iCurrentMod)
 	{
@@ -9424,15 +8387,10 @@ bool CBot::IsEnemy(edict_t* pEntity)
 		if (!EntityIsAlive(pEntity))
 			return false;
 
-		///////////////////////////
-		//
-		// For marine VS marines / aliens VS aliens
 		if (gBotGlobals.IsConfigSettingOn(BOT_CONFIG_ABNORMAL_GAME))
 		{
 			return (EntityIsMarine(pEntity) || EntityIsAlien(pEntity)) && (pEntity->v.team && pEntity->v.team != pev->team);
 		}
-		//
-		///////////////////////////
 
 		if (IsAlien())
 		{
@@ -9446,8 +8404,6 @@ bool CBot::IsEnemy(edict_t* pEntity)
 					return false;
 				if (pEntity->v.iuser4 & MASK_VIS_DETECTED)
 				{
-					// detected but not seen
-					//
 				}
 				return true;
 			}
@@ -9462,7 +8418,7 @@ bool CBot::IsEnemy(edict_t* pEntity)
 
 		if (!gBotGlobals.m_bTeamPlay)
 			return pEntity->v.flags & FL_CLIENT;
-		if (pEntity->v.flags & FL_CLIENT)  // different model for team play
+		if (pEntity->v.flags & FL_CLIENT)
 		{
 			char* infobuffer1 = (*g_engfuncs.pfnGetInfoKeyBuffer)(m_pEdict);
 			char* infobuffer2 = (*g_engfuncs.pfnGetInfoKeyBuffer)(pEntity);
@@ -9558,61 +8514,59 @@ bool CBot::IsEnemy(edict_t* pEntity)
 			return true;
 		}
 		break;
-		/*case MOD_TFC:
-		{
-			if (!EntityIsAlive(pEntity))
-				return false;
 
-			if (pEntity->v.playerclass == TFC_CLASS_SPY)
-			{
-				if (ThinkSpyOnTeam(pEntity))
-					return false;
-				else
-					return true;
-			}
 
-			int pentTeam = pEntity->v.team;
 
-			if (!pentTeam)
-			{
-				if (pEntity->v.flags & FL_MONSTER) // could be a sentry/teleport/dispenser
-				{
-					char* szClassname = const_cast<char*>(STRING(pEntity->v.classname));
 
-					if (FStrEq(szClassname, "building_sentrygun") ||
-						FStrEq(szClassname,"building_dispenser") ||
-						FStrEq(szClassname, "building_teleporter")
-						)
-					{
-						pentTeam = gBotGlobals.TFC_getTeamViaColorMap(pEntity);
-					}
-					else if (FStrEq(szClassname, "building_dispenser"))
-						return false;
-				}
-			}
 
-			if (pentTeam)
-			{
-				if (gBotGlobals.TFC_teamsAreAllies(m_iTeam, pentTeam))
-					return false;
 
-				if (m_bHasFlag)
-				{
-					if (m_vGoalOrigin.IsVectorSet())
-					{
-						return pev->team != pentTeam && (pEntity->v.flags & FL_MONSTER || (m_vGoalOrigin.GetVector() - pEntity->v.origin).Length() < DistanceFrom(m_vGoalOrigin.GetVector()));
-					}
-				}
 
-				return pev->team != pentTeam;
-			}
-		}
-		break;*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	case MOD_GEARBOX:
 	{
 		const char* szClassname = const_cast<char*>(STRING(pEntity->v.classname));
 
-		// bot cant see next waypoint, breakable could be blocking it
 		if (!HasCondition(BOT_CONDITION_SEE_NEXT_WAYPOINT))
 		{
 			if (std::strcmp(szClassname, "func_breakable") == 0)
@@ -9629,9 +8583,6 @@ bool CBot::IsEnemy(edict_t* pEntity)
 			(std::strncmp("op4ctf_", STRING(gpGlobals->mapname), 7) == 0 ||
 				std::strncmp("op4cp_", STRING(gpGlobals->mapname), 6) == 0))
 		{
-			// code from Sandbot by tschumann
-			//char* infobuffer = GET_INFOKEYBUFFER(pEntity);
-			//std::strcpy(szClassname, INFOKEY_VALUE(infobuffer, "model"));
 
 			if (!std::strcmp(szClassname, "ctf_barney") || !std::strcmp(szClassname, "cl_suit") || !std::strcmp(szClassname, "ctf_gina") ||
 				!std::strcmp(szClassname, "ctf_gordon") || !std::strcmp(szClassname, "otis") || !std::strcmp(szClassname, "ctf_scientist"))
@@ -9643,10 +8594,9 @@ bool CBot::IsEnemy(edict_t* pEntity)
 			{
 				return TEAM_OPPOSING_FORCE;
 			}
-			// different teams are enemies
 			return pEntity->v.flags & FL_CLIENT && GetTeam() != UTIL_GetTeam(pEntity);
 		}
-		if (pEntity->v.flags & FL_CLIENT)  // different model for team play
+		if (pEntity->v.flags & FL_CLIENT)
 		{
 			char* infobuffer1 = (*g_engfuncs.pfnGetInfoKeyBuffer)(m_pEdict);
 			char* infobuffer2 = (*g_engfuncs.pfnGetInfoKeyBuffer)(pEntity);
@@ -9662,7 +8612,6 @@ bool CBot::IsEnemy(edict_t* pEntity)
 	{
 		const char* szClassname = const_cast<char*>(STRING(pEntity->v.classname));
 
-		// bot cant see next waypoint, breakable could be blocking it
 		if (!HasCondition(BOT_CONDITION_SEE_NEXT_WAYPOINT))
 		{
 			if (std::strcmp(szClassname, "func_breakable") == 0)
@@ -9675,7 +8624,7 @@ bool CBot::IsEnemy(edict_t* pEntity)
 			return false;
 		if (!gBotGlobals.m_bTeamPlay)
 			return pEntity->v.flags & FL_CLIENT;
-		if (pEntity->v.flags & FL_CLIENT)  // different model for team play
+		if (pEntity->v.flags & FL_CLIENT)
 		{
 			char* infobuffer1 = (*g_engfuncs.pfnGetInfoKeyBuffer)(m_pEdict);
 			char* infobuffer2 = (*g_engfuncs.pfnGetInfoKeyBuffer)(pEntity);
@@ -9691,7 +8640,6 @@ bool CBot::IsEnemy(edict_t* pEntity)
 	{
 		const char* szClassname = const_cast<char*>(STRING(pEntity->v.classname));
 
-		// bot cant see next waypoint, breakable could be blocking it
 		if (!HasCondition(BOT_CONDITION_SEE_NEXT_WAYPOINT))
 		{
 			if (std::strcmp(szClassname, "func_breakable") == 0)
@@ -9699,7 +8647,6 @@ bool CBot::IsEnemy(edict_t* pEntity)
 				return BotFunc_BreakableIsEnemy(pEntity, m_pEdict);
 			}
 		}
-		// different teams are enemies
 		return pEntity->v.flags & FL_CLIENT && GetTeam() != UTIL_GetTeam(pEntity);
 	}
 	case MOD_WW:
@@ -9709,24 +8656,20 @@ bool CBot::IsEnemy(edict_t* pEntity)
 
 		if (pEntity->v.flags & FL_CLIENT)
 		{
-			// In DM (single team or no teams), everyone is an enemy
 			if (!gBotGlobals.m_bTeamPlay)
 				return true;
 
 			const int player_team = UTIL_GetTeam(pEntity);
 			const int bot_team = GetTeam();
 
-			// Don't target teammates
 			if (bot_team == player_team)
 				return false;
 
-			// Ice wizard invisibility check: nearly invisible ice wizards can't be seen
 			if (pEntity->v.playerclass == WWCLASS_ICE)
 			{
 				if (pEntity->v.rendermode == kRenderTransColor && pEntity->v.renderamt >= 240.0f)
 					return false;
 
-				// Disguised ice wizard on same skin
 				if (pEntity->v.skin == pev->skin)
 					return false;
 			}
@@ -9734,7 +8677,6 @@ bool CBot::IsEnemy(edict_t* pEntity)
 			return true;
 		}
 
-		// Wizard Wars monsters/clones can also be enemies
 		if (pEntity->v.flags & FL_MONSTER)
 		{
 			if (gBotGlobals.m_bTeamPlay)
@@ -9756,35 +8698,27 @@ bool CBot::IsEnemy(edict_t* pEntity)
 
 		const char* szClassname = const_cast<char*>(STRING(pEntity->v.classname));
 
-		// Enemy players on a different team
 		if (pEntity->v.flags & FL_CLIENT)
 		{
 			const int bot_team = GetTeam();
 			const int player_team = UTIL_GetTeam(pEntity);
 
-			// Different teams are enemies
 			return bot_team != player_team && bot_team >= 0 && player_team >= 0;
 		}
 
-		// Scientists: attack enemy scientists to steal them (whack with briefcase)
-		// Don't attack our own team's scientists
 		if (FStrEq(szClassname, "monster_scientist"))
 		{
-			// Already carrying something — don't target more scientists
 			if (m_iSICarryType != SI_CARRY_NONE)
 				return false;
 
 			const int bot_team = GetTeam();
 			const int sci_team = pEntity->v.team - 1;
 
-			// Enemy scientists are targets (bot will use briefcase via weapon selection)
 			return sci_team >= 0 && sci_team != bot_team;
 		}
 
-		// Breakables can be enemies (tech breakables, etc.)
 		if (std::strcmp(szClassname, "func_breakable") == 0)
 		{
-			// Only attack breakables belonging to the enemy team
 			const int bot_team = GetTeam();
 			const int ent_team = pEntity->v.team - 1;
 
@@ -9795,114 +8729,111 @@ bool CBot::IsEnemy(edict_t* pEntity)
 		}
 	}
 	break;
-	/*case MOD_SVENCOOP:
-	{
-		char* szClassname = const_cast<char*>(STRING(pEntity->v.classname));
-		int iBestWeapon;
-		CBotWeapon* pWeapon;
-		entvars_t* pEnemypev = &pEntity->v;
 
-		if (pEnemypev->flags & FL_CLIENT)
-			return false;
 
-		if (!EntityIsAlive(pEntity))
-			return false;
 
-		if ((iBestWeapon = m_Weapons.GetBestWeaponId(this, pEntity)) <= 0)
-			return false;
 
-		pWeapon = m_Weapons.GetWeapon(iBestWeapon);
 
-		if (pEnemypev->flags & FL_MONSTER)
-		{
-			CBaseEntity* pEnt = static_cast<CBaseEntity*>(GET_PRIVATE(pEntity));
 
-			int iClass = pEnt->Classify();
 
-			switch (iClass)
-			{
-			case CLASS_NONE:
-			case CLASS_PLAYER:
-			case CLASS_HUMAN_PASSIVE:
-			case CLASS_INSECT:
-			case CLASS_PLAYER_ALLY:
-				//if ( UTIL_FriendlyHatesPlayer(pEntity,m_pEdict) )
-				//	return true;
-			case CLASS_PLAYER_BIOWEAPON: // hornets and snarks.launched by players
-			case CLASS_ALIEN_BIOWEAPON:
-			{
-				return false;
-			}
-			case CLASS_MACHINE:
-			{
-				if (FStrEq("monster_turret", szClassname))
-				{
-					if (!pEnemypev->sequence)
-						return false;
-				}
-				return true;
-			}
-			case CLASS_ALIEN_PASSIVE:
-			case CLASS_BARNACLE:
-			case CLASS_ALIEN_MILITARY:
-			case CLASS_ALIEN_MONSTER:
-			case CLASS_ALIEN_PREY:
-			case CLASS_ALIEN_PREDATOR:
-			case CLASS_HUMAN_MILITARY:
-				return true;
-			default:
-				break;
-			}
 
-			if (FStrEq(szClassname, "monster_generic"))
-				return false;
-			else if (FStrEq(szClassname, "monster_tentacle")) // tentacle things dont die
-				return false;
 
-			return true;
-		}
-		else if (std::strcmp(szClassname, "func_breakable") == 0)
-		{
-			return BotFunc_BreakableIsEnemy(pEntity, m_pEdict);
 
-			// i. explosives required to blow breakable
-			// ii. OR is not a world brush (non breakable) and can be broken by shooting
-			if ( !(pEnemypev->flags & FL_WORLDBRUSH) && !(pEntity->v.spawnflags & SF_BREAK_TRIGGER_ONLY) )
-			{
-				Vector vSize = pEnemypev->size;
 
-				if ( (*STRING(pEnemypev->target)) ||
-					 (vSize.x > 24) ||
-					 (vSize.y > 24) ||
-					 (vSize.z > 36) )
-				{
-					// Only shoot breakables that are bigger than me (crouch size)
-					// or that target something...
-					return true;
-				}
-			}
-		}
-		else if (std::strcmp(szClassname, "func_button") == 0)
-		{
-			if (m_fNextShootButton < gpGlobals->time)
-			{
-				if (!pEntity->v.frame && pEntity->v.health > 0)
-				{
-					//m_fNextShootButton = gpGlobals->time + RANDOM_FLOAT(1.0f,2.0f);
 
-					return true;
-				}
-			}
-		}
-	}
-	break;*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	}
 
 	return false;
 }
 
-//////////////////////////////////////////////////////////////////////////////
-// NON-CLASS RELATED FUNCTIONS
 
 bool BotFunc_IsLongRangeWeapon(const int iId)
 {
@@ -9945,7 +8876,7 @@ bool BotFunc_IsLongRangeWeapon(const int iId)
 		{
 		case static_cast<int>(SIWeapon::BRIEFCASE):
 		case static_cast<int>(SIWeapon::VOMIT):
-			return false; // melee / short range
+			return false;
 		case static_cast<int>(SIWeapon::COLT):
 		case static_cast<int>(SIWeapon::SHOTGUN):
 		case static_cast<int>(SIWeapon::TOMMYGUN):
@@ -9962,20 +8893,16 @@ bool BotFunc_IsLongRangeWeapon(const int iId)
 		return false;
 	}
 
-	//return false; //unreachable? [APG]RoboCop[CL]
 }
 
-// TODO: crap function, doesn't work argh!
-// USE STRDUP() INSTEAD!!!
-/*
-void BotFunc_StringCopy(char *szCopyTo, const char *szCopyFrom)
-// Copy a string to an uninitialised string pointer
-// First initialise pointer, then copy.
-{
-	szCopyTo = (char*)std::malloc((sizeof(char)*std::strlen(szCopyFrom))+1);
-	std::strcpy(szCopyTo,szCopyFrom);
-}
-*/
+
+
+
+
+
+
+
+
 
 bool EntityIsBuildable(const edict_t* pEdict)
 {
@@ -9991,28 +8918,27 @@ bool CBot::CanBuild(const edict_t* pEdict, int* metal)
 	{
 		return EntityIsBuildable(pEdict);
 	}
-	/*else if (gBotGlobals.IsMod(MOD_TFC))
-	{
-		if (pEdict->v.flags & FL_MONSTER)
-		{
-			if (FStrEq(STRING(pEdict->v.classname), "building_sentrygun"))
-			{
-				if (gBotGlobals.TFC_getTeamViaColorMap(pEdict) == pev->team && UTIL_SentryLevel(pEdict) < 3)
-				{
-					if (metal)
-						*metal = 130;
 
-					return true;
-				}
-			}
-		}
 
-		if (metal)
-			*metal = 10;
 
-		return (int)pev->health < pev->max_health&& pEdict->v.flags& FL_MONSTER&& pev->team == gBotGlobals.
-			TFC_getTeamViaColorMap(pEdict);
-	}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 	return true;
 }
@@ -10075,39 +9001,30 @@ void DebugMessage(const int iDebugLevel, edict_t* pEntity, const int errorlevel,
 	switch (iDebugLevel)
 	{
 	case BOT_DEBUG_TOUCH_LEVEL:
-		// Bot touched object
 		snprintf(szDebugMsg, sizeof(szDebugMsg), "%s:TOUCH]=>", BOT_DEBUG_TAG);
 		break;
 	case BOT_DEBUG_THINK_LEVEL:
-		// Bot thinks
 		snprintf(szDebugMsg, sizeof(szDebugMsg), "%s:THINK]=>", BOT_DEBUG_TAG);
 		break;
 	case BOT_DEBUG_HEAR_LEVEL:
-		// Bot hears a sound
 		snprintf(szDebugMsg, sizeof(szDebugMsg), "%s:HEAR]=>", BOT_DEBUG_TAG);
 		break;
 	case BOT_DEBUG_MESSAGE_LEVEL:
-		// Bot recieves net message
 		snprintf(szDebugMsg, sizeof(szDebugMsg), "%s:MESSAGE]=>", BOT_DEBUG_TAG);
 		break;
 	case BOT_DEBUG_BLOCK_LEVEL:
-		// Bot blocks object
 		snprintf(szDebugMsg, sizeof(szDebugMsg), "%s:BLOCK]=>", BOT_DEBUG_TAG);
 		break;
 	case BOT_DEBUG_MOVE_LEVEL:
-		// Bot moves somewhere
 		snprintf(szDebugMsg, sizeof(szDebugMsg), "%s:MOVE]=>", BOT_DEBUG_TAG);
 		break;
 	case BOT_DEBUG_AIM_LEVEL:
-		// Bot aims at something
 		snprintf(szDebugMsg, sizeof(szDebugMsg), "%s:AIM]=>", BOT_DEBUG_TAG);
 		break;
 	case BOT_DEBUG_NAV_LEVEL:
-		// Bot touches/finds waypoints
 		snprintf(szDebugMsg, sizeof(szDebugMsg), "%s:NAV]=>", BOT_DEBUG_TAG);
 		break;
 	case BOT_DEBUG_SEE_LEVEL:
-		// Bot touches/finds waypoints
 		snprintf(szDebugMsg, sizeof(szDebugMsg), "%s:SEE]=>", BOT_DEBUG_TAG);
 		break;
 	}
@@ -10160,7 +9077,6 @@ void BotPrintTalkMessageOne(edict_t* pClient, const char* fmt, ...)
 
 void BotFile_Write(const char* string)
 {
-	// Use std::unique_ptr with a custom deleter for FILE*
 	auto fileDeleter = [](std::FILE* file) {
 		if (file) {
 			std::fclose(file);
@@ -10178,7 +9094,6 @@ void BotFile_Write(const char* string)
 		std::strftime(time_str, sizeof(time_str), "%m/%d/%Y %H:%M:%S", today);
 		std::fprintf(fp.get(), "%s => ", time_str);
 		std::fprintf(fp.get(), "%s\n", string);
-		// No need to explicitly call std::fclose; std::unique_ptr will handle it
 	}
 }
 
@@ -10199,7 +9114,6 @@ void BotMessage(edict_t* pEntity, const int errorlevel, const char* fmt, ...)
 		}
 
 		if (!gBotGlobals.m_bNetMessageStarted)
-			// cant do a message at the moment
 		{
 			ClientPrint(pEntity, HUD_PRINTCONSOLE, BOT_DBG_MSG_TAG);
 			ClientPrint(pEntity, HUD_PRINTCONSOLE, string);
@@ -10228,7 +9142,6 @@ void BotMessage(edict_t* pEntity, const int errorlevel, const char* fmt, ...)
 #endif
 				std::exit(0);
 			}
-			//break;
 			case 2:
 				UTIL_LogPrintf("!!!!ERROR : %s%s\n", BOT_DBG_MSG_TAG, string);
 
@@ -10242,7 +9155,6 @@ void BotMessage(edict_t* pEntity, const int errorlevel, const char* fmt, ...)
 #endif
 				std::exit(0);
 
-				//break;
 			default:
 				ALERT(at_console, "BotMessage() : errorlevel invalid\n");
 			}
@@ -10252,29 +9164,25 @@ void BotMessage(edict_t* pEntity, const int errorlevel, const char* fmt, ...)
 			g_engfuncs.pfnServerPrint(BOT_DBG_MSG_TAG);
 			g_engfuncs.pfnServerPrint(string);
 			g_engfuncs.pfnServerPrint("\n");
-			/*
-			if ( IS_DEDICATED_SERVER() )
-			{
-			//	g_engfuncs.pfnServerPrint( string );
-			std::printf("%s",BOT_DBG_MSG_TAG);
-				std::printf("%s",string);
-			}
-			else
-			{
-				ALERT(at_console,BOT_DBG_MSG_TAG);
-				ALERT(at_console,string);
-			}				*/
+
+
+
+
+
+
+
+
+
+
+
 		}
 
-		/*if ( IS_DEDICATED_SERVER() )
-			std::printf("\n");
-		else
-			ALERT(at_console,"\n");*/
+
+
+
 	}
 }
 
-///////////////////////////////////////////////////////////////////////////
-// BOT TASK EQUAL OPERATOR...
 bool CBotTask::operator == (const CBotTask& Task) const
 {
 	return m_Task == Task.Task() &&
@@ -10285,7 +9193,6 @@ bool CBotTask::operator == (const CBotTask& Task) const
 }
 
 bool EntityIsSelectable(const edict_t* pEdict)
-// useful for bot commanders, if ever, they will know what they can select
 {
 	return pEdict->v.iuser4 & MASK_SELECTABLE;
 }
@@ -10296,10 +9203,9 @@ bool EntityIsCommander(const edict_t* pEdict)
 }
 
 bool EntityIsWeldable(edict_t* pEntity)
-// returns true if an entity can be welded using the welder in NS
 {
 	if (EntityIsBuildable(pEntity))
-		return false; // gotta build it first
+		return false;
 	if (EntityIsAlien(pEntity))
 		return false;
 	if (pEntity->v.iuser3 == AVH_USER3_WELD)
@@ -10326,7 +9232,6 @@ bool EntityIsWeldable(edict_t* pEntity)
 }
 
 void CBot::HearSound(const eSoundType iSound, const Vector& vOrigin, edict_t* pEdict)
-// bot hears a type of sound
 {
 	CBotTask TaskToAdd = CBotTask(BOT_TASK_NONE);
 
@@ -10348,13 +9253,11 @@ void CBot::HearSound(const eSoundType iSound, const Vector& vOrigin, edict_t* pE
 	case SOUND_PLAYER:
 		if (IsEnemy(pEdict) && !m_pEnemy)
 		{
-			// Dont hear stuff when trying to concentrate on the human tower :p
 			if (!m_CurrentTask || m_CurrentTask->Task() != BOT_TASK_HUMAN_TOWER)
 				TaskToAdd = CBotTask(BOT_TASK_LISTEN_TO_SOUND, m_Tasks.GetNewScheduleId(), nullptr, 0, 0, EntityOrigin(pEdict));
 		}
 		break;
 	case SOUND_DOOR:
-		// if ever, you can make the bot react to doors moving.
 		break;
 	case SOUND_WEAPON:
 		break;
@@ -10379,17 +9282,16 @@ void CBot::HearSound(const eSoundType iSound, const Vector& vOrigin, edict_t* pE
 				{
 					bCanHeal = IsGorge() && HasWeapon(static_cast<int>(NSWeapon::HEALINGSPRAY));
 				}
-				/*else if (gBotGlobals.IsMod(MOD_SVENCOOP))
-				{
-					bCanHeal = HasWeapon(SVEN_WEAPON_MEDKIT);
-				}
-				else if (gBotGlobals.IsMod(MOD_TFC))
-				{
-					if (pev->playerclass == TFC_CLASS_MEDIC && HasWeapon(TF_WEAPON_MEDIKIT))
-						bCanHeal = true;
-					else if (pev->playerclass == TFC_CLASS_ENGINEER && HasWeapon(TF_WEAPON_SPANNER))
-						bCanHeal = true;
-				}*/
+
+
+
+
+
+
+
+
+
+
 
 				if (bCanHeal)
 				{
@@ -10405,7 +9307,7 @@ void CBot::HearSound(const eSoundType iSound, const Vector& vOrigin, edict_t* pE
 	}
 	break;
 	case SOUND_TAKE_COVER:
-	{//moomoo2
+	{
 		if (pEdict && pEdict != m_pEdict && IsInVisibleList(pEdict))
 		{
 			if (!m_Tasks.HasSchedule(BOT_SCHED_RUN_FOR_COVER))
@@ -10430,30 +9332,22 @@ void CBot::HearSound(const eSoundType iSound, const Vector& vOrigin, edict_t* pE
 			if (gBotGlobals.m_iCurrentMod != MOD_NS || !IsGorge())
 				TaskToAdd = CBotTask(BOT_TASK_FIND_PATH, m_Tasks.GetNewScheduleId(), pEdict);
 		}
-		//else
-		//	TaskToAdd = CBotTask(BOT_TASK_LISTEN_TO_SOUND,pEdict,iSound,0,vOrigin);
 		break;
 	case SOUND_MOVEOUT:
-		// NS player radio
 		break;
 	case SOUND_ALLCLEAR:
-		// NS player radio
 		break;
 	case SOUND_HUD:
 		break;
 	case SOUND_BUTTON:
-		// someone (or something!) pressed a button
 		break;
 	case SOUND_TURRETS:
-		// turrets firing in NS
 		break;
 	case SOUND_MISC:
 		break;
 	case SOUND_ATTACK:
-		// NS alien 'radio' message
 		break;
 	case SOUND_BUILDINGHERE:
-		// NS alien 'radio' message
 		break;
 	}
 
@@ -10462,11 +9356,8 @@ void CBot::HearSound(const eSoundType iSound, const Vector& vOrigin, edict_t* pE
 }
 
 edict_t* BotFunc_FindNearestButton(const Vector& vOrigin, const entvars_t* pDoor, Vector* vFoundOrigin)
-//
-// finds the nearest button to the door pDoor
 {
 	float fNearest = 0.0f;
-	//float fDist = 0.0f; // Not used? [APG]RoboCop[CL]
 
 	edict_t* pBestTarget = nullptr;
 
@@ -10474,7 +9365,6 @@ edict_t* BotFunc_FindNearestButton(const Vector& vOrigin, const entvars_t* pDoor
 
 	TraceResult tr;
 
-	// check the masters list first
 	edict_t* pTarget = gBotGlobals.m_Masters.GetButtonForEntity(ENT(pDoor), vOrigin);
 
 	if (pTarget)
@@ -10488,8 +9378,6 @@ edict_t* BotFunc_FindNearestButton(const Vector& vOrigin, const entvars_t* pDoor
 
 		if (pBestTarget == nullptr || fDist < fNearest)
 		{
-			// if it's svencoop, a lot of doors are opened by buttons through obstacles
-			// so don't check if it is visible or not.
 			if (pTarget->v.solid != SOLID_TRIGGER)
 			{
 				UTIL_TraceLine(vOrigin, vEntityOrigin, ignore_monsters, nullptr, &tr);
@@ -10497,7 +9385,7 @@ edict_t* BotFunc_FindNearestButton(const Vector& vOrigin, const entvars_t* pDoor
 				if (tr.pHit == pTarget || tr.flFraction >= 1.0f)
 				{
 					pBestTarget = pTarget;
-					fNearest = fDist; // Not used? [APG]RoboCop[CL]
+					fNearest = fDist;
 
 					if (vFoundOrigin)
 						*vFoundOrigin = vEntityOrigin;
@@ -10505,13 +9393,12 @@ edict_t* BotFunc_FindNearestButton(const Vector& vOrigin, const entvars_t* pDoor
 					break;
 				}
 
-				// try absmin/absmax for those tedious maps
 				UTIL_TraceLine(vOrigin, vEntityOrigin + pTarget->v.size, ignore_monsters, nullptr, &tr);
 
 				if (tr.pHit == pTarget || tr.flFraction >= 1.0f)
 				{
 					pBestTarget = pTarget;
-					fNearest = fDist; // Not used? [APG]RoboCop[CL]
+					fNearest = fDist;
 
 					if (vFoundOrigin)
 						*vFoundOrigin = vEntityOrigin + pTarget->v.size;
@@ -10524,7 +9411,7 @@ edict_t* BotFunc_FindNearestButton(const Vector& vOrigin, const entvars_t* pDoor
 				if (tr.pHit == pTarget || tr.flFraction >= 1.0f)
 				{
 					pBestTarget = pTarget;
-					fNearest = fDist; // Not used? [APG]RoboCop[CL]
+					fNearest = fDist;
 
 					if (vFoundOrigin)
 						*vFoundOrigin = vEntityOrigin - pTarget->v.size;
@@ -10542,7 +9429,6 @@ edict_t* BotFunc_FindNearestButton(const Vector& vOrigin, const entvars_t* pDoor
 
 	if (pBestTarget)
 	{
-		// sometimes we might get things that are not buttons, like triggers
 		if (!UTIL_IsButton(pBestTarget))
 			return nullptr;
 	}
@@ -10568,15 +9454,14 @@ bool CBot::SentryNeedsRepaired() const
 
 bool CBot::HasUpgraded(const int iUpgrade) const
 {
-	// returns true if this alien bot in NS has upgraded to a specific trait yet
 	switch (iUpgrade)
 	{
 	case BOT_UPGRADE_DEF:
 		return pev->iuser4 & MASK_UPGRADE_1 ||
-			pev->iuser4 & MASK_UPGRADE_2 || // Needs a def upgrade?
+			pev->iuser4 & MASK_UPGRADE_2 ||
 			pev->iuser4 & MASK_UPGRADE_3;
 	case BOT_UPGRADE_SEN:
-		return pev->iuser4 & MASK_UPGRADE_4 || // Needs movement upgrade?
+		return pev->iuser4 & MASK_UPGRADE_4 ||
 			pev->iuser4 & MASK_UPGRADE_5 ||
 			pev->iuser4 & MASK_UPGRADE_6;
 	case BOT_UPGRADE_MOV:
@@ -10591,9 +9476,6 @@ bool CBot::HasUpgraded(const int iUpgrade) const
 }
 
 void CBot::DuckAndJump()
-// Makes bot duck first and then jump
-// if the bot has a long jump module
-// then it will do a long jump.
 {
 	m_fStartJumpTime = gpGlobals->time + 0.1f;
 	m_fEndJumpTime = gpGlobals->time + 0.2f;
@@ -10603,16 +9485,13 @@ void CBot::DuckAndJump()
 }
 
 void CBot::JumpAndDuck()
-// makes bot jump and crouch to jump a bit
-// higher
 {
 	if (m_fEndJumpTime < gpGlobals->time)
 	{
-		/*if (gBotGlobals.IsMod(MOD_SVENCOOP))
-		{
-			if (m_pCurrentWeapon && m_pCurrentWeapon->GetID() == SVEN_WEAPON_MINIGUN)
-				FakeClientCommand(m_pEdict, "drop");
-		}*/
+
+
+
+
 
 		m_fStartJumpTime = gpGlobals->time;
 		m_fEndJumpTime = gpGlobals->time + 0.1f;
@@ -10624,10 +9503,6 @@ void CBot::JumpAndDuck()
 	}
 }
 
-// NATURAL SELECTION
-//------------------------
-// HasVisitedResourceTower
-// AddVisitedResourceTower.
 bool CBot::HasVisitedResourceTower(const edict_t* pEdict) const
 {
 	const int iMax = m_iVisitedFuncResources;
@@ -10641,34 +9516,27 @@ bool CBot::HasVisitedResourceTower(const edict_t* pEdict) const
 	return false;
 }
 
-// Make gorges hold an array of resource fountains/towers theyve already visited
-// so they know not to visit them again for a while.
 void CBot::AddVisitedResourceTower(edict_t* pEdict)
 {
-	// Check if the resource tower is already visited
 	for (int i = 0; i < m_iVisitedFuncResources; i++)
 	{
 		if (m_pVisitedFuncResources[i] == pEdict)
 		{
-			return; // Already visited
+			return;
 		}
 	}
 
-	// Ensure we don't exceed the maximum allowed positions
 	if (m_iVisitedFuncResources < MAX_REMEMBER_POSITIONS)
 	{
 		m_pVisitedFuncResources[m_iVisitedFuncResources++] = pEdict;
 	}
 	else
 	{
-		// Handle the case where the array is full (optional logic)
-		// Example: Replace a random entry (if needed)
 		const int randomIndex = RANDOM_LONG(0, MAX_REMEMBER_POSITIONS - 1);
 		m_pVisitedFuncResources[randomIndex] = pEdict;
 	}
 }
 
-// Remember Position of enemy or something else important
 void CBot::RememberPosition(const Vector& vOrigin, edict_t* pEntity, const int flags)
 {
 	m_vRememberedPositions.addPosition(vOrigin, pEntity, flags, pev->origin);
@@ -10696,7 +9564,6 @@ void CBot::SetMoveVector(const Vector& vOrigin)
 	m_bMoveToIsValid = true;
 }
 
-// Get proper Id value for weapon, DMC mucks things up
 int BotFunc_GetBitSetOf(const int iId)
 {
 	int weapon_index = 0;
@@ -10713,17 +9580,13 @@ int BotFunc_GetBitSetOf(const int iId)
 
 bool CBot::HasWeapon(const int iWeapon) const
 {
-	//	if ( gBotGlobals.IsMod(MOD_DMC) )
-	//		return ((m_iBotWeapons) & (1<<(iWeapon-1))) != 0;
 
-	// For TS mod, use CBotWeapon's internal tracking since weapon IDs can exceed 31 - [APG]RoboCop[CL]
 	if (gBotGlobals.IsMod(MOD_TS))
 	{
 		const CBotWeapon* pWeapon = m_Weapons.GetWeapon(iWeapon);
 		return pWeapon && pWeapon->HasWeapon(m_pEdict);
 	}
 
-	// For other mods with weapon IDs < 32, use the bitfield
 	if (iWeapon >= 0 && iWeapon < 32)
 	{
 		return (m_iBotWeapons & (1 << iWeapon)) != 0;
@@ -10732,17 +9595,12 @@ bool CBot::HasWeapon(const int iWeapon) const
 	return false;
 }
 
-// Change a leader of a squad, this can cause lots of effects
 void CBotSquads::ChangeLeader(CBotSquad* theSquad)
 {
-	// first change leader to next squad member
 	theSquad->ChangeLeader();
 
-	// if no leader anymore/no members in group
 	if (theSquad->IsLeader(nullptr))
 	{
-		// make sure any bots who has this squad set
-		// has their squad removed/cleared.
 		for (CBot& m_Bot : gBotGlobals.m_Bots)
 		{
 			CBot* pBot = &m_Bot;
@@ -10753,7 +9611,6 @@ void CBotSquads::ChangeLeader(CBotSquad* theSquad)
 			}
 		}
 
-		// must also remove from stack of available squads.
 		m_theSquads.Remove(theSquad);
 	}
 }
@@ -10761,7 +9618,6 @@ void CBotSquads::ChangeLeader(CBotSquad* theSquad)
 Vector CBotSquad::GetFormationVector(edict_t* pEdict) const
 {
 	Vector vBase = Vector(0, 0, 0);
-	// vBase = first : offset from leader origin without taking into consideration spread and position
 
 	edict_t* pLeader = GetLeader();
 
@@ -10770,12 +9626,11 @@ Vector CBotSquad::GetFormationVector(edict_t* pEdict) const
 
 	const int iMod = iPosition % 2;
 
-	UTIL_MakeVectors(m_vLeaderAngle); // leader body angles as base
+	UTIL_MakeVectors(m_vLeaderAngle);
 
-	// going to have members on either side.
 	switch (m_theDesiredFormation)
 	{
-	case SQUAD_FORM_NONE://TODO: Checked if it functions [APG]RoboCop[CL]
+	case SQUAD_FORM_NONE:
 	{
 		break;
 	}
@@ -10797,7 +9652,6 @@ Vector CBotSquad::GetFormationVector(edict_t* pEdict) const
 	break;
 	case SQUAD_FORM_LINE:
 	{
-		// have members on either side of leader
 
 		if (iMod)
 			vBase = gpGlobals->v_right;
@@ -10841,13 +9695,6 @@ Vector CBotSquad::GetFormationVector(edict_t* pEdict) const
 	return vBase;
 }
 
-// AddSquadMember can have many effects
-// 1. scenario: squad leader exists as squad leader
-//              assign bot to squad
-// 2. scenario: 'squad leader' exists as squad member in another squad
-//              assign bot to 'squad leaders' squad
-// 3. scenario: no squad has 'squad leader'
-//              make a new squad
 CBotSquad* CBotSquads::AddSquadMember(edict_t* pLeader, edict_t* pMember)
 {
 	dataStack<CBotSquad*> tempStack = m_theSquads;
@@ -10874,7 +9721,6 @@ CBotSquad* CBotSquads::AddSquadMember(edict_t* pLeader, edict_t* pMember)
 	{
 		theSquad = tempStack.ChooseFromStack();
 
-		// if leader or member...
 		if (theSquad->IsLeader(pLeader) || theSquad->IsMember(pLeader)) {
 			theSquad->AddMember(pMember);
 			tempStack.Init();
@@ -10882,7 +9728,6 @@ CBotSquad* CBotSquads::AddSquadMember(edict_t* pLeader, edict_t* pMember)
 		}
 	}
 
-	// no squad with leader, make one
 
 	theSquad = new CBotSquad(pLeader, pMember);
 
@@ -10920,12 +9765,10 @@ void CBotSquads::RemoveSquad(CBotSquad* pSquad)
 
 	m_theSquads.Remove(pSquad);
 
-	//	if (pSquad != NULL)
 	delete pSquad;
 }
 
 bool CBot::RemoveMySquad()
-// return true if a squad was removed
 {
 	if (!m_stSquad)
 		return false;
@@ -10940,14 +9783,13 @@ bool CBot::RemoveMySquad()
 	return false;
 }
 
-//TODO: Maybe need to be revised [APG]RoboCop[CL]
 void CBot::FaceLadderWall() const
 {
 	TraceResult tr;
 	const Vector v_src = pev->origin + pev->view_ofs;
 
 	float f_min_dist = -1.0f;
-	constexpr float EPSILON = 1e-6f; // Small tolerance value
+	constexpr float EPSILON = 1e-6f;
 
 	Vector v_best_plane_normal;
 
@@ -10958,10 +9800,10 @@ void CBot::FaceLadderWall() const
 
 		switch (i)
 		{
-		case 0: v_dir = gpGlobals->v_forward; break; // Forward
-		case 1: v_dir = -gpGlobals->v_forward; break; // Backward
-		case 2: v_dir = gpGlobals->v_right; break; // Right
-		case 3: v_dir = -gpGlobals->v_right; break; // Left
+		case 0: v_dir = gpGlobals->v_forward; break;
+		case 1: v_dir = -gpGlobals->v_forward; break;
+		case 2: v_dir = gpGlobals->v_right; break;
+		case 3: v_dir = -gpGlobals->v_right; break;
 		}
 		Vector v_dest = v_src + v_dir * TRACE_DISTANCE;
 		UTIL_TraceLine(v_src, v_dest, dont_ignore_monsters, pev->pContainingEntity, &tr);
@@ -10977,18 +9819,17 @@ void CBot::FaceLadderWall() const
 		}
 	}
 
-	if (std::fabs(f_min_dist - (-1.0f)) > EPSILON) // Use std::fabs for absolute difference
+	if (std::fabs(f_min_dist - (-1.0f)) > EPSILON)
 	{
 		constexpr float FLIP_ANGLE = 180.0f;
 
 		Vector view_angles = UTIL_VecToAngles(v_best_plane_normal);
-		view_angles.y += FLIP_ANGLE; // Flip to face the wall
+		view_angles.y += FLIP_ANGLE;
 		pev->ideal_yaw = view_angles.y;
 		UTIL_FixFloatAngle(&pev->ideal_yaw);
 	}
 	else
 	{
-		// If no wall is found, maintain the current yaw to prevent spinning.
 		pev->ideal_yaw = pev->v_angle.y;
 		UTIL_FixFloatAngle(&pev->ideal_yaw);
 	}
@@ -10996,51 +9837,28 @@ void CBot::FaceLadderWall() const
 
 void CBot::BotOnLadder()
 {
-	// check if the bot has JUST touched this ladder...
 	if (m_siLadderDir == LADDER_UNKNOWN)
 	{
-		// Square up to the nearest wall.
 		FaceLadderWall();
 	}
 
-	// moves the bot up or down a ladder.  if the bot can't move
-	// (i.e. get's stuck with someone else on ladder), the bot will
-	// change directions and go the other way on the ladder.
 
-	if (m_siLadderDir == LADDER_UP)  // is the bot currently going up?
+	if (m_siLadderDir == LADDER_UP)
 	{
-		pev->v_angle.x = -80.0f;  // look upwards
+		pev->v_angle.x = -80.0f;
 
-		//TODO: to replace 'moved_distance' and 'prev_speed' [APG]RoboCop[CL]
-		// check if the bot hasn't moved much since the last location...
-		//if (moved_distance <= 1 && prev_speed >= 1.0f)
-		//{
-			//// the bot must be stuck, change directions...
-			//
-			//pev->v_angle.x = 80.0f;  // look downwards
-			//m_siLadderDir = LADDER_DOWN;
-		//}
 	}
-	else if (m_siLadderDir == LADDER_DOWN)  // is the bot currently going down?
+	else if (m_siLadderDir == LADDER_DOWN)
 	{
-		pev->v_angle.x = 80.0f;  // look downwards
+		pev->v_angle.x = 80.0f;
 
-		// check if the bot hasn't moved much since the last location...
-		//if (moved_distance <= 1 && prev_speed >= 1.0f)
-		//{
-			//// the bot must be stuck, change directions...
-			//
-			//pev->v_angle.x = -80;  // look upwards
-			//m_siLadderDir = LADDER_UP;
-		//}
 	}
-	else  // the bot hasn't picked a direction yet, try going up...
+	else
 	{
-		pev->v_angle.x = -80.0f;  // look upwards
+		pev->v_angle.x = -80.0f;
 		m_siLadderDir = LADDER_UP;
 	}
 
-	// move forward (i.e. in the direction the bot is looking, up or down)
 	pev->button |= IN_FORWARD;
 }
 
@@ -11064,24 +9882,21 @@ eMasterType CMasterEntity::CanFire(edict_t* pActivator) const
 }
 
 bool CBot::WantToFollowEnemy(const edict_t* pEnemy) const
-// return true if bot wants to follow an enemy once out of sight
-// might want to add a few more things to it though
 {
 	std::vector<ga_value> weights;
 
-	/*if (gBotGlobals.IsMod(MOD_TFC))
-	{
-		if (m_pFlag != NULL)
-			return false;
-		else if (gBotGlobals.TFC_playerHasFlag(pEnemy))
-			return true;
-		else if (m_vGoalOrigin.IsVectorSet())
-		{
-			return (m_vGoalOrigin.GetVector() - EntityOrigin(pEnemy)).Length() < DistanceFrom(m_vGoalOrigin.GetVector());
-		}
-		else if (pev->playerclass == TFC_CLASS_SCOUT)
-			return false;
-	}*/
+
+
+
+
+
+
+
+
+
+
+
+
 
 	weights.emplace_back(m_GASurvival->get(12));
 	weights.emplace_back(m_GASurvival->get(13));
@@ -11105,42 +9920,37 @@ bool CBot::WantToFollowEnemy(const edict_t* pEnemy) const
 	weights.clear();
 	inputs.clear();
 
-	//return dec_followEnemy->fired(); //Not required? [APG]RoboCop[CL]
 
 	switch (gBotGlobals.m_iCurrentMod)
 	{
 	case MOD_NS:
-		// always follow enemy in NS except gorge
 		if (IsGorge())
 			return false;
 
 		return true;
-		//break;
-		/*case MOD_TFC:
-		// focus on capturing the flag only
-		if ( m_bHasFlag )
-			return false;
-			break;*/
+
+
+
+
 	case MOD_DMC:
 		if (DMC_HasInvisibility() || DMC_HasInvulnerability())
 			return true;
 		break;
-		/*case MOD_SVENCOOP:
-		{
-			float fEnemySize;
 
-			// Got 'lots' of health then Yes
-			if ( pev->health > (pev->max_health * 0.3) )
-				return true;
 
-			fEnemySize = pEnemy->v.size.Length();
 
-			// Enemy a lot smaller than me? !!
-			if ( fEnemySize <= (pev->size.Length()*0.75) )
-				return true; // yeah why not try to finish it off
 
-			return false;
-			}*/
+
+
+
+
+
+
+
+
+
+
+
 	}
 
 	return pev->health > pev->max_health * 0.3f;
@@ -11151,7 +9961,6 @@ edict_t* CMasterEntity::FindButton(const Vector& vOrigin) const
 	edict_t* pButton = nullptr;
 	const edict_t* pStart = nullptr;
 
-	//edict_t *pBestButton = NULL;
 
 	edict_t* pNearestVis = nullptr;
 	edict_t* pNearest = nullptr;
@@ -11166,7 +9975,7 @@ edict_t* CMasterEntity::FindButton(const Vector& vOrigin) const
 		if (pStart == nullptr)
 			pStart = pButton;
 		else if (pButton == pStart)
-			break; // finished
+			break;
 
 		Vector vButtonOrigin = EntityOrigin(pButton);
 
@@ -11205,7 +10014,7 @@ edict_t* CMasterEntity::FindButton(const Vector& vOrigin) const
 				if (pStart2 == nullptr)
 					pStart2 = pButton2;
 				else if (pButton2 == pStart2)
-					break;// finished
+					break;
 
 				vButtonOrigin = EntityOrigin(pButton2);
 
@@ -11273,7 +10082,6 @@ edict_t* CBot::StandingOnPlayer() const
 }
 
 void BotFunc_MakeSquad(CClient* pClient)
-// Make a squad onto client
 {
 	edict_t* pEntity = pClient->GetPlayer();
 
@@ -11319,8 +10127,6 @@ void CBotSquad::ReturnAllToFormation()
 bool BotFunc_BreakableIsEnemy(const edict_t* pBreakable, const edict_t* pEdict)
 {
 	const entvars_t* pEnemypev = &pBreakable->v;
-	// i. explosives required to blow breakable
-	// ii. OR is not a world brush (non breakable) and can be broken by shooting
 	if (!(pEnemypev->flags & FL_WORLDBRUSH) && !(pEnemypev->spawnflags & SF_BREAK_TRIGGER_ONLY))
 	{
 		const Vector* vSize = &pEnemypev->size;
@@ -11331,9 +10137,7 @@ bool BotFunc_BreakableIsEnemy(const edict_t* pBreakable, const edict_t* pEdict)
 			vSize->y >= vMySize->y ||
 			vSize->z >= vMySize->z / 2)
 		{
-			// Only shoot breakables that are bigger than me (crouch size)
-			// or that target something...
-			return pEnemypev->health < 1000 && !(pEnemypev->effects & EF_NODRAW); // breakable still visible (not broken yet)
+			return pEnemypev->health < 1000 && !(pEnemypev->effects & EF_NODRAW);
 		}
 	}
 
@@ -11341,7 +10145,6 @@ bool BotFunc_BreakableIsEnemy(const edict_t* pBreakable, const edict_t* pEdict)
 }
 
 edict_t* BotFunc_FindRandomEntity(const char* szClassname)
-// find a random entity with classname
 {
 	dataUnconstArray<edict_t*> theEntities;
 
@@ -11369,8 +10172,6 @@ bool BotFunc_GetStructuresToBuildForEntity(const AvHUser3 iBuildingType, int* iD
 	switch (iBuildingType)
 	{
 	case AVH_USER3_HIVE:
-		// lets say put a couple of offenses
-		// def chambers first etc.
 		theThingsToBuild = &gBotGlobals.m_ThingsToBuild->m_forHive;
 		break;
 	case AVH_USER3_ALIENRESTOWER:
@@ -11410,7 +10211,6 @@ void CBot::FlapWings()
 }
 
 int BotFunc_GetStructureForGorgeBuild(const entvars_t* pGorge, entvars_t* pEntitypev)
-// look for things that a gorge might want to build nearby the pEntitypev Entity.
 {
 	int iDefs = 0;
 	int iOffs = 0;
@@ -11421,10 +10221,8 @@ int BotFunc_GetStructureForGorgeBuild(const entvars_t* pGorge, entvars_t* pEntit
 
 	const Vector vOrigin = pEntitypev->origin;
 
-	// 2d distance
 	const float fRange = (vOrigin - pGorge->origin).Length2D();
 
-	// dont build out too far
 	if (fRange > MAX_BUILD_RANGE)
 		return 0;
 
@@ -11434,20 +10232,16 @@ int BotFunc_GetStructureForGorgeBuild(const entvars_t* pGorge, entvars_t* pEntit
 	{
 		if (pEntitypev->iuser3 == AVH_USER3_HIVE && UTIL_CanBuildHive(pEntitypev))
 		{
-			// unbuilt hive
-			// build half of the stuff only so we can build the hive quicker
 			iDefs = iDefs / 2;
 			iOffs = iOffs / 2;
 			iMovs = iMovs / 2;
 			iSens = iSens / 2;
 		}
-		// get the buildings we still need to build
 		UTIL_CountBuildingsInRange(pGorge->origin, fRange, &iDefs, &iOffs, &iSens, &iMovs);
 
 		dataUnconstArray<int> iThingsToBuild;
 
-		// got to build offense chambers?
-		if (iOffs > 0)// can always build offense chambers
+		if (iOffs > 0)
 		{
 			while (iOffs > 0)
 			{
@@ -11503,7 +10297,6 @@ void CBot::SayInPosition()
 			Impulse(SAYING_6);
 			break;
 		case MOD_AHL:
-			// AHL's Host_Say crashes on fake clients [APG]RoboCop[CL]
 			break;
 		default:
 			FakeClientCommand(m_pEdict, "say_team \"In Position!\"");
@@ -11515,10 +10308,9 @@ void CBot::SayInPosition()
 	}
 }
 
-/*bool CBot::IsHoldingMiniGun()
-{
-	return gBotGlobals.IsMod(MOD_SVENCOOP) && m_pCurrentWeapon && m_pCurrentWeapon->GetID() == SVEN_WEAPON_MINIGUN;
-}*/
+
+
+
 
 void CBot::RunForCover(const Vector& vOrigin, const bool bDoItNow, int iScheduleId)
 {
@@ -11526,8 +10318,7 @@ void CBot::RunForCover(const Vector& vOrigin, const bool bDoItNow, int iSchedule
 
 	if (bDoItNow || !bCovering)
 	{
-		// already got a cover chedule but want to override the old one
-		if (bCovering) // remove it
+		if (bCovering)
 			m_Tasks.FinishSchedule(BOT_SCHED_RUN_FOR_COVER);
 
 		if (!iScheduleId)
@@ -11537,32 +10328,24 @@ void CBot::RunForCover(const Vector& vOrigin, const bool bDoItNow, int iSchedule
 
 		bool bReloading = false;
 
-		// always try to crouch
 
-		// ----------------------.....task......,.....ID....,..edict..,.int.,.........float .......
 		AddPriorityTask(CBotTask(BOT_TASK_CROUCH, iScheduleId, nullptr, 0, RANDOM_FLOAT(1.0f, 2.0f)));
 
 		if (iCoverWpt == -1)
 		{
-			// no cover point
 
-			// use lowest cost techniques
 			iCoverWpt = WaypointLocations.NearestWaypoint(m_vLowestEnemyCostVec, 320.0f, -1);
 
-			// not found
 			if (iCoverWpt == -1)
 				return;
 		}
 
-		// Reload at the cover point in battlegrounds (slows you down)
 		if (gBotGlobals.IsMod(MOD_BG))
 		{
-			//                                                        int = 1, "Don't wait for reload to complete"
 			AddPriorityTask(CBotTask(BOT_TASK_RELOAD, iScheduleId, nullptr, 1));
 			bReloading = true;
 		}
 
-		// cover waypoint valid and not already heading to this waypoint...?
 		if (m_iWaypointGoalIndex != iCoverWpt)
 		{
 			if (gBotGlobals.IsDebugLevelOn(BOT_DEBUG_NAV_LEVEL) && gBotGlobals.m_pListenServerEdict)
@@ -11571,23 +10354,19 @@ void CBot::RunForCover(const Vector& vOrigin, const bool bDoItNow, int iSchedule
 			AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH, iScheduleId, nullptr, iCoverWpt, -2));
 		}
 
-		// reload NOW (if not battlegrounds)
 		if (!bReloading)
 		{
 			if (m_pCurrentWeapon && m_pCurrentWeapon->NeedToReload())
 			{
-				//                                                        int = 1, "Don't wait for reload to complete"
 				AddPriorityTask(CBotTask(BOT_TASK_RELOAD, iScheduleId, nullptr, 1));
 			}
 		}
 
 		m_Tasks.GiveSchedIdDescription(iScheduleId, BOT_SCHED_RUN_FOR_COVER);
-		// 7.5 seconds avg to run for cover
 		m_Tasks.SetTimeToCompleteSchedule(iScheduleId, RANDOM_FLOAT(5.0f, 10.0f));
 	}
 }
 
-///-------- NS Stuff -----------
 bool CBot::IsInReadyRoom() const { return gBotGlobals.IsNS() && GetTeam() == TEAM_NONE; }
 bool CBot::IsCommander() const { return gBotGlobals.IsNS() && EntityIsCommander(m_pEdict); }
 bool CBot::IsMarine() const { return gBotGlobals.IsNS() && pev->iuser3 == AVH_USER3_MARINE_PLAYER; }
@@ -11599,106 +10378,105 @@ bool CBot::IsLerk() const { return gBotGlobals.IsNS() && pev->iuser3 == AVH_USER
 bool CBot::IsFade() const { return gBotGlobals.IsNS() && pev->iuser3 == AVH_USER3_ALIEN_PLAYER4; }
 bool CBot::IsOnos() const { return gBotGlobals.IsNS() && pev->iuser3 == AVH_USER3_ALIEN_PLAYER5; }
 
-/*void CBot::NeedMetal(const bool flush, const bool priority, const int iSched)
-{
-	if (flush)
-		m_Tasks.FlushTasks();
 
-	UpdateCondition(BOT_CONDITION_TASKS_CORRUPTED);
 
-	m_fNextBuildTime = gpGlobals->time + 2.0f;
 
-	edict_t* pAmmo = gBotGlobals.findBackpack(pev->origin, pev->team, 0, 50, 0, 0);
 
-	int sched = iSched;
 
-	if (iSched == 0)
-		sched = m_Tasks.GetNewScheduleId();
 
-	if (priority)
-	{
-		AddPriorityTask(CBotTask(BOT_TASK_PICKUP_ITEM, sched, pAmmo));
-		AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH, sched, pAmmo));
-	}
-	else
-	{
-		AddTask(CBotTask(BOT_TASK_FIND_PATH, sched, pAmmo));
-		AddTask(CBotTask(BOT_TASK_PICKUP_ITEM, sched, pAmmo));
-	}
 
-	//Find ammo
-}
 
-void CBot::FindBackPack(const int health, const int cells, const int armour, const int ammo, const bool flush,
-	const bool priority, const int iSched)
-{
-	if (flush)
-		m_Tasks.FlushTasks();
 
-	UpdateCondition(BOT_CONDITION_TASKS_CORRUPTED);
 
-	m_fNextBuildTime = gpGlobals->time + 2.0f;
 
-	edict_t* pAmmo = gBotGlobals.findBackpack(pev->origin, pev->team, health, cells, armour, ammo);
 
-	int sched = iSched;
 
-	if (iSched == 0)
-		sched = m_Tasks.GetNewScheduleId();
 
-	if (priority)
-	{
-		AddPriorityTask(CBotTask(BOT_TASK_PICKUP_ITEM, sched, pAmmo));
-		AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH, sched, pAmmo));
-	}
-	else
-	{
-		AddTask(CBotTask(BOT_TASK_FIND_PATH, sched, pAmmo));
-		AddTask(CBotTask(BOT_TASK_PICKUP_ITEM, sched, pAmmo));
-	}
 
-	//Find ammo
-}
 
-///
-// Repair bots sentry, given a schedule id for tasks
-void CBot::RepairSentry(int iNewScheduleId)
-{
-	// get number of cells
-	CBotWeapon* pSpanner = m_Weapons.GetWeapon(TF_WEAPON_SPANNER);
-	int cells;
 
-	if (pSpanner && (cells = pSpanner->PrimaryAmmo()) < 130)
-	{
-		//Vector location, int team, int min_health, int min_cells, int min_armor, int min_ammo )
 
-		edict_t* pAmmopack = gBotGlobals.findBackpack(pev->origin, pev->team, 0, 50, 0, 0);
 
-		if (pAmmopack)
-		{
-			AddTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, pAmmopack));
-			AddTask(CBotTask(BOT_TASK_PICKUP_ITEM, iNewScheduleId, pAmmopack));
-		}
-	}
-	else
-	{
-		edict_t* sentry = getSentry();
 
-		if ( sentry == NULL )
-		{
-			char *classname[1] = {"building_sentrygun"};
 
-			// get nearest sentry
-			sentry = UTIL_FindNearestEntity(classname,1,m_vSentry,200.0f,false);
-		}
 
-		if (sentry)
-		{
-			AddTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, sentry));
-			AddTask(CBotTask(BOT_TASK_TFC_REPAIR_BUILDABLE, iNewScheduleId, sentry));
-		}
-	}
-}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 edict_t* CBot::getSentry() const
 {
@@ -11708,68 +10486,65 @@ edict_t* CBot::getSentry() const
 	return nullptr;
 }
 
-/*bool CBot::ThinkSpyOnTeam(edict_t* pSpy)
-{
-	if (pSpy->v.team == pev->team)
-		return true;
 
-	if (pSpy == m_pSpySpotted)
-	{
-		// been away too long
-		if (m_fSeeSpyTime < gpGlobals->time)
-		{
-			m_pSpySpotted = nullptr;
-		}
-		else
-			return false;
-	}
 
-	// BOTMAN...
-	// check if spy is disguised as my team...
-	char* infobuffer;
-	char color[32];
-	int color_bot, color_player;
 
-	infobuffer = (*g_engfuncs.pfnGetInfoKeyBuffer)(m_pEdict);
-	std::strcpy(color, g_engfuncs.pfnInfoKeyValue(infobuffer, "topcolor"));
-	std::sscanf(color, "%d", &color_bot);
 
-	infobuffer = (*g_engfuncs.pfnGetInfoKeyBuffer)(pSpy);
-	std::strcpy(color, g_engfuncs.pfnInfoKeyValue(infobuffer, "topcolor"));
-	std::sscanf(color, "%d", &color_player);
 
-	if ((color_bot == 140 || color_bot == 148 || color_bot == 150 || color_bot == 153) &&
-		(color_player == 140 || color_player == 148 || color_player == 150 || color_player == 153))
-		return true;
 
-	if ((color_bot == 5 || color_bot == 250 || color_bot == 255) &&
-		(color_player == 5 || color_player == 250 || color_player == 255))
-		return true;
 
-	if (color_bot == 45 && color_player == 45)
-		return true;
 
-	if ((color_bot == 80 || color_bot == 100) &&
-		(color_player == 80 || color_player == 100))
-		return true;
 
-	return false;
-}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void CBot::DoTasks()
 {
 	m_CurrentTask = m_Tasks.CurrentTask();
 
-	// Check if the current task is timed out
 	if (m_CurrentTask != nullptr)
 	{
 		if (m_CurrentTask->TimedOut())
 		{
-			// fail it
 			m_Tasks.FinishSchedule(m_CurrentTask->GetScheduleId());
 			m_CurrentTask = m_Tasks.CurrentTask();
 		}
-		else // fail other schedules we havent done yet that we wanted to do a while back !
+		else
 		{
 			m_Tasks.RemoveTimedOutSchedules();
 			m_CurrentTask = m_Tasks.CurrentTask();
@@ -11780,17 +10555,11 @@ void CBot::DoTasks()
 	{
 		bool bDone = false;
 
-		// PathFound will be true when a BOT_FIND_PATH is done sucessfully.
-		// this allows other tasks to know a path has been worked out to go to
-		// a task, so we don't keep looking for one.
 
 		bool bPathFound = false;
 		bool bTaskFailed = false;
 
-		//		bool bGotPath = m_CurrentTask->HasPath();
 
-		// May need to create a new task in some cases
-		// a bit crap, should just add them on the fly (do this sometimes)
 		CBotTask TaskToAdd = CBotTask(BOT_TASK_NONE);
 		eBotTask iTask = m_CurrentTask->Task();
 
@@ -11799,544 +10568,527 @@ void CBot::DoTasks()
 
 		RemoveCondition(BOT_CONDITION_TASKS_CORRUPTED);
 
-		// TASK_CODE
 		switch (iTask)
 		{
-			/////////////////////////////////
-			//
-			//	TFC TASKS
-			//
-			/////////////////////////////////
-		/*case BOT_TASK_TFC_BUILD_SENTRY:
-
-			if (HasCondition(BOT_CONDITION_STOPPED_BUILDING))
-			{
-				RemoveCondition(BOT_CONDITION_STOPPED_BUILDING);
-				bTaskFailed = true;
-				break;
-			}
-
-			StopMoving();
-
-			if (m_fNextBuildTime > gpGlobals->time) // fail
-			{
-				bTaskFailed = true;
-				break;
-			}
-
-			if (m_CurrentTask->TaskInt() == 0)
-			{
-				UTIL_MakeVectors(pev->v_angle);
-
-				m_CurrentTask->SetVector(pev->origin + gpGlobals->v_forward * 100);
-				m_CurrentLookTask = BOT_LOOK_TASK_NEXT_WAYPOINT;
-
-				FakeClientCommand(m_pEdict, "build 2");
-
-				if (HasCondition(BOT_CONDITION_TASKS_CORRUPTED))
-				{
-					//RemoveCondition(BOT_CONDITION_TASKS_CORRUPTED);
-					break;
-				}
-
-				//FakeClientCommand(m_pEdict,"menuselect 2");
-
-				m_CurrentTask->SetInt(1);
-				m_CurrentTask->SetTimeToComplete(RANDOM_FLOAT(8.0f, 10.0f));
-
-				// look for current sentries around player and ignore it for finding my sentry
-				//char *classname[1] = {"building_sentrygun"};
-
-				//m_CurrentTask->SetEdict(UTIL_FindNearestEntity(classname,1,pev->origin,200.0f,true));
-			}
-			else
-			{
-				if (getSentry() != NULL)
-				{
-					m_Tasks.FinishedCurrentTask();
-					//		}
-
-						//	if ( HasBuiltSentry() )
-							//{
-					int iSched = m_CurrentTask->GetScheduleId();
-
-					//m_vSentry = pev->origin;
-
-					//char *classname[1] = {"building_sentrygun"};
-
-					//m_pSentry.Set(UTIL_FindNearestEntity(classname,1,m_CurrentTask->TaskVector(),100.0f,true,m_CurrentTask->TaskEdict()));
-
-					//m_Tasks.FinishedCurrentTask();
-					AddPriorityTask(CBotTask(BOT_TASK_TFC_REPAIR_BUILDABLE, iSched, getSentry()));
-					AddPriorityTask(CBotTask(BOT_TASK_TFC_ROTATE_SENTRY, iSched));
-				}
-			}
-			break;
-
-			// take edict of sentry
-		case BOT_TASK_TFC_ROTATE_SENTRY:
-		{
-			Vector ideal = UTIL_FurthestVectorAroundYaw(this);//m_CurrentTask->TaskVector();
-
-			char* classname[1] = { "building_sentrygun_base" };
-
-			edict_t* sentry = UTIL_FindNearestEntity(classname, 1, pev->origin, 120.0f, true);
-
-			if (sentry)
-			{
-				float fAngle = UTIL_YawAngleBetweenOrigin(&sentry->v, ideal);
-
-				fAngle += 180.0f;
-
-				if (fAngle >= 23 && fAngle < 70)
-					FakeClientCommand(m_pEdict, "rotatesentry"); // 45 degree
-				else if (fAngle >= 70 && fAngle < 113)
-				{
-					FakeClientCommand(m_pEdict, "rotatesentry"); // 45 degree
-					FakeClientCommand(m_pEdict, "rotatesentry"); // 45 degree
-				}
-				else if (fAngle >= 113 && fAngle < 158)
-				{
-					FakeClientCommand(m_pEdict, "rotatesentry"); // 45 degree
-					FakeClientCommand(m_pEdict, "rotatesentry"); // 45 degree
-					FakeClientCommand(m_pEdict, "rotatesentry"); // 45 degree
-				}
-				else if (fAngle >= 158)
-				{
-					FakeClientCommand(m_pEdict, "rotatesentry180");
-
-					if (fAngle >= 203)
-					{
-						FakeClientCommand(m_pEdict, "rotatesentry"); // 45 degree
-
-						if (fAngle >= 248)
-						{
-							FakeClientCommand(m_pEdict, "rotatesentry"); // 45 degree
-
-							if (fAngle >= 296)
-								FakeClientCommand(m_pEdict, "rotatesentry"); // 45 degree
-						}
-					}
-				}
-			}
-
-			bDone = true;
-		}
-		break;
-		case BOT_TASK_TFC_REPAIR_BUILDABLE:
-		{
-			edict_t* pSentry = m_CurrentTask->TaskEdict();
-
-			if (!HasCondition(BOT_CONDITION_SEE_TASK_EDICT))
-			{
-				bTaskFailed = true;
-				break;
-			}
-
-			if (pSentry == NULL)
-				// ERROR!!
-			{
-				bTaskFailed = true;
-				break;
-			}
-
-			m_CurrentLookTask = BOT_LOOK_TASK_FACE_TASK_EDICT;
-
-			if (!IsCurrentWeapon(TF_WEAPON_SPANNER))
-			{
-				TaskToAdd = CBotTask(BOT_TASK_CHANGE_WEAPON, m_CurrentTask->GetScheduleId(), NULL, TF_WEAPON_SPANNER);
-				// forget the task for changing weaps for now
-				if ( !SwitchWeapon(TF_WEAPON_SPANNER) )
-				{
-					// fault
-					bTaskFailed = true;
-					break;
-				}
-				break;
-			}
-
-			if (DistanceFromEdict(pSentry) < 64 || pev->groundentity == pSentry)
-			{
-				if (m_CurrentTask->TaskInt() == 0)
-				{
-					m_CurrentTask->SetInt(1);
-					m_CurrentTask->SetFloat(gpGlobals->time + RANDOM_FLOAT(2.0f, 3.0f));
-				}
-
-				if (RANDOM_LONG(1, 10) <= 1)
-					PrimaryAttack();
-
-				Duck();
-
-				if (m_CurrentTask->TaskFloat() < gpGlobals->time)
-				{
-					bDone = true;
-					break;
-				}
-
-				StopMoving();
-			}
-			else
-				SetMoveVector(EntityOrigin(pSentry));
-		}
-		break;
-		case BOT_TASK_TFC_BUILD_TELEPORT_ENTRANCE:
-
-			if (HasCondition(BOT_CONDITION_STOPPED_BUILDING))
-			{
-				RemoveCondition(BOT_CONDITION_STOPPED_BUILDING);
-				bTaskFailed = true;
-				break;
-			}
-
-			if (m_fNextBuildTime > gpGlobals->time) // fail
-			{
-				bTaskFailed = true;
-				break;
-			}
-
-			if (m_CurrentTask->TaskInt() == 0)
-			{
-				m_CurrentTask->SetInt(1);
-				FakeClientCommand(m_pEdict, "build 4");
-
-				if (HasCondition(BOT_CONDITION_TASKS_CORRUPTED))
-				{
-					//RemoveCondition(BOT_CONDITION_TASKS_CORRUPTED);
-					break;
-				}
-			}
-
-			bDone = builtTeleporterEntrance();
-
-			break;
-		case BOT_TASK_TFC_BUILD_TELEPORT_EXIT:
-
-			if (HasCondition(BOT_CONDITION_STOPPED_BUILDING))
-			{
-				RemoveCondition(BOT_CONDITION_STOPPED_BUILDING);
-				bTaskFailed = true;
-				break;
-			}
-
-			if (m_fNextBuildTime > gpGlobals->time) // fail
-			{
-				bTaskFailed = true;
-				break;
-			}
-
-			if (m_CurrentTask->TaskInt() == 0)
-			{
-				m_CurrentTask->SetInt(1);
-				FakeClientCommand(m_pEdict, "build 5");
-
-				if (HasCondition(BOT_CONDITION_TASKS_CORRUPTED))
-				{
-					//RemoveCondition(BOT_CONDITION_TASKS_CORRUPTED);
-					break;
-				}
-			}
-
-			bDone = builtTeleporterExit();
-
-			break;
-		case BOT_TASK_TFC_BUILD_DISPENSER:
-		{
-			if (HasCondition(BOT_CONDITION_STOPPED_BUILDING))
-			{
-				RemoveCondition(BOT_CONDITION_STOPPED_BUILDING);
-				bTaskFailed = true;
-				break;
-			}
-
-			if (m_fNextBuildTime > gpGlobals->time) // fail
-			{
-				bTaskFailed = true;
-				break;
-			}
-
-			if (m_CurrentTask->TaskInt() == 0)
-			{
-				m_CurrentTask->SetInt(1);
-				FakeClientCommand(m_pEdict, "build 1");
-
-				if (HasCondition(BOT_CONDITION_TASKS_CORRUPTED))
-				{
-					//RemoveCondition(BOT_CONDITION_TASKS_CORRUPTED);
-					break;
-				}
-			}
-			//FakeClientCommand(m_pEdict,"menuselect 1");
-
-			if (m_bBuiltDispenser)
-				bDone = true;
-		}
-		break;
-		case BOT_TASK_TFC_DETONATE_DISPENSER:
-		{
-			if ( m_fBuildTime > gpGlobals->time ) // fail
-			{
-				bTaskFailed = true;
-				break;
-			}
-
-			FakeClientCommand(m_pEdict, "detdispenser");
-			//FakeClientCommand(m_pEdict,"build");
-			//FakeClientCommand(m_pEdict,"menuselect 7");
-
-			bDone = true;
-		}
-		break;
-		case BOT_TASK_IMPULSE:
-			Impulse(m_CurrentTask->TaskInt());
-			bDone = true;
-			break;
-		case BOT_TASK_WAIT_FOR_RESOURCE_TOWER_BUILD:
-			if (!gBotGlobals.IsConfigSettingOn(BOT_CONFIG_WAIT_AT_RESOURCES) || EntityIsCommander(NULL))
-			{
-				bTaskFailed = true;
-				break;
-			}
-
-			if (m_CurrentTask->TaskEdict() == NULL)
-			{
-				bTaskFailed = true;
-				break;
-			}
-
-			if (UTIL_FuncResourceIsOccupied(m_CurrentTask->TaskEdict()))
-			{
-				bDone = true;
-				break;
-			}
-			else if (!m_CurrentTask->TaskInt())
-			{
-				Impulse((int)ORDER_REQUEST);
-				m_CurrentTask->SetInt(1);
-			}
-
-			m_CurrentLookTask = BOT_LOOK_TASK_SEARCH_FOR_ENEMY;
-			StopMoving();
-
-			break;
-		case BOT_TASK_TFC_DETONATE_ENTRY_TELEPORT:
-			FakeClientCommand(m_pEdict, "detentryteleporter");
-			bDone = true;
-			break;
-		case BOT_TASK_TFC_DETONATE_EXIT_TELEPORT:
-			FakeClientCommand(m_pEdict, "detexitteleporter");
-			bDone = true;
-			break;
-			// Feign, taskint = 0 for silent feign,
-			// 1 for non silent feign
-		case BOT_TASK_TFC_FEIGN_DEATH:
-		{
-			if (m_CurrentTask->TaskInt() == 0)
-				FakeClientCommand(m_pEdict, "feign");
-			else
-				FakeClientCommand(m_pEdict, "sfeign");
-
-			m_CurrentLookTask = BOT_LOOK_TASK_NONE;
-
-			bDone = true;
-		}
-		break;
-		case BOT_TASK_TFC_DISGUISE:
-		{
-			StopMoving();
-
-			if (m_CurrentTask->TaskInt() == 0)
-			{
-				m_CurrentTask->SetFloat(gpGlobals->time + RANDOM_FLOAT(12.0f, 15.0f));
-
-				m_CurrentTask->SetInt(1);
-
-				FakeClientCommand(m_pEdict, "disguise_enemy %d", RANDOM_LONG(1, 9));
-			}
-			else
-			{
-				if (m_bIsDisguised)
-				{
-					bDone = true;
-				}
-				else if (m_CurrentTask->TaskFloat() < gpGlobals->time)
-					bTaskFailed = true;
-			}
-		}
-		break;
-		case BOT_TASK_TFC_SNIPE:
-		{
-			StopMoving();
-
-			m_CurrentLookTask = BOT_LOOK_TASK_FACE_TASK_VECTOR;
-
-			if (m_CurrentTask->TaskInt() == 0)
-			{
-				m_CurrentTask->SetVector(UTIL_FurthestVectorAroundYaw(this));
-
-				if (m_CurrentTask->TaskFloat() == 0)
-					m_CurrentTask->SetFloat(gpGlobals->time + RANDOM_FLOAT(30.0f, 60.0f));
-
-				if (m_iCurrentWaypointIndex == -1)
-					m_iCurrentWaypointIndex = WaypointLocations.NearestWaypoint(pev->origin, 100, -1);
-
-				m_CurrentTask->SetInt(m_iCurrentWaypointIndex + 1);
-			}
-			else
-			{
-				if (DistanceFrom(WaypointOrigin(m_CurrentTask->TaskInt()), true) > 48)
-					SetMoveVector(WaypointOrigin(m_CurrentTask->TaskInt()));
-			}
-
-			if (!IsCurrentWeapon(TF_WEAPON_SNIPERRIFLE))
-			{
-				CBotWeapon* pRifle = m_Weapons.GetWeapon(TF_WEAPON_SNIPERRIFLE);
-
-				if (pRifle && pRifle->PrimaryAmmo() > 2)
-				{
-					SwitchWeapon(TF_WEAPON_SNIPERRIFLE);
-				}
-				else
-				{
-					// automatically flushes tasks
-					FindBackPack(0, 0, 0, 20, true, true, 0);
-					//NeedMetal(true,true,0);
-					//bTaskFailed = true;
-				}
-			}
-			else if (m_CurrentTask->TaskFloat() < gpGlobals->time)
-			{
-				bDone = true;
-			}
-			else
-			{
-				PrimaryAttack();
-			}
-		}
-		break;
-		case BOT_TASK_TFC_PLACE_DETPACK:
-		{
-			if (!m_CurrentTask->HasPath())
-			{
-				bTaskFailed = true;
-				break;
-			}
-
-			if (m_CurrentTask->TaskInt() == 0)
-			{
-				m_CurrentTask->SetFloat(gpGlobals->time + RANDOM_FLOAT(4.0f, 5.0f));
-				m_CurrentTask->SetInt(1);
-			}
-
-			FakeClientCommand(m_pEdict, "+det5");
-
-			if (m_CurrentTask->TaskFloat() < gpGlobals->time)
-			{
-				//bDone = true;
-
-				FakeClientCommand(m_pEdict, "-det5");
-
-				m_fLastPlaceDetpack = gpGlobals->time;
-
-				m_Tasks.FinishedCurrentTask();
-				RunForCover(GetGunPosition(), true, 0);
-			}
-		}
-		break;
-		case BOT_TASK_TFC_CONC_JUMP:
-		case BOT_TASK_TFC_ROCKET_JUMP:
-			break;
-		case BOT_TASK_TFC_PLACE_PIPES:
-		{
-			m_CurrentLookTask = BOT_LOOK_TASK_FACE_TASK_VECTOR;
-
-			StopMoving();
-			Duck();
-
-			if (!IsCurrentWeapon(TF_WEAPON_PL))
-			{
-				if (!SwitchWeapon(TF_WEAPON_PL))
-				{
-					bTaskFailed = true;
-					break;
-				}
-			}
-
-			CBotWeapon* pWeapon = m_Weapons.GetWeapon(TF_WEAPON_PL);
-
-			if (pWeapon == NULL)
-			{
-				bTaskFailed = true;
-				break;
-			}
-			else
-			{
-				if (m_CurrentTask->TaskInt() == 0)
-				{
-					if (pWeapon->NeedToReload())
-					{
-						if (m_iLastFailedTask == BOT_TASK_RELOAD)
-						{
-							bTaskFailed = true;
-							break;
-						}
-						else
-							TaskToAdd = CBotTask(BOT_TASK_RELOAD, m_CurrentTask->GetScheduleId());
-					}
-					else
-					{
-						m_CurrentTask->SetInt(1);
-						m_CurrentTask->SetFloat(gpGlobals->time + RANDOM_FLOAT(7.0f, 9.0f));
-
-						m_bPlacedPipes = true;
-						m_vPipeLocation = m_CurrentTask->TaskVector();
-					}
-				}
-				else
-				{
-					if (RANDOM_LONG(1, 10) <= 1)
-						PrimaryAttack();
-				}
-			}
-
-			// keep firing until fired all
-			bDone = m_CurrentTask->TaskFloat() < gpGlobals->time;
-		}
-		break;
-		case BOT_TASK_TFC_DETONATE_PIPES:
-		{
-			SecondaryAttack();
-
-			bDone = true;
-		}
-		break;*/
-		/////////////////////////////////
-		//
-		//	END TFC TASKS
-		//
-		/////////////////////////////////
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 		case BOT_TASK_PUSH_PUSHABLE:
 		{
-			// get State first
 			int iState = m_CurrentTask->TaskInt();
-			// pushable object
 			edict_t* pPushable = m_CurrentTask->TaskEdict();
 
 			if (!pPushable || FNullEnt(pPushable))
 			{
-				// something wrong
 				bTaskFailed = true;
 				break;
 			}
 
-			// origin of where we want to put the pushable
 			Vector vOrigin = m_CurrentTask->TaskVector();
 			entvars_t* pPushablepev = &pPushable->v;
-			float fSize = UTIL_GetBestPushableDistance(pPushable);//pev->size.x+pPushablepev->size.y)/3;
+			float fSize = UTIL_GetBestPushableDistance(pPushable);
 
 			if (UTIL_AcceptablePushableVector(pPushable, vOrigin))
 			{
-				// close enough
 				bDone = true;
 				break;
 			}
@@ -12361,13 +11113,12 @@ void CBot::DoTasks()
 			}
 			else if (iState == 2)
 			{
-				// line up
 				if (!UTIL_IsFacingEntity(pev, pPushablepev))
 				{
 					m_CurrentLookTask = BOT_LOOK_TASK_FACE_TASK_EDICT;
 				}
 				else
-					m_CurrentTask->SetInt(3); // next state
+					m_CurrentTask->SetInt(3);
 
 				m_CurrentTask->SetFloat(gpGlobals->time + RANDOM_FLOAT(6.0f, 8.0f));
 			}
@@ -12381,7 +11132,6 @@ void CBot::DoTasks()
 
 			if (m_CurrentTask->TaskFloat() < gpGlobals->time)
 			{
-				// time out
 				bTaskFailed = true;
 				break;
 			}
@@ -12402,7 +11152,6 @@ void CBot::DoTasks()
 			Duck();
 			break;
 		case BOT_TASK_WAIT_FOR_LIFT:
-			// Bot waiting for an entity nearby that could be a lift to stop.
 		{
 			edict_t* pLift = nullptr;
 
@@ -12411,7 +11160,6 @@ void CBot::DoTasks()
 
 			while ((pLift = UTIL_FindEntityInSphere(pLift, m_CurrentTask->TaskVector(), 72)) != nullptr)
 			{
-				// Look for potential lifts or doors that are moving nearby and set it to the lift
 				if (pLift->v.effects & EF_NODRAW)
 					continue;
 				if (pLift == m_pEdict)
@@ -12437,7 +11185,6 @@ void CBot::DoTasks()
 			{
 				if (m_CurrentTask->TaskInt() == 0)
 				{
-					// Wait ten seconds max
 					m_CurrentTask->SetFloat(gpGlobals->time + 10.0f);
 					m_CurrentTask->SetInt(1);
 				}
@@ -12477,15 +11224,14 @@ void CBot::DoTasks()
 				{
 					bool bSetTime = false;
 
-					/*if (gBotGlobals.IsMod(MOD_SVENCOOP))
-					{
-						if (m_pCurrentWeapon->GetID() == VALVE_WEAPON_SHOTGUN)
-						{
-							m_CurrentTask->SetFloat(gpGlobals->time + RANDOM_FLOAT(2.0f, 3.0f));
-							bSetTime = true;
-						}
-					}
-					else */if (gBotGlobals.IsMod(MOD_BG))
+
+
+
+
+
+
+
+if (gBotGlobals.IsMod(MOD_BG))
 					{
 						bSetTime = true;
 						m_CurrentTask->SetFloat(gpGlobals->time + RANDOM_FLOAT(2.0f, 3.0f));
@@ -12504,17 +11250,12 @@ void CBot::DoTasks()
 
 				if (gBotGlobals.IsMod(MOD_BG))
 				{
-					// dont crouch as it will make ou move real slow
 					pev->button &= ~IN_DUCK;
 				}
 			}
 
 			break;
 		case BOT_TASK_LISTEN_TO_SOUND:
-			// Make bot pause for a bit (if no waypoint (done auto))
-			// and face sound or if its sound entity is a player on team
-			// and shooting then face to what they are shooting if they can
-			// see what they're shooting at.
 		{
 			float fSoundTime = m_CurrentTask->TaskFloat();
 			int iState = m_CurrentTask->TaskInt();
@@ -12556,12 +11297,9 @@ void CBot::DoTasks()
 				{
 					if (IsInVisibleList(pSound))
 					{
-						//Vector vSrc;
-						//TraceResult tr;
 
 						if (!IsEnemy(pSound))
 						{
-							// state 2, looking where the player making the sound is looking
 							iState = 2;
 						}
 					}
@@ -12571,39 +11309,36 @@ void CBot::DoTasks()
 
 						m_fInvestigateSoundTime = gpGlobals->time + RANDOM_FLOAT(8.0f, 16.0f);
 
-						// investigate!
 
-						/*switch (gBotGlobals.m_iCurrentMod)
-						{
-						case MOD_TFC:
-							break;
-						case MOD_SVENCOOP:
-						{
-							// dont investigate if heading to an objective waypoint
-							TraceResult tr;
 
-							Vector pos;
 
-							UTIL_TraceLine(GetGunPosition(), EntityOrigin(pSound), ignore_monsters, ignore_glass, m_pEdict, &tr);
 
-							if (tr.flFraction < 1.0f)
-							{
-								pos = tr.vecEndPos;
-							}
-							else
-								pos = EntityOrigin(pSound);
 
-							if (m_iWaypointGoalIndex == -1 || !(WaypointFlags(m_iWaypointGoalIndex) & W_FL_ENDLEVEL))
-							{
-								iGotoWpt = WaypointLocations.NearestWaypoint(pos, REACHABLE_RANGE, -1, false, false);
-							}
-						}
-						break;
-						default:
-							break;
-						}*/
 
-						//if (iGotoWpt != -1)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 							TaskToAdd = CBotTask(BOT_TASK_FIND_PATH, m_CurrentTask->GetScheduleId(), pSound, iGotoWpt, -2);
 					}
 				}
@@ -12615,17 +11350,16 @@ void CBot::DoTasks()
 				UTIL_MakeVectors(pSound->v.v_angle);
 				vOrigin = pSound->v.origin + pSound->v.view_ofs + gpGlobals->v_forward * 8192;
 				m_CurrentTask->SetVector(vOrigin);
-				iState = 3; // look dead ahead
+				iState = 3;
 			}
 
-			/*if (gBotGlobals.IsMod(MOD_TFC) && pev->playerclass == TFC_CLASS_SNIPER)
-			{
-				if (m_Tasks.HasTask(BOT_TASK_TFC_SNIPE))
-				{
-					PrimaryAttack();
-					StopMoving();
-				}
-			}*/
+
+
+
+
+
+
+
 
 			m_CurrentTask->SetInt(iState);
 			m_CurrentLookTask = BOT_LOOK_TASK_FACE_TASK_VECTOR;
@@ -12634,7 +11368,6 @@ void CBot::DoTasks()
 			{
 				bDone = true;
 
-				// more frantic in TS!!!
 				if (gBotGlobals.IsMod(MOD_TS))
 				{
 					if (!m_Tasks.HasTask(BOT_TASK_USE))
@@ -12644,7 +11377,6 @@ void CBot::DoTasks()
 				}
 				else
 				{
-					// wait another while before listening to another sound
 					m_fListenToSoundTime = gpGlobals->time + RANDOM_FLOAT(3.0f, 5.0f);
 				}
 
@@ -12652,37 +11384,32 @@ void CBot::DoTasks()
 			}
 		}
 		break;
-		/*case BOT_TASK_TFC_DISCARD:
-		{
-			m_CurrentLookTask = BOT_LOOK_TASK_FACE_TASK_VECTOR;
 
-			if (m_CurrentTask->TaskFloat() == 0)
-				m_CurrentTask->SetFloat(gpGlobals->time + RANDOM_FLOAT(0.5f, 1.1f));
-			else
-			{
-				if (m_CurrentTask->TaskFloat() < gpGlobals->time)
-				{
-					bDone = true;
-					FakeClientCommand(m_pEdict, "discard");
-				}
-			}
-		}
-		break;*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 		case BOT_TASK_USE_TELEPORTER:
-			// set float:- size of teleporter 2d
-			// set entity:- destination teleporter
-			// set vector:- source teleporter origin
 		{
 			edict_t* pDestinationTeleporter = m_CurrentTask->TaskEdict();
 			edict_t* pSourceTeleporter = reinterpret_cast<edict_t*>(m_CurrentTask->TaskInt());
 
 			Vector vSourceTeleporter = m_CurrentTask->TaskVector();
 
-			/*if (gBotGlobals.IsMod(MOD_TFC) && m_bHasFlag)
-			{
-				bTaskFailed = true;
-				break;
-			}*/
+
+
+
+
 
 			if (pDestinationTeleporter == nullptr || FNullEnt(pDestinationTeleporter) || pDestinationTeleporter->v.effects & EF_NODRAW)
 			{
@@ -12714,14 +11441,7 @@ void CBot::DoTasks()
 			if (fDistTeleporterSrc > 50 || pev->groundentity != pSourceTeleporter)
 			{
 				if (fDistTeleporterDest < fDistTeleporterSrc)
-					//{
-						//if (gBotGlobals.IsMod(MOD_TFC))
-						//	usedTeleporter(pSourceTeleporter);
 
-						//bDone = true;
-						//break;
-					//}
-					//else
 				{
 					if (gBotGlobals.IsNS())
 					{
@@ -12744,11 +11464,10 @@ void CBot::DoTasks()
 					else
 						bTaskFailed = true;
 				}
-				/*else if (gBotGlobals.IsMod(MOD_TFC))
-				{
-					StopMoving();
-					m_CurrentTask->SetFloat(1);
-				}*/
+
+
+
+
 			}
 
 			break;
@@ -12803,86 +11522,84 @@ void CBot::DoTasks()
 
 			m_CurrentLookTask = BOT_LOOK_TASK_FACE_TASK_EDICT;
 
-			if (m_CurrentTask->TaskInt() == 1) // is "state 1"
+			if (m_CurrentTask->TaskInt() == 1)
 			{
 				if (m_CurrentTask->TaskFloat() < gpGlobals->time)
 					bDone = true;
 			}
 			else
 			{
-				// look at entity for ... taskfloat() seconds
 				m_CurrentTask->SetFloat(gpGlobals->time + m_CurrentTask->TaskFloat());
-				m_CurrentTask->SetInt(1); // set "state 1"
+				m_CurrentTask->SetInt(1);
 			}
 
 			break;
-			/*		m_CurrentLookTask = BOT_LOOK_TASK_FACE_TASK_EDICT;
-							bDone = UTIL_IsFacingEnt(pTaskEdict);*/
+
 		}
-		case BOT_TASK_GOTO_OBJECT:/*
-			// Bit of a crap task I never use, many tasks in one... remove it soon
-			{
-				edict_t *pGotoObject = m_CurrentTask->TaskEdict();
+		case BOT_TASK_GOTO_OBJECT:
 
-				if ( pGotoObject == NULL )
-					bDone = true;
-				else if ( FNullEnt(pGotoObject) )
-					bDone = true;
-				else
-				{
-					float fUpdatePathTime = m_CurrentTask->TaskVector().x; // need to improvise here.. use X vector to get time
-					float fDistanceToReach = m_CurrentTask->TaskFloat();
 
-					bool bRunToEdict = false;
-					bool bTryNewPath = false;
 
-					if ( DistanceFrom(EntityOrigin(pGotoObject)) <= fDistanceToReach )
-					{
-						bDone = true;
-						break;
-					}
-					else if ( m_iLastFailedTask == BOT_TASK_FIND_PATH )
-					{
-						bDone = true;
-						break;
-					}
-					else if ( (pGotoObject->v.velocity.Length() > 0) )
-					{
-						bTryNewPath = true;
-					}
-					//else if ( (m_iWaypointGoalIndex == -1) && (m_iPrevWaypointGoalIndex != -1) )
-					//{
-					//	bTryNewPath = true;
-					//}
-					else if ( bGotPath == false )
-					{
-						if ( HasCondition(BOT_CONDITION_SEE_TASK_EDICT) )
-						{
-							bRunToEdict = true;
-						}
-						else
-						{
-							TaskToAdd = CBotTask(BOT_TASK_FIND_PATH,m_CurrentTask->GetScheduleId(),pGotoObject);
-						}
-					}
 
-					if ( bTryNewPath )
-					{
-						if ( fUpdatePathTime < gpGlobals->time )
-							m_CurrentTask->SetVector(Vector(gpGlobals->time + 1.0f,0,0)); // set the X component of vector to new time
 
-						TaskToAdd = CBotTask(BOT_TASK_FIND_PATH,m_CurrentTask->GetScheduleId(),pGotoObject,m_iWaypointGoalIndex);
-					}
-					else if ( bRunToEdict )
-					{
-						SetMoveVector(EntityOrigin(pGotoObject));
 
-						m_fUpdateWaypointTime = gpGlobals->time + 1.0f;
-					}
 
-					m_bMoveToIsValid = true;
-				}
-			}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 			break;
 		case BOT_TASK_FIND_ENEMY_PATH:
 
@@ -12892,8 +11609,6 @@ void CBot::DoTasks()
 
 			break;
 		case BOT_TASK_ALIEN_EVOLVE:
-			// Evolve to another alien species in NS
-			// TaskInt holds the species type.
 			if (m_CurrentTask->TaskInt() == 0)
 			{
 				bTaskFailed = true;
@@ -12907,8 +11622,6 @@ void CBot::DoTasks()
 		case BOT_TASK_FOLLOW_ENEMY:
 			break;
 		case BOT_TASK_AVOID_OBJECT:
-			// A task that sets the "avoid entity" to task edict.
-			// avoid entity is handled in movement code.
 		{
 			int iState = m_CurrentTask->TaskInt();
 			m_pAvoidEntity = m_CurrentTask->TaskEdict();
@@ -12932,7 +11645,6 @@ void CBot::DoTasks()
 		}
 		break;
 		case BOT_TASK_BUILD_ALIEN_STRUCTURE:
-			// in NS, make gorge build a structure held in taskInt (iuser3)
 		{
 			int iToBuild = m_CurrentTask->TaskInt();
 			bool bBuild = true;
@@ -12953,7 +11665,7 @@ void CBot::DoTasks()
 					break;
 				}
 
-				if (!UTIL_CanBuildHive(&pHive->v))//pHive->v.iuser4 & MASK_BUILDABLE)
+				if (!UTIL_CanBuildHive(&pHive->v))
 				{
 					bDone = true;
 					break;
@@ -12987,12 +11699,10 @@ void CBot::DoTasks()
 
 				if (UTIL_FuncResourceIsOccupied(pFuncResource))
 				{
-					// Already a resource tower here
 					bTaskFailed = true;
 					break;
 				}
 
-				// Need to face the right direction
 				m_CurrentLookTask = BOT_LOOK_TASK_FACE_TASK_EDICT;
 
 				if (!UTIL_IsFacingEntity(pev, &pFuncResource->v))
@@ -13025,7 +11735,6 @@ void CBot::DoTasks()
 
 			if (bBuild)
 			{
-				// set next build time so we dont keep trying to build...
 				m_fNextBuildTime = gpGlobals->time + 1.0f;
 				Impulse(iToBuild);
 				m_Tasks.FinishedCurrentTask();
@@ -13051,7 +11760,7 @@ void CBot::DoTasks()
 
 			if (m_CurrentTask->TaskFloat() == 0.0f)
 			{
-				m_CurrentTask->SetFloat(gpGlobals->time + RANDOM_FLOAT(4.0f, 6.0f));//Use RANDOM_FLOAT instead? [APG]RoboCop[CL]
+				m_CurrentTask->SetFloat(gpGlobals->time + RANDOM_FLOAT(4.0f, 6.0f));
 			}
 
 			CBot* pBot = UTIL_GetBotPointer(pBotEdict);
@@ -13073,10 +11782,6 @@ void CBot::DoTasks()
 			FakeClientCommand(m_pEdict, "drop");
 			bDone = true;
 			break;
-		//case BOT_TASK_SECONDARY_ATTACK: //Unused? [APG]RoboCop[CL]
-		//	SecondaryAttack();
-		//	bDone = true;
-		//	break;
 		case BOT_TASK_ALIEN_UPGRADE:
 		{
 			int iDesiredUpgrade = m_CurrentTask->TaskInt();
@@ -13084,7 +11789,6 @@ void CBot::DoTasks()
 			switch (iDesiredUpgrade)
 			{
 			case BOT_UPGRADE_DEF:
-				// TODO: allow bots to choose upgrades depending on how well they did with them.
 				Impulse(RANDOM_LONG(static_cast<int>(ALIEN_EVOLUTION_ONE), static_cast<int>(ALIEN_EVOLUTION_THREE)));
 				break;
 			case BOT_UPGRADE_MOV:
@@ -13114,12 +11818,11 @@ void CBot::DoTasks()
 			{
 				if (IsLerk())
 				{
-					if (!onGround()) // flying
+					if (!onGround())
 					{
 						m_CurrentLookTask = BOT_LOOK_TASK_NEXT_WAYPOINT;
 					}
 				}
-				// can become gorge on squad if gestating to gorge in a squad
 				else if (IsGorge())
 				{
 					gBotGlobals.m_Squads.removeSquadMember(m_stSquad, m_pEdict);
@@ -13133,7 +11836,6 @@ void CBot::DoTasks()
 
 			if (HasCondition(BOT_CONDITION_SQUAD_LEADER_DEAD))
 			{
-				// Pick a new leader or become new leader or stop following
 				if (m_stSquad)
 				{
 					gBotGlobals.m_Squads.ChangeLeader(m_stSquad);
@@ -13141,7 +11843,6 @@ void CBot::DoTasks()
 				}
 				else
 				{
-					// stop following
 					bTaskFailed = true;
 					break;
 				}
@@ -13156,7 +11857,7 @@ void CBot::DoTasks()
 					WaypointDrawBeam(gBotGlobals.m_pListenServerEdict, m_pSquadLeader->v.origin, vMoveTo, 16, 0, 255, 255, 255, 255, 10);
 				}
 
-				if (DistanceFrom(vMoveTo, true) > m_stSquad->GetSpread()) // 2d distance (true for twoD)
+				if (DistanceFrom(vMoveTo, true) > m_stSquad->GetSpread())
 					bFindPath = true;
 				else
 				{
@@ -13166,7 +11867,6 @@ void CBot::DoTasks()
 				}
 
 				if (!bFindPath || HasCondition(BOT_CONDITION_SEE_SQUAD_LEADER))
-					// set up bot formation position
 				{
 					if (bFindPath)
 						SetMoveVector(vMoveTo);
@@ -13182,7 +11882,6 @@ void CBot::DoTasks()
 				}
 				else if (bFindPath)
 				{
-					// look for squad leader
 					if (!m_CurrentTask->HasPath())
 					{
 						AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH, m_CurrentTask->GetScheduleId(), m_pSquadLeader, -1));
@@ -13195,7 +11894,6 @@ void CBot::DoTasks()
 		}
 		break;
 		case BOT_TASK_TYPE_MESSAGE:
-			// Stop and simulate typing for some time and 'plop out' message
 		{
 			m_CurrentLookTask = BOT_LOOK_TASK_NONE;
 
@@ -13207,11 +11905,9 @@ void CBot::DoTasks()
 				{
 					HumanizeString(m_szChatString);
 
-					// AHL's Host_Say segfaults on fake clients (engine/mod bug, not RCBot) [APG]RoboCop[CL]
-					// Skip the FakeClientCommand entirely so the task still completes and the bot moves on.
 					if (!gBotGlobals.IsMod(MOD_AHL))
 					{
-						if (m_CurrentTask->TaskInt() == 1) // team only
+						if (m_CurrentTask->TaskInt() == 1)
 							FakeClientCommand(m_pEdict, "say_team \"%s\"", m_szChatString);
 						else
 							FakeClientCommand(m_pEdict, "say \"%s\"", m_szChatString);
@@ -13238,18 +11934,16 @@ void CBot::DoTasks()
 		}
 		break;
 		case BOT_TASK_FIND_WEAPON:
-			// crap task :p
 			break;
 		case BOT_TASK_THROW_GRENADE:
 			switch (gBotGlobals.m_iCurrentMod)
 			{
-				/*case MOD_TFC:
-					FakeClientCommand(m_pEdict, "+gren1");
-					FakeClientCommand(m_pEdict, "-gren1");
-					bDone = true;
-					break;
-				case MOD_SVENCOOP:
-					break;*/
+
+
+
+
+
+
 			case MOD_GEARBOX:
 
 				if (HasWeapon(VALVE_WEAPON_HANDGRENADE))
@@ -13262,7 +11956,7 @@ void CBot::DoTasks()
 
 							vOrigin = m_CurrentTask->TaskVector();
 							vAngle = UTIL_VecToAngles(vOrigin - GetGunPosition());
-							vAngle.x -= RANDOM_FLOAT(20.0f, 30.0f); // add extra height
+							vAngle.x -= RANDOM_FLOAT(20.0f, 30.0f);
 							vAngle.x = std::max(vAngle.x, -89.0f);
 
 							UTIL_FixAngles(&vAngle);
@@ -13284,7 +11978,6 @@ void CBot::DoTasks()
 							}
 							else
 							{
-								// prime grenade
 								PrimaryAttack();
 							}
 						}
@@ -13307,7 +12000,6 @@ void CBot::DoTasks()
 			}
 			break;
 		case BOT_TASK_RUN_PATH:
-			// was going to use, never did
 			break;
 		case BOT_TASK_FIND_PATH:
 		{
@@ -13315,18 +12007,15 @@ void CBot::DoTasks()
 
 			m_fIdealMoveSpeed = m_fMaxSpeed;
 
-			/*if (gBotGlobals.IsMod(MOD_TFC) && pev->playerclass == TFC_CLASS_SPY && m_bIsDisguised && !m_bHasFlag && pev->iuser3 == 1)
-			{
-				TaskToAdd = CBotTask(BOT_TASK_TFC_FEIGN_DEATH, 0);
-				bTaskFailed = true;
-				break;
-			}*/
 
-			if (m_CurrentTask->HasPath() == false) // if we haven't found a path yet
+
+
+
+
+
+			if (m_CurrentTask->HasPath() == false)
 			{
 				int iPathResult;
-				// if current paths to go to are still valid
-				// keep walking through them else stop moving
 				if (m_stBotPaths.IsEmpty())
 				{
 					if (!m_bNotFollowingWaypoint)
@@ -13335,22 +12024,19 @@ void CBot::DoTasks()
 					}
 				}
 
-				// dont muck up the tasks
-				//UpdateCondition(BOT_CONDITION_CANT_SHOOT);
 
-				if (m_CurrentTask->TaskFloat() == -3) // Pending path...
+				if (m_CurrentTask->TaskFloat() == -3)
 				{
-					// WTF???
 					if (m_iCurrentWaypointIndex == -1)
 						m_iCurrentWaypointIndex = NavCurrentPoint(this, WaypointLocations.NearestWaypoint(pev->origin, REACHABLE_RANGE, m_iLastFailedWaypoint, true, false, true));
 
 					if ((iPathResult = BotNavigate_AStarAlgo(this, m_iCurrentWaypointIndex, m_iWaypointGoalIndex, true)) < 0)
 					{
-						if (iPathResult == -1) // No path found
+						if (iPathResult == -1)
 						{
 							bTaskFailed = true;
 						}
-						else if (iPathResult == -2) // Still pending path
+						else if (iPathResult == -2)
 							break;
 
 						break;
@@ -13368,7 +12054,6 @@ void CBot::DoTasks()
 
 					if (m_CurrentTask->TaskFloat() == -2)
 					{
-						// Just find the path and bail out
 						bDone = true;
 					}
 
@@ -13376,20 +12061,14 @@ void CBot::DoTasks()
 				}
 				else if (m_CurrentTask->TaskFloat() == -2 || m_fFindPathTime < gpGlobals->time)
 				{
-					// Update waypoint goal index
-					// "BotNavigate_NextWaypoint" will know it
-					// has changed by looking at PrevWaypointGoalIndex
-					// and work out a new path.
 
 					bool bFindPath = true;
 
-					// Don't want to keep doing this each frame
 					m_fFindPathTime = gpGlobals->time + 0.5f;
 
 					if (m_CurrentTask->TaskFloat() == -1 && m_CurrentTask->TaskInt() == -1)
 					{
 						m_CurrentTask->SetInt(NavRoamGoal(this, WaypointFindRandomGoal(m_pEdict, m_iTeam, &m_FailedGoals)));
-						//m_CurrentTask->SetInt(WaypointFindRandomGoal(pev->origin,this->m_pEdict,REACHABLE_RANGE,this->m_iTeam,m_iLastFailedWaypointGoal));
 
 						m_iWaypointGoalIndex = m_CurrentTask->TaskInt();
 
@@ -13422,19 +12101,15 @@ void CBot::DoTasks()
 						else
 						{
 							m_iWaypointGoalIndex = m_CurrentTask->TaskInt();
-							//m_CurrentTask->SetVector(WaypointOrigin(m_iWaypointGoalIndex));
 						}
 					}
 
-					// No waypoint at goal?? can't find path
 					if (m_iWaypointGoalIndex == -1)
 					{
 						bTaskFailed = true;
 						break;
 					}
 
-					//if ( m_iCurrentWaypointIndex == -1 )
-					//{
 					m_iCurrentWaypointIndex = NavCurrentPoint(this, WaypointLocations.NearestWaypoint(pev->origin, REACHABLE_RANGE, m_iLastFailedWaypoint));
 
 					m_CurrentTask->SetInt(m_iWaypointGoalIndex);
@@ -13445,78 +12120,72 @@ void CBot::DoTasks()
 						break;
 					}
 
-					// commented code below
-					// checks the bots current stored paths
-					// to see if it could re-use it..
 
-					// was never useful and messed up the bots path
-					// but might be useful If it woks properly
 
-					/*if ( !m_stBotPaths.IsEmpty() )
-					{
-						dataStack<int> tempStack;
-						dataQueue<int> newPaths;
 
-						int iWpt;
 
-						bool bPathFound = false;
 
-						bool bFoundCurrent = false;
-						bool bFoundGoal = false;
 
-						tempStack = m_stBotPaths;
 
-						while ( !tempStack.IsEmpty() )
-						{
-							iWpt = tempStack.ChooseFromStack();
 
-							if ( bFoundCurrent )
-							{
-								newPaths.Add(iWpt);
 
-								if ( iWpt == m_iWaypointGoalIndex )
-								{
-									bPathFound = true;
-									break;
-								}
-							}
-							else if ( bFoundGoal )
-							{
-								newPaths.AddFront(iWpt);
 
-								if ( iWpt == m_iCurrentWaypointIndex )
-								{
-									bPathFound = true;
-									break;
-								}
-							}
-							else
-							{
-								bFoundCurrent = (iWpt == m_iCurrentWaypointIndex);
-								bFoundGoal = (iWpt == m_iWaypointGoalIndex);
-							}
-						}
 
-						if ( bPathFound )
-						{
-							dataQueue<int> tempQueue;
-							tempStack.Init();
 
-							m_stBotPaths.Destroy();
 
-							tempQueue = newPaths;
 
-							while ( !tempQueue.IsEmpty() )
-							{
-								m_stBotPaths.Push(tempQueue.ChooseFrom());
-							}
 
-							if ( m_stBotPaths.IsEmpty() || (*m_stBotPaths.GetHeadInfoPointer() != m_iCurrentWaypointIndex))
-								m_stBotPaths.Push(m_iCurrentWaypointIndex);
 
-							bFindPath = false;
-						}
-					}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 					if (bFindPath)
 					{
@@ -13533,16 +12202,15 @@ void CBot::DoTasks()
 
 							bPathFound = true;
 
-							//m_fFindPathTime = gpGlobals->time + 1.0f;
 
 							break;
 						}
 
 						if ((iPathResult = BotNavigate_AStarAlgo(this, m_iCurrentWaypointIndex, m_iWaypointGoalIndex, false)) < 0)
 						{
-							if (iPathResult == -1) // No path found
+							if (iPathResult == -1)
 								bTaskFailed = true;
-							else if (iPathResult == -2) // Still pending path
+							else if (iPathResult == -2)
 							{
 								m_CurrentTask->SetFloat(-3);
 								break;
@@ -13566,7 +12234,6 @@ void CBot::DoTasks()
 
 					if (m_CurrentTask->TaskFloat() == -2)
 					{
-						// Just find the path and bail out
 						bDone = true;
 					}
 				}
@@ -13611,7 +12278,6 @@ void CBot::DoTasks()
 					float fDist = DistanceFrom(EntityOrigin(pTaskEdict));
 
 					if (fDist < WaypointDistance(GetGunPosition(), m_iWaypointGoalIndex))
-						/*(fDist < WaypointDistance(GetGunPosition(),m_iCurrentWaypointIndex)) )*/
 					{
 						bDone = true;
 					}
@@ -13623,7 +12289,6 @@ void CBot::DoTasks()
 		break;
 		case BOT_TASK_HUMAN_TOWER:
 
-			// Look over this again, seems to be a bit buggy...
 		{
 			Vector vTowerOrigin = m_CurrentTask->TaskVector();
 
@@ -13666,7 +12331,6 @@ void CBot::DoTasks()
 
 				if (pStandingOnPlayer)
 				{
-					// Within jump distance on next waypoint
 					if (m_vMoveToVector.z - pev->origin.z < MAX_JUMP_HEIGHT)
 						bDone = true;
 					else
@@ -13681,166 +12345,161 @@ void CBot::DoTasks()
 
 					if (pPlayerStandingOn)
 					{
-						// stop ducking
 						pev->button &= ~IN_DUCK;
 
-						// state 1, stand and jump
 						m_CurrentTask->SetInt(1);
 					}
 					else if (iState == 1)
-					{							// jump
-						// stop ducking
+					{
 						pev->button &= ~IN_DUCK;
 
 						if (m_fEndJumpTime + 0.5f < gpGlobals->time)
 							Jump();
 						else
-							m_CurrentTask->SetInt(0); // assume I jumped, back to ducking
+							m_CurrentTask->SetInt(0);
 					}
 					else
 						Duck();
 				}
 			}
-			// old code....->
-			/*
-			Vector vTowerOrigin = m_CurrentTask->TaskVector();
-			int iState = m_CurrentTask->TaskInt();
-			// If we haven't initialized
-			if ( iState == 0 )
-			{
-				// See if a player is already there that is crouching
-				edict_t *pPlayer = PlayerNearVector(vTowerOrigin,36.0);
 
-				//
-				//while ( (pPlayer = UTIL_FindEntityInSphere(pPlayer,m_CurrentTask->TaskVector(),36)) != NULL )
-				//{
-				//	if ( pPlayer == m_pEdict )
-				//		continue;
-				//	if ( !*STRING(pPlayer->v.netname) )
-				//		continue;
-				//	if ( pPlayer->v.flags & FL_CLIENT )
-				//	{
-				//		if ( pPlayer->v.flags & FL_DUCKING )
-				//			break;
-				//	}
-				//}
 
-				if ( pPlayer && (pPlayer->v.flags & FL_DUCKING) ) // found a player there
-				{
-					// set int to state 1 telling bot to jump on this player
-					m_CurrentTask->SetInt(1);
-					m_CurrentTask->SetEdict(pPlayer);
-				}
-				else
-				{
-					// set int to state 2 telling bot to crouch & wait.
-					m_CurrentTask->SetInt(2);
-					m_CurrentTask->SetEdict(NULL);
-				}
-			}
-			else if ( iState == 1 )
-			{
-				edict_t *pPlayer = m_CurrentTask->TaskEdict();
 
-				if ( pPlayer && pev->groundentity )
-				{
-						if ( pev->groundentity == pPlayer ) // standing on player
-							m_CurrentTask->SetInt(3); // set int to state 3 telling bot to stand & jump up.
-						else if ( pev->groundentity->v.flags & FL_CLIENT )
-						{
-							m_CurrentTask->SetEdict(pev->groundentity);
-						}
-						else if ( !pev->groundentity || !(pev->groundentity->v.flags & FL_CLIENT))
-						{
-							SetMoveVector(EntityOrigin(pPlayer)+Vector(0,0,pPlayer->v.size.z + (pev->size.z/2)));
-							JumpAndDuck();
-						}
-						else
-							m_CurrentTask->SetInt(0);
-						break;
-				}
-				bTaskFailed = true;
-			}
-			else if ( iState == 2 )
-			{
-				edict_t *pPlayer;
 
-				if ( pev->groundentity )
-				{
-					if ( pev->groundentity->v.flags & FL_CLIENT ) // someone on me, change states
-					{
-						m_CurrentTask->SetInt(0);
-						//m_CurrentTask->SetEdict(pev->groundentity);
-						break;
-					}
-				}
 
-				// Float will determine the time we've been waiting
-				if ( m_CurrentTask->TaskFloat() == 0.0 )
-					m_CurrentTask->SetFloat(gpGlobals->time + RANDOM_FLOAT(7.0,11.0));
 
-				if ( m_CurrentTask->TaskFloat() > gpGlobals->time )
-				{
-					Duck();
-					StopMoving();
 
-					if ( DistanceFrom(m_CurrentTask->TaskVector()) > 16 )
-						SetMoveVector(m_CurrentTask->TaskVector());
 
-					pPlayer = PlayerStandingOnMe();
 
-					if ( pPlayer )
-					{
-						m_CurrentTask->SetInt(3); // set int to state 3 telling bot to stand and jump
-						m_CurrentTask->SetFloat(0); // initialize the time
-						break;
-					}
-				}
-				else
-					bDone = true; // waited too long
-			}
-			else if ( iState == 3 )
-			{
-				// player was standing on me, make sure he's still there!
-				if ( m_CurrentTask->TaskEdict() == NULL )
-				{
-					if ( PlayerStandingOnMe() )
-					{
-					// is a player standing on me?
-					// set state back to state 2
 
-						m_CurrentTask->SetInt(2);
-						break;
-					}
-				}
 
-				// face the player that jumped on me/jumped on
-				m_CurrentLookTask = BOT_LOOK_TASK_FACE_TASK_EDICT;
 
-				// Float will determine the time we've trying to get the player
-				// to go.
-				if ( m_CurrentTask->TaskFloat() == 0.0 )
-					m_CurrentTask->SetFloat(gpGlobals->time + RANDOM_FLOAT(4.0,8.0));
 
-				if ( m_CurrentTask->TaskFloat() > gpGlobals->time )
-				{
-					// stop ducking
-					pev->button &= ~IN_DUCK;
 
-					if ( RANDOM_LONG(0,1) )
-					{
-						if ( m_CurrentTask->TaskEdict() ) // dont duck as it will muck it up
-							Jump();
-						else//standing on someone, jump as high as possible
-							JumpAndDuck();
 
-						if ( m_CurrentTask->TaskEdict() )
-							bDone = true;
-					}
-				}
-				else
-					bDone = true;
-			}	*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 		}
 
 		break;
@@ -13872,7 +12531,6 @@ void CBot::DoTasks()
 			{
 				vOrigin = m_CurrentTask->TaskVector();
 
-				// if within given range
 				if (DistanceFrom(vOrigin) < m_CurrentTask->TaskFloat())
 				{
 					bDone = true;
@@ -13902,37 +12560,28 @@ void CBot::DoTasks()
 		break;
 		case BOT_TASK_USE_AMMO_DISP:
 		{
-			// Make marine use an ammo dispenser
-			// change weapon after filling one weapon up.
-			// hold use to use ammo disp
 
 			edict_t* pAmmoDisp = m_CurrentTask->TaskEdict();
 			int iWeaponId;
 
-			// Must have a waypoint path to it or we could
-			// be walking into a wall trying to get to it...
 			if (m_CurrentTask->HasPath() == false)
 			{
 				bTaskFailed = true;
 				break;
 			}
 
-			// ammo disp not defined
 			if (pAmmoDisp == nullptr)
 			{
 				bTaskFailed = false;
 				break;
 			}
 
-			// no weapon to fill ammo
 			if (m_pCurrentWeapon == nullptr)
 			{
 				bTaskFailed = true;
 				break;
 			}
 
-			// get current weapon were filling ammo with
-			// initially 0.
 			if ((iWeaponId = m_CurrentTask->TaskInt()) == 0)
 			{
 				if (m_iPrimaryWeaponId)
@@ -13963,10 +12612,8 @@ void CBot::DoTasks()
 					break;
 				}
 
-				// No more ammo to fill
 				if (!pWeapon->CanGetMorePrimaryAmmo())
 				{
-					// change weapon, or finish.
 					if (iWeaponId == m_iPrimaryWeaponId)
 					{
 						iWeaponId = m_iSecondaryWeaponId;
@@ -13981,7 +12628,7 @@ void CBot::DoTasks()
 
 			m_CurrentLookTask = BOT_LOOK_TASK_FACE_TASK_EDICT;
 
-			float fDistance = (EntityOrigin(pAmmoDisp) - pev->origin).Length2D();//m_CurrentTask->TaskDistanceFrom(m_CurrentTask->TaskVector());
+			float fDistance = (EntityOrigin(pAmmoDisp) - pev->origin).Length2D();
 
 			if (fDistance > pAmmoDisp->v.size.Length2D())
 			{
@@ -13996,127 +12643,123 @@ void CBot::DoTasks()
 				}
 			}
 
-			/*float fDistance = DistanceFrom(m_CurrentTask->TaskVector());
 
-			int iWeaponId;
-			CBotWeapon *pWeapon;
 
-			if ( m_CurrentTask->TaskInt() == 0 ) // haven't chosen weapon yet
-			{
-				iWeaponId = m_Weapons.GetPrimaryWeaponId();
 
-				if ( iWeaponId != -1 )
-				{
-					pWeapon = m_Weapons.GetWeapon(iWeaponId);
 
-					if ( pWeapon->CanGetMorePrimaryAmmo() )
-					{
-						if ( !IsCurrentWeapon(iWeaponId) )
-						{
-							TaskToAdd = CBotTask(BOT_TASK_CHANGE_WEAPON,NULL,iWeaponId);
-							m_CurrentTask->SetInt(iWeaponId);
-							break;
-						}
-					}
-				}
-			}
-			else
-			{
-				pWeapon = m_Weapons.GetWeapon(iWeaponId);
 
-				iWeaponId = m_CurrentTask->TaskInt();
 
-				if ( pWeapon->OutOfAmmo() )
-					TaskToAdd =
-			}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 		}
 		break;
 		case BOT_TASK_COMBAT_UPGRADE:
 		{
-			/*
-				RESEARCH_ARMOR_ONE = 20,
-				RESEARCH_ARMOR_TWO = 21,
-				RESEARCH_ARMOR_THREE = 22,
-				RESEARCH_WEAPONS_ONE = 23,
-				RESEARCH_WEAPONS_TWO = 24,
-				RESEARCH_WEAPONS_THREE = 25,
-				TURRET_FACTORY_UPGRADE = 26,
-				// = 27,
-				RESEARCH_JETPACKS = 28,
-				RESEARCH_HEAVYARMOR = 29,
-				RESEARCH_DISTRESSBEACON = 30,
-				// = 31,
-				MESSAGE_CANCEL = 32,
-				RESEARCH_MOTIONTRACK = 33,
-				RESEARCH_PHASETECH = 34,
-				RESOURCE_UPGRADE = 35,
-				RESEARCH_ELECTRICAL = 36,
 
-				// Buildings
-				BUILD_HEAVY = 38,
-				BUILD_JETPACK = 39,
-				BUILD_INFANTRYPORTAL = 40,
-				BUILD_RESOURCES = 41,
-				BUILD_TURRET_FACTORY = 43,
-				BUILD_ARMSLAB = 45,
-				BUILD_PROTOTYPE_LAB = 46,
-				// = 47,
-				BUILD_ARMORY = 48,
-				ARMORY_UPGRADE = 49,
-				BUILD_NUKE_PLANT = 50,
-				BUILD_OBSERVATORY = 51,
-				RESEARCH_HEALTH = 52,
 
-				BUILD_SCAN = 53,
-				// = 54
-				BUILD_PHASEGATE = 55,
-				BUILD_TURRET = 56,
-				BUILD_SIEGE = 57,
-				BUILD_COMMANDSTATION = 58,
 
-				// Weapons and items
-				BUILD_HEALTH = 59,
-				BUILD_AMMO = 60,
-				BUILD_MINES = 61,
-				BUILD_WELDER = 62,
-				BUILD_MEDKIT = 63,
-				BUILD_SHOTGUN = 64,
-				BUILD_HMG = 65,
-				BUILD_GRENADE_GUN = 66,
-				BUILD_NUKE = 67,
 
-				// Misc
-				BUILD_RECYCLE = 69,
 
-				ALIEN_EVOLUTION_ONE = 101,
-				ALIEN_EVOLUTION_TWO = 102,
-				ALIEN_EVOLUTION_THREE = 103,
 
-				ALIEN_EVOLUTION_SEVEN = 107,
-				ALIEN_EVOLUTION_EIGHT = 108,
-				ALIEN_EVOLUTION_NINE = 109,
-				ALIEN_EVOLUTION_TEN = 110,
-				ALIEN_EVOLUTION_ELEVEN = 111,
-				ALIEN_EVOLUTION_TWELVE = 112,
-							*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 			dataUnconstArray<int> m_iPossibleUpgrades;
 
 			if (IsMarine())
 			{
-				if (BotWantsCombatItem(BOT_COMBAT_WANT_RESUPPLY) /*&& m_pCurrentWeapon && m_pCurrentWeapon->LowOnAmmo()*/)
+				if (BotWantsCombatItem(BOT_COMBAT_WANT_RESUPPLY) )
 				{
 					m_iPossibleUpgrades.Add(RESEARCH_RESUPPLY);
 				}
 
-				// WEAPONS
 				if (!HasUser4Mask(MASK_UPGRADE_1))
 				{
 					m_iPossibleUpgrades.Add(RESEARCH_WEAPONS_ONE);
 				}
 				else
 				{
-					// make sure we only get one of these weapons, the one we want
 					if (!HasWeapon(static_cast<int>(NSWeapon::SONIC)) && !HasWeapon(static_cast<int>(NSWeapon::GRENADE_GUN)) && !HasWeapon(static_cast<int>(NSWeapon::HMG)))
 						m_iPossibleUpgrades.Add(BUILD_SHOTGUN);
 					else
@@ -14145,33 +12788,27 @@ void CBot::DoTasks()
 						}
 					}
 				}
-				// ARMOR
 
-				// first armor
 				if (!HasUser4Mask(MASK_UPGRADE_4))
 				{
 					m_iPossibleUpgrades.Add(RESEARCH_ARMOR_ONE);
 				}
 				else
 				{
-					// second
 					if (!HasUser4Mask(MASK_UPGRADE_5))
 					{
 						m_iPossibleUpgrades.Add(RESEARCH_ARMOR_TWO);
 					}
 					else
 					{
-						// want a jetpack
 						if (BotWantsCombatItem(BOT_COMBAT_WANT_JETPACK) && !HasJetPack())
 						{
 							m_iPossibleUpgrades.Add(BUILD_JETPACK);
 						}
-						// want heavy armor
 						else if (BotWantsCombatItem(BOT_COMBAT_WANT_ARMOR) && !HasUser4Mask(MASK_UPGRADE_13))
 						{
 							m_iPossibleUpgrades.Add(BUILD_HEAVY);
 						}
-						// third armor research
 						else if (!HasUser4Mask(MASK_UPGRADE_6))
 						{
 							m_iPossibleUpgrades.Add(RESEARCH_ARMOR_THREE);
@@ -14183,104 +12820,98 @@ void CBot::DoTasks()
 			{
 				if (IsSkulk())
 				{
-					// want to go onos
 					if (BotWantsCombatItem(BOT_COMBAT_WANT_ONOS))
-						m_iPossibleUpgrades.Add(ALIEN_LIFEFORM_FIVE); // onos
+						m_iPossibleUpgrades.Add(ALIEN_LIFEFORM_FIVE);
 
 					else if (BotWantsCombatItem(BOT_COMBAT_WANT_FADE))
-						m_iPossibleUpgrades.Add(ALIEN_LIFEFORM_FOUR); // fade
+						m_iPossibleUpgrades.Add(ALIEN_LIFEFORM_FOUR);
 
-					else  //( BotWantsCombatItem(BOT_COMBAT_WANT_LERK) )
-						m_iPossibleUpgrades.Add(ALIEN_LIFEFORM_THREE); // lerk
+					else
+						m_iPossibleUpgrades.Add(ALIEN_LIFEFORM_THREE);
 
 					if (UTIL_SpeciesOnTeam(AVH_USER3_ALIEN_PLAYER2) == 0 || UTIL_SpeciesOnTeam(AVH_USER3_ALIEN_PLAYER2) < static_cast<int>(UTIL_PlayersOnTeam(TEAM_ALIEN) *
 						gBotGlobals.m_fGorgeAmount / 2))
-						m_iPossibleUpgrades.Add(ALIEN_LIFEFORM_TWO); //gorge
+						m_iPossibleUpgrades.Add(ALIEN_LIFEFORM_TWO);
 				}
 				else if (IsFade())
 				{
-					// want to go onos
 					if (BotWantsCombatItem(BOT_COMBAT_WANT_ONOS))
 					{
-						m_iPossibleUpgrades.Add(ALIEN_LIFEFORM_FIVE); //onos
-						m_iPossibleUpgrades.Add(ALIEN_LIFEFORM_FIVE); // more chance!
+						m_iPossibleUpgrades.Add(ALIEN_LIFEFORM_FIVE);
+						m_iPossibleUpgrades.Add(ALIEN_LIFEFORM_FIVE);
 					}
 				}
 				else if (IsGorge())
 				{
 					if (BotWantsCombatItem(BOT_COMBAT_WANT_LERK))
-						m_iPossibleUpgrades.Add(ALIEN_LIFEFORM_THREE); //lerk
+						m_iPossibleUpgrades.Add(ALIEN_LIFEFORM_THREE);
 					else
 					{
-						m_iPossibleUpgrades.Add(ALIEN_LIFEFORM_FOUR); // fade
-						m_iPossibleUpgrades.Add(ALIEN_LIFEFORM_FOUR); // more chance of going fade
+						m_iPossibleUpgrades.Add(ALIEN_LIFEFORM_FOUR);
+						m_iPossibleUpgrades.Add(ALIEN_LIFEFORM_FOUR);
 					}
 				}
 
 				if (!IsSkulk())
 				{
-					// How do we find out we already have the ability???
-					m_iPossibleUpgrades.Add(118); //ability 1
+					m_iPossibleUpgrades.Add(118);
 
-					// leave some room for onos resources
 					if (!BotWantsCombatItem(BOT_COMBAT_WANT_ONOS))
-						m_iPossibleUpgrades.Add(126); //ability 2
+						m_iPossibleUpgrades.Add(126);
 				}
 
 				if (!HasUser4Mask(MASK_UPGRADE_1) && BotWantsCombatItem(BOT_COMBAT_WANT_DEFUP1))
-					m_iPossibleUpgrades.Add(ALIEN_EVOLUTION_ONE);// Carapace
+					m_iPossibleUpgrades.Add(ALIEN_EVOLUTION_ONE);
 				if (!HasUser4Mask(MASK_UPGRADE_2) && BotWantsCombatItem(BOT_COMBAT_WANT_DEFUP2))
-					m_iPossibleUpgrades.Add(ALIEN_EVOLUTION_TWO);// Regeneration
+					m_iPossibleUpgrades.Add(ALIEN_EVOLUTION_TWO);
 				if (!HasUser4Mask(MASK_UPGRADE_3) && BotWantsCombatItem(BOT_COMBAT_WANT_DEFUP3))
-					m_iPossibleUpgrades.Add(ALIEN_EVOLUTION_THREE);// Redemption
+					m_iPossibleUpgrades.Add(ALIEN_EVOLUTION_THREE);
 
 				if (!HasUser4Mask(MASK_UPGRADE_4) && BotWantsCombatItem(BOT_COMBAT_WANT_MOVUP1))
-					m_iPossibleUpgrades.Add(ALIEN_EVOLUTION_SEVEN);// Celerity
+					m_iPossibleUpgrades.Add(ALIEN_EVOLUTION_SEVEN);
 				if (!HasUser4Mask(MASK_UPGRADE_5) && BotWantsCombatItem(BOT_COMBAT_WANT_MOVUP2))
-					m_iPossibleUpgrades.Add(ALIEN_EVOLUTION_EIGHT);// Adrenaline
+					m_iPossibleUpgrades.Add(ALIEN_EVOLUTION_EIGHT);
 				if (!HasUser4Mask(MASK_UPGRADE_6) && BotWantsCombatItem(BOT_COMBAT_WANT_MOVUP3))
-					m_iPossibleUpgrades.Add(ALIEN_EVOLUTION_NINE);// Silence
+					m_iPossibleUpgrades.Add(ALIEN_EVOLUTION_NINE);
 
 				if (!HasUser4Mask(MASK_UPGRADE_7) && BotWantsCombatItem(BOT_COMBAT_WANT_SENUP1))
-					m_iPossibleUpgrades.Add(ALIEN_EVOLUTION_TEN);// Cloaking
+					m_iPossibleUpgrades.Add(ALIEN_EVOLUTION_TEN);
 				if (!HasUser4Mask(MASK_UPGRADE_8) && BotWantsCombatItem(BOT_COMBAT_WANT_SENUP2))
-					m_iPossibleUpgrades.Add(ALIEN_EVOLUTION_ELEVEN);// Pheromones
+					m_iPossibleUpgrades.Add(ALIEN_EVOLUTION_ELEVEN);
 				if (!HasUser4Mask(MASK_UPGRADE_9) && BotWantsCombatItem(BOT_COMBAT_WANT_SENUP3))
-					m_iPossibleUpgrades.Add(ALIEN_EVOLUTION_TWELVE);// Scent of fear
+					m_iPossibleUpgrades.Add(ALIEN_EVOLUTION_TWELVE);
 			}
 
-			/*
-				MASK_UPGRADE_1 = 8,						// Marine weapons 1, armor, marine basebuildable slot #0
-MASK_UPGRADE_2 = 16,					// Marine weapons 2, regen, marine basebuildable slot #1
-MASK_UPGRADE_3 = 32,					// Marine weapons 3, redemption, marine basebuildable slot #2
-MASK_UPGRADE_4 = 64,					// Marine armor 1, speed, marine basebuildable slot #3
-MASK_UPGRADE_5 = 128,					// Marine armor 2, adrenaline, marine basebuildable slot #4
-MASK_UPGRADE_6 = 256,					// Marine armor 3, silence, marine basebuildable slot #5
-MASK_UPGRADE_7 = 512,					// Marine jetpacks, Cloaking, marine basebuildable slot #6
-MASK_UPGRADE_8 = 1024,					// Pheromone, motion-tracking, marine basebuildable slot #7
-MASK_UPGRADE_9 = 2048,					// Scent of fear, exoskeleton
-*/
-/*
-if ( !HasUser4Mask(MASK_UPGRADE_1) )
-	m_iPossibleUpgrades.Add(ALIEN_EVOLUTION_ONE);
-if ( !HasUser4Mask(MASK_UPGRADE_2) )
-	m_iPossibleUpgrades.Add(ALIEN_EVOLUTION_TWO);
-if ( !HasUser4Mask(MASK_UPGRADE_3) )
-	m_iPossibleUpgrades.Add(ALIEN_EVOLUTION_THREE);
-if ( !HasUser4Mask(MASK_UPGRADE_4) )
-	m_iPossibleUpgrades.Add(ALIEN_EVOLUTION_SEVEN);
-if ( !HasUser4Mask(MASK_UPGRADE_5) )
-	m_iPossibleUpgrades.Add(ALIEN_EVOLUTION_EIGHT);
-if ( !HasUser4Mask(MASK_UPGRADE_6) )
-	m_iPossibleUpgrades.Add(ALIEN_EVOLUTION_NINE);
-if ( !HasUser4Mask(MASK_UPGRADE_7) )
-	m_iPossibleUpgrades.Add(ALIEN_EVOLUTION_TEN);
-if ( !HasUser4Mask(MASK_UPGRADE_8) )
-	m_iPossibleUpgrades.Add(ALIEN_EVOLUTION_ELEVEN);
-if ( !HasUser4Mask(MASK_UPGRADE_9) )
-	m_iPossibleUpgrades.Add(ALIEN_EVOLUTION_TWELVE);
 
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 			if (!m_iPossibleUpgrades.IsEmpty())
 			{
 				Impulse(m_iPossibleUpgrades.Random());
@@ -14292,8 +12923,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 		}
 		break;
 		case BOT_TASK_WELD_OBJECT:
-			// NS only... bring out a welder and 'attack' the
-			// object with the welder
 		{
 			edict_t* pWeld = m_CurrentTask->TaskEdict();
 
@@ -14303,7 +12932,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 				break;
 			}
 
-			// not weldable anymore (finished)?
 			if (!EntityIsWeldable(pWeld))
 				bDone = true;
 
@@ -14311,8 +12939,7 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 			{
 				if (!HasWeapon(static_cast<int>(NSWeapon::WELDER)))
 				{
-					//TaskToAdd = CBotTask(BOT_TASK_PICKUP_ITEM,..."weapon_welder"); try looking for a welder
-					bTaskFailed = true; // no welder / can't weld
+					bTaskFailed = true;
 				}
 				else if (!IsCurrentWeapon(static_cast<int>(NSWeapon::WELDER)))
 				{
@@ -14326,7 +12953,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 
 					if (DistanceFrom(vOrigin) < 100)
 					{
-						//m_vMoveToVector =
 						PrimaryAttack();
 						StopMoving();
 					}
@@ -14339,9 +12965,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 		}
 		break;
 		case BOT_TASK_PICKUP_ITEM:
-			// walk towards the item to pickup
-			// and keep checking to see if its still possible
-			// to pick it up.
 		{
 			if (m_CurrentTask->TaskInt() == 0)
 			{
@@ -14360,11 +12983,10 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 					bTaskFailed = true;
 				else
 				{
-					/*if ( !FVisible(m_pPickupEntity->v.origin) )
-					{
-						bTaskFailed = true;
-						break;
-					}*/
+
+
+
+
 
 					SetMoveVector(EntityOrigin(m_pPickupEntity));
 
@@ -14381,31 +13003,27 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 			break;
 		case BOT_TASK_CHANGE_WEAPON:
 
-			// dont let attack enemy task take over this or we are in deadlock
 			UpdateCondition(BOT_CONDITION_CANT_SHOOT);
 
-			/*if (gBotGlobals.IsMod(MOD_SVENCOOP))
-			{
-				if (m_pCurrentWeapon)
-				{
-					if (IsHoldingMiniGun())//if ( m_pCurrentWeapon->HasWeapon(m_pEdict) && (m_pCurrentWeapon->GetID() == SVEN_WEAPON_MINIGUN) )
-					{
-						FakeClientCommand(m_pEdict, "drop"); // drop the weapon to change
-						break;
-					}
-				}
-			}*/
+
+
+
+
+
+
+
+
+
+
 
 			if (!SwitchWeapon(m_CurrentTask->TaskInt()))
 				bTaskFailed = true;
 			else
 			{
-				// Toggle laser sight when switching to Eagle in Opposing Force
 				if (gBotGlobals.IsMod(MOD_GEARBOX))
 				{
 					if (m_CurrentTask->TaskInt() == static_cast<int>(GearboxWeapon::EAGLE))
 					{
-						// Check if laser needs to be toggled
 						if (!m_bNeedToToggleLaser && m_fToggleLaserTime + 2.0f < gpGlobals->time)
 						{
 							UseWeaponLaser();
@@ -14414,7 +13032,7 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 				}
 			}
 
-			bDone = true;//done
+			bDone = true;
 			break;
 		case BOT_TASK_HEAL_PLAYER:
 		{
@@ -14439,139 +13057,138 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 			{
 				switch (gBotGlobals.m_iCurrentMod)
 				{
-				/*case MOD_TFC:
-					{
-						if (!HasCondition(BOT_CONDITION_SEE_TASK_EDICT) || pPlayer == m_pEdict)
-						{
-							bTaskFailed = true;
-							break;
-						}
 
-						m_CurrentLookTask = BOT_LOOK_TASK_FACE_TASK_EDICT;
 
-						if (pev->playerclass == TFC_CLASS_MEDIC)
-						{
-							CBotWeapon* pMedKit = m_Weapons.GetWeapon(TF_WEAPON_MEDIKIT);
 
-							if (!pMedKit)
-							{
-								bDone = true;
-								break;
-							}
 
-							if (!IsCurrentWeapon(TF_WEAPON_MEDIKIT))
-							{
-								TaskToAdd = CBotTask(BOT_TASK_CHANGE_WEAPON, m_CurrentTask->GetScheduleId(), NULL, TF_WEAPON_MEDIKIT, 0.0, Vector(0, 0, 0), m_CurrentTask->TimeToComplete());
-								break;
-							}
 
-							if (pPlayer->v.health >= pPlayer->v.max_health * 1.2)
-							{
-								bDone = true;
-								break;
-							}
-						}
-						else if (pev->playerclass == TFC_CLASS_ENGINEER)
-						{
-							CBotWeapon* pSpanner = m_Weapons.GetWeapon(TF_WEAPON_SPANNER);
 
-							if (!pSpanner)
-							{
-								bDone = true;
-								break;
-							}
 
-							if (pSpanner->OutOfAmmo())
-							{
-								bDone = true;
-								break;
-							}
 
-							if (!IsCurrentWeapon(TF_WEAPON_SPANNER))
-							{
-								TaskToAdd = CBotTask(BOT_TASK_CHANGE_WEAPON, m_CurrentTask->GetScheduleId(), NULL, TF_WEAPON_SPANNER, 0.0, Vector(0, 0, 0), m_CurrentTask->TimeToComplete());
-								break;
-							}
 
-							if (pPlayer->v.armorvalue >= UTIL_TFC_getMaxArmor(pPlayer))
-							{
-								bDone = true;
-								break;
-							}
-						}
-						else
-						{
-							bTaskFailed = true;
-							break;
-						}
 
-						if (DistanceFrom(EntityOrigin(pPlayer)) > 64)
-							SetMoveVector(EntityOrigin(pPlayer));
-						else
-						{
-							if (RANDOM_LONG(0, 100) < 50)
-								PrimaryAttack();
 
-							StopMoving();
 
-							if (HasCondition(BOT_CONDITION_TASK_EDICT_PAIN))
-							{
-								// spotted spy
-								if (pPlayer->v.team != pev->team && pPlayer->v.playerclass == TFC_CLASS_SPY)
-								{
-									SawSpy(pPlayer);
-								}
-							}
-						}
 
-						if (pev->groundentity == pPlayer)
-							Duck();
-					}
-					break;
-					case MOD_SVENCOOP:
-					{
-						if (!HasCondition(BOT_CONDITION_SEE_TASK_EDICT) || pPlayer == m_pEdict)
-						{
-							bTaskFailed = true;
-							break;
-						}
 
-						m_CurrentLookTask = BOT_LOOK_TASK_FACE_TASK_EDICT;
 
-						CBotWeapon* pMedKit = m_Weapons.GetWeapon(SVEN_WEAPON_MEDKIT);
 
-						if (!pMedKit || pMedKit->OutOfAmmo())
-						{
-							bDone = true;
-							break;
-						}
 
-						if (!IsCurrentWeapon(SVEN_WEAPON_MEDKIT))
-						{
-							TaskToAdd = CBotTask(BOT_TASK_CHANGE_WEAPON, m_CurrentTask->GetScheduleId(), NULL, SVEN_WEAPON_MEDKIT, 0.0, Vector(0, 0, 0), m_CurrentTask->TimeToComplete());
-							break;
-						}
 
-						if (pPlayer->v.health >= pPlayer->v.max_health)
-						{
-							bDone = true;
-							break;
-						}
 
-						if (DistanceFrom(EntityOrigin(pPlayer)) > 64)
-							SetMoveVector(EntityOrigin(pPlayer));
-						else
-						{
-							if (RANDOM_LONG(0, 100) < 50)
-								PrimaryAttack();
 
-							StopMoving();
-						}
 
-						if (pev->groundentity == pPlayer)
-							Duck();
-					}
-					break;*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 				case MOD_NS:
 					if (pPlayer == m_pEdict)
 					{
@@ -14600,7 +13217,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 					}
 					else
 					{
-						// if not Gorge or is an enemy...
 						if (!IsGorge() || IsEnemy(pPlayer)) {
 							bTaskFailed = true;
 							break;
@@ -14642,7 +13258,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 		}
 		break;
 		case BOT_TASK_WAIT_FOR_RESOURCES:
-			// make bot wait until resources in NS >= taskInt
 		{
 			int iResources = m_CurrentTask->TaskInt();
 
@@ -14653,7 +13268,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 				if (pStructure->v.iuser3 == AVH_USER3_HIVE)
 				{
 					if (!UTIL_CanBuildHive(&pStructure->v))
-						//if ( pStructure->v.iuser4 & MASK_BUILDABLE )
 					{
 						bDone = true;
 						break;
@@ -14679,9 +13293,7 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 				bDone = true;
 			else
 			{
-				// look around for enemies
 				m_CurrentLookTask = BOT_LOOK_TASK_LOOK_AROUND;
-				// stay still
 				StopMoving();
 			}
 		}
@@ -14731,18 +13343,17 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 
 			m_pEnemy = m_CurrentTask->TaskEdict();
 
-			/*if (gBotGlobals.IsMod(MOD_TFC))
-			{
-				if (m_bHasFlag)
-				{
-					// only shoot if heading to somewhere (keep running)
-					if (m_stBotPaths.IsEmpty())
-					{
-						bTaskFailed = true;
-						break;
-					}
-				}
-			}*/
+
+
+
+
+
+
+
+
+
+
+
 
 			if (m_pEnemy == nullptr)
 			{
@@ -14753,13 +13364,11 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 
 			if (!IsEnemy(m_CurrentTask->TaskEdict()))
 			{
-				/*	if ( m_pEnemy )
-					{
-						if ( m_pEnemy == m_pElectricEnemy )
-							dec_attackElectrified->train(1.0f-(m_pElectricEnemy->v.health/m_pElectricEnemy->v.max_health));
-					}*/
 
-				//enemy not alive anymore
+
+
+
+
 				m_pLastEnemy = nullptr;
 				m_pEnemy = nullptr;
 
@@ -14767,7 +13376,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 
 				EnemyDown(m_pEnemy);
 
-				//m_Tasks.RemoveSchedule(BOT_SCHED_RUN_FOR_COVER);
 				break;
 			}
 
@@ -14786,7 +13394,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 
 			if (HasCondition(BOT_CONDITION_SEE_ENEMY))
 			{
-				// Do attacking stuff in HERE!!!
 				Vector vEnemyOrigin = EntityOrigin(m_pEnemy);
 
 				m_CurrentLookTask = BOT_LOOK_TASK_FACE_ENEMY;
@@ -14811,11 +13418,9 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 
 					if (pUsingTank)
 					{
-						// just shoot if using tank
 						if (RANDOM_LONG(0, 100))
 							PrimaryAttack();
 
-						// dont change weapon or anything
 						break;
 					}
 				}
@@ -14828,13 +13433,12 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 
 					if (m_pCurrentWeapon == nullptr || m_pCurrentWeapon->HasWeapon(m_pEdict) == false)
 					{
-						//Get weapon
 						bChangeWeapon = true;
 					}
 
 					if (!bChangeWeapon)
 					{
-						if (m_CurrentTask->TaskInt() == 0) // not chosen weapon yet?
+						if (m_CurrentTask->TaskInt() == 0)
 						{
 							int iWeaponId = m_Weapons.GetBestWeaponId(this, m_pEnemy);
 
@@ -14889,20 +13493,17 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 						else
 							StopMoving();
 
-						// Skulk pounce attack: use LEAP at medium range then bite
 						if (IsSkulk() && HasWeapon(static_cast<int>(NSWeapon::LEAP)))
 						{
 							if (fEnemyDist > 200.0f && fEnemyDist < 600.0f
 								&& pev->flags & FL_ONGROUND && NS_AmountOfEnergy() > 30)
 							{
-								// Leap toward the enemy
 								Impulse(ALIEN_ABILITY_LEAP);
 								Jump();
 								PrimaryAttack();
 							}
 						}
 
-						// Onos devour: use DEVOUR against marine players when close
 						if (IsOnos() && HasWeapon(static_cast<int>(NSWeapon::DEVOUR))
 							&& m_pEnemy && m_pEnemy->v.iuser3 == AVH_USER3_MARINE_PLAYER
 							&& fEnemyDist < 90.0f && NS_AmountOfEnergy() > 40)
@@ -14917,14 +13518,10 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 					}
 					else if (m_pCurrentWeapon != nullptr && m_pCurrentWeapon->PrimaryInRange(fEnemyDist) == -1)
 					{
-						// naive "is melee" check
 						if (fEnemyDist > m_pCurrentWeapon->PrimMinRange())
 						{
-							//float fMinRange = m_pCurrentWeapon->PrimMinRange();
 
-							//						m_GoalTasks.Push(CBotTask(BOT_TASK_MOVE_TO_VECTOR,NULL,0,0,EntityOrigin(m_pEnemy)));
 
-							//TaskToAdd = CBotTask(BOT_TASK_FIND_PATH,m_pEnemy);
 							SetMoveVector(vEnemyOrigin);
 						}
 					}
@@ -14940,7 +13537,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 					{
 						if (HasCondition(BOT_CONDITION_SEE_NEXT_WAYPOINT) && m_vMoveToVector.z + 128.0f > pev->origin.z)
 						{
-							// make sure I got enough energy to actually shoot my enemy!!
 							if (NS_AmountOfEnergy() > 40)
 								FlapWings();
 						}
@@ -14952,8 +13548,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 						{
 							if (m_pCurrentWeapon->OutOfAmmo())
 							{
-								// Ammo all out of current weapon.
-								// Find a new weapon to switch to.
 								int iChangeWeaponTo;
 
 								if ((iChangeWeaponTo = m_Weapons.GetBestWeaponId(this, m_pEnemy)) != 0)
@@ -14965,75 +13559,55 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 							{
 								RunForCover(vEnemyOrigin);
 							}
-							else // not melee weapon...
+							else
 							{
 								if (fEnemyDist < 256.0f)
 								{
 									SetMoveVector(m_vLowestEnemyCostVec);
-									// stay away from enemy
-									//m_pAvoidEntity = m_pEnemy;
 								}
-								// let GA handle this
-								/*if ( fEnemyDist < 128.0f )
-								{
-									// stay away from enemy
-									m_pAvoidEntity = m_pEnemy;
-									//SetMoveVector(((m_vMoveToVector-pev->origin).Normalize() + (pev->origin-vEnemyOrigin).Normalize())*128.0);
-								}*/
+
+
+
+
+
 							}
 						}
 					}
 
-					//if ( m_fNextAttackTime < gpGlobals->time )
-					//{
-					/*weapon_data_t pCurWeapon;
 
-					  #ifdef RCBOT_META_BUILD
-					  if ( MDLL_GetWeaponData(m_pEdict,&pCurWeapon) )
-					  #else
-					  if ( GetWeaponData(m_pEdict,&pCurWeapon) )
-					  #endif
-					  {
-					  m_fNextAttackTime = pCurWeapon.m_flNextPrimaryAttack + (m_fReactionTime * (1 - (m_Profile.m_iSkill / 100)));
-					  }
-					else*/
+
+
+
+
+
+
+
+
+
 
 					pev->button &= ~IN_ATTACK;
 					pev->button &= ~IN_ATTACK2;
 
 					if (RANDOM_LONG(0, 100) < 50)
 					{
-						//	if ( DotProductFromOrigin(&vEnemyOrigin) > 0.8f )
-						//	{
-								//m_fNextAttackTime = gpGlobals->time + m_fReactionTime;
 						PrimaryAttack();
-						//	}
 					}
 
-					//}
 				}
 				break;
 				case MOD_BUMPERCARS:
-					// bump into em!!!
 					if (fEnemyDist < REACHABLE_RANGE)
 					{
 						SetMoveVector(vEnemyOrigin);
 
-						//rendermode 0
-						//renderamt 30
-						//rendercolor 255 255 255
-												//renderfx 19
 
-												// nearby an enemy?
 						if (fEnemyDist < 150.0f)
 						{
-							// Does bot have a bomb?
 							if (pev->rendermode == 0 &&
 								pev->renderamt == 30.0f &&
 								pev->rendercolor == Vector(255, 255, 255) &&
 								pev->renderfx == 19)
 							{
-								// set it off
 								if (RANDOM_LONG(0, 1))
 									PrimaryAttack();
 							}
@@ -15056,126 +13630,122 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 					break;
 				case MOD_TS:
 				{
-					/*bool bChangeWeapon = false;
 
-					if ( (m_pCurrentWeapon == NULL) || (m_pCurrentWeapon->HasWeapon(m_pEdict)==false)&&(m_pCurrentWeapon->GetID()!=36) )
-					{
-						//Get weapon
-						bChangeWeapon = true;
-					}
 
-					// lets say that an int of 0 means not chosen a weapon...
-					if ( m_CurrentTask->TaskInt() == 0 ) // not chosen weapon yet?
-					{
-						bChangeWeapon = true;
-					}
-					else if ( m_CurrentTask->TaskInt() != m_pCurrentWeapon->GetID() )
-					{
-						bChangeWeapon = true;
-					}
 
-					if ( bChangeWeapon )
-					{
-						int iWeaponId;
 
-						iWeaponId = m_Weapons.GetBestWeaponId(this,m_pEnemy);
 
-						m_CurrentTask->SetInt(iWeaponId);
 
-						if ( !IsCurrentWeapon(m_CurrentTask->TaskInt()) )
-						{
-							AddPriorityTask(CBotTask(BOT_TASK_CHANGE_WEAPON,m_CurrentTask->GetScheduleId(),NULL,m_CurrentTask->TaskInt()));
 
-							break;
-						}
-						else if ( m_pCurrentWeapon && m_pCurrentWeapon->OutOfAmmo() )
-						{
-							bTaskFailed = true;
-							break;
-						}
-					}
-					else if ( !m_pCurrentWeapon || m_pCurrentWeapon->IsMelee() || (m_pCurrentWeapon->GetID() == 36) )
-					{*/
 
-					/*
-												SetMoveVector(vEnemyOrigin);
 
-												if ( !m_pCurrentWeapon || m_pCurrentWeapon->GetID() == 36 )
-												{
-													if ( fEnemyDist < 100 )
-													{
-														if ( RANDOM_LONG(0,100) > 75 )
-															Jump();
-													}
 
-													if ( fEnemyDist < 72 )
-													{
-														if ( RANDOM_LONG(0,100) > 90 )
-															PrimaryAttack();
-														else
-														{
-															SecondaryAttack();
-															pev->button |= IN_USE;
-														}
-													}
-												}
 
-												// low?
-												if ( pev->groundentity == m_pEnemy )
-													Duck();
-												// too high?
-												else if ( vEnemyOrigin.z > (pev->origin.z + MAX_JUMP_HEIGHT) )
-												{
-													bTaskFailed = true;
-													break;
-												}
-												break;
-											}*/
-											/*else if ( m_pCurrentWeapon->NeedToReload() )
-											{
-												RunForCover(vEnemyOrigin);
 
-												// battlegrounds, MUST reload, does not do it automatically.
-												if ( gBotGlobals.IsMod(MOD_BG) )
-													TaskToAdd = CBotTask(BOT_TASK_RELOAD);
-											}
-											else if ( !m_pCurrentWeapon->CanShootPrimary(m_pEdict,fEnemyDist,m_fDistanceFromWall) )
-											{
-												int iWeaponId = m_Weapons.GetBestWeaponId(this,m_pEnemy);
 
-												if ( iWeaponId )
-												{
-													m_CurrentTask->SetInt(m_Weapons.GetBestWeaponId(this,m_pEnemy));
-													bChangeWeapon = true;
-												}
-												else
-												{
-													m_iLastFailedWaypoint = m_iPrevWaypointIndex;
 
-													if ( WantToFollowEnemy(m_pEnemy) )
-													{
-														int iScheduleId = m_CurrentTask->GetScheduleId();
-														m_Tasks.FinishSchedule(iScheduleId);
-														AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH,iScheduleId,m_pEnemy));
-														break;
-													}
-													else
-														bTaskFailed = true;
 
-													break;
-												}
-											}
-											// let GA do this
-											else if ( fEnemyDist < 256.0f )
-											{
-												//------------------
-												SetMoveVector(m_vLowestEnemyCostVec);
-												// stay away from enemy
-												//m_pAvoidEntity = m_pEnemy;
-											}*/
 
-											/*if ( RANDOM_LONG(0,1) )
-												PrimaryAttack();*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 					bool bMelee = false;
 
@@ -15189,14 +13759,12 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 
 					if (!m_pCurrentWeapon || (m_pCurrentWeapon->GetID() == 34 || m_pCurrentWeapon->GetID() == 35 || m_pCurrentWeapon->GetID() == 36 || m_pCurrentWeapon->GetID() == 25))
 					{
-						/*	if ( fEnemyDist < 100 )
-							{
-								if ( RANDOM_LONG(0,100) > 75 )
-									Jump();
-						}*/
-						if (!WaypointReachable(pev->origin, EntityOrigin(m_pEnemy), false))// fEnemyDist > 512.0f )
+
+
+
+
+						if (!WaypointReachable(pev->origin, EntityOrigin(m_pEnemy), false))
 						{
-							//------------------
 							SetMoveVector(m_vLowestEnemyCostVec);
 						}
 						else
@@ -15238,92 +13806,65 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 						dec_stunt->input(inputs);
 						dec_stunt->execute();
 
-						// replace with perceptron
 						if (dec_stunt->fired())
 						{
-							//m_vLowestEnemyCostVec.
-							//SetMoveVector(m_vLowestEnemyCostVec);
 							AltButton();
 						}
 
-						//float fire;
 
-						//dec_firepercent->setWeights(m_pTSWeaponSelect,8,MAX_WEAPONS);
-						//inputs.clear();
 
-						//for ( int j = 0; j < MAX_WEAPONS; j ++ )
-						//	inputs.emplace_back((float)(iweapid==j));
 
-						//dec_firepercent->execute();
 
-						/*fire = m_pTSWeaponSelect->get(8+iweapid);//dec_firepercent->getOutput();
 
-						if ( (fire < 0.001f) || (fire > 0.999f) )
-							m_pTSWeaponSelect->set(8+iweapid,0.5f);
-						*/
+
+
+
 
 						if (m_pCurrentWeapon && m_pCurrentWeapon->NeedToReload())
 						{
 							RunForCover(vEnemyOrigin);
-							Reload(); // reload the weapon [APG]RoboCop[CL]
+							Reload();
 						}
 						else if (m_fHoldAttackTime > gpGlobals->time || RANDOM_LONG(0, 100) < 90)
 						{
-							//	if ( DotProductFromOrigin(&vEnemyOrigin) > 0.8 )
-							//	{
-							//m_fNextAttackTime = gpGlobals->time + m_fReactionTime;
 
-							//if ( bAttack )
 							PrimaryAttack();
-							//	}
 						}
 
 						if (fEnemyDist < 256.0f)
 						{
-							//------------------
 							SetMoveVector(m_vLowestEnemyCostVec);
 						}
-						// dont know when we'reout of bullets, so it's random for now
-						//	else if ( !RANDOM_LONG(0,10) )
-						//	Reload();
-							/*else if ( m_pCurrentWeapon->SecondaryInRange(fEnemyDist) && m_pCurrentWeapon->CanShootSecondary() && (RANDOM_LONG(0,100) < 50) )
-							{
-							SecondaryAttack();
-							}*/
+
+
+
 					}
 				}
 				break;
-				//case MOD_COUNTERSTRIKE:
 				case MOD_RC:
 				case MOD_RC2:
-					//case MOD_TFC:
-					//case MOD_SVENCOOP:
 				case MOD_HL_DM:
 				case MOD_GEARBOX:
 				default:
 				{
 					bool bChangeWeapon = false;
 
-					/*if (gBotGlobals.IsMod(MOD_TFC) && pev->playerclass == TFC_CLASS_SPY && pev->iuser3 == 1)
-					{
-						//TaskToAdd = CBotTask(BOT_TASK_TFC_FEIGN_DEATH,m_CurrentTask->GetScheduleId());
-						bTaskFailed = true;
-						break;
-					}*/
 
-					// Check if the current weapon is null or not held by the bot
+
+
+
+
+
 					if (m_pCurrentWeapon == nullptr || !m_pCurrentWeapon->HasWeapon(m_pEdict)) {
 						bChangeWeapon = true;
 					}
 
-					// Check if a weapon has not been chosen yet or if the current weapon ID is different
 					if (m_pCurrentWeapon == nullptr || m_CurrentTask->TaskInt() == 0 || m_CurrentTask->TaskInt() != m_pCurrentWeapon->GetID()) {
 						bChangeWeapon = true;
 					}
 
 					else if (m_pCurrentWeapon->IsMelee()) {
 
-						// Handle melee weapon logic
 						if (m_pCurrentWeapon->PrimaryInRange(fEnemyDist) != 0) {
 							SetMoveVector(vEnemyOrigin);
 						}
@@ -15342,7 +13883,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 
 					else if (m_pCurrentWeapon->NeedToReload()) {
 
-						// Reload if necessary
 						RunForCover(vEnemyOrigin);
 
 						if (gBotGlobals.IsMod(MOD_BG) || gBotGlobals.IsMod(MOD_TS)) {
@@ -15352,7 +13892,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 
 					else if (!m_pCurrentWeapon->CanShootPrimary(m_pEdict, fEnemyDist, m_fDistanceFromWall)) {
 
-						// Choose the best weapon if the current one can't shoot
 						if (int iWeaponId = m_Weapons.GetBestWeaponId(this, m_pEnemy)) {
 							m_CurrentTask->SetInt(iWeaponId);
 							bChangeWeapon = true;
@@ -15374,7 +13913,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 					}
 
 					else if (fEnemyDist < 256.0f) {
-						// Handle close enemy logic
 						SetMoveVector(m_vLowestEnemyCostVec);
 					}
 
@@ -15395,29 +13933,28 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 						}
 					}
 
-					/*bool bIsMinigun = gBotGlobals.IsMod(MOD_SVENCOOP) && m_pCurrentWeapon->GetID() == SVEN_WEAPON_MINIGUN;
 
-					if (bIsMinigun)
-					{
-						// duck to make minigun better aim
-						// must be able to see enemy head or i might duck and
-						// lose sight of the enemy
-						if (HasCondition(BOT_CONDITION_SEE_ENEMY_HEAD))
-						{
-							m_fStartDuckTime = gpGlobals->time;
-							m_fEndDuckTime = gpGlobals->time + 2.0f;
-						}
 
-						StopMoving();
 
-						// also keep it held in for a while
-						// to stop it spinning up again
-						m_fHoldAttackTime = gpGlobals->time + 2.0f;
-					}
-					if (gBotGlobals.IsMod(MOD_TFC) && IsCurrentWeapon(TF_WEAPON_AC))
-					{
-						m_fHoldAttackTime = gpGlobals->time + 1.0f;
-					}else */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 					int iFirePercent = 75;
 					bool bAttack = true;
@@ -15434,81 +13971,79 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 
 						iFirePercent = 90;
 					}
-					/*else if (gBotGlobals.IsMod(MOD_TFC))
-					{
-						if (pev->playerclass == TFC_CLASS_SNIPER)
-						{
-							if (IsCurrentWeapon(TF_WEAPON_SNIPERRIFLE))
-							{
-								StopMoving();
-								iFirePercent = 93;
 
-								if (m_fFirstSeeEnemyTime + 0.7f > gpGlobals->time)
-									iFirePercent = 100;
-							}
-						}
-						else if (pev->playerclass == TFC_CLASS_SPY)
-						{
-							if (m_pEnemy->v.flags & FL_MONSTER) // probably a sentry
-							{
-								if (!ThrowingGrenade())
-									ThrowGrenade(m_pEnemy, 1);
 
-								if (m_bIsDisguised)
-								{
-									bAttack = m_fFirstSeeEnemyTime + RANDOM_FLOAT(7.0f, 9.0f) < gpGlobals->time;
 
-									StopMoving();
-									m_fEndDuckTime = gpGlobals->time + 1.0f;
-								}
-							}
-							else if (m_bIsDisguised)
-							{
-								bAttack = fEnemyDist < 200;
-							}
-						}
-					}
-					else if (gBotGlobals.IsMod(MOD_SVENCOOP))
-					{
-						if (IsCurrentWeapon(SVEN_WEAPON_SNIPERRIFLE))
-						{
-							vector<ga_value> inp;
 
-							inp.emplace_back(pev->health / pev->max_health);
-							inp.emplace_back(HasCondition(BOT_CONDITION_SEE_ENEMY_HEAD));
-							inp.emplace_back(HasCondition(BOT_CONDITION_SEE_ENEMY_BODY));
-							inp.emplace_back(fEnemyDist / 4096);
-							inp.emplace_back(pev->velocity.Length() / 320);
-							inp.emplace_back(m_pEnemy->v.velocity.Length() / 320);
-							inp.emplace_back(m_fFirstSeeEnemyTime + m_fReactionTime * 2 > gpGlobals->time);
 
-							dec_attackElectrified->input(&inp);
-							dec_attackElectrified->execute();
 
-							if (dec_attackElectrified->fired())
-							{
-								if (!m_bZoom)
-								{
-									SecondaryAttack();
-									m_bZoom = true;
-								}
 
-								StopMoving();
 
-								//if ( HasCondition(BOT_CONDITION_SEE_ENEMY_HEAD) && HasCondition(BOT_CONDITION_SEE_ENEMY_BODY) )
-								//	m_fEndDuckTime = gpGlobals->time + 1.0f;
-							}
-							else if (m_bZoom)
-							{
-								SecondaryAttack();
-								m_bZoom = true;
-							}
-						}
-					}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 					if (gBotGlobals.IsMod(MOD_BG) && !m_pCurrentWeapon->IsMelee())
 					{
-						// crouch if possible for best aim
 						m_fEndDuckTime = gpGlobals->time + 2.0f;
 
 						if (m_fFirstSeeEnemyTime + 0.5f < gpGlobals->time)
@@ -15521,9 +14056,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 					{
 						if (m_fHoldAttackTime > gpGlobals->time || RANDOM_LONG(0, 100) < iFirePercent)
 						{
-							//	if ( DotProductFromOrigin(&vEnemyOrigin) > 0.8 )
-							//	{
-							//m_fNextAttackTime = gpGlobals->time + m_fReactionTime;
 
 							if (bAttack)
 							{
@@ -15531,7 +14063,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 
 								m_fNextShootButton = gpGlobals->time + RANDOM_FLOAT(1.0f, 2.0f);
 							}
-							//	}
 						}
 						else if (m_pCurrentWeapon->SecondaryInRange(fEnemyDist) && m_pCurrentWeapon->CanShootSecondary() && RANDOM_LONG(0, 100) < 50)
 						{
@@ -15544,17 +14075,16 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 			}
 			else
 			{
-				if (HasSeenEnemy(m_pEnemy)) // Bot has seen this enemy
+				if (HasSeenEnemy(m_pEnemy))
 				{
 					Vector vLastEnemyPosition;
 
 					vLastEnemyPosition = m_vLastSeeEnemyPosition.GetVector();
 
 					m_pLastEnemy = m_pEnemy;
-					m_fSearchEnemyTime = gpGlobals->time + RANDOM_FLOAT(5.0f, 10.0f);//Use RANDOM_FLOAT instead? [APG]RoboCop[CL]
+					m_fSearchEnemyTime = gpGlobals->time + RANDOM_FLOAT(5.0f, 10.0f);
 
 					RememberPosition(vLastEnemyPosition, m_pEnemy, BOT_REMEMBER_LOST_ENEMY);
-					// used to check if enemy has just gone out of FOV
 					if (FVisible(vLastEnemyPosition))
 					{
 						UpdateCondition(BOT_CONDITION_SEE_ENEMY);
@@ -15579,7 +14109,7 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 									if (gBotGlobals.IsNS() && IsMarine() && HasWeapon(static_cast<int>(NSWeapon::MINE)))
 										AddPriorityTask(CBotTask(BOT_TASK_DEPLOY_MINES, iNewScheduleId, nullptr, 0, 0, Vector(0, 0, 0), 10.0f));
 									else if (IsGorge() && hasWeb())
-										AddPriorityTask(CBotTask(BOT_TASK_WEB, iNewScheduleId)); // do a little webbing
+										AddPriorityTask(CBotTask(BOT_TASK_WEB, iNewScheduleId));
 
 									AddPriorityTask(CBotTask(BOT_TASK_SEARCH_FOR_ENEMY, iNewScheduleId, nullptr, 0, RANDOM_FLOAT(3.0f, 6.0f)));
 									AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH, iNewScheduleId, nullptr, 0, 0, vLastEnemyPosition, RANDOM_FLOAT(10.0f, 20.0f)));
@@ -15602,17 +14132,11 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 				}
 				else
 				{
-					// what can this bot do now????
-					// has been told to attack but has no idea where the enemy is?
-					// lets wander off?
-					// set bDone to true for now
-					//int iNewScheduleId = m_Tasks.GetNewScheduleId();
 
-					/*if ( !m_Tasks.HasTask(BOT_TASK_SEARCH_FOR_ENEMY) )
-					{
-						AddPriorityTask(CBotTask(BOT_TASK_SEARCH_FOR_ENEMY,iNewScheduleId,NULL,0,RANDOM_FLOAT(3.0f,6.0f)));
-						AddPriorityTask(CBotTask(BOT_TASK_FIND_PATH,iNewScheduleId,NULL,0,0,m_vLastSeeEnemyPosition.GetVector(),RANDOM_FLOAT(10.0f,20.0f)));
-					}*/
+
+
+
+
 
 					m_CurrentLookTask = BOT_LOOK_TASK_SEARCH_FOR_LAST_ENEMY;
 
@@ -15628,7 +14152,7 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 		{
 			edict_t* pSupplier = m_CurrentTask->TaskEdict();
 
-			if (m_CurrentTask->TaskInt() == 0) // use as initializer
+			if (m_CurrentTask->TaskInt() == 0)
 			{
 				m_CurrentTask->SetFloat(gpGlobals->time + RANDOM_FLOAT(1.0f, 2.0f));
 				m_CurrentTask->SetInt(pev->health);
@@ -15636,7 +14160,7 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 
 			int iPrevHealth = m_CurrentTask->TaskInt();
 
-			if (pev->health > static_cast<float>(iPrevHealth)) // wait a bit longer
+			if (pev->health > static_cast<float>(iPrevHealth))
 			{
 				m_CurrentTask->SetFloat(gpGlobals->time + RANDOM_FLOAT(1.0f, 2.0f));
 				m_CurrentTask->SetVector(Vector(1.0f, 0, 0));
@@ -15645,7 +14169,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 
 			if (pev->health >= pev->max_health || m_CurrentTask->TaskFloat() < gpGlobals->time)
 			{
-				// got more health
 				if (m_CurrentTask->TaskVector().x == 1.0f)
 					BotChat(BOT_CHAT_THANKS, pSupplier);
 
@@ -15657,21 +14180,20 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 				StopMoving();
 				m_CurrentLookTask = BOT_LOOK_TASK_FACE_TASK_EDICT;
 
-				/*if (!m_pEnemy && pSupplier)
-				{
-					if (pSupplier->v.health < pSupplier->v.max_health)
-					{
-						if (m_pCurrentWeapon && m_pCurrentWeapon->GetID() == SVEN_WEAPON_MEDKIT)
-						{
-							if (RANDOM_LONG(0, 100) < 10)
-								PrimaryAttack();
-						}
-						else if (HasWeapon(SVEN_WEAPON_MEDKIT) && !m_pCurrentWeapon || m_pCurrentWeapon->GetID() != SVEN_WEAPON_MEDKIT)
-						{
-							SwitchWeapon(SVEN_WEAPON_MEDKIT);
-						}
-					}
-				}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 			}
 		}
 		break;
@@ -15738,7 +14260,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 
 			if (m_stSquad == nullptr)
 			{
-				// not in squad
 				int i;
 				edict_t* pEntity;
 
@@ -15761,10 +14282,8 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 					{
 						if (!IsEnemy(pEntity))
 						{
-							// If a combat map
 							if (gBotGlobals.IsNS() && gBotGlobals.IsCombatMap())
 							{
-								// dont group up with gorges if not a gorge (gorges tend to defend..)
 								if (!IsGorge() && pEntity->v.iuser3 == AVH_USER3_ALIEN_PLAYER2)
 									continue;
 							}
@@ -15776,7 +14295,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 
 				if (!theTeamList.IsEmpty())
 				{
-					// pick best to join
 					dataStack <edict_t*> tempStack = theTeamList;
 					edict_t* pBest = nullptr;
 					float fFactor;
@@ -15805,8 +14323,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 		break;
 		case BOT_TASK_CROUCH:
 		{
-			// Crouch for a while
-			// ...
 			Duck();
 
 			if (!m_CurrentTask->TaskInt())
@@ -15816,24 +14332,16 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 			}
 			else if (m_CurrentTask->TaskFloat() < gpGlobals->time)
 			{
-				// fini
 				bDone = true;
 			}
 		}
 		break;
 		case BOT_TASK_WAIT_FOR_ORDERS:
-			// UNUSED - had it in for a while
-			// but better to leave bots with no task so they
-			// check for buildings to build & weld etc.
-			//
-			// got an order or no commander anymore, its done
 			if (m_bHasOrder || EntityIsCommander(nullptr))
 				bDone = true;
 
 			m_CurrentLookTask = BOT_LOOK_TASK_LOOK_AROUND;
 
-			// keep looking for new tasks
-			// bLookForNewTasks = true;
 
 			StopMoving();
 
@@ -15871,7 +14379,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 
 			bDone = DistanceFrom(m_vMoveToVector, true) < std::pow(pev->size.x + pev->size.y, 0.5f) && m_vMoveToVector.z < pev->origin.z;
 
-			//if ( RANDOM_LONG(0,50) )
 			PrimaryAttack();
 
 			if (!onGround())
@@ -15879,18 +14386,15 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 		}
 		break;
 		case BOT_TASK_BUILD:
-			// Might be same as USE, but requires the bot to wait until it is built.
 		{
 			edict_t* pTaskEdict = m_CurrentTask->TaskEdict();
 
-			//if ( HasCondition(BOT_CONDITION_SEE_TASK_EDICT) )
 
 			if (pTaskEdict == nullptr)
 			{
 				bTaskFailed = true;
 				break;
 			}
-			//{
 			if (EntityIsBuildable(pTaskEdict))
 			{
 				Vector vPlayer = pev->origin;
@@ -15900,7 +14404,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 
 				m_CurrentLookTask = BOT_LOOK_TASK_FACE_TASK_EDICT;
 
-				//					float fHealth = m_CurrentTask->TaskFloat();
 
 				if (fDistance < fSize)
 				{
@@ -15909,26 +14412,21 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 
 					StopMoving();
 
-					// building not getting built?
-					/*if ( fHealth == pTaskEdict->v.health )
-					{
-						// move closer only if a bit far away
-						if ( fDistance > fSize/1.5 )
-							SetMoveVector(vBuilding);
-					}*/
+
+
+
+
+
 				}
 				else
 				{
 					SetMoveVector(vBuilding);
 				}
 
-				// store previouse building health
-				//m_CurrentTask->SetFloat(pTaskEdict->v.health);
 			}
 			else
 				bDone = true;
 
-			//}
 		}
 		break;
 		case BOT_TASK_USE_DOOR_BUTTON:
@@ -15956,7 +14454,7 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 			}
 		}
 		break;
-		case BOT_TASK_USE:   // USE object
+		case BOT_TASK_USE:
 		{
 			int iState = m_CurrentTask->TaskInt();
 
@@ -15976,7 +14474,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 
 			if (gBotGlobals.IsMod(MOD_DMC) && pToUse->v.health > 0)
 			{
-				// shoot it to open it
 				m_Tasks.FinishedCurrentTask();
 				UpdateCondition(BOT_CONDITION_SEE_ENEMY);
 				AddPriorityTask(CBotTask(BOT_TASK_NORMAL_ATTACK, 0, pToUse, 0, gpGlobals->time + 2.0f));
@@ -16001,8 +14498,7 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 
 				if (fUseTime > gpGlobals->time)
 				{
-					// if its moving (momentary) keep holding it.
-					if (!std::strncmp(STRING(pToUse->v.classname), "momentary", 9))// !BotFunc_EntityIsMoving(&pToUse->v) )
+					if (!std::strncmp(STRING(pToUse->v.classname), "momentary", 9))
 					{
 						bDone = true;
 
@@ -16010,7 +14506,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 						{
 							edict_t* pDoor = nullptr;
 
-							//if it targets a moving momentary door, keep holding it
 							while ((pDoor = UTIL_FindEntityByTargetname(pDoor, STRING(pToUse->v.target))) != nullptr)
 							{
 								if (BotFunc_EntityIsMoving(&pDoor->v))
@@ -16030,12 +14525,12 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 				bool bUse = false;
 
 				if (pToUse)
-				{/*
-				 if ( !HasCondition(BOT_CONDITION_SEE_TASK_EDICT) )
-				 {
-				 TaskToAdd =
-				 }
-					*/
+				{
+
+
+
+
+
 					Vector vEntityOrigin = EntityOrigin(pToUse);
 
 					float fDistance2d = (vEntityOrigin - pev->origin).Length2D();
@@ -16051,7 +14546,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 						}
 					}
 
-					//m_CurrentLookTask = BOT_LOOK_TASK_FACE_TASK_EDICT;
 
 					if (iState == -1 || DistanceFrom(vEntityOrigin) < 72)
 					{
@@ -16077,16 +14571,13 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 
 				if (bUse)
 				{
-					m_CurrentTask->SetInt(1); // Set int to state 1, using
+					m_CurrentTask->SetInt(1);
 					Use();
 				}
 			}
 		}
 		break;
 		case BOT_TASK_USE_HEV_CHARGER:
-			// Use an hev charger, hold in the use key if close enough
-			// if not move closer to it, if it doesnt have a path set
-			// to it then fail the task.
 		{
 			if (!m_CurrentTask->HasPath())
 			{
@@ -16104,8 +14595,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 
 			m_CurrentLookTask = BOT_LOOK_TASK_FACE_TASK_EDICT;
 
-			// It is done if the HEV charger has no energy left (Found from it's texture frame)
-			// or the bot has max armor.
 			bDone = pev->armorvalue >= VALVE_MAX_NORMAL_BATTERY || pCharger->v.frame != 0.0f;
 
 			if (bDone == false)
@@ -16167,7 +14656,7 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 			}
 		}
 		break;
-		case BOT_TASK_DEFEND: // DEFEND object
+		case BOT_TASK_DEFEND:
 
 			if (m_CurrentTask->TaskFloat() == 0.0f)
 				m_CurrentTask->SetFloat(gpGlobals->time + RANDOM_FLOAT(20.0f, 80.0f));
@@ -16186,7 +14675,7 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 				StopMoving();
 
 			break;
-		case BOT_TASK_USE_TANK: // like wait except dont look away from tank
+		case BOT_TASK_USE_TANK:
 		{
 			edict_t* pTank = m_CurrentTask->TaskEdict();
 
@@ -16257,7 +14746,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 						m_CurrentTask->SetFloat(gpGlobals->time + m_CurrentTask->TaskFloat());
 						m_CurrentTask->SetInt(1);
 
-						// dont use tank again for a while
 					}
 
 					StopMoving();
@@ -16277,8 +14765,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 		}
 		break;
 		case BOT_TASK_WAIT:
-			// stop moving completly...
-			// for certain time made when making task
 
 			if (m_CurrentTask->TaskInt() == 0)
 			{
@@ -16415,7 +14901,7 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 					PrimaryAttack();
 					m_CurrentTask->SetFloat(gpGlobals->time + 0.75f);
 
-					if (m_CurrentTask->TaskInt() > 3) // 3 attempts
+					if (m_CurrentTask->TaskInt() > 3)
 						bDone = true;
 
 					m_CurrentTask->SetInt(m_CurrentTask->TaskInt() + 1);
@@ -16430,8 +14916,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 				bTaskFailed = true;
 			break;
 		case BOT_TASK_SEARCH_FOR_ENEMY:
-			// Stop for some time and look around (use search for enemy look task)
-			// if see an enemy then complete.
 			if (m_pEnemy || HasCondition(BOT_CONDITION_SEE_ENEMY))
 			{
 				bTaskFailed = true;
@@ -16461,9 +14945,8 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 
 		m_CurrentTask = m_Tasks.CurrentTask();
 
-		if (m_CurrentTask) // reliablity check
+		if (m_CurrentTask)
 		{
-			// Failed task?
 			if (bTaskFailed)
 			{
 				BotEvent(BOT_EVENT_FAIL_TASK);
@@ -16496,7 +14979,6 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 				}
 			}
 
-			// Finished Task OK or FAILED?
 			if (bDone)
 			{
 				CBotTask LastTask = *m_CurrentTask;
@@ -16507,7 +14989,7 @@ if ( !HasUser4Mask(MASK_UPGRADE_9) )
 
 				m_iLastBotTask = m_CurrentTask->Task();
 
-				m_Tasks.FinishedCurrentTask(bTaskFailed); // done
+				m_Tasks.FinishedCurrentTask(bTaskFailed);
 
 				if (LastTask.Task() == BOT_TASK_NORMAL_ATTACK)
 					m_pEnemy = nullptr;
@@ -16529,11 +15011,9 @@ bool CBot::CanFly() const
 
 bool CBot::PrimaryAttack() const
 {
-	/*if ( HasCondition(BOT_CONDITION_CANT_SHOOT) )
-	{
-	return false;
-	}*/
-	// Can't shoot while reloading
+
+
+
 	if (pev->button & IN_RELOAD)
 		return false;
 
@@ -16541,8 +15021,6 @@ bool CBot::PrimaryAttack() const
 	{
 		switch (m_pCurrentWeapon->GetID())
 		{
-			// TODO: Should this not be used as PrimaryAttack? [APG]RoboCop[CL]
-			// clamitius (whichbot)
 		case static_cast<int>(NSWeapon::LEAP):
 			Impulse(ALIEN_ABILITY_LEAP);
 			break;
@@ -16568,14 +15046,9 @@ void CBot::CheckStuck()
 
 	bool bCheckIfStuck = false;
 
-	///////////////
-	// Check Stuck
 
-	// Stuck speed not invalid
 	if (constexpr float epsilon = 0.00001f; std::abs(gBotGlobals.m_fBotStuckSpeed - -1.0f) > epsilon)
 	{
-		// check current task incase we dont want to check if stuck
-		// i.e. dont want to kill ourselves if gestating in NS like what used to happen O_o
 		m_CurrentTask = m_Tasks.CurrentTask();
 
 		bCheckIfStuck = m_fIdealMoveSpeed > 0 && m_bMoveToIsValid && pev->waterlevel < 3 &&
@@ -16592,13 +15065,10 @@ void CBot::CheckStuck()
 				}
 				else if (IsMarine())
 				{
-					// If the bot has no task, it might just be waiting for orders
 					if (!m_CurrentTask)
 					{
-						// Check if the entity is not a commander
 						bCheckIfStuck = EntityIsCommander(nullptr);
 					}
-					// If still marked to check, ensure the bot is not digesting
 					if (bCheckIfStuck)
 					{
 						bCheckIfStuck = (pev->flags & MASK_DIGESTING) == 0;
@@ -16611,13 +15081,10 @@ void CBot::CheckStuck()
 		}
 	}
 
-	// Check if bot is REALLY stuck!
-	if (bCheckIfStuck)//m_fIdealMoveSpeed > 1.0f )
+	if (bCheckIfStuck)
 	{
-		// stuck inside something...
 		if (pev->pContainingEntity != m_pEdict)
 			m_bKill = true;
-		// Last non move time not set
 		if (m_fLastNoMove == 0.0f)
 		{
 			if (m_f3dVelocity <= gBotGlobals.m_fBotStuckSpeed)
@@ -16625,13 +15092,10 @@ void CBot::CheckStuck()
 		}
 		else
 		{
-			// bot already thinks its stuck
 			if (m_f3dVelocity > gBotGlobals.m_fBotStuckSpeed)
 				m_fLastNoMove = 0.0f;
 			else if (m_fLastNoMove + 8.0f < gpGlobals->time)
-				// Stuck , non moving for 8 seconds
 			{
-				// Kill self
 				m_fLastNoMove = 0.0f;
 				m_bKill = true;
 			}
@@ -16640,53 +15104,37 @@ void CBot::CheckStuck()
 	else
 		m_fLastNoMove = 0.0f;
 
-	/////////////////////////
-	// STUCK CODE          //
-	/////////////////////////
 	if (m_fStuckTime == 0.0f)
 	{
-		// Check if Stuck
 		if (pev->waterlevel != 3)
-			// not in water
 		{
 			if (iCurrentClimbState != BOT_CLIMB_NONE)
-				// climbing or flying
 			{
-				// get direction
 				const int iLadderDir = GetLadderDir();
 
-				// DONT jump off
 				pev->button &= ~IN_JUMP;
 
 				if (iLadderDir == 1)
-					// moving up
 				{
-					// If not moving very fast up the way we are stuck
 					if (pev->velocity.z < BOT_STUCK_CLIMB_SPEED)
 						m_fStuckTime = gpGlobals->time;
 				}
 				else if (iLadderDir == -1)
-					// going down
 				{
-					// If not moving very fast down the way we are stuck
 					if (pev->velocity.z > -BOT_STUCK_CLIMB_SPEED)
 						m_fStuckTime = gpGlobals->time;
 				}
 			}
 			else if (pev->flags & FL_DUCKING)
 			{
-				// if crouching, we move slower so stuck speed is real slow
 				if (m_f2dVelocity < m_fMoveSpeed / 4)
 					m_fStuckTime = gpGlobals->time;
 			}
-			// only stuck if we move less than half speed
 			else if (m_f2dVelocity < m_fMoveSpeed / 2)
 				m_fStuckTime = gpGlobals->time;
 		}
 		else
 		{
-			// swimming
-			// moving slow (3d velocity since we are swimming)
 			if (m_f3dVelocity < BOT_STUCK_SWIM_SPEED)
 			{
 				m_fStuckTime = gpGlobals->time;
@@ -16710,73 +15158,59 @@ void CBot::CheckStuck()
 		}
 		else
 		{
-			/// Bot is STUCK.
-			// Climbing.. give more time before resetting, as ladder transitions are slow
 			if (iCurrentClimbState != BOT_CLIMB_NONE)
 			{
 				if (m_fStuckTime + 4.0f < gpGlobals->time)
 					UnSetLadderAngleAndMovement();
 				else
-					return; // still on ladder, give it more time
+					return;
 			}
-			else // jump (maybe hit an obstacle)
+			else
 				JumpAndDuck();
 
 			if (IsSkulk())
-				pev->button |= IN_FORWARD; // try walking up a wall if possible.
+				pev->button |= IN_FORWARD;
 
 			m_iLastFailedWaypoint = m_iCurrentWaypointIndex;
 
 			NavLinkFailed(this, m_iPrevWaypointIndex, m_iCurrentWaypointIndex);
 
-			// got stuck trying to go from one waypoint to another
-			// find the path we tried to travel and mark it as failed so
-			// we don't go there again next time.
 			if (m_iCurrentWaypointIndex != -1 && m_iPrevWaypointIndex != -1)
 			{
 				bool m_bFailPath = true;
-				// Has a previous waypoint
-				// we can work out the path the bot tried to use.
 
 				if (gBotGlobals.IsNS() && (IsMarine() && m_iOrderType != ORDERTYPE_UNDEFINED))
 					m_bFailPath = false;
 
 				if (m_bFailPath)
 				{
-					// found the path
 					PATH* pPath = BotNavigate_FindPathFromTo(m_iPrevWaypointIndex, m_iCurrentWaypointIndex, m_iTeam);
 
-					// add it to failed paths
 					if (pPath)
 						m_stFailedPaths.AddFailedPath(pPath);
 				}
 			}
 
-			// remove path info (don't know where we are going now...)
 			m_CurrentTask = m_Tasks.CurrentTask();
 
 			if (m_CurrentTask)
 				m_CurrentTask->SetPathInfo(false);
 
-			// NOT Strafing?
 			if (m_fStrafeTime < gpGlobals->time)
 			{
-				// wall on the left of me so we'll strafe right for approx 2 seconds
 				if (BotCheckWallOnLeft(this))
 				{
 					m_fStrafeTime = gpGlobals->time + RANDOM_FLOAT(1.5f, 2.5f);
-					m_fStrafeSpeed = m_fMaxSpeed; // going right (positive speed)
+					m_fStrafeSpeed = m_fMaxSpeed;
 				}
-				// wall on the right so we'll strafe left for approx 2 seconds
 				else if (BotCheckWallOnRight(this))
 				{
 					m_fStrafeTime = gpGlobals->time + RANDOM_FLOAT(1.5f, 2.5f);
-					m_fStrafeSpeed = -m_fMaxSpeed; // going left (negative speed)
+					m_fStrafeSpeed = -m_fMaxSpeed;
 				}
 			}
 		}
 
-		// reset stuck time for another check
 		m_fStuckTime = 0.0f;
 	}
 	else if (m_fStuckTime + 1.0f < gpGlobals->time)
@@ -16789,47 +15223,36 @@ void CBot::CheckStuck()
 	else
 	{
 		if (pev->waterlevel == 3)
-			// swimming
 		{
-			// we're going faster than stuck speed, reset stuck time
 			if (m_f3dVelocity >= BOT_STUCK_SWIM_SPEED)
 			{
 				m_fStuckTime = 0.0f;
 			}
 		}
 		else if (iCurrentClimbState != BOT_CLIMB_NONE)
-			// climbing or flying
 		{
 			const int iLadderDir = GetLadderDir();
 
 			if (iLadderDir == 1)
-				// going up
 			{
-				// we're going faster than stuck speed, reset stuck time.
 				if (pev->velocity.z >= BOT_STUCK_CLIMB_SPEED)
 					m_fStuckTime = 0.0f;
 			}
 			else if (iLadderDir == -1)
-				// going down
 			{
-				// we're going faster than stuck speed, reset stuck time..
 				if (pev->velocity.z <= -BOT_STUCK_CLIMB_SPEED)
 					m_fStuckTime = 0.0f;
 			}
 		}
 		else if (pev->flags & FL_DUCKING)
 		{
-			// we're going faster than stuck speed, reset stuck time...
 			if (m_f2dVelocity >= m_fMoveSpeed / 4)
 				m_fStuckTime = 0.0f;
 		}
 		else if (m_f2dVelocity >= m_fMoveSpeed / 2)
 			m_fStuckTime = 0.0f;
 	}
-	//}
 
-	// END STUCK CODE
-	/////////////////////////
 }
 
 void CBotReputation::printRep(const CBot* forBot, edict_t* pPrintTo) const
@@ -16880,10 +15303,6 @@ void CBot::UseTank(edict_t* pTank)
 
 	AddPriorityTask(CBotTask(BOT_TASK_USE_TANK, iSchedId, pTank, 0, RANDOM_FLOAT(12.0f, 22.0f)));
 
-	//	CBotTask Tasks[] =
-	//	{
-	//		CBotTask(BOT_TASK_USE,0,pTank,-2),
-	//	};
 
 	m_Tasks.GiveSchedIdDescription(iSchedId, BOT_SCHED_USE_TANK);
 }
@@ -16909,7 +15328,6 @@ void CBot::workEnemyCosts(edict_t* pEntity, const Vector& vOrigin, const float f
 	if (fDistance > 768.0f)
 		return;
 
-	//Vector lowest;
 	constexpr int mid = BOT_COST_BUCKETS / 2;
 	int enemyState;
 
@@ -16920,14 +15338,13 @@ void CBot::workEnemyCosts(edict_t* pEntity, const Vector& vOrigin, const float f
 	else
 	{
 		const char* szClassname = const_cast<char*>(STRING(pEntity->v.classname));
-		// grenade
 		if ((pEntity->v.deadflag != DEAD_NO && std::strcmp(szClassname, "monster_robogrunt") == 0) ||
 			UTIL_IsGrenadeRocket(pEntity))
 			enemyState = 3;
 		else if (EntityIsAlive(pEntity))
 			enemyState = 0;
 		else
-			enemyState = 2; // inanimate
+			enemyState = 2;
 	}
 
 	for (int x = 0; x < BOT_COST_BUCKETS; x++)
@@ -16966,7 +15383,6 @@ void CBot::decideJumpDuckStrafe(const float fEnemyDist, const Vector& vEnemyOrig
 	inputs.emplace_back(pev->velocity.Length() / pev->size.Length());
 	inputs.emplace_back(fEnemyDist * 0.01f);
 	inputs.emplace_back((vEnemyOrigin.z - pev->origin.z) * 0.1f);
-	//inputs.emplace_back(pev->size.Length());
 	if (m_pEnemy)
 		inputs.emplace_back(pev->size.Length() / m_pEnemy->v.size.Length());
 	else
@@ -16985,8 +15401,7 @@ void CBot::decideJumpDuckStrafe(const float fEnemyDist, const Vector& vEnemyOrig
 	if (dec_jump->fired())
 		Jump();
 	if (dec_duck->fired())
-		JumpAndDuck(); // try this
-	//		Duck();
+		JumpAndDuck();
 	if (m_fStrafeTime + 0.75f < gpGlobals->time)
 	{
 		const float fout = dec_strafe->getOutput();
@@ -17028,10 +15443,8 @@ void CBot::clearEnemyCosts()
 	m_fLowestEnemyCost = 99999.0f;
 	m_vLowestEnemyCostVec = pev->origin;
 
-	// Find an enemy
 	if (WantToFindEnemy())
 	{
-		// we can find an enemy...
 		edict_t* pOldEnemy = m_pEnemy;
 		m_pEnemy = FindEnemy();
 

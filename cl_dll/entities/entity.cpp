@@ -1,4 +1,3 @@
-// Client side entity management functions
 
 #include <memory.h>
 
@@ -6,7 +5,7 @@
 #include "cl_util.h"
 #include "const.h"
 #include "entity_types.h"
-#include "studio_event.h" // def. of mstudioevent_t
+#include "studio_event.h"
 #include "r_efx.h"
 #include "event_api.h"
 #include "pm_defs.h"
@@ -30,12 +29,11 @@ extern vec3_t v_origin;
 int g_iAlive = 1;
 extern int CL_IsDead( void );
 
-/*
-========================
-HUD_AddEntity
-    Return 0 to filter entity from visible list for rendering
-========================
-*/
+
+
+
+
+
 int CL_DLLEXPORT HUD_AddEntity( int type, struct cl_entity_s *ent, const char *modelname )
 {
 	if ( EntityVisualRegistry::HasModifiers() )
@@ -43,7 +41,6 @@ int CL_DLLEXPORT HUD_AddEntity( int type, struct cl_entity_s *ent, const char *m
 		EntityVisualRegistry::ApplyModifiers( type, ent, modelname );
 	}
 
-	//	RecClAddEntity(type, ent, modelname);
 
 	switch ( type )
 	{
@@ -77,10 +74,6 @@ int CL_DLLEXPORT HUD_AddEntity( int type, struct cl_entity_s *ent, const char *m
 	default:
 		break;
 	}
-	// each frame every entity passes this function, so the overview hooks it to filter the overview entities
-	// in spectator mode:
-	// each frame every entity passes this function, so the overview hooks
-	// it to filter the overview entities
 
 	if ( g_iUser1 )
 	{
@@ -88,54 +81,45 @@ int CL_DLLEXPORT HUD_AddEntity( int type, struct cl_entity_s *ent, const char *m
 
 		if ( ( g_iUser1 == OBS_IN_EYE || gHUD.m_Spectator.m_pip->value == INSET_IN_EYE ) &&
 		     ent->index == g_iUser2 )
-			return 0; // don't draw the player we are following in eye
+			return 0;
 	}
 
 	return 1;
 }
 
-/*
-=========================
-HUD_TxferLocalOverrides
 
-The server sends us our origin with extra precision as part of the clientdata structure, not during the normal
-playerstate update in entity_state_t.  In order for these overrides to eventually get to the appropriate playerstate
-structure, we need to copy them into the state structure at this point.
-=========================
-*/
+
+
+
+
+
+
+
 void CL_DLLEXPORT HUD_TxferLocalOverrides( struct entity_state_s *state, const struct clientdata_s *client )
 {
-	//	RecClTxferLocalOverrides(state, client);
 
 	VectorCopy( client->origin, state->origin );
 
-	// Spectator
 	state->iuser1 = client->iuser1;
 	state->iuser2 = client->iuser2;
 
-	// Duck prevention
 	state->iuser3 = client->iuser3;
 
-	// Fire prevention
 	state->iuser4 = client->iuser4;
 
-	// Health status
 	state->health = (int)client->health;
 }
 
-/*
-=========================
-HUD_ProcessPlayerState
 
-We have received entity_state_t for this player over the network.  We need to copy appropriate fields to the
-playerstate structure
-=========================
-*/
+
+
+
+
+
+
 void CL_DLLEXPORT HUD_ProcessPlayerState( struct entity_state_s *dst, const struct entity_state_s *src )
 {
-	//	RecClProcessPlayerState(dst, src);
 
-	// Copy in network data
 	VectorCopy( src->origin, dst->origin );
 	VectorCopy( src->angles, dst->angles );
 
@@ -182,8 +166,7 @@ void CL_DLLEXPORT HUD_ProcessPlayerState( struct entity_state_s *dst, const stru
 	dst->fuser1 = src->fuser1;
 #endif
 
-	// Save off some data so other areas of the Client DLL can get to it
-	cl_entity_t *player = gEngfuncs.GetLocalPlayer(); // Get the local player's index
+	cl_entity_t *player = gEngfuncs.GetLocalPlayer();
 	if ( dst->number == player->index )
 	{
 		g_iPlayerClass = dst->playerclass;
@@ -195,19 +178,17 @@ void CL_DLLEXPORT HUD_ProcessPlayerState( struct entity_state_s *dst, const stru
 	}
 }
 
-/*
-=========================
-HUD_TxferPredictionData
 
-Because we can predict an arbitrary number of frames before the server responds with an update, we need to be able to copy client side prediction data in
- from the state that the server ack'd receiving, which can be anywhere along the predicted frame path ( i.e., we could predict 20 frames into the future and the server ack's
- up through 10 of those frames, so we need to copy persistent client-side only state from the 10th predicted frame to the slot the server
- update is occupying.
-=========================
-*/
+
+
+
+
+
+
+
+
 void CL_DLLEXPORT HUD_TxferPredictionData( struct entity_state_s *ps, const struct entity_state_s *pps, struct clientdata_s *pcd, const struct clientdata_s *ppcd, struct weapon_data_s *wd, const struct weapon_data_s *pwd )
 {
-	//	RecClTxferPredictionData(ps, pps, pcd, ppcd, wd, pwd);
 
 	ps->oldbuttons     = pps->oldbuttons;
 	ps->flFallVelocity = pps->flFallVelocity;
@@ -228,26 +209,20 @@ void CL_DLLEXPORT HUD_TxferPredictionData( struct entity_state_s *ps, const stru
 
 	pcd->deadflag = ppcd->deadflag;
 
-	// Spectating or not dead == get control over view angles.
 	g_iAlive = ( ppcd->iuser1 || ( pcd->deadflag == DEAD_NO ) ) ? 1 : 0;
 
-	// Spectator
 	pcd->iuser1 = ppcd->iuser1;
 	pcd->iuser2 = ppcd->iuser2;
 
-	// Duck prevention
 	pcd->iuser3 = ppcd->iuser3;
 
 	if ( gEngfuncs.IsSpectateOnly() )
 	{
-		// in specator mode we tell the engine who we want to spectate and how
-		// iuser3 is not used for duck prevention (since the spectator can't duck at all)
-		pcd->iuser1 = g_iUser1; // observer mode
-		pcd->iuser2 = g_iUser2; // first target
-		pcd->iuser3 = g_iUser3; // second target
+		pcd->iuser1 = g_iUser1;
+		pcd->iuser2 = g_iUser2;
+		pcd->iuser3 = g_iUser3;
 	}
 
-	// Fire prevention
 	pcd->iuser4 = ppcd->iuser4;
 
 	pcd->fuser2 = ppcd->fuser2;
@@ -262,8 +237,6 @@ void CL_DLLEXPORT HUD_TxferPredictionData( struct entity_state_s *ps, const stru
 }
 
 #if defined( BEAM_TEST )
-// Note can't index beam[ 0 ] in Beam callback, so don't use that index
-// Room for 1 beam ( 0 can't be used )
 static cl_entity_t beams[2];
 
 void BeamEndModel( void )
@@ -272,7 +245,6 @@ void BeamEndModel( void )
 	int modelindex;
 	struct model_s *mod;
 
-	// Load it up with some bogus data
 	player = gEngfuncs.GetLocalPlayer();
 	if ( !player )
 		return;
@@ -281,7 +253,6 @@ void BeamEndModel( void )
 	if ( !mod )
 		return;
 
-	// Slot 1
 	model = &beams[1];
 
 	*model                     = *player;
@@ -289,7 +260,6 @@ void BeamEndModel( void )
 	model->model               = mod;
 	model->curstate.modelindex = modelindex;
 
-	// Move it out a bit
 	model->origin[0] = player->origin[0] - 100;
 	model->origin[1] = player->origin[1];
 
@@ -331,16 +301,14 @@ void Beams( void )
 }
 #endif
 
-/*
-=========================
-HUD_CreateEntities
 
-Gives us a chance to add additional entities to the render this frame
-=========================
-*/
+
+
+
+
+
 void CL_DLLEXPORT HUD_CreateEntities( void )
 {
-	//	RecClCreateEntities();
 
 #if defined( BEAM_TEST )
 	Beams();
@@ -348,7 +316,6 @@ void CL_DLLEXPORT HUD_CreateEntities( void )
 
 	Bench_AddObjects();
 
-	// Add in any game specific objects
 	Game_AddObjects();
 
 	GetClientVoiceMgr()->CreateEntities();
@@ -358,17 +325,15 @@ void CL_DLLEXPORT HUD_CreateEntities( void )
 extern int g_bACSpinning[33];
 #endif
 
-/*
-=========================
-HUD_StudioEvent
 
-The entity's studio model description indicated an event was
-fired during this frame, handle the event by it's tag ( e.g., muzzleflash, sound )
-=========================
-*/
+
+
+
+
+
+
 void CL_DLLEXPORT HUD_StudioEvent( const struct mstudioevent_s *event, const struct cl_entity_s *entity )
 {
-	//	RecClStudioEvent(event, entity);
 
 	int iMuzzleFlash = 1;
 
@@ -400,7 +365,6 @@ void CL_DLLEXPORT HUD_StudioEvent( const struct mstudioevent_s *event, const str
 	case 5002:
 		gEngfuncs.pEfxAPI->R_SparkEffect( (float *)&entity->attachment[0], atoi( event->options ), -100, 100 );
 		break;
-	// Client side sound
 	case 5004:
 		gEngfuncs.pfnPlaySoundByNameAtLocation( (char *)event->options, 1.0, (float *)&entity->attachment[0] );
 		break;
@@ -409,23 +373,21 @@ void CL_DLLEXPORT HUD_StudioEvent( const struct mstudioevent_s *event, const str
 	}
 }
 
-/*
-=================
-CL_UpdateTEnts
 
-Simulation and cleanup of temporary entities
-=================
-*/
+
+
+
+
+
 void CL_DLLEXPORT HUD_TempEntUpdate(
-    double frametime,             // Simulation time
-    double client_time,           // Absolute time on client
-    double cl_gravity,            // True gravity on client
-    TEMPENTITY **ppTempEntFree,   // List of freed temporary ents
-    TEMPENTITY **ppTempEntActive, // List
+    double frametime,
+    double client_time,
+    double cl_gravity,
+    TEMPENTITY **ppTempEntFree,
+    TEMPENTITY **ppTempEntActive,
     int ( *Callback_AddVisibleEntity )( cl_entity_t *pEntity ),
     void ( *Callback_TempEntPlaySound )( TEMPENTITY *pTemp, float damp ) )
 {
-	//	RecClTempEntUpdate(frametime, client_time, cl_gravity, ppTempEntFree, ppTempEntActive, Callback_AddVisibleEntity, Callback_TempEntPlaySound);
 
 	static int gTempEntFrame = 0;
 	int i;
@@ -441,28 +403,19 @@ void CL_DLLEXPORT HUD_TempEntUpdate(
 	if ( g_pParticleMan )
 		g_pParticleMan->SetVariables( cl_gravity, vAngles );
 
-	// Nothing to simulate
 	if ( !*ppTempEntActive )
 		return;
 
-	// in order to have tents collide with players, we have to run the player prediction code so
-	// that the client has the player list. We run this code once when we detect any COLLIDEALL
-	// tent, then set this BOOL to true so the code doesn't get run again if there's more than
-	// one COLLIDEALL ent for this update. (often are).
 	gEngfuncs.pEventAPI->EV_SetUpPlayerPrediction( false, true );
 
-	// Store off the old count
 	gEngfuncs.pEventAPI->EV_PushPMStates();
 
-	// Now add in all of the players.
 	gEngfuncs.pEventAPI->EV_SetSolidPlayers( -1 );
 
-	// !!!BUGBUG	-- This needs to be time based
 	gTempEntFrame = ( gTempEntFrame + 1 ) & 31;
 
 	pTemp = *ppTempEntActive;
 
-	// Suppress entity physics simulation while game is paused.
 	if ( frametime <= 0 )
 	{
 		while ( pTemp )
@@ -503,11 +456,11 @@ void CL_DLLEXPORT HUD_TempEntUpdate(
 			else
 				active = 0;
 		}
-		if ( !active ) // Kill it
+		if ( !active )
 		{
 			pTemp->next    = *ppTempEntFree;
 			*ppTempEntFree = pTemp;
-			if ( !pprev ) // Deleting at head of list
+			if ( !pprev )
 				*ppTempEntActive = pnext;
 			else
 				pprev->next = pnext;
@@ -520,14 +473,10 @@ void CL_DLLEXPORT HUD_TempEntUpdate(
 
 			if ( pTemp->flags & FTENT_SPARKSHOWER )
 			{
-				// Adjust speed if it's time
-				// Scale is next think time
 				if ( client_time > pTemp->entity.baseline.scale )
 				{
-					// Show Sparks
 					gEngfuncs.pEfxAPI->R_SparkEffect( pTemp->entity.origin, 8, -200, 200 );
 
-					// Reduce life
 					pTemp->entity.baseline.framerate -= 0.1;
 
 					if ( pTemp->entity.baseline.framerate <= 0.0 )
@@ -536,10 +485,8 @@ void CL_DLLEXPORT HUD_TempEntUpdate(
 					}
 					else
 					{
-						// So it will die no matter what
 						pTemp->die = client_time + 0.5;
 
-						// Next think
 						pTemp->entity.baseline.scale = client_time + 0.1;
 					}
 				}
@@ -587,7 +534,6 @@ void CL_DLLEXPORT HUD_TempEntUpdate(
 
 					if ( !( pTemp->flags & FTENT_SPRANIMATELOOP ) )
 					{
-						// this animating sprite isn't set to loop, so destroy it.
 						pTemp->die = client_time;
 						pTemp      = pnext;
 						continue;
@@ -656,8 +602,6 @@ void CL_DLLEXPORT HUD_TempEntUpdate(
 
 						if ( pTemp->flags & FTENT_SPARKSHOWER )
 						{
-							// Chop spark speeds a bit more
-							//
 							VectorScale( pTemp->entity.baseline.origin, 0.6, pTemp->entity.baseline.origin );
 
 							if ( Length( pTemp->entity.baseline.origin ) < 10 )
@@ -673,22 +617,20 @@ void CL_DLLEXPORT HUD_TempEntUpdate(
 					}
 				}
 
-				if ( traceFraction != 1 ) // Decent collision now, and damping works
+				if ( traceFraction != 1 )
 				{
 					float proj, damp;
 
-					// Place at contact point
 					VectorMA( pTemp->entity.prevstate.origin, traceFraction * frametime, pTemp->entity.baseline.origin, pTemp->entity.origin );
-					// Damp velocity
 					damp = pTemp->bounceFactor;
 					if ( pTemp->flags & ( FTENT_GRAVITY | FTENT_SLOWGRAVITY ) )
 					{
 						damp *= 0.5;
-						if ( traceNormal[2] > 0.9 ) // Hit floor?
+						if ( traceNormal[2] > 0.9 )
 						{
 							if ( pTemp->entity.baseline.origin[2] <= 0 && pTemp->entity.baseline.origin[2] >= gravity * 3 )
 							{
-								damp = 0; // Stop
+								damp = 0;
 								pTemp->flags &= ~( FTENT_ROTATE | FTENT_GRAVITY | FTENT_SLOWGRAVITY | FTENT_COLLIDEWORLD | FTENT_SMOKETRAIL );
 								pTemp->entity.angles[0] = 0;
 								pTemp->entity.angles[2] = 0;
@@ -703,18 +645,15 @@ void CL_DLLEXPORT HUD_TempEntUpdate(
 
 					if ( pTemp->flags & FTENT_COLLIDEKILL )
 					{
-						// die on impact
 						pTemp->flags &= ~FTENT_FADEOUT;
 						pTemp->die = client_time;
 					}
 					else
 					{
-						// Reflect velocity
 						if ( damp != 0 )
 						{
 							proj = DotProduct( pTemp->entity.baseline.origin, traceNormal );
 							VectorMA( pTemp->entity.baseline.origin, -proj * 2, traceNormal, pTemp->entity.baseline.origin );
-							// Reflect rotation (fake)
 
 							pTemp->entity.angles[1] = -pTemp->entity.angles[1];
 						}
@@ -758,15 +697,14 @@ void CL_DLLEXPORT HUD_TempEntUpdate(
 				}
 			}
 
-			// Cull to PVS (not frustum cull, just PVS)
 			if ( !( pTemp->flags & FTENT_NOMODEL ) )
 			{
 				if ( !Callback_AddVisibleEntity( &pTemp->entity ) )
 				{
 					if ( !( pTemp->flags & FTENT_PERSIST ) )
 					{
-						pTemp->die = client_time;       // If we can't draw it this frame, just dump it.
-						pTemp->flags &= ~FTENT_FADEOUT; // Don't fade out, just die
+						pTemp->die = client_time;
+						pTemp->flags &= ~FTENT_FADEOUT;
 					}
 				}
 			}
@@ -775,28 +713,23 @@ void CL_DLLEXPORT HUD_TempEntUpdate(
 	}
 
 finish:
-	// Restore state info
 	gEngfuncs.pEventAPI->EV_PopPMStates();
 }
 
-/*
-=================
-HUD_GetUserEntity
 
-If you specify negative numbers for beam start and end point entities, then
-  the engine will call back into this function requesting a pointer to a cl_entity_t
-  object that describes the entity to attach the beam onto.
 
-Indices must start at 1, not zero.
-=================
-*/
+
+
+
+
+
+
+
+
 cl_entity_t CL_DLLEXPORT *HUD_GetUserEntity( int index )
 {
-	//	RecClGetUserEntity(index);
 
 #if defined( BEAM_TEST )
-	// None by default, you would return a valic pointer if you create a client side
-	//  beam and attach it to a client side entity.
 	if ( index > 0 && index <= 1 )
 	{
 		return &beams[index];

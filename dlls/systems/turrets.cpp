@@ -20,9 +20,6 @@
 
 extern Vector VecBModelOrigin( entvars_t *pevBModel );
 
-//=========================================================
-// CBaseTurret implementation
-//=========================================================
 
 TYPEDESCRIPTION CBaseTurret::m_SaveData[] =
     {
@@ -762,9 +759,6 @@ int CBaseTurret::Classify( void )
 	return CLASS_NONE;
 }
 
-//=========================================================
-// CTurret implementation
-//=========================================================
 
 TYPEDESCRIPTION CTurret::m_SaveData[] =
     {
@@ -871,9 +865,6 @@ void CTurret::SpinDownCall( void )
 	}
 }
 
-//=========================================================
-// CMiniTurret implementation
-//=========================================================
 
 LINK_ENTITY_TO_CLASS( monster_miniturret, CMiniTurret );
 
@@ -924,9 +915,6 @@ void CMiniTurret::Shoot( Vector &vecSrc, Vector &vecDirToEnemy )
 	pev->effects = pev->effects | EF_MUZZLEFLASH;
 }
 
-//=========================================================
-// CSentry implementation
-//=========================================================
 
 LINK_ENTITY_TO_CLASS( monster_sentry, CSentry );
 

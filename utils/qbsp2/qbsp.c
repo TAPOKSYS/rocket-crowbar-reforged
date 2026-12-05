@@ -8,13 +8,9 @@
  *
  ****/
 
-// qbsp.c
 
 #include "bsp5.h"
 
-//
-// command line flags
-//
 qboolean drawflag;
 qboolean nofill;
 qboolean notjunc;
@@ -34,13 +30,11 @@ FILE *polyfiles[NUM_HULLS];
 
 int hullnum;
 
-//===========================================================================
 
-/*
-=================
-BaseWindingForPlane
-=================
-*/
+
+
+
+
 winding_t *BaseWindingForPlane( dplane_t *p )
 {
 	int i, x;
@@ -50,7 +44,6 @@ winding_t *BaseWindingForPlane( dplane_t *p )
 	vec3_t temp;
 
 #if 0
-// find the major axis
 
 	max = -BOGUS_RANGE;
 	x = -1;
@@ -116,7 +109,7 @@ winding_t *BaseWindingForPlane( dplane_t *p )
 
 		VectorNormalize( vup );
 
-		VectorCopy( p->normal, temp ); // to vec3_t
+		VectorCopy( p->normal, temp );
 		CrossProduct( vup, temp, vright );
 
 		VectorScale( vup, 8192, vup );
@@ -124,7 +117,6 @@ winding_t *BaseWindingForPlane( dplane_t *p )
 	}
 #endif
 
-	// project a really big	axis aligned box onto the plane
 	w = NewWinding( 4 );
 
 	VectorSubtract( org, vright, w->points[0] );
@@ -144,11 +136,10 @@ winding_t *BaseWindingForPlane( dplane_t *p )
 	return w;
 }
 
-/*
-==================
-CopyWinding
-==================
-*/
+
+
+
+
 winding_t *CopyWinding( winding_t *w )
 {
 	int size;
@@ -160,16 +151,15 @@ winding_t *CopyWinding( winding_t *w )
 	return c;
 }
 
-/*
-==================
-ClipWinding
 
-Clips the winding to the plane, returning the new winding on the positive side
-Frees the input winding.
-If keepon is true, an exactly on-plane winding will be saved, otherwise
-it will be clipped away.
-==================
-*/
+
+
+
+
+
+
+
+
 winding_t *ClipWinding( winding_t *in, dplane_t *split, qboolean keepon )
 {
 	vec_t dists[MAX_POINTS_ON_WINDING];
@@ -184,8 +174,6 @@ winding_t *ClipWinding( winding_t *in, dplane_t *split, qboolean keepon )
 
 	counts[0] = counts[1] = counts[2] = 0;
 
-	// determine sides for each point
-	// do this exactly, with no epsilon so tiny portals still work
 	for ( i = 0; i < in->numpoints; i++ )
 	{
 		dot = DotProduct( in->points[i], split->normal );
@@ -213,8 +201,7 @@ winding_t *ClipWinding( winding_t *in, dplane_t *split, qboolean keepon )
 	if ( !counts[1] )
 		return in;
 
-	maxpts = in->numpoints + 4; // can't use counts[0]+2 because
-	                            // of fp grouping errors
+	maxpts = in->numpoints + 4;
 	neww = NewWinding( maxpts );
 
 	for ( i = 0; i < in->numpoints; i++ )
@@ -237,12 +224,11 @@ winding_t *ClipWinding( winding_t *in, dplane_t *split, qboolean keepon )
 		if ( sides[i + 1] == SIDE_ON || sides[i + 1] == sides[i] )
 			continue;
 
-		// generate a split point
 		p2 = in->points[( i + 1 ) % in->numpoints];
 
 		dot = dists[i] / ( dists[i] - dists[i + 1] );
 		for ( j = 0; j < 3; j++ )
-		{ // avoid round off error when possible
+		{
 			if ( split->normal[j] == 1 )
 				mid[j] = split->dist;
 			else if ( split->normal[j] == -1 )
@@ -258,24 +244,21 @@ winding_t *ClipWinding( winding_t *in, dplane_t *split, qboolean keepon )
 	if ( neww->numpoints > maxpts )
 		Error( "ClipWinding: points exceeded estimate" );
 
-	// free the original winding
 	FreeWinding( in );
 
 	return neww;
 }
 
-/*
-==================
-DivideWinding
 
-Divides a winding by a plane, producing one or two windings.  The
-original winding is not damaged or freed.  If only on one side, the
-returned winding will be the input winding.  If on both sides, two
-new windings will be created.
-==================
-*/
 
-// #define	DIVIDE_EPSILON	0.5
+
+
+
+
+
+
+
+
 #define DIVIDE_EPSILON ON_EPSILON
 
 void DivideWinding( winding_t *in, dplane_t *split, winding_t **front, winding_t **back )
@@ -292,7 +275,6 @@ void DivideWinding( winding_t *in, dplane_t *split, winding_t **front, winding_t
 
 	counts[0] = counts[1] = counts[2] = 0;
 
-	// determine sides for each point
 	for ( i = 0; i < in->numpoints; i++ )
 	{
 		dot = DotProduct( in->points[i], split->normal );
@@ -324,8 +306,7 @@ void DivideWinding( winding_t *in, dplane_t *split, winding_t **front, winding_t
 		return;
 	}
 
-	maxpts = in->numpoints + 4; // can't use counts[0]+2 because
-	                            // of fp grouping errors
+	maxpts = in->numpoints + 4;
 
 	*front = f = NewWinding( maxpts );
 	*back = b = NewWinding( maxpts );
@@ -357,12 +338,11 @@ void DivideWinding( winding_t *in, dplane_t *split, winding_t **front, winding_t
 		if ( sides[i + 1] == SIDE_ON || sides[i + 1] == sides[i] )
 			continue;
 
-		// generate a split point
 		p2 = in->points[( i + 1 ) % in->numpoints];
 
 		dot = dists[i] / ( dists[i] - dists[i + 1] );
 		for ( j = 0; j < 3; j++ )
-		{ // avoid round off error when possible
+		{
 			if ( split->normal[j] == 1 )
 				mid[j] = split->dist;
 			else if ( split->normal[j] == -1 )
@@ -381,16 +361,14 @@ void DivideWinding( winding_t *in, dplane_t *split, winding_t **front, winding_t
 		Error( "ClipWinding: points exceeded estimate" );
 }
 
-//===========================================================================
 
-/*
-==================
-NewFaceFromFace
 
-Duplicates the non point information of a face, used by SplitFace and
-MergeFace.
-==================
-*/
+
+
+
+
+
+
 face_t *NewFaceFromFace( face_t *in )
 {
 	face_t *newf;
@@ -420,7 +398,6 @@ void SplitFaceTmp( face_t *in, dplane_t *split, face_t **front, face_t **back )
 		Error( "SplitFace: freed face" );
 	counts[0] = counts[1] = counts[2] = 0;
 
-	// determine sides for each point
 	for ( i = 0; i < in->numpoints; i++ )
 	{
 		dot = DotProduct( in->pts[i], split->normal );
@@ -453,7 +430,6 @@ void SplitFaceTmp( face_t *in, dplane_t *split, face_t **front, face_t **back )
 	*back = newf = NewFaceFromFace( in );
 	*front = new2 = NewFaceFromFace( in );
 
-	// distribute the points and generate splits
 
 	for ( i = 0; i < in->numpoints; i++ )
 	{
@@ -485,12 +461,11 @@ void SplitFaceTmp( face_t *in, dplane_t *split, face_t **front, face_t **back )
 		if ( sides[i + 1] == SIDE_ON || sides[i + 1] == sides[i] )
 			continue;
 
-		// generate a split point
 		p2 = in->pts[( i + 1 ) % in->numpoints];
 
 		dot = dists[i] / ( dists[i] - dists[i + 1] );
 		for ( j = 0; j < 3; j++ )
-		{ // avoid round off error when possible
+		{
 			if ( split->normal[j] == 1 )
 				mid[j] = split->dist;
 			else if ( split->normal[j] == -1 )
@@ -514,22 +489,19 @@ CheckFace (new2);
 #endif
 }
 
-/*
-==================
-SplitFace
 
-==================
-*/
+
+
+
+
 void SplitFace( face_t *in, dplane_t *split, face_t **front, face_t **back )
 {
 	SplitFaceTmp( in, split, front, back );
 
-	// free the original face now that is is represented by the fragments
 	if ( *front && *back )
 		FreeFace( in );
 }
 
-//===========================================================================
 
 int c_activefaces, c_peakfaces;
 int c_activesurfaces, c_peaksurfaces;
@@ -544,11 +516,10 @@ void PrintMemory( void )
 	printf( "portals : %6i (%6i)\n", c_activeportals, c_peakportals );
 }
 
-/*
-==================
-NewWinding
-==================
-*/
+
+
+
+
 winding_t *NewWinding( int points )
 {
 	winding_t *w;
@@ -574,11 +545,10 @@ void FreeWinding( winding_t *w )
 	free( w );
 }
 
-/*
-===========
-AllocFace
-===========
-*/
+
+
+
+
 face_t *AllocFace( void )
 {
 	face_t *f;
@@ -600,11 +570,10 @@ void FreeFace( face_t *f )
 	free( f );
 }
 
-/*
-===========
-AllocSurface
-===========
-*/
+
+
+
+
 surface_t *AllocSurface( void )
 {
 	surface_t *s;
@@ -625,11 +594,10 @@ void FreeSurface( surface_t *s )
 	free( s );
 }
 
-/*
-===========
-AllocPortal
-===========
-*/
+
+
+
+
 portal_t *AllocPortal( void )
 {
 	portal_t *p;
@@ -650,11 +618,10 @@ void FreePortal( portal_t *p )
 	free( p );
 }
 
-/*
-===========
-AllocNode
-===========
-*/
+
+
+
+
 node_t *AllocNode( void )
 {
 	node_t *n;
@@ -665,7 +632,6 @@ node_t *AllocNode( void )
 	return n;
 }
 
-//===========================================================================
 
 face_t *validfaces[MAX_MAP_PLANES];
 
@@ -677,11 +643,10 @@ void AddFaceToBounds( face_t *f, vec3_t mins, vec3_t maxs )
 		AddPointToBounds( f->pts[i], mins, maxs );
 }
 
-/*
-===============
-SurflistFromValidFaces
-===============
-*/
+
+
+
+
 surfchain_t *SurflistFromValidFaces( void )
 {
 	surface_t *n;
@@ -693,7 +658,6 @@ surfchain_t *SurflistFromValidFaces( void )
 	ClearBounds( sc->mins, sc->maxs );
 	sc->surfaces = NULL;
 
-	// grab planes from both sides
 	for ( i = 0; i < numplanes; i += 2 )
 	{
 		if ( !validfaces[i] && !validfaces[i + 1] )
@@ -727,18 +691,16 @@ surfchain_t *SurflistFromValidFaces( void )
 		validfaces[i + 1] = NULL;
 	}
 
-	// merge all possible polygons
 
 	MergeAll( sc->surfaces );
 
 	return sc;
 }
 
-/*
-===============
-ReadSurfs
-===============
-*/
+
+
+
+
 surfchain_t *ReadSurfs( FILE *file )
 {
 	int nump;
@@ -748,13 +710,12 @@ surfchain_t *ReadSurfs( FILE *file )
 	int i;
 	double v[3];
 
-	// read in the polygons
 	while ( 1 )
 	{
 		r = fscanf( file, "%i %i %i %i\n", &planenum, &texinfo, &contents, &numpoints );
 		if ( r == 0 || r == -1 )
 			return NULL;
-		if ( planenum == -1 ) // end of model
+		if ( planenum == -1 )
 			break;
 		if ( r != 4 )
 			Error( "ReadSurfs: scanf failure" );
@@ -784,11 +745,10 @@ surfchain_t *ReadSurfs( FILE *file )
 	return SurflistFromValidFaces();
 }
 
-/*
-===============
-ProcessModel
-===============
-*/
+
+
+
+
 qboolean ProcessModel( void )
 {
 	char mod[80];
@@ -801,7 +761,7 @@ qboolean ProcessModel( void )
 	surfs = ReadSurfs( polyfiles[0] );
 
 	if ( !surfs )
-		return false; // all models are done
+		return false;
 
 	VectorCopy( surfs->mins, draw_mins );
 	VectorCopy( surfs->maxs, draw_maxs );
@@ -816,26 +776,17 @@ qboolean ProcessModel( void )
 	VectorCopy( surfs->mins, model->mins );
 	VectorCopy( surfs->maxs, model->maxs );
 
-	//
-	// SolidBSP generates a node tree
-	//
 	nodes = SolidBSP( surfs );
 
-	//
-	// build all the portals in the bsp tree
-	// some portals are solid polygons, and some are paths to other leafs
-	//
-	if ( nummodels == 1 && !nofill )        // assume non-world bmodels are simple
-		nodes = FillOutside( nodes, true ); // make a leakfile if bad
+	if ( nummodels == 1 && !nofill )
+		nodes = FillOutside( nodes, true );
 
 	FreePortals( nodes );
 
-	// fix tjunctions
 	tjunc( nodes );
 
 	MakeFaceEdges( nodes );
 
-	// emit the faces for the bsp file
 	model->headnode[0] = numnodes;
 	model->firstface   = numfaces;
 	WriteDrawNodes( nodes );
@@ -846,14 +797,11 @@ qboolean ProcessModel( void )
 	if ( noclip )
 		return true;
 
-	//
-	// the clipping hulls are simpler
-	//
 	for ( hullnum = 1; hullnum < NUM_HULLS; hullnum++ )
 	{
 		surfs = ReadSurfs( polyfiles[hullnum] );
 		nodes = SolidBSP( surfs );
-		if ( nummodels == 1 && !nofill ) // assume non-world bmodels are simple
+		if ( nummodels == 1 && !nofill )
 			nodes = FillOutside( nodes, false );
 		FreePortals( nodes );
 		model->headnode[hullnum] = numclipnodes;
@@ -863,25 +811,22 @@ qboolean ProcessModel( void )
 	return true;
 }
 
-/*
-=================
-ProcessFile
 
-=================
-*/
+
+
+
+
 void ProcessFile( char *bspfilename )
 {
 	int i;
 	char name[1024];
 
-	// create filenames
 	sprintf( portfilename, "%s.prt", bspfilename );
 	remove( portfilename );
 
 	sprintf( pointfilename, "%s.pts", bspfilename );
 	remove( pointfilename );
 
-	// open the polygon files
 	for ( i = 0; i < NUM_HULLS; i++ )
 	{
 		sprintf( name, "%s.p%i", bspfilename, i );
@@ -890,28 +835,23 @@ void ProcessFile( char *bspfilename )
 			Error( "Can't open %s", name );
 	}
 
-	// load the output of qcsg
 	strcat( bspfilename, ".bsp" );
 	LoadBSPFile( bspfilename );
 	ParseEntities();
 
-	// init the tables to be shared by all models
 	BeginBSPFile();
 
-	// process each model individually
 	while ( ProcessModel() )
 		;
 
-	// write the updated bsp file out
 	FinishBSPFile();
 }
 
-/*
-==================
-main
 
-==================
-*/
+
+
+
+
 extern char qproject[];
 
 int main( int argc, char **argv )
@@ -922,9 +862,6 @@ int main( int argc, char **argv )
 	printf( "qbsp2.exe v2.2 (%s)\n", __DATE__ );
 	printf( "---- qbsp2 ----\n" );
 
-	//
-	// check command line flags
-	//
 	for ( i = 1; i < argc; i++ )
 	{
 		if ( argv[i][0] != '-' )
@@ -978,9 +915,6 @@ int main( int argc, char **argv )
 	strcpy( bspfilename, ExpandArg( argv[i] ) );
 	StripExtension( bspfilename );
 
-	//
-	// do it!
-	//
 	start = I_FloatTime();
 
 	ProcessFile( bspfilename );

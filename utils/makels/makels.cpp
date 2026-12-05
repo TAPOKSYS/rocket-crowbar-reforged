@@ -95,7 +95,6 @@ int main( int argc, void **argv )
 			{
 				char szShort[MAX_PATH];
 
-				// ignore N_ and F_ files
 				strcpy( szShort, FindData.cFileName );
 				strupr( szShort );
 

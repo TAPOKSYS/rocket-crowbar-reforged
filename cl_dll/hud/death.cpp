@@ -12,9 +12,6 @@
  *   without written permission from Valve LLC.
  *
  ****/
-//
-// death notice
-//
 #include "hud.h"
 #include "cl_util.h"
 #include "parsemsg.h"
@@ -30,7 +27,7 @@ struct DeathNoticeItem
 {
 	char szKiller[MAX_PLAYER_NAME_LENGTH * 2];
 	char szVictim[MAX_PLAYER_NAME_LENGTH * 2];
-	int iId; // the index number of the associated sprite
+	int iId;
 	int iSuicide;
 	int iTeamKill;
 	int iNonPlayerKill;
@@ -114,22 +111,19 @@ int CHudDeathNotice ::Draw( float flTime )
 	for ( int i = 0; i < MAX_DEATHNOTICES; i++ )
 	{
 		if ( rgDeathNoticeList[i].iId == 0 )
-			break; // we've gone through them all
+			break;
 
 		if ( rgDeathNoticeList[i].flDisplayTime < flTime )
-		{ // display time has expired
-			// remove the current item from the list
+		{
 			memmove( &rgDeathNoticeList[i], &rgDeathNoticeList[i + 1], sizeof( DeathNoticeItem ) * ( MAX_DEATHNOTICES - i ) );
-			i--; // continue on the next item;  stop the counter getting incremented
+			i--;
 			continue;
 		}
 
 		rgDeathNoticeList[i].flDisplayTime = min( rgDeathNoticeList[i].flDisplayTime, gHUD.m_flTime + DEATHNOTICE_DISPLAY_TIME );
 
-		// Only draw if the viewport will let me
 		if ( gViewPort && gViewPort->AllowedToPrintText() )
 		{
-			// Draw the death notice
 			y = DEATHNOTICE_TOP + 2 + ( gap * i );
 
 			texty = y + 4;
@@ -141,7 +135,6 @@ int CHudDeathNotice ::Draw( float flTime )
 			{
 				x -= ( 5 + ConsoleStringLen( rgDeathNoticeList[i].szKiller ) );
 
-				// Draw killers name
 				if ( rgDeathNoticeList[i].KillerColor )
 					gEngfuncs.pfnDrawSetTextColor( rgDeathNoticeList[i].KillerColor[0], rgDeathNoticeList[i].KillerColor[1], rgDeathNoticeList[i].KillerColor[2] );
 				x = 5 + DrawConsoleString( x, texty, rgDeathNoticeList[i].szKiller );
@@ -154,16 +147,14 @@ int CHudDeathNotice ::Draw( float flTime )
 			{
 				r = 10;
 				g = 240;
-				b = 10; // display it in sickly green
+				b = 10;
 			}
 
-			// Draw death weapon
 			SPR_Set( gHUD.GetSprite( id ), r, g, b );
 			SPR_DrawAdditive( 0, x, y, &gHUD.GetSpriteRect( id ) );
 
 			x += ( gHUD.GetSpriteRect( id ).right - gHUD.GetSpriteRect( id ).left );
 
-			// Draw victims name (if it was a player that was killed)
 			if ( rgDeathNoticeList[i].iNonPlayerKill == FALSE )
 			{
 				if ( rgDeathNoticeList[i].VictimColor )
@@ -176,7 +167,6 @@ int CHudDeathNotice ::Draw( float flTime )
 	return 1;
 }
 
-// This message handler may be better off elsewhere
 int CHudDeathNotice ::MsgFunc_DeathMsg( const char *pszName, int iSize, void *pbuf )
 {
 	m_iFlags |= HUD_ACTIVE;
@@ -202,7 +192,7 @@ int CHudDeathNotice ::MsgFunc_DeathMsg( const char *pszName, int iSize, void *pb
 			break;
 	}
 	if ( i == MAX_DEATHNOTICES )
-	{ // move the rest of the list forward to make room for this item
+	{
 		memmove( rgDeathNoticeList, rgDeathNoticeList + 1, sizeof( DeathNoticeItem ) * MAX_DEATHNOTICES );
 		i = MAX_DEATHNOTICES - 1;
 	}
@@ -210,7 +200,6 @@ int CHudDeathNotice ::MsgFunc_DeathMsg( const char *pszName, int iSize, void *pb
 	if ( gViewPort )
 		gViewPort->GetAllPlayersInfo();
 
-	// Get the Killer's name
 	char *killer_name = g_PlayerInfoList[killer].name;
 	if ( !killer_name )
 	{
@@ -224,9 +213,7 @@ int CHudDeathNotice ::MsgFunc_DeathMsg( const char *pszName, int iSize, void *pb
 		rgDeathNoticeList[i].szKiller[MAX_PLAYER_NAME_LENGTH - 1] = 0;
 	}
 
-	// Get the Victim's name
 	char *victim_name = NULL;
-	// If victim is -1, the killer killed a specific, non-player object (like a sentrygun)
 	if ( ( (char)victim ) != -1 )
 		victim_name = g_PlayerInfoList[victim].name;
 	if ( !victim_name )
@@ -241,12 +228,10 @@ int CHudDeathNotice ::MsgFunc_DeathMsg( const char *pszName, int iSize, void *pb
 		rgDeathNoticeList[i].szVictim[MAX_PLAYER_NAME_LENGTH - 1] = 0;
 	}
 
-	// Is it a non-player object kill?
 	if ( ( (char)victim ) == -1 )
 	{
 		rgDeathNoticeList[i].iNonPlayerKill = TRUE;
 
-		// Store the object's name in the Victim slot (skip the d_ bit)
 		strncpy( rgDeathNoticeList[i].szVictim, killedwith + 2, sizeof( rgDeathNoticeList[i].szVictim ) - 1 );
 		rgDeathNoticeList[i].szVictim[sizeof( rgDeathNoticeList[i].szVictim ) - 1] = '\0';
 	}
@@ -259,7 +244,6 @@ int CHudDeathNotice ::MsgFunc_DeathMsg( const char *pszName, int iSize, void *pb
 			rgDeathNoticeList[i].iTeamKill = TRUE;
 	}
 
-	// Find the sprite in the list
 	int spr = gHUD.GetSpriteIndex( killedwith );
 
 	rgDeathNoticeList[i].iId = spr;
@@ -276,7 +260,6 @@ int CHudDeathNotice ::MsgFunc_DeathMsg( const char *pszName, int iSize, void *pb
 	}
 	else
 	{
-		// record the death notice in the console
 		if ( rgDeathNoticeList[i].iSuicide )
 		{
 			ConsolePrint( rgDeathNoticeList[i].szVictim );
@@ -307,7 +290,6 @@ int CHudDeathNotice ::MsgFunc_DeathMsg( const char *pszName, int iSize, void *pb
 		{
 			ConsolePrint( " with " );
 
-			// replace the code names with the 'real' names
 			if ( !strcmp( killedwith + 2, "egon" ) )
 			{
 				strncpy( killedwith, "d_gluon gun", sizeof( killedwith ) - 1 );
@@ -319,7 +301,7 @@ int CHudDeathNotice ::MsgFunc_DeathMsg( const char *pszName, int iSize, void *pb
 				killedwith[sizeof( killedwith ) - 1] = '\0';
 			}
 
-			ConsolePrint( killedwith + 2 ); // skip over the "d_" part
+			ConsolePrint( killedwith + 2 );
 		}
 
 		ConsolePrint( "\n" );

@@ -34,12 +34,12 @@ void CEnvSpark::Spawn( void )
 	SetThink( NULL );
 	SetUse( NULL );
 
-	if ( FBitSet( pev->spawnflags, 32 ) ) // Use for on/off
+	if ( FBitSet( pev->spawnflags, 32 ) )
 	{
-		if ( FBitSet( pev->spawnflags, 64 ) ) // Start on
+		if ( FBitSet( pev->spawnflags, 64 ) )
 		{
-			SetThink( &CEnvSpark::SparkThink ); // start sparking
-			SetUse( &CEnvSpark::SparkStop );    // set up +USE to stop sparking
+			SetThink( &CEnvSpark::SparkThink );
+			SetUse( &CEnvSpark::SparkStop );
 		}
 		else
 		{

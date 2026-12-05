@@ -14,5 +14,3 @@
  ****/
 #pragma once
 
-// Keep empty, CBasePlayer methods are still declared in player.h
-// This header is just created per requirements.

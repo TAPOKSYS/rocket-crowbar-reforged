@@ -50,12 +50,8 @@ public:
     std::vector<ga_value> outputs;
 };
 
-///////////////////////////////////////////////
-// Enhanced Combat NN Input Structure
-// Provides normalized inputs for combat decision neural networks
-///////////////////////////////////////////////
 constexpr int COMBAT_NN_NUM_INPUTS = 8;
-constexpr int COMBAT_NN_NUM_OUTPUTS = 4;  // attack, retreat, strafe, jump
+constexpr int COMBAT_NN_NUM_OUTPUTS = 4;
 constexpr float COMBAT_MAX_DISTANCE = 2048.0f;
 constexpr float COMBAT_MAX_HEALTH = 100.0f;
 constexpr float COMBAT_MAX_TEAMMATES = 5.0f;
@@ -63,14 +59,14 @@ constexpr float COMBAT_MAX_TEAMMATES = 5.0f;
 class CCombatNNInputs
 {
 public:
-    ga_value enemyDistance;      // Normalized 0-1 (distance / max distance)
-    ga_value enemyHealth;        // Normalized 0-1 (health / max health)
-    ga_value selfHealth;         // Normalized 0-1 (health / max health)
-    ga_value selfAmmo;           // Normalized 0-1 (current / max ammo)
-    ga_value enemyVisible;       // 0 or 1
-    ga_value coverNearby;        // 0 or 1 (from waypoint flags)
-    ga_value heightAdvantage;    // -1 to 1 (positive = bot is higher)
-    ga_value teammatesNearby;    // Normalized 0-1 (count / max count)
+    ga_value enemyDistance;
+    ga_value enemyHealth;
+    ga_value selfHealth;
+    ga_value selfAmmo;
+    ga_value enemyVisible;
+    ga_value coverNearby;
+    ga_value heightAdvantage;
+    ga_value teammatesNearby;
 
     CCombatNNInputs()
         : enemyDistance(0.5f)
@@ -84,43 +80,36 @@ public:
     {
     }
 
-    // Set enemy distance (automatically normalizes)
     void setEnemyDistance(float distance)
     {
         enemyDistance = std::clamp(distance / COMBAT_MAX_DISTANCE, 0.0f, 1.0f);
     }
 
-    // Set enemy health (automatically normalizes)
     void setEnemyHealth(float health, float maxHealth = COMBAT_MAX_HEALTH)
     {
         enemyHealth = (maxHealth > 0.0f) ? std::clamp(health / maxHealth, 0.0f, 1.0f) : 0.0f;
     }
 
-    // Set self health (automatically normalizes)
     void setSelfHealth(float health, float maxHealth = COMBAT_MAX_HEALTH)
     {
         selfHealth = (maxHealth > 0.0f) ? std::clamp(health / maxHealth, 0.0f, 1.0f) : 0.0f;
     }
 
-    // Set self ammo (automatically normalizes)
     void setSelfAmmo(int currentAmmo, int maxAmmo)
     {
         selfAmmo = (maxAmmo > 0) ? std::clamp(static_cast<float>(currentAmmo) / static_cast<float>(maxAmmo), 0.0f, 1.0f) : 0.0f;
     }
 
-    // Set enemy visibility
     void setEnemyVisible(bool visible)
     {
         enemyVisible = visible ? 1.0f : 0.0f;
     }
 
-    // Set cover availability
     void setCoverNearby(bool hasCover)
     {
         coverNearby = hasCover ? 1.0f : 0.0f;
     }
 
-    // Set height advantage from Z difference (positive = bot is higher)
     void setHeightAdvantage(float botZ, float enemyZ)
     {
         constexpr float MAX_HEIGHT_DIFF = 200.0f;
@@ -128,13 +117,11 @@ public:
         heightAdvantage = std::clamp(diff / MAX_HEIGHT_DIFF, -1.0f, 1.0f);
     }
 
-    // Set teammates nearby count (automatically normalizes)
     void setTeammatesNearby(int count)
     {
         teammatesNearby = std::clamp(static_cast<float>(count) / COMBAT_MAX_TEAMMATES, 0.0f, 1.0f);
     }
 
-    // Convert to vector for NN input
     void toVector(std::vector<ga_value>& inputs) const
     {
         inputs.assign({
@@ -150,13 +137,9 @@ public:
     }
 
 
-    // Get number of inputs
     static constexpr int numInputs() { return COMBAT_NN_NUM_INPUTS; }
 };
 
-///////////////////////////////////////////////
-// Combat NN Output Interpretation
-///////////////////////////////////////////////
 enum eCombatAction : std::uint8_t
 {
     COMBAT_ACTION_ATTACK = 0,
@@ -181,12 +164,11 @@ public:
     {
     }
 
-    // Parse outputs from NN result vector
     void fromVector(const std::vector<ga_value>& outputs)
     {
         if (outputs.size() != COMBAT_NN_NUM_OUTPUTS)
         {
-            return;  // Or log an error
+            return;
         }
         attackWeight = outputs[COMBAT_ACTION_ATTACK];
         retreatWeight = outputs[COMBAT_ACTION_RETREAT];
@@ -194,7 +176,6 @@ public:
         jumpWeight = outputs[COMBAT_ACTION_JUMP];
     }
 
-    // Get the best action based on highest weight
     eCombatAction getBestAction() const
     {
         ga_value maxWeight = attackWeight;
@@ -218,13 +199,11 @@ public:
         return bestAction;
     }
 
-    // Check if a specific action should be taken (threshold-based)
     bool shouldAttack(ga_value threshold = 0.5f) const { return attackWeight > threshold; }
     bool shouldRetreat(ga_value threshold = 0.5f) const { return retreatWeight > threshold; }
     bool shouldStrafe(ga_value threshold = 0.3f) const { return strafeWeight > threshold; }
     bool shouldJump(ga_value threshold = 0.4f) const { return jumpWeight > threshold; }
 
-    // Get number of outputs
     static constexpr int numOutputs() { return COMBAT_NN_NUM_OUTPUTS; }
 };
 
@@ -286,7 +265,6 @@ public:
 
     static void train(const std::vector<CNNTrainSet>&)
     {
-        //return;
     }
 private:
     std::vector<std::unique_ptr<NNLayer>> m_Layers;

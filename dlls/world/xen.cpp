@@ -18,9 +18,6 @@
 #include "core/animation.h"
 #include "world/xen.h"
 
-//
-// CActAnimating
-//
 TYPEDESCRIPTION CActAnimating::m_SaveData[] =
     {
         DEFINE_FIELD( CActAnimating, m_Activity, FIELD_INTEGER ),
@@ -40,9 +37,6 @@ void CActAnimating::SetActivity( Activity act )
 	}
 }
 
-//
-// CXenPLight
-//
 LINK_ENTITY_TO_CLASS( xen_plantlight, CXenPLight );
 
 TYPEDESCRIPTION CXenPLight::m_SaveData[] =
@@ -136,9 +130,6 @@ void CXenPLight::LightOff( void )
 		m_pGlow->pev->effects |= EF_NODRAW;
 }
 
-//
-// CXenHair
-//
 LINK_ENTITY_TO_CLASS( xen_hair, CXenHair );
 
 void CXenHair::Spawn( void )
@@ -157,7 +148,7 @@ void CXenHair::Spawn( void )
 
 	pev->solid     = SOLID_NOT;
 	pev->movetype  = MOVETYPE_NONE;
-	pev->nextthink = gpGlobals->time + RANDOM_FLOAT( 0.1, 0.4 ); // Load balance these a bit
+	pev->nextthink = gpGlobals->time + RANDOM_FLOAT( 0.1, 0.4 );
 }
 
 void CXenHair::Think( void )
@@ -171,9 +162,6 @@ void CXenHair::Precache( void )
 	PRECACHE_MODEL( "models/hair.mdl" );
 }
 
-//
-// CXenHull
-//
 LINK_ENTITY_TO_CLASS( xen_hull, CXenHull );
 
 CXenHull *CXenHull::CreateHull( CBaseEntity *source, const Vector &mins, const Vector &maxs, const Vector &offset )
@@ -193,9 +181,6 @@ CXenHull *CXenHull::CreateHull( CBaseEntity *source, const Vector &mins, const V
 	return pHull;
 }
 
-//=========================================================
-// CXenTreeTrigger & CXenTree implementations
-//=========================================================
 LINK_ENTITY_TO_CLASS( xen_ttrigger, CXenTreeTrigger );
 
 CXenTreeTrigger *CXenTreeTrigger::TriggerCreate( edict_t *pOwner, const Vector &position )
@@ -247,7 +232,6 @@ void CXenTree::Spawn( void )
 	Vector triggerPosition;
 	UTIL_MakeVectorsPrivate( pev->angles, triggerPosition, NULL, NULL );
 	triggerPosition = pev->origin + ( triggerPosition * 64 );
-	// Create the trigger
 	m_pTrigger = CXenTreeTrigger::TriggerCreate( edict(), triggerPosition );
 	UTIL_SetSize( m_pTrigger->pev, Vector( -24, -24, 0 ), Vector( 24, 24, 128 ) );
 }
@@ -351,9 +335,6 @@ void CXenTree::Think( void )
 	}
 }
 
-//=========================================================
-// CXenSpore implementations
-//=========================================================
 LINK_ENTITY_TO_CLASS( xen_spore_small, CXenSporeSmall );
 LINK_ENTITY_TO_CLASS( xen_spore_medium, CXenSporeMed );
 LINK_ENTITY_TO_CLASS( xen_spore_large, CXenSporeLarge );
@@ -391,7 +372,6 @@ void CXenSporeLarge::Spawn( void )
 
 	UTIL_MakeVectorsPrivate( pev->angles, forward, right, NULL );
 
-	// Rotate the leg hulls into position
 	for ( int i = 0; i < ARRAYSIZE( m_hullSizes ); i++ )
 		CXenHull::CreateHull( this, Vector( -12, -12, 0 ), Vector( 12, 12, 120 ), ( m_hullSizes[i].x * forward ) + ( m_hullSizes[i].y * right ) );
 }
@@ -409,7 +389,7 @@ void CXenSpore::Spawn( void )
 	pev->frame     = RANDOM_FLOAT( 0, 255 );
 	pev->framerate = RANDOM_FLOAT( 0.7, 1.4 );
 	ResetSequenceInfo();
-	pev->nextthink = gpGlobals->time + RANDOM_FLOAT( 0.1, 0.4 ); // Load balance these a bit
+	pev->nextthink = gpGlobals->time + RANDOM_FLOAT( 0.1, 0.4 );
 }
 
 const char *CXenSpore::pModelNames[] =

@@ -84,4 +84,4 @@ class CFuncTrackAuto : public CFuncTrackChange
 	virtual void UpdateAutoTargets( int toggleState );
 };
 
-#endif // TRACKCHANGE_H
+#endif

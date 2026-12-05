@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_FILE_H
 #define VGUI_FILE_H
@@ -25,6 +20,6 @@ class VGUIAPI InputStream
 	virtual void close( bool &success )                            = 0;
 };
 
-} // namespace vgui
+}
 
 #endif

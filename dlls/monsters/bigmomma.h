@@ -20,7 +20,6 @@
 #define SF_INFOBM_RUN 0x0001
 #define SF_INFOBM_WAIT 0x0002
 
-// AI Nodes for Big Momma
 class CInfoBM : public CPointEntity
 {
   public:
@@ -34,35 +33,30 @@ class CInfoBM : public CPointEntity
 	int m_preSequence;
 };
 
-//=========================================================
-// Monster's Anim Events Go Here
-//=========================================================
-#define BIG_AE_STEP1 1      // Footstep left
-#define BIG_AE_STEP2 2      // Footstep right
-#define BIG_AE_STEP3 3      // Footstep back left
-#define BIG_AE_STEP4 4      // Footstep back right
-#define BIG_AE_SACK 5       // Sack slosh
-#define BIG_AE_DEATHSOUND 6 // Death sound
+#define BIG_AE_STEP1 1
+#define BIG_AE_STEP2 2
+#define BIG_AE_STEP3 3
+#define BIG_AE_STEP4 4
+#define BIG_AE_SACK 5
+#define BIG_AE_DEATHSOUND 6
 
-#define BIG_AE_MELEE_ATTACKBR 8  // Leg attack
-#define BIG_AE_MELEE_ATTACKBL 9  // Leg attack
-#define BIG_AE_MELEE_ATTACK1 10  // Leg attack
-#define BIG_AE_MORTAR_ATTACK1 11 // Launch a mortar
-#define BIG_AE_LAY_CRAB 12       // Lay a headcrab
-#define BIG_AE_JUMP_FORWARD 13   // Jump up and forward
-#define BIG_AE_SCREAM 14         // alert sound
-#define BIG_AE_PAIN_SOUND 15     // pain sound
-#define BIG_AE_ATTACK_SOUND 16   // attack sound
-#define BIG_AE_BIRTH_SOUND 17    // birth sound
-#define BIG_AE_EARLY_TARGET 50   // Fire target early
+#define BIG_AE_MELEE_ATTACKBR 8
+#define BIG_AE_MELEE_ATTACKBL 9
+#define BIG_AE_MELEE_ATTACK1 10
+#define BIG_AE_MORTAR_ATTACK1 11
+#define BIG_AE_LAY_CRAB 12
+#define BIG_AE_JUMP_FORWARD 13
+#define BIG_AE_SCREAM 14
+#define BIG_AE_PAIN_SOUND 15
+#define BIG_AE_ATTACK_SOUND 16
+#define BIG_AE_BIRTH_SOUND 17
+#define BIG_AE_EARLY_TARGET 50
 
-// User defined conditions
-#define bits_COND_NODE_SEQUENCE ( bits_COND_SPECIAL1 ) // pev->netname contains the name of a sequence to play
+#define bits_COND_NODE_SEQUENCE ( bits_COND_SPECIAL1 )
 
-// Attack distance constants
 #define BIG_ATTACKDIST 170
 #define BIG_MORTARDIST 800
-#define BIG_MAXCHILDREN 20 // Max # of live headcrab children
+#define BIG_MAXCHILDREN 20
 
 #define bits_MEMORY_CHILDPAIR ( bits_MEMORY_CUSTOM1 )
 #define bits_MEMORY_ADVANCE_NODE ( bits_MEMORY_CUSTOM2 )
@@ -100,7 +94,7 @@ class CBigMomma : public CBaseMonster
 		CBaseEntity *pTarget = m_hTargetEnt;
 		if ( pTarget )
 		{
-			return pTarget->pev->netname; // netname holds node sequence
+			return pTarget->pev->netname;
 		}
 		return 0;
 	}
@@ -120,7 +114,7 @@ class CBigMomma : public CBaseMonster
 		CBaseEntity *pTarget = m_hTargetEnt;
 		if ( pTarget )
 		{
-			return pTarget->pev->speed; // Speed holds node delay
+			return pTarget->pev->speed;
 		}
 		return 0;
 	}
@@ -130,7 +124,7 @@ class CBigMomma : public CBaseMonster
 		CBaseEntity *pTarget = m_hTargetEnt;
 		if ( pTarget )
 		{
-			return pTarget->pev->scale; // Scale holds node delay
+			return pTarget->pev->scale;
 		}
 		return 1e6;
 	}
@@ -146,7 +140,6 @@ class CBigMomma : public CBaseMonster
 		return pev->angles.y;
 	}
 
-	// Restart the crab count on each new level
 	void OverrideReset( void )
 	{
 		m_crabCount = 0;
@@ -158,7 +151,6 @@ class CBigMomma : public CBaseMonster
 	{
 		if ( m_crabTime < gpGlobals->time && m_crabCount < BIG_MAXCHILDREN )
 		{
-			// Don't spawn crabs inside each other
 			Vector mins = pev->origin - Vector( 32, 32, 0 );
 			Vector maxs = pev->origin + Vector( 32, 32, 0 );
 
@@ -166,7 +158,7 @@ class CBigMomma : public CBaseMonster
 			int count = UTIL_EntitiesInBox( pList, 2, mins, maxs, FL_MONSTER );
 			for ( int i = 0; i < count; i++ )
 			{
-				if ( pList[i] != this ) // Don't hurt yourself!
+				if ( pList[i] != this )
 					return FALSE;
 			}
 			return TRUE;
@@ -183,9 +175,9 @@ class CBigMomma : public CBaseMonster
 		pev->absmax = pev->origin + Vector( 95, 95, 190 );
 	}
 
-	BOOL CheckMeleeAttack1( float flDot, float flDist ); // Slash
-	BOOL CheckMeleeAttack2( float flDot, float flDist ); // Lay a crab
-	BOOL CheckRangeAttack1( float flDot, float flDist ); // Mortar launch
+	BOOL CheckMeleeAttack1( float flDot, float flDist );
+	BOOL CheckMeleeAttack2( float flDot, float flDist );
+	BOOL CheckRangeAttack1( float flDot, float flDist );
 
 	virtual int Save( CSave &save );
 	virtual int Restore( CRestore &restore );
@@ -231,4 +223,4 @@ class CBMortar : public CBaseEntity
 	int m_maxFrame;
 };
 
-#endif // MONSTERS_BIGMOMMA_H
+#endif

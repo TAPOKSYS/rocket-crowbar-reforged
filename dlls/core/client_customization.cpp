@@ -98,9 +98,6 @@ void CPlayerCustomizationBuffer::HandlePlayerCustomization( edict_t *pEntity, cu
 
 	if ( !pPlayer )
 	{
-		// On Build 10210+ (Anniversary update), PlayerCustomization may be called during
-		// client connection / resource negotiation before ClientPutInServer() instantiates CBasePlayer.
-		// Buffer the pending customization for when the player entity spawns.
 		if ( clientIndex >= 1 && clientIndex <= MAX_CLIENTS )
 		{
 			if ( !pCust )
@@ -117,7 +114,6 @@ void CPlayerCustomizationBuffer::HandlePlayerCustomization( edict_t *pEntity, cu
 			case t_sound:
 			case t_skin:
 			case t_model:
-				// Ignore for now.
 				break;
 			default:
 				ALERT( at_console, "PlayerCustomization:  Unknown customization type!\n" );
@@ -148,7 +144,6 @@ void CPlayerCustomizationBuffer::HandlePlayerCustomization( edict_t *pEntity, cu
 	case t_sound:
 	case t_skin:
 	case t_model:
-		// Ignore for now.
 		break;
 	default:
 		ALERT( at_console, "PlayerCustomization:  Unknown customization type!\n" );

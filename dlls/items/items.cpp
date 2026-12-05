@@ -10,9 +10,6 @@
 extern int gmsgItemPickup;
 extern int gEvilImpulse101;
 
-//=========================================================
-// CWorldItem
-//=========================================================
 class CWorldItem : public CBaseEntity
 {
   public:
@@ -40,16 +37,16 @@ void CWorldItem::Spawn( void )
 
 	switch ( m_iType )
 	{
-	case 44: // ITEM_BATTERY:
+	case 44:
 		pEntity = CBaseEntity::Create( "item_battery", pev->origin, pev->angles );
 		break;
-	case 42: // ITEM_ANTIDOTE:
+	case 42:
 		pEntity = CBaseEntity::Create( "item_antidote", pev->origin, pev->angles );
 		break;
-	case 43: // ITEM_SECURITY:
+	case 43:
 		pEntity = CBaseEntity::Create( "item_security", pev->origin, pev->angles );
 		break;
-	case 45: // ITEM_SUIT:
+	case 45:
 		pEntity = CBaseEntity::Create( "item_suit", pev->origin, pev->angles );
 		break;
 	}
@@ -68,9 +65,6 @@ void CWorldItem::Spawn( void )
 	REMOVE_ENTITY( edict() );
 }
 
-//=========================================================
-// CItem base implementation
-//=========================================================
 void CItem::Spawn( void )
 {
 	pev->movetype = MOVETYPE_TOSS;
@@ -142,9 +136,6 @@ void CItem::Materialize( void )
 	SetTouch( &CItem::ItemTouch );
 }
 
-//=========================================================
-// Standard World Item Implementations
-//=========================================================
 #define SF_SUIT_SHORTLOGON 0x0001
 
 IMPLEMENT_WORLD_ITEM(

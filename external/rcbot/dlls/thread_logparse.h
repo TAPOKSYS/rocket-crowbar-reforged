@@ -1,9 +1,6 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
 #ifdef UNFINISHED
 
-// thread_logparse.h - prototypes for thread_logparse functions
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -39,8 +36,8 @@
 #ifndef THREAD_LOGPARSE_H
 #define THREAD_LOGPARSE_H
 
-#include "mqueue.h"			// Queue template
-#include <osdep.h>			// THREAD_T, etc
+#include "mqueue.h"
+#include <osdep.h>
 
 extern MLogmsgQueue *LogQueue;
 extern MFuncQueue *HookQueue;
@@ -54,6 +51,6 @@ event_args_t *parse_event_args(const char *logline);
 event_player_t *parse_player(char *start, int *retlen);
 char *parse_quoted(char *start, int *retlen);
 
-#endif /* THREAD_LOGPARSE_H */
+#endif
 
-#endif /* UNFINISHED */
+#endif

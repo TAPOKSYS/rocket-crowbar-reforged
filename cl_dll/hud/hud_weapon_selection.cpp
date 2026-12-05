@@ -56,7 +56,6 @@ void CHudAmmo::Think( void )
 	if ( !gpActiveSel )
 		return;
 
-	// has the player selected one?
 	if ( gHUD.m_iKeyBits & IN_ATTACK )
 	{
 		if ( gpActiveSel != (WEAPON *)1 )
@@ -73,9 +72,6 @@ void CHudAmmo::Think( void )
 	}
 }
 
-//
-// Helper function to return a Ammo pointer from id
-//
 
 HSPRITE *WeaponsResource ::GetAmmoPicFromWeapon( int iAmmoId, wrect_t &rect )
 {
@@ -96,7 +92,6 @@ HSPRITE *WeaponsResource ::GetAmmoPicFromWeapon( int iAmmoId, wrect_t &rect )
 	return NULL;
 }
 
-// Menu Selection Code
 
 void WeaponsResource ::SelectSlot( int iSlot, int fAdvance, int iDirection )
 {
@@ -227,7 +222,6 @@ void CHudAmmo::UserCmd_Close( void )
 		EngineClientCmd( "escape" );
 }
 
-// Selects the next item in the weapon menu
 void CHudAmmo::UserCmd_NextWeapon( void )
 {
 	if ( gHUD.m_fPlayerDead || ( gHUD.m_iHideHUDDisplay & ( HIDEHUD_WEAPONS | HIDEHUD_ALL ) ) )
@@ -268,7 +262,6 @@ void CHudAmmo::UserCmd_NextWeapon( void )
 	gpActiveSel = NULL;
 }
 
-// Selects the previous item in the menu
 void CHudAmmo::UserCmd_PrevWeapon( void )
 {
 	if ( gHUD.m_fPlayerDead || ( gHUD.m_iHideHUDDisplay & ( HIDEHUD_WEAPONS | HIDEHUD_ALL ) ) )
@@ -309,9 +302,6 @@ void CHudAmmo::UserCmd_PrevWeapon( void )
 	gpActiveSel = NULL;
 }
 
-//
-// Draws the ammo bar on the hud
-//
 static int DrawBar( int x, int y, int width, int height, float f )
 {
 	int r, g, b;
@@ -325,7 +315,6 @@ static int DrawBar( int x, int y, int width, int height, float f )
 	{
 		int w = f * width;
 
-		// Always show at least one pixel if we have ammo.
 		if ( w <= 0 )
 			w = 1;
 		UnpackRGB( r, g, b, RGB_GREENISH );
@@ -355,13 +344,12 @@ static void DrawAmmoBar( WEAPON *p, int x, int y, int width, int height )
 
 		x = DrawBar( x, y, width, height, f );
 
-		// Do we have secondary ammo too?
 
 		if ( p->iAmmo2Type != -1 )
 		{
 			f = (float)gWR.CountAmmo( p->iAmmo2Type ) / (float)p->iMax2;
 
-			x += 5; //!!!
+			x += 5;
 
 			DrawBar( x, y, width, height, f );
 		}
@@ -385,7 +373,6 @@ int CHudAmmo::DrawWList( float flTime )
 	x = 10;
 	y = 10;
 
-	// Ensure that there are available choices in the active slot
 	if ( iActiveSlot > 0 )
 	{
 		if ( !gWR.GetFirstPos( iActiveSlot ) )
@@ -395,8 +382,6 @@ int CHudAmmo::DrawWList( float flTime )
 		}
 	}
 
-	// Determine the maximum slot to draw.
-	// Always draw at least the 5 standard Half-Life slots; expand dynamically if higher slots contain weapons.
 	int iMaxSlot = 5;
 	for ( int s = 5; s < MAX_WEAPON_SLOTS; s++ )
 	{
@@ -408,7 +393,6 @@ int CHudAmmo::DrawWList( float flTime )
 	if ( iMaxSlot > MAX_WEAPON_SLOTS )
 		iMaxSlot = MAX_WEAPON_SLOTS;
 
-	// Draw top line
 	for ( i = 0; i < iMaxSlot; i++ )
 	{
 		int iWidth;
@@ -429,7 +413,6 @@ int CHudAmmo::DrawWList( float flTime )
 			SPR_Set( hBucket, r, g, b );
 		}
 
-		// make active slot wide enough to accomodate gun pictures
 		if ( i == iActiveSlot )
 		{
 			WEAPON *p = gWR.GetFirstPos( iActiveSlot );
@@ -441,7 +424,6 @@ int CHudAmmo::DrawWList( float flTime )
 		else
 			iWidth = giBucketWidth;
 
-		// Prevent drawing outside screen boundaries on low resolutions
 		if ( x + iWidth > ScreenWidth )
 			break;
 
@@ -456,7 +438,6 @@ int CHudAmmo::DrawWList( float flTime )
 	a = 128;
 	x = 10;
 
-	// Draw all of the buckets
 	for ( i = 0; i < iMaxSlot; i++ )
 	{
 		y = giBucketHeight + 10;

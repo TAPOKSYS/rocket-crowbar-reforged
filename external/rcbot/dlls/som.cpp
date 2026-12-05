@@ -1,5 +1,3 @@
-// This is an open source non-commercial project. Dear PVS-Studio, please check it.
-// PVS-Studio Static Code Analyzer for C, C++, C#, and Java: http://www.viva64.com
 /*
  *    This file is part of RCBot.
  *
@@ -50,7 +48,6 @@ ga_value CSom::m_fLearnRate = 1.0f;
 CSom::CSom(const int iW, const int iH, const int iIn)
 	: m_iH(iH), m_iW(iW), m_iEpochs(0)
 {
-	// neighbourhood size
 	m_fNSize = static_cast<ga_value>(iW) / 2;
 
 	m_Neurons.reserve(static_cast<size_t>(iH) * iW);
@@ -109,22 +106,17 @@ CSomNeuron* CSom::inputOne(const std::vector <ga_value>& inputs)
 	return winner;
 }
 
-void CSom::input(const std::vector<std::vector<ga_value>>& inputs, const int epochs)//TODO: Experimental [APG]RoboCop[CL]
+void CSom::input(const std::vector<std::vector<ga_value>>& inputs, const int epochs)
 {
-	// Check if the inputs vector is not empty and the number of epochs is valid
 	if (inputs.empty() || epochs <= 0)
 	{
-		// Handle invalid input and return (e.g., throw an exception, log an error)
 		return;
 	}
 
-	// Training loop for the specified number of epochs
 	for (int epoch = 0; epoch < epochs; ++epoch)
 	{
-		// Iterate through each input vector by selecting one randomly
 		for (size_t i = 0; i < inputs.size(); ++i)
 		{
-			// Get a random input vector and train the network with it
 			inputOne(inputs[RANDOM_LONG(0, static_cast<int>(inputs.size()) - 1)]);
 		}
 	}
@@ -137,13 +129,10 @@ CSomNeuron* CSom::input(const std::vector <std::vector <ga_value> >& inputs)
 
 void CSom::display() const
 {
-	//std::printf("\nDisplaying...\n");
 
 	for (const std::unique_ptr<CSomNeuron>& m_Neuron : m_Neurons)
 	{
-		//std::printf("%d -- ",i);
 		m_Neuron->displayWeights();
-		//std::printf("\n");
 	}
 }
 
@@ -171,7 +160,6 @@ CSomNeuron::CSomNeuron(const int iInp, const ga_value iX, const ga_value iY)
 		fWeights.emplace_back(RANDOM_FLOAT(0, 1));
 }
 
-//void CSomNeuron::update(std::vector<ga_value>* inputs, ga_value inf);
 
 ga_value CSomNeuron::distance(const std::vector <ga_value>& inputs) const
 {

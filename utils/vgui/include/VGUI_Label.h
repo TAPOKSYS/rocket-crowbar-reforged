@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_LABEL_H
 #define VGUI_LABEL_H
@@ -13,7 +8,6 @@
 #include <VGUI_Scheme.h>
 #include <VGUI_Image.h>
 
-// TODO: this should use a TextImage for the text
 
 namespace vgui
 {
@@ -82,6 +76,6 @@ class VGUIAPI Label : public Panel
 	Image *_image;
 };
 
-} // namespace vgui
+}
 
 #endif

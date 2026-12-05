@@ -1,18 +1,9 @@
-//
-// HPB_bot - botman's High Ping Bastard bot
-//
-// (http://planethalflife.com/botman/)
-//
-// engine.h
-//
 
 #ifndef ENGINE_H
 #define ENGINE_H
 
-// Debug logger - writes to bot.txt when debug_engine is set. Safe vs null fopen.
 void DebugLogf(const char* fmt, ...);
 
-// engine prototypes (from engine\eiface.h)...
 int pfnPrecacheModel( const char* s );
 int pfnPrecacheSound( const char* s );
 void pfnSetModel( edict_t *e, const char *m );
@@ -42,7 +33,7 @@ int pfnEntIsOnFloor( edict_t *e );
 int pfnDropToFloor( edict_t* e );
 int pfnWalkMove( edict_t *ent, float yaw, float dist, int iMode );
 void pfnSetOrigin( edict_t *e, const float *rgflOrigin );
-void pfnEmitSound( edict_t *entity, int channel, const char *sample, /*int*/float volume, float attenuation, int fFlags, int pitch );
+void pfnEmitSound( edict_t *entity, int channel, const char *sample, float volume, float attenuation, int fFlags, int pitch );
 void pfnEmitAmbientSound( edict_t *entity, float *pos, const char *samp, float vol, float attenuation, int fFlags, int pitch );
 void pfnTraceLine( const float *v1, const float *v2, int fNoMonsters, edict_t *pentToSkip, TraceResult *ptr );
 void pfnTraceToss( edict_t* pent, edict_t* pentToIgnore, TraceResult *ptr );
@@ -127,7 +118,7 @@ int pfnIsMapValid( char *filename );
 void pfnStaticDecal( const float *origin, int decalIndex, int entityIndex, int modelIndex );
 int pfnPrecacheGeneric( char* s );
 int pfnGetPlayerUserId( edict_t *e );
-void pfnBuildSoundMsg( edict_t *entity, int channel, const char *sample, /*int*/float volume, float attenuation, int fFlags, int pitch, int msg_dest, int msg_type, const float *pOrigin, edict_t *ed );
+void pfnBuildSoundMsg( edict_t *entity, int channel, const char *sample, float volume, float attenuation, int fFlags, int pitch, int msg_dest, int msg_type, const float *pOrigin, edict_t *ed );
 int pfnIsDedicatedServer( void );
 cvar_t *pfnCVarGetPointer( const char *szVarName );
 unsigned int pfnGetPlayerWONId( edict_t *e );
@@ -155,5 +146,5 @@ void pfnCvar_DirectSet( struct cvar_s *var, char *value );
 void pfnForceUnmodified( FORCE_TYPE type, float *mins, float *maxs, const char *filename );
 void pfnGetPlayerStats( const edict_t *pClient, int *ping, int *packet_loss );
 
-#endif // ENGINE_H
+#endif
 

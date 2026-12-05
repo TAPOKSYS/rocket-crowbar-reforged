@@ -28,35 +28,19 @@
  *    version.
  *
  */
- //////////////////////////////////////////////////
- // RCBOT : Paul Murphy @ {cheeseh@rcbot.net}
- //
- // (http://www.rcbot.net)
- //
- // Based on botman's High Ping Bastard bot
- //
- // (http://planethalflife.com/botman/)
- //
- // bot_weapons.h
- //
- //////////////////////////////////////////////////
- //
- //
- //
- /****************************************************
-  * RCBOT Weapon Classes                             *
-  *                                                  *
-  * Code by : Paul Murphy {paul.murphy@ntlworld.com} *
-  *                       {cheeseh@rcbot.net}        *
-  *                                                  *
-  ****************************************************
-  *
-  * Paul M'(cheeseh@rcbot.net/paul.murphy@ntlworld.com)
-  * If using any of the class components please keep
-  * this tag.. Please :p
-  *
-  ****************************************************
- */
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 #ifndef __BOT_WEAPONS_H__
 #define __BOT_WEAPONS_H__
@@ -70,23 +54,17 @@
 
 bool RcrWeaponAllowed(int id);
 
- ///////////////////////////////////////
- // WEAPON ID's BELOW...
 
- ////////////////////////////////////////
- // NATURAL SELECTION
- // FLYRA (Charlie Cleveland : flayra@overmind.org)
 enum class NSWeapon : std::uint8_t
 {
 	NONE = 0,
 
-	// Alien weapons
 	CLAWS,
 	SPIT,
 	SPORES,
 	SPIKE,
-	BITE,		// Level 1 bite
-	BITE2,		// Level 3 bite
+	BITE,
+	BITE2,
 	SWIPE,
 	WEBSPINNER,
 	METABOLIZE,
@@ -94,7 +72,6 @@ enum class NSWeapon : std::uint8_t
 	BLINK,
 	DIVINEWIND,
 
-	// Adding a new weapon?  Don't forget to add it's weight in AvHGamerules::GetWeightForItemAndAmmo(AvHWeaponID inWeapon, int inNumRounds)
 	KNIFE,
 	PISTOL,
 	MG,
@@ -104,7 +81,6 @@ enum class NSWeapon : std::uint8_t
 	MINE,
 	GRENADE_GUN,
 
-	// Abilities
 	LEAP,
 	CHARGE,
 	UMBRA,
@@ -116,17 +92,12 @@ enum class NSWeapon : std::uint8_t
 	STOMP,
 	DEVOUR,
 
-	// Can't go over 32 (client.cpp, GetWeaponData())
 
 	AVH_WEAPON_MAX
 };
-//AvHWeaponID;
-////////////////////
-// HL DEATHMATCH
 
 enum : std::uint8_t
 {
-	// weapon ID values for Valve's Half-Life Deathmatch
 	VALVE_WEAPON_CROWBAR = 1,
 	VALVE_WEAPON_GLOCK,
 	VALVE_WEAPON_PYTHON,
@@ -142,79 +113,74 @@ enum : std::uint8_t
 	VALVE_WEAPON_TRIPMINE,
 	VALVE_WEAPON_SATCHEL,
 	VALVE_WEAPON_SNARK,
-	VALVE_WEAPON_LIGHTSABER // rcr
+	VALVE_WEAPON_LIGHTSABER
 };
 
-//Sven Co-op 5.xx no longer supports Metamod [APG]RoboCop[CL]
-/*#define SVEN_WEAPON_UZIAKIMBO	  16
-#define SVEN_WEAPON_UZI	          17
-#define SVEN_WEAPON_MEDKIT        18
-#define SVEN_WEAPON_PIPEWRENCH    19
-#define SVEN_WEAPON_MINIGUN       21
-#define SVEN_WEAPON_GRAPPLE       22
-#define SVEN_WEAPON_SNIPERRIFLE   23*/
+
+
+
+
+
+
 
 constexpr int VALVE_MAX_NORMAL_BATTERY = 100;
 constexpr int VALVE_HORNET_MAX_CARRY = 8;
 
-// weapon ID values for Valve's Team Fortress Classic & 1.5
-/*#define TF_WEAPON_UNKNOWN1       1
-#define TF_WEAPON_UNKNOWN2       2
-#define TF_WEAPON_MEDIKIT        3
-#define TF_WEAPON_SPANNER        4
-#define TF_WEAPON_AXE            5
-#define TF_WEAPON_SNIPERRIFLE    6
-#define TF_WEAPON_AUTORIFLE      7
-#define TF_WEAPON_SHOTGUN        8
-#define TF_WEAPON_SUPERSHOTGUN   9
-#define TF_WEAPON_NAILGUN       10
-#define TF_WEAPON_SUPERNAILGUN  11
-#define TF_WEAPON_GL            12
-#define TF_WEAPON_FLAMETHROWER  13
-#define TF_WEAPON_RPG           14
-#define TF_WEAPON_IC            15
-#define TF_WEAPON_UNKNOWN16     16
-#define TF_WEAPON_AC            17
-#define TF_WEAPON_UNKNOWN18     18
-#define TF_WEAPON_UNKNOWN19     19
-#define TF_WEAPON_TRANQ         20
-#define TF_WEAPON_RAILGUN       21
-#define TF_WEAPON_PL            22
-#define TF_WEAPON_KNIFE         23
 
-// weapon ID values for Counter-Strike
-#define CS_WEAPON_P228           1
-#define CS_WEAPON_UNKNOWN2       2
-#define CS_WEAPON_SCOUT          3
-#define CS_WEAPON_HEGRENADE      4
-#define CS_WEAPON_XM1014         5
-#define CS_WEAPON_C4             6
-#define CS_WEAPON_MAC10          7
-#define CS_WEAPON_AUG            8
-#define CS_WEAPON_SMOKEGRENADE   9
-#define CS_WEAPON_ELITE         10
-#define CS_WEAPON_FIVESEVEN     11
-#define CS_WEAPON_UMP45         12
-#define CS_WEAPON_SG550         13
-#define CS_WEAPON_UNKNOWN14     14
-#define CS_WEAPON_UNKNOWN15     15
-#define CS_WEAPON_USP           16
-#define CS_WEAPON_GLOCK18       17
-#define CS_WEAPON_AWP           18
-#define CS_WEAPON_MP5NAVY       19
-#define CS_WEAPON_M249          20
-#define CS_WEAPON_M3            21
-#define CS_WEAPON_M4A1          22
-#define CS_WEAPON_TMP           23
-#define CS_WEAPON_G3SG1         24
-#define CS_WEAPON_FLASHBANG     25
-#define CS_WEAPON_DEAGLE        26
-#define CS_WEAPON_SG552         27
-#define CS_WEAPON_AK47          28
-#define CS_WEAPON_KNIFE         29
-#define CS_WEAPON_P90           30
-*/
-// weapon ID values for Gearbox's OpFor Deathmatch
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 enum class GearboxWeapon : std::uint8_t
 {
 	CROWBAR = 1,
@@ -244,7 +210,6 @@ enum class GearboxWeapon : std::uint8_t
 	KNIFE = 25
 };
 
-// weapon ID values for FrontLineForce
 enum : std::uint8_t
 {
 	FLF_WEAPON_AK5 = 10,
@@ -302,7 +267,6 @@ enum class DMCWeapon : std::uint8_t
 	QUAD = 22
 };
 
-//#define TS_WEAPON_TSGUN			1
 
 enum class TSWeapon : std::uint8_t
 {
@@ -346,7 +310,6 @@ enum class TSWeapon : std::uint8_t
 	KungFu = 38
 };
 
-// weapon ID values for Science and Industry
 enum class SIWeapon : std::uint8_t
 {
 	BRIEFCASE = 1,
@@ -358,7 +321,6 @@ enum class SIWeapon : std::uint8_t
 	SNUZI = 7,
 	CROSSBOW = 8,
 	GAUSS = 9,
-	// WHERE IS WEAPON 10?
 	MINDRAY = 11,
 	HANDGRENADE = 12,
 	TRIPMINE = 13,
@@ -370,7 +332,6 @@ enum class SIWeapon : std::uint8_t
 	EMPCANNON = 19
 };
 
-// WIZARD WARS //TODO
 enum class WizWeapon : std::uint8_t
 {
 	STAFF = 1,
@@ -408,16 +369,8 @@ class CBot;
 
 void GetAllowedWeapons(CBot* pBot, edict_t* pEnemy, float fEnemyDist, short* iAllowedWeapons);
 
-/////////////////////////////////
-// WEAPON CLASSES
 
-// weapon classes below can hold information
-// such as ammo left, the weapon's classname
-// for selecting that weapon, etc.
 
-// Weapon preset holds info for the bots
-// e.g. if they can be shot in water
-// fired by primary/secondary and their ranges.
 typedef struct
 {
 	int m_iId;
@@ -496,7 +449,7 @@ public:
 
 		m_szClassname = nullptr;
 
-		m_bRegistered = false; // Registered by the mod.
+		m_bRegistered = false;
 
 		m_iPrimAmmoMax = -1;
 		m_iSecAmmoMax = -1;
@@ -508,14 +461,12 @@ public:
 
 		m_iId = 0;
 
-		//std::memset(this,0,sizeof(CWeapon));
 	}
 
 	void SetWeapon(int iId, const char* szClassname, int iPrimAmmoMax, int iSecAmmoMax, int iHudSlot, int iHudPosition, int iFlags, int iAmmoIndex1, int iAmmoIndex2);
 
 	virtual bool CanBeUsedUnderWater()
 	{
-		// no preset
 		return true;
 	}
 
@@ -531,7 +482,6 @@ public:
 
 	virtual bool CanUseSecondary()
 	{
-		// no preset
 		return true;
 	}
 
@@ -594,11 +544,10 @@ public:
 
 private:
 
-	//weapon_preset_t *m_pWeaponPreset;
 
 	char* m_szClassname;
 
-	bool m_bRegistered; // Registered by the mod.
+	bool m_bRegistered;
 
 	int m_iPrimAmmoMax;
 	int m_iSecAmmoMax;
@@ -614,7 +563,6 @@ private:
 class CWeaponPreset : public CWeapon
 {
 public:
-	//int m_iId;
 	bool m_bCanFireUnderWater;
 
 	bool m_bHasPrimaryFire;
@@ -628,7 +576,6 @@ public:
 
 	bool m_bIsMelee;
 
-	//int m_iModId;
 	int m_iPriority;
 
 	int m_iMaxClip;
@@ -653,14 +600,13 @@ public:
 
 		m_bIsMelee = pPreset->m_bIsMelee;
 
-		//m_iModId;
 		m_iPriority = pPreset->m_iPriority;
 		m_iMaxClip = pPreset->m_iMaxClip;
 	}
 
 	void Init() override
 	{
-		CWeapon::Init(); // Call base class init
+		CWeapon::Init();
 
 		m_bCanFireUnderWater = false;
 		m_bHasPrimaryFire = false;
@@ -741,14 +687,12 @@ public:
 		{
 			weapon.reset();
 		}
-		//std::memset(m_Weapons,0,sizeof(CWeapon)*MAX_WEAPONS);
 	}
 
 	CWeapon* GetWeapon(const int iId) const
 	{
 		if (iId >= 0 && iId < MAX_WEAPONS)
 		{
-			//if ( m_Weapons[iId].IsRegistered() )
 			return m_Weapons[iId].get();
 		}
 		return nullptr;
@@ -789,7 +733,6 @@ public:
 
 	bool LowOnAmmo() const
 	{
-		// less in reserve than current clip
 		return !IsMelee() && m_iAmmo1 && *m_iAmmo1 < m_iClip;
 	}
 
@@ -797,21 +740,18 @@ public:
 	{
 		if (m_iAmmo1)
 		{
-			// If the shared ammo array has no data, fall back to per-weapon reserve [APG]RoboCop[CL]
 			if (!*m_iAmmo1 && m_iReserve > 0)
 				return false;
 
 			return m_iClip <= 0 && !*m_iAmmo1;
 		}
 
-		// No ammo pointer - use reserve tracking (TS weapons) [APG]RoboCop[CL]
 		return m_iClip <= 0 && m_iReserve <= 0;
 	}
 
-	// Returns true if the current clip is empty - [APG]RoboCop[CL]
 	bool ClipIsEmpty() const
 	{
-		if (IsMelee() || m_iMaxClip == 0) // Melee weapons or weapons without clips
+		if (IsMelee() || m_iMaxClip == 0)
 			return false;
 
 		return m_iClip <= 0;
@@ -853,7 +793,6 @@ public:
 		case static_cast<int>(NSWeapon::KNIFE):
 		case static_cast<int>(NSWeapon::WELDER):
 			return false;
-			//break;
 		default:
 			break;
 		}
@@ -955,7 +894,7 @@ public:
 		if (pAmmo1)
 		{
 			m_iAmmo1 = pAmmo1;
-			m_iAmmo2 = pAmmo2; //TODO: Is this intentional? [APG]RoboCop[CL]
+			m_iAmmo2 = pAmmo2;
 		}
 		if (pAmmo2)
 			m_iAmmo2 = pAmmo2;
@@ -986,10 +925,8 @@ private:
 
 	int m_iClip;
 
-	// Extra ammo for this weapon in (used for TS only right now)
 	int m_iReserve;
 
-	// store pointers to ammo stored
 	int* m_iAmmo1;
 	int* m_iAmmo2;
 
@@ -1045,7 +982,6 @@ public:
 		m_Weapons[iId].UpdateWeapon(iClip);
 	}
 
-	// Non-const version - returns mutable pointer (for modifying weapons) - [APG]RoboCop[CL]
 	CBotWeapon* GetWeapon(const int iId)
 	{
 		if (iId >= 0 && iId < MAX_WEAPONS)
@@ -1054,7 +990,6 @@ public:
 		return nullptr;
 	}
 
-	// Const overload - returns const pointer (for use in const member functions) - [APG]RoboCop[CL]
 	const CBotWeapon* GetWeapon(const int iId) const
 	{
 		if (iId >= 0 && iId < MAX_WEAPONS)
@@ -1109,4 +1044,4 @@ public:
 	}
 };
 
-#endif // BOT_WEAPONS_H
+#endif

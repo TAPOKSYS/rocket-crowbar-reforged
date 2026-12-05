@@ -51,17 +51,11 @@ const char *Gauss_KillName( const char *pszClass );
 
 static const char *s_pszCultKill;
 
-// IPointsForKill - how many points awarded to anyone
-// that kills this player?
-//=========================================================
 int CHalfLifeMultiplay ::IPointsForKill( CBasePlayer *pAttacker, CBasePlayer *pKilled )
 {
 	return 1;
 }
 
-//=========================================================
-// PlayerKilled - someone/something killed this player
-//=========================================================
 void CHalfLifeMultiplay ::PlayerKilled( CBasePlayer *pVictim, entvars_t *pKiller, entvars_t *pInflictor )
 {
 	s_pszCultKill = Cult_CreditKill( pVictim, &pKiller, &pInflictor );
@@ -89,23 +83,20 @@ void CHalfLifeMultiplay ::PlayerKilled( CBasePlayer *pVictim, entvars_t *pKiller
 	FireTargets( "game_playerdie", pVictim, pVictim, USE_TOGGLE, 0 );
 
 	if ( pVictim->pev == pKiller )
-	{ // killed self
+	{
 		pKiller->frags -= 1;
 	}
 	else if ( ktmp && ktmp->IsPlayer() )
 	{
-		// if a player dies in a deathmatch game and the killer is a client, award the killer some points
 		pKiller->frags += IPointsForKill( peKiller, pVictim );
 
 		FireTargets( "game_playerkill", ktmp, ktmp, USE_TOGGLE, 0 );
 	}
 	else
-	{ // killed by the world
+	{
 		pKiller->frags -= 1;
 	}
 
-	// update the scores
-	// killed scores
 	MESSAGE_BEGIN( MSG_ALL, gmsgScoreInfo );
 	WRITE_BYTE( ENTINDEX( pVictim->edict() ) );
 	WRITE_SHORT( pVictim->pev->frags );
@@ -114,7 +105,6 @@ void CHalfLifeMultiplay ::PlayerKilled( CBasePlayer *pVictim, entvars_t *pKiller
 	WRITE_SHORT( GetTeamIndex( pVictim->m_szTeamName ) + 1 );
 	MESSAGE_END();
 
-	// killers score, if it's a player
 	CBaseEntity *ep = CBaseEntity::Instance( pKiller );
 	if ( ep && ep->Classify() == CLASS_PLAYER )
 	{
@@ -128,7 +118,6 @@ void CHalfLifeMultiplay ::PlayerKilled( CBasePlayer *pVictim, entvars_t *pKiller
 		WRITE_SHORT( GetTeamIndex( PK->m_szTeamName ) + 1 );
 		MESSAGE_END();
 
-		// let the killer paint another decal as soon as he'd like.
 		PK->m_flNextDecalTime = gpGlobals->time;
 	}
 #ifndef HLDEMO_BUILD
@@ -136,19 +125,15 @@ void CHalfLifeMultiplay ::PlayerKilled( CBasePlayer *pVictim, entvars_t *pKiller
 #endif
 }
 
-//=========================================================
-// Deathnotice.
-//=========================================================
 void CHalfLifeMultiplay::DeathNotice( CBasePlayer *pVictim, entvars_t *pKiller, entvars_t *pevInflictor )
 {
 	Headshot_Death( pVictim, pKiller );
 
 	CBaseEntity *Killer = CBaseEntity::Instance( pKiller );
 
-	const char *killer_weapon_name = "world"; // by default, the player is killed by the world
+	const char *killer_weapon_name = "world";
 	int killer_index               = 0;
 
-	// Synchronize player name change
 	char *tau   = "tau_cannon";
 	char *gluon = "gluon gun";
 
@@ -160,7 +145,6 @@ void CHalfLifeMultiplay::DeathNotice( CBasePlayer *pVictim, entvars_t *pKiller, 
 		{
 			if ( pevInflictor == pKiller )
 			{
-				// If the inflictor is the killer,  then it must be their current weapon doing the damage
 				CBasePlayer *pPlayer = (CBasePlayer *)CBaseEntity::Instance( pKiller );
 
 				if ( pPlayer->m_pActiveItem )
@@ -170,7 +154,7 @@ void CHalfLifeMultiplay::DeathNotice( CBasePlayer *pVictim, entvars_t *pKiller, 
 			}
 			else
 			{
-				killer_weapon_name = STRING( pevInflictor->classname ); // it's just that easy
+				killer_weapon_name = STRING( pevInflictor->classname );
 			}
 		}
 	}
@@ -253,11 +237,10 @@ void CHalfLifeMultiplay::DeathNotice( CBasePlayer *pVictim, entvars_t *pKiller, 
 
 	MESSAGE_BEGIN( MSG_ALL, gmsgDeathMsg );
 	WRITE_BYTE( killer_index );
-	WRITE_BYTE( ENTINDEX( pVictim->edict() ) ); // the victim
-	WRITE_STRING( killer_weapon_name );         // what they were killed by (should this be a string?)
+	WRITE_BYTE( ENTINDEX( pVictim->edict() ) );
+	WRITE_STRING( killer_weapon_name );
 	MESSAGE_END();
 
-	// replace the code names with the 'real' names
 	if ( !strcmp( killer_weapon_name, "egon" ) )
 		killer_weapon_name = gluon;
 	else if ( !strcmp( killer_weapon_name, "gauss" ) )
@@ -265,9 +248,7 @@ void CHalfLifeMultiplay::DeathNotice( CBasePlayer *pVictim, entvars_t *pKiller, 
 
 	if ( pVictim->pev == pKiller )
 	{
-		// killed self
 
-		// team match?
 		if ( g_teamplay )
 		{
 			UTIL_LogPrintf( "\"%s<%i><%s><%s>\" committed suicide with \"%s\"\n",
@@ -289,7 +270,6 @@ void CHalfLifeMultiplay::DeathNotice( CBasePlayer *pVictim, entvars_t *pKiller, 
 	}
 	else if ( pKiller->flags & FL_CLIENT )
 	{
-		// team match?
 		if ( g_teamplay )
 		{
 			UTIL_LogPrintf( "\"%s<%i><%s><%s>\" killed \"%s<%i><%s><%s>\" with \"%s\"\n",
@@ -319,9 +299,7 @@ void CHalfLifeMultiplay::DeathNotice( CBasePlayer *pVictim, entvars_t *pKiller, 
 	}
 	else
 	{
-		// killed by the world
 
-		// team match?
 		if ( g_teamplay )
 		{
 			UTIL_LogPrintf( "\"%s<%i><%s><%s>\" committed suicide with \"%s\" (world)\n",
@@ -343,75 +321,65 @@ void CHalfLifeMultiplay::DeathNotice( CBasePlayer *pVictim, entvars_t *pKiller, 
 	}
 
 	MESSAGE_BEGIN( MSG_SPEC, SVC_DIRECTOR );
-	WRITE_BYTE( 9 );                             // command length in bytes
-	WRITE_BYTE( DRC_CMD_EVENT );                 // player killed
-	WRITE_SHORT( ENTINDEX( pVictim->edict() ) ); // index number of primary entity
+	WRITE_BYTE( 9 );
+	WRITE_BYTE( DRC_CMD_EVENT );
+	WRITE_SHORT( ENTINDEX( pVictim->edict() ) );
 	if ( pevInflictor )
-		WRITE_SHORT( ENTINDEX( ENT( pevInflictor ) ) ); // index number of secondary entity
+		WRITE_SHORT( ENTINDEX( ENT( pevInflictor ) ) );
 	else
-		WRITE_SHORT( ENTINDEX( ENT( pKiller ) ) ); // index number of secondary entity
-	WRITE_LONG( 7 | DRC_FLAG_DRAMATIC );           // eventflags (priority and flags)
+		WRITE_SHORT( ENTINDEX( ENT( pKiller ) ) );
+	WRITE_LONG( 7 | DRC_FLAG_DRAMATIC );
 	MESSAGE_END();
 
-	//  Print a standard message
-	// Send message directly to console
-	return; // just remove for now
-	        /*
-	            char	szText[ 128 ];
-	    
-	            if ( pKiller->flags & FL_MONSTER )
-	            {
-	                // killed by a monster
-	                snprintf( szText, sizeof( szText ), "%s was killed by a monster.\n", STRING( pVictim->pev->netname ) );
-	                return;
-	            }
-	    
-	            if ( pKiller == pVictim->pev )
-	            {
-	                snprintf( szText, sizeof( szText ), "%s commited suicide.\n", STRING( pVictim->pev->netname ) );
-	            }
-	            else if ( pKiller->flags & FL_CLIENT )
-	            {
-	                snprintf( szText, sizeof( szText ), "%s : %s : %s\n", STRING( pKiller->netname ), killer_weapon_name, STRING( pVictim->pev->netname ) );
-	            }
-	            else if ( FClassnameIs ( pKiller, "worldspawn" ) )
-	            {
-	                snprintf( szText, sizeof( szText ), "%s fell or drowned or something.\n", STRING( pVictim->pev->netname ) );
-	            }
-	            else if ( pKiller->solid == SOLID_BSP )
-	            {
-	                snprintf( szText, sizeof( szText ), "%s was mooshed.\n", STRING( pVictim->pev->netname ) );
-	            }
-	            else
-	            {
-	                snprintf( szText, sizeof( szText ), "%s died mysteriously.\n", STRING( pVictim->pev->netname ) );
-	            }
-	    
-	            UTIL_ClientPrintAll( szText );
-	        */
+	return;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
 
-//=========================================================
-// PlayerGotWeapon - player has grabbed a weapon that was
-// sitting in the world
 
 #define MAX_MOTD_CHUNK 60
-#define MAX_MOTD_LENGTH 1536 // (MAX_MOTD_CHUNK * 4)
+#define MAX_MOTD_LENGTH 1536
 
 void CHalfLifeMultiplay ::SendMOTDToClient( edict_t *client )
 {
-	// read from the MOTD.txt file
 	int length, char_count = 0;
 	char *pFileList;
 	char *aFileList = pFileList = (char *)LOAD_FILE_FOR_ME( (char *)CVAR_GET_STRING( "motdfile" ), &length );
 
-	// send the server name
 	MESSAGE_BEGIN( MSG_ONE, gmsgServerName, NULL, client );
 	WRITE_STRING( CVAR_GET_STRING( "hostname" ) );
 	MESSAGE_END();
 
-	// Send the message of the day
-	// read it chunk-by-chunk,  and send it in parts
 
 	while ( pFileList && *pFileList && char_count < MAX_MOTD_LENGTH )
 	{
@@ -425,7 +393,7 @@ void CHalfLifeMultiplay ::SendMOTDToClient( edict_t *client )
 		else
 		{
 			strncpy( chunk, pFileList, MAX_MOTD_CHUNK );
-			chunk[MAX_MOTD_CHUNK] = 0; // strncpy doesn't always append the null terminator
+			chunk[MAX_MOTD_CHUNK] = 0;
 		}
 
 		char_count += strlen( chunk );
@@ -435,7 +403,7 @@ void CHalfLifeMultiplay ::SendMOTDToClient( edict_t *client )
 			*pFileList = 0;
 
 		MESSAGE_BEGIN( MSG_ONE, gmsgMOTD, NULL, client );
-		WRITE_BYTE( *pFileList ? FALSE : TRUE ); // FALSE means there is still more message to come
+		WRITE_BYTE( *pFileList ? FALSE : TRUE );
 		WRITE_STRING( chunk );
 		MESSAGE_END();
 	}
@@ -445,6 +413,5 @@ void CHalfLifeMultiplay ::SendMOTDToClient( edict_t *client )
 
 void CHalfLifeMultiplay ::ClientUserInfoChanged( CBasePlayer *pPlayer, char *infobuffer )
 {
-	// Set preferences
 	pPlayer->SetPrefsFromUserinfo( infobuffer );
 }

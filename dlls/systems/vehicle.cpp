@@ -23,15 +23,10 @@ static void FixupAngles2( Vector &v )
 	v.z = Fix2( v.z );
 }
 
-// ---------------------------------------------------------------------
-//
-// Counter-Strike drivable vehicles.
-//
-// ---------------------------------------------------------------------
 
 #define VEHICLE_STARTPITCH 60
 #define VEHICLE_MAXPITCH 200
-#define VEHICLE_MAXSPEED 1500 // approx max speed for sound pitch calculation
+#define VEHICLE_MAXSPEED 1500
 
 TYPEDESCRIPTION CFuncVehicle::m_SaveData[] =
     {
@@ -117,7 +112,6 @@ void CFuncVehicle ::Blocked( CBaseEntity *pOther )
 {
 	entvars_t *pevOther = pOther->pev;
 
-	// Blocker is on-ground on the train
 	if ( FBitSet( pevOther->flags, FL_ONGROUND ) && VARS( pevOther->groundentity ) == pev )
 	{
 		pevOther->velocity = pev->velocity;
@@ -135,16 +129,14 @@ void CFuncVehicle ::Blocked( CBaseEntity *pOther )
 		pevOther->velocity = ( pevOther->origin - pev->origin ).Normalize() * pev->dmg;
 		pevOther->velocity.z += 300;
 
-		// slow down vehicle
 		pev->velocity = pev->velocity * 0.85;
 	}
 
 	ALERT( at_console, "TRAIN(%s): Blocked by %s (dmg:%.2f)\n", STRING( pev->targetname ), STRING( pOther->pev->classname ), pev->dmg );
-	// we can't hurt this thing, so we're not concerned with it
 
 	UTIL_MakeVectors( pev->angles );
 	Vector vFrontLeft, vFrontRight, vBackLeft, vBackRight;
-	Vector forward = ( gpGlobals->v_forward * -1 ) * ( m_length / 2 ); // for some stupid reason I have to invert this...
+	Vector forward = ( gpGlobals->v_forward * -1 ) * ( m_length / 2 );
 	Vector right   = ( gpGlobals->v_right * -1 ) * ( m_width / 2 );
 
 	vFrontLeft  = pev->origin + forward - right;
@@ -164,7 +156,6 @@ void CFuncVehicle ::Blocked( CBaseEntity *pOther )
 	minz = pev->origin.z;
 	maxz = pev->origin.z + abs( pev->mins.z - pev->maxs.z ) * 2;
 
-	// Check if the target is out of the bounds of the vehicle...
 	if ( ( ( vOrigin.x < minx ) || ( vOrigin.x > maxx ) ) || ( ( vOrigin.y < miny ) || ( vOrigin.y > maxy ) ) || ( ( vOrigin.z < minz ) || ( vOrigin.z > maxz ) ) )
 		pOther->TakeDamage( pev, pev, 150, DMG_CRUSH );
 }
@@ -193,7 +184,7 @@ void CFuncVehicle ::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE
 	}
 	else
 	{
-		if ( value < 10 ) // It's either forward or backward
+		if ( value < 10 )
 		{
 			if ( ( value < 0 ) && ( pev->speed > 145 ) )
 			{
@@ -203,7 +194,7 @@ void CFuncVehicle ::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE
 			float delta = value;
 			float flSpeedRatio;
 
-			if ( delta > 0 ) // accelerating
+			if ( delta > 0 )
 			{
 				flSpeedRatio = ( pev->speed / m_speed );
 
@@ -236,13 +227,13 @@ void CFuncVehicle ::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE
 				else if ( pev->speed < 800 )
 					delta = flSpeedRatio + ( 0.011 / 12 ) + ( m_acceleration * 0.0005 );
 			}
-			else if ( delta < 0 ) // braking
+			else if ( delta < 0 )
 			{
 				flSpeedRatio = pev->speed / m_speed;
 
 				if ( flSpeedRatio > 0 )
 					delta = flSpeedRatio - 0.05 / 4;
-				else if ( ( flSpeedRatio <= 0 ) && ( flSpeedRatio > -0.05 ) ) // Just started accelerating
+				else if ( ( flSpeedRatio <= 0 ) && ( flSpeedRatio > -0.05 ) )
 					delta = flSpeedRatio - 0.03 / 4;
 				else if ( ( flSpeedRatio <= 0.05 ) && ( flSpeedRatio > -0.1 ) )
 					delta = flSpeedRatio - 0.04 / 4;
@@ -271,14 +262,14 @@ void CFuncVehicle ::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE
 		{
 			if ( m_flCanTurnNow < gpGlobals->time )
 			{
-				if ( value == 20 ) // turn left!
+				if ( value == 20 )
 				{
 					m_iTurnAngle += 1;
 					m_flSteeringWheelDecay = gpGlobals->time + 0.075;
 					if ( m_iTurnAngle > 8 )
 						m_iTurnAngle = 8;
 				}
-				else if ( value == 30 ) // turn right
+				else if ( value == 30 )
 				{
 					m_iTurnAngle -= 1;
 					m_flSteeringWheelDecay = gpGlobals->time + 0.075;
@@ -294,7 +285,6 @@ void CFuncVehicle ::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE
 
 void CFuncVehicle ::StopSound( void )
 {
-	// if sound playing, stop it
 	if ( m_soundPlaying && pev->noise )
 	{
 		unsigned short us_encode;
@@ -308,9 +298,6 @@ void CFuncVehicle ::StopSound( void )
 	m_soundPlaying = 0;
 }
 
-// update pitch based on speed, start sound if not playing
-// NOTE: when train goes through transition, m_soundPlaying should go to 0,
-// which will cause the looped sound to restart.
 
 void CFuncVehicle ::UpdateSound( void )
 {
@@ -326,7 +313,6 @@ void CFuncVehicle ::UpdateSound( void )
 
 	if ( !m_soundPlaying )
 	{
-		// play startup sound for train
 		if ( m_sounds < 5 )
 			EMIT_SOUND_DYN( ENT( pev ), CHAN_ITEM, "plats/vehicle_brake1.wav", m_flVolume, ATTN_NORM, 0, 100 );
 		EMIT_SOUND_DYN( ENT( pev ), CHAN_STATIC, (char *)STRING( pev->noise ), m_flVolume, ATTN_NORM, 0, (int)flpitch );
@@ -334,14 +320,9 @@ void CFuncVehicle ::UpdateSound( void )
 	}
 	else
 	{
-		/*
-		        // update pitch
-		        EMIT_SOUND_DYN(ENT(pev), CHAN_STATIC, (char*)STRING(pev->noise), m_flVolume, ATTN_NORM, SND_CHANGE_PITCH, (int) flpitch);
-		*/
-		// volume 0.0 - 1.0 - 6 bits
-		// m_sounds 3 bits
-		// flpitch = 6 bits
-		// 15 bits total
+
+
+
 
 		unsigned short us_encode;
 		unsigned short us_sound  = ( (unsigned short)( m_sounds ) & 0x0007 ) << 12;
@@ -360,8 +341,7 @@ void CFuncVehicle ::CheckTurning( void )
 	TraceResult tr;
 
 	bool bTurnIntoWall = false;
-	// Check to see if he's trying to turn into a wall
-	if ( m_iTurnAngle < 0 ) // He's trying to turn right
+	if ( m_iTurnAngle < 0 )
 	{
 		if ( pev->speed > 0 )
 		{
@@ -402,9 +382,9 @@ void CFuncVehicle ::CheckTurning( void )
 
 	if ( pev->speed > 0 )
 	{
-		if ( abs( m_iTurnAngle ) > 4 ) // Doing a hard turn
+		if ( abs( m_iTurnAngle ) > 4 )
 		{
-			if ( m_flTurnStartTime == -1 ) // just started turning
+			if ( m_flTurnStartTime == -1 )
 			{
 				m_flTurnStartTime = gpGlobals->time;
 				maxspeed          = (float)m_speed;
@@ -457,15 +437,13 @@ void CFuncVehicle ::CollisionDetection( void )
 	TraceResult tr;
 	bool bHitSomething = false;
 
-	// Check to see if there's anything in front of us
-	if ( pev->speed < 0 ) // We're going backwards
+	if ( pev->speed < 0 )
 	{
-		// Check back left portion of vehicle if we hit a wall
 		UTIL_TraceLine( m_vBackLeft, m_vBackLeft + ( gpGlobals->v_forward * 16 ), ignore_monsters, dont_ignore_glass, ENT( pev ), &tr );
 		if ( tr.flFraction != 1.0 )
 		{
 			bHitSomething = true;
-			if ( ( DotProduct( tr.vecPlaneNormal, gpGlobals->v_forward * -1 ) < 0.7 ) && ( tr.vecPlaneNormal.z < 0.1 ) ) // slightly vertical wall... skid along it
+			if ( ( DotProduct( tr.vecPlaneNormal, gpGlobals->v_forward * -1 ) < 0.7 ) && ( tr.vecPlaneNormal.z < 0.1 ) )
 			{
 				m_vSurfaceNormal   = tr.vecPlaneNormal;
 				m_vSurfaceNormal.z = 0;
@@ -486,7 +464,7 @@ void CFuncVehicle ::CollisionDetection( void )
 			if ( tr.flFraction != 1.0 )
 			{
 				bHitSomething = true;
-				if ( ( DotProduct( tr.vecPlaneNormal, gpGlobals->v_forward * -1 ) < 0.7 ) && ( tr.vecPlaneNormal.z < 0.1 ) ) // slightly vertical wall... skid along it
+				if ( ( DotProduct( tr.vecPlaneNormal, gpGlobals->v_forward * -1 ) < 0.7 ) && ( tr.vecPlaneNormal.z < 0.1 ) )
 				{
 					m_vSurfaceNormal   = tr.vecPlaneNormal;
 					m_vSurfaceNormal.z = 0;
@@ -503,7 +481,7 @@ void CFuncVehicle ::CollisionDetection( void )
 			UTIL_TraceLine( m_vBack, m_vBack + ( gpGlobals->v_forward * 16 ), ignore_monsters, dont_ignore_glass, ENT( pev ), &tr );
 			if ( tr.flFraction != 1.0 )
 			{
-				if ( ( DotProduct( tr.vecPlaneNormal, gpGlobals->v_forward * -1 ) < 0.7 ) && ( tr.vecPlaneNormal.z < 0.1 ) ) // slightly vertical wall... skid along it
+				if ( ( DotProduct( tr.vecPlaneNormal, gpGlobals->v_forward * -1 ) < 0.7 ) && ( tr.vecPlaneNormal.z < 0.1 ) )
 				{
 					m_vSurfaceNormal   = tr.vecPlaneNormal;
 					m_vSurfaceNormal.z = 0;
@@ -518,12 +496,11 @@ void CFuncVehicle ::CollisionDetection( void )
 	}
 	else if ( pev->speed > 0 )
 	{
-		// Check front left portion of vehicle
 		UTIL_TraceLine( m_vFrontLeft, m_vFrontLeft - ( gpGlobals->v_forward * 16 ), dont_ignore_monsters, dont_ignore_glass, ENT( pev ), &tr );
 		if ( tr.flFraction != 1.0 )
 		{
 			bHitSomething = true;
-			if ( ( DotProduct( tr.vecPlaneNormal, gpGlobals->v_forward * -1 ) > -0.7 ) && ( tr.vecPlaneNormal.z < 0.1 ) ) // slightly vertical wall... skid along it
+			if ( ( DotProduct( tr.vecPlaneNormal, gpGlobals->v_forward * -1 ) > -0.7 ) && ( tr.vecPlaneNormal.z < 0.1 ) )
 			{
 				m_vSurfaceNormal   = tr.vecPlaneNormal;
 				m_vSurfaceNormal.z = 0;
@@ -540,7 +517,7 @@ void CFuncVehicle ::CollisionDetection( void )
 			if ( tr.flFraction != 1.0 )
 			{
 				bHitSomething = true;
-				if ( ( DotProduct( tr.vecPlaneNormal, gpGlobals->v_forward * -1 ) > -0.7 ) && ( tr.vecPlaneNormal.z < 0.1 ) ) // slightly vertical wall... skid along it
+				if ( ( DotProduct( tr.vecPlaneNormal, gpGlobals->v_forward * -1 ) > -0.7 ) && ( tr.vecPlaneNormal.z < 0.1 ) )
 				{
 					m_vSurfaceNormal   = tr.vecPlaneNormal;
 					m_vSurfaceNormal.z = 0;
@@ -558,7 +535,7 @@ void CFuncVehicle ::CollisionDetection( void )
 			if ( tr.flFraction != 1.0 )
 			{
 				bHitSomething = true;
-				if ( ( DotProduct( tr.vecPlaneNormal, gpGlobals->v_forward * -1 ) > -0.7 ) && ( tr.vecPlaneNormal.z < 0.1 ) ) // slightly vertical wall... skid along it
+				if ( ( DotProduct( tr.vecPlaneNormal, gpGlobals->v_forward * -1 ) > -0.7 ) && ( tr.vecPlaneNormal.z < 0.1 ) )
 				{
 					m_vSurfaceNormal   = tr.vecPlaneNormal;
 					m_vSurfaceNormal.z = 0;
@@ -577,9 +554,8 @@ void CFuncVehicle ::TerrainFollowing( void )
 {
 	TraceResult tr;
 
-	// Get the normal of the surface we're right on top of
 	UTIL_TraceLine( pev->origin, pev->origin + Vector( 0, 0, -1 * ( m_height + 48 ) ), ignore_monsters, dont_ignore_glass, ENT( pev ), &tr );
-	if ( tr.flFraction != 1.0 ) // we hit something
+	if ( tr.flFraction != 1.0 )
 	{
 		m_vSurfaceNormal = tr.vecPlaneNormal;
 	}
@@ -589,7 +565,6 @@ void CFuncVehicle ::TerrainFollowing( void )
 	}
 	else if ( tr.fStartSolid )
 	{
-		//		ALERT(at_console,"I'm underground\n!");
 	}
 }
 
@@ -599,7 +574,7 @@ void CFuncVehicle ::Next( void )
 
 	UTIL_MakeVectors( pev->angles );
 
-	Vector forward = ( gpGlobals->v_forward * -1 ) * ( m_length / 2 ); // for some stupid reason I have to invert this...
+	Vector forward = ( gpGlobals->v_forward * -1 ) * ( m_length / 2 );
 	Vector right   = ( gpGlobals->v_right * -1 ) * ( m_width / 2 );
 	Vector up      = ( gpGlobals->v_up ) * 16;
 
@@ -612,7 +587,6 @@ void CFuncVehicle ::Next( void )
 
 	m_vSurfaceNormal = g_vecZero;
 
-	// Check to see if we're hitting something...and alter the vehicles velocity.
 	CheckTurning();
 
 	float time = 0.1;
@@ -648,7 +622,6 @@ void CFuncVehicle ::Next( void )
 		m_iTurnAngle   = 0;
 		pev->avelocity = g_vecZero;
 		pev->velocity  = g_vecZero;
-		//		StopSound();
 
 		SetThink( &CFuncVehicle::Next );
 		NextThink( pev->ltime + time, TRUE );
@@ -691,7 +664,6 @@ void CFuncVehicle ::Next( void )
 			pev->avelocity.y = (int)( vy * 10 );
 			pev->avelocity.x = (int)( vx * 10 );
 
-			// reset launch time to -1
 			m_flLaunchTime  = -1;
 			m_flLastNormalZ = m_vSurfaceNormal.z;
 		}
@@ -718,7 +690,6 @@ void CFuncVehicle ::Next( void )
 			m_vVehicleDirection = gpGlobals->v_forward * -1;
 		}
 
-		// Vector vecVehicleAngles = UTIL_VecToAngles( m_vVehicleDirection );
 
 		if ( m_flUpdateSound < gpGlobals->time )
 		{
@@ -739,20 +710,15 @@ void CFuncVehicle ::Next( void )
 		return;
 	}
 
-	/************************************************/
 }
 
 void CFuncVehicle::DeadEnd( void )
 {
-	// Fire the dead-end target if there is one
 	CPathTrack *pTrack, *pNext;
 
 	pTrack = m_ppath;
 
 	ALERT( at_aiconsole, "TRAIN(%s): Dead end ", STRING( pev->targetname ) );
-	// Find the dead end path node
-	// HACKHACK -- This is bugly, but the train can actually stop moving at a different node depending on it's speed
-	// so we have to traverse the list to it's end.
 	if ( pTrack )
 	{
 		if ( m_oldSpeed < 0 )
@@ -802,7 +768,6 @@ BOOL CFuncVehicle ::OnControls( entvars_t *pevTest )
 	if ( pev->spawnflags & SF_TRACKTRAIN_NOCONTROL )
 		return FALSE;
 
-	// Transform offset into local coordinates
 	UTIL_MakeVectors( pev->angles );
 	Vector local;
 	local.x = DotProduct( offset, gpGlobals->v_forward );
@@ -839,7 +804,6 @@ void CFuncVehicle ::Find( void )
 	look.z += m_height;
 
 	pev->angles = UTIL_VecToAngles( look - nextPos );
-	// The train actually points west
 	pev->angles.y += 180;
 
 	if ( pev->spawnflags & SF_TRACKTRAIN_NOPITCH )
@@ -862,7 +826,6 @@ void CFuncVehicle ::NearestPath( void )
 
 	while ( ( pTrack = UTIL_FindEntityInSphere( pTrack, pev->origin, 1024 ) ) != NULL )
 	{
-		// filter out non-tracks
 		if ( !( pTrack->pev->flags & ( FL_CLIENT | FL_MONSTER ) ) && FClassnameIs( pTrack->pev, "path_track" ) )
 		{
 			dist = ( pev->origin - pTrack->pev->origin ).Length();
@@ -882,7 +845,6 @@ void CFuncVehicle ::NearestPath( void )
 	}
 
 	ALERT( at_aiconsole, "TRAIN: %s, Nearest track is %s\n", STRING( pev->targetname ), STRING( pNearest->pev->targetname ) );
-	// If I'm closer to the next path_track on this path, then it's my real path
 	pTrack = ( (CPathTrack *)pNearest )->GetNext();
 	if ( pTrack )
 	{
@@ -912,16 +874,15 @@ CFuncVehicle *CFuncVehicle::Instance( edict_t *pent )
 	return NULL;
 }
 
-/*QUAKED func_train (0 .5 .8) ?
-Trains are moving platforms that players can ride.
-The targets origin specifies the min point of the train at each corner.
-The train spawns at the first target it is pointing at.
-If the train is the target of a button or trigger, it will not begin moving until activated.
-speed	default 100
-dmg		default	2
-sounds
-1) ratchet metal
-*/
+
+
+
+
+
+
+
+
+
 
 int CFuncVehicle::Classify( void )
 {
@@ -963,20 +924,16 @@ void CFuncVehicle ::Spawn( void )
 	UTIL_SetSize( pev, pev->mins, pev->maxs );
 	UTIL_SetOrigin( pev, pev->origin );
 
-	// Cache off placed origin for train controls
 	pev->oldorigin = pev->origin;
 
 	m_controlMins = pev->mins;
 	m_controlMaxs = pev->maxs;
 	m_controlMaxs.z += 72;
-	// start trains on the next frame, to make sure their targets have had
-	// a chance to spawn/activate
 	NextThink( pev->ltime + 0.1, FALSE );
 	SetThink( &CFuncVehicle::Find );
 	Precache();
 }
 
-// GOOSEMAN
 void CFuncVehicle ::Restart( void )
 {
 	ALERT( at_console, "M_speed = %f\n", m_speed );
@@ -997,8 +954,6 @@ void CFuncVehicle ::Restart( void )
 	UTIL_SetOrigin( pev, pev->oldorigin );
 
 	STOP_SOUND( ENT( pev ), CHAN_STATIC, (char *)STRING( pev->noise ) );
-	// start trains on the next frame, to make sure their targets have had
-	// a chance to spawn/activate
 	NextThink( pev->ltime + 0.1, FALSE );
 	SetThink( &CFuncVehicle::Find );
 }
@@ -1046,7 +1001,6 @@ void CFuncVehicle ::Precache( void )
 	m_usAdjustPitch = PRECACHE_EVENT( 1, "events/vehicle.sc" );
 }
 
-// This class defines the volume of space that the player must stand in to control the vehicle
 class CFuncVehicleControls : public CBaseEntity
 {
   public:

@@ -20,7 +20,6 @@
 
 TYPEDESCRIPTION CMultiSource::m_SaveData[] =
     {
-        //!!!BUGBUG FIX
         DEFINE_ARRAY( CMultiSource, m_rgEntities, FIELD_EHANDLE, MS_MAX_TARGETS ),
         DEFINE_ARRAY( CMultiSource, m_rgTriggered, FIELD_INTEGER, MS_MAX_TARGETS ),
         DEFINE_FIELD( CMultiSource, m_iTotal, FIELD_INTEGER ),
@@ -31,9 +30,6 @@ IMPLEMENT_SAVERESTORE( CMultiSource, CBaseEntity );
 
 LINK_ENTITY_TO_CLASS( multisource, CMultiSource );
 
-//
-// Cache user-entity-field values until spawn is called.
-//
 void CMultiSource::KeyValue( KeyValueData *pkvd )
 {
 	if ( FStrEq( pkvd->szKeyName, "style" ) ||
@@ -56,11 +52,10 @@ void CMultiSource::KeyValue( KeyValueData *pkvd )
 
 void CMultiSource::Spawn()
 {
-	// set up think for later registration
 	pev->solid     = SOLID_NOT;
 	pev->movetype  = MOVETYPE_NONE;
 	pev->nextthink = gpGlobals->time + 0.1;
-	pev->spawnflags |= SF_MULTI_INIT; // Until it's initialized
+	pev->spawnflags |= SF_MULTI_INIT;
 	SetThink( &CMultiSource::Register );
 }
 
@@ -68,19 +63,16 @@ void CMultiSource::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE 
 {
 	int i = 0;
 
-	// Find the entity in our list
 	while ( i < m_iTotal )
 		if ( m_rgEntities[i++] == pCaller )
 			break;
 
-	// if we didn't find it, report error and leave
 	if ( i > m_iTotal )
 	{
 		ALERT( at_console, "MultiSrc:Used by non member %s.\n", STRING( pCaller->pev->classname ) );
 		return;
 	}
 
-	// CONSIDER: a Use input to the multisource always toggles.  Could check useType for ON/OFF/TOGGLE
 	m_rgTriggered[i - 1] ^= 1;
 
 	if ( IsTriggered( pActivator ) )
@@ -95,10 +87,8 @@ void CMultiSource::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE 
 
 BOOL CMultiSource::IsTriggered( CBaseEntity * )
 {
-	// Is everything triggered?
 	int i = 0;
 
-	// Still initializing?
 	if ( pev->spawnflags & SF_MULTI_INIT )
 		return 0;
 
@@ -127,7 +117,6 @@ void CMultiSource::Register( void )
 
 	SetThink( &CMultiSource::SUB_DoNothing );
 
-	// search for all entities which target this multisource (pev->targetname)
 	pentTarget = FIND_ENTITY_BY_STRING( NULL, "target", STRING( pev->targetname ) );
 
 	while ( !FNullEnt( pentTarget ) && ( m_iTotal < MS_MAX_TARGETS ) )

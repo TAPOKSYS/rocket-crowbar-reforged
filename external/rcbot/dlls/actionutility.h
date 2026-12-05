@@ -3,7 +3,6 @@
 
 #include <vector>
 
-//using namespace std;
 
 class CActionUtility
 {
@@ -34,7 +33,6 @@ class CActionUtilities
 public:
 	void add(eCanDoStuff action, const bool CanDo, const float utility)
 	{
-		//m_Utilities.emplace_back(CActionUtility(action, (float)CanDo * utility));
 		m_Utilities.emplace_back(action, static_cast<float>(CanDo) * utility);
 	}
 

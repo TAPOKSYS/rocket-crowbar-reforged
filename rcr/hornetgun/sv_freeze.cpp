@@ -132,7 +132,7 @@ void CHgunFreeze::Thaw( void )
 			CBasePlayer *pPlayer = (CBasePlayer *)pVictim;
 			pPlayer->pev->flags &= ~FL_FROZEN;
 			if ( m_bFaded )
-				UTIL_ScreenFade( pPlayer, Vector( 90, 150, 255 ), 0.5f, 0, 0, FFADE_IN ); // lets the blue go
+				UTIL_ScreenFade( pPlayer, Vector( 90, 150, 255 ), 0.5f, 0, 0, FFADE_IN );
 			if ( bOurGlow )
 				pPlayer->SetPowerUp( pPlayer->m_bPowerUp );
 		}

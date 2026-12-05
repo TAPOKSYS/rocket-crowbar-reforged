@@ -8,30 +8,8 @@
  *
  ****/
 
-//
-// spritegn.h: header file for sprite generation program
-//
 
-// **********************************************************
-// * This file must be identical in the spritegen directory *
-// * and in the Quake directory, because it's used to       *
-// * pass data from one to the other via .spr files.        *
-// **********************************************************
 
-//-------------------------------------------------------
-// This program generates .spr sprite package files.
-// The format of the files is as follows:
-//
-// dsprite_t file header structure
-// <repeat dsprite_t.numframes times>
-//   <if spritegroup, repeat dspritegroup_t.numframes times>
-//     dspriteframe_t frame header structure
-//     sprite bitmap
-//   <else (single sprite frame)>
-//     dspriteframe_t frame header structure
-//     sprite bitmap
-// <endrepeat>
-//-------------------------------------------------------
 
 #ifdef INCLUDELIBS
 
@@ -48,7 +26,6 @@
 
 #define SPRITE_VERSION 2
 
-// must match definition in modelgen.h
 #ifndef SYNCTYPE_T
 #define SYNCTYPE_T
 typedef enum
@@ -58,7 +35,6 @@ typedef enum
 } synctype_t;
 #endif
 
-// TODO: shorten these?
 typedef struct
 {
 	int ident;
@@ -113,4 +89,3 @@ typedef struct
 } dspriteframetype_t;
 
 #define IDSPRITEHEADER ( ( 'P' << 24 ) + ( 'S' << 16 ) + ( 'D' << 8 ) + 'I' )
-// little-endian "IDSP"

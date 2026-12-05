@@ -4,8 +4,6 @@
 #include "ai/monsters.h"
 #include "monsters/monster_deadhev.h"
 
-// Dead HEV suit prop
-//=========================================================
 char *CDeadHEV::m_szPoses[] = { "deadback", "deadsitting", "deadstomach", "deadtable" };
 
 void CDeadHEV::KeyValue( KeyValueData *pkvd )
@@ -21,9 +19,6 @@ void CDeadHEV::KeyValue( KeyValueData *pkvd )
 
 LINK_ENTITY_TO_CLASS( monster_hevsuit_dead, CDeadHEV );
 
-//=========================================================
-// ********** DeadHEV SPAWN **********
-//=========================================================
 void CDeadHEV ::Spawn( void )
 {
 	PRECACHE_MODEL( "models/player.mdl" );
@@ -44,8 +39,7 @@ void CDeadHEV ::Spawn( void )
 		pev->effects  = EF_BRIGHTFIELD;
 	}
 
-	// Corpses have less health
-	pev->health = 8; // gSkillData.hgruntHealth;
+	pev->health = 8;
 
 	MonsterInitDead();
 }

@@ -45,7 +45,6 @@ void TalkCompanionRegistry::Register( const char *pszClassname )
 
 	EnsureInitialized();
 
-	// Avoid duplicates
 	for ( const auto &companion : s_companions )
 	{
 		if ( companion == pszClassname )
@@ -115,7 +114,7 @@ const std::vector<std::string> &TalkCompanionRegistry::GetCompanions()
 void TalkCompanionRegistry::Clear()
 {
 	s_companions.clear();
-	s_initialized = true; // Mark as explicitly cleared so EnsureInitialized doesn't restore defaults
+	s_initialized = true;
 }
 
 void TalkCompanionRegistry::ResetToDefaults()

@@ -15,8 +15,6 @@
 
 #include "csg.h"
 
-// can't use the glvertex3fv functions, because the vec3_t fields
-// could be either floats or doubles, depending on DOUBLEVEC_T
 
 qboolean drawflag;
 vec3_t draw_mins, draw_maxs;
@@ -61,7 +59,6 @@ void Draw_ClearWindow( void )
 	gluLookAt( mx, my, draw_maxs[2] + g / 2, mx, my, draw_maxs[2], 0, 1, 0 );
 
 	glColor3f( 0, 0, 0 );
-	//	glPolygonMode (GL_FRONT_AND_BACK, GL_LINE);
 	glPolygonMode( GL_FRONT_AND_BACK, GL_FILL );
 	glDisable( GL_DEPTH_TEST );
 	glEnable( GL_BLEND );

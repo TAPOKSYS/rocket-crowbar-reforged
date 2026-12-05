@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #include <string.h>
 #include <stdio.h>
@@ -12,7 +7,6 @@
 #define BANMGR_FILEVERSION 1
 char const *g_pBanMgrFilename = "voice_ban.dt";
 
-// Hash a player ID to a byte.
 unsigned char HashPlayerID( char const playerID[16] )
 {
 	unsigned char curHash = 0;
@@ -40,7 +34,6 @@ bool CVoiceBanMgr::Init( char const *pGameDir )
 	char filename[512];
 	_snprintf( filename, sizeof( filename ), "%s/%s", pGameDir, g_pBanMgrFilename );
 
-	// Load in the squelch file.
 	FILE *fp = fopen( filename, "rb" );
 	if ( fp )
 	{
@@ -68,7 +61,6 @@ bool CVoiceBanMgr::Init( char const *pGameDir )
 
 void CVoiceBanMgr::Term()
 {
-	// Free all the player structures.
 	for ( int i = 0; i < 256; i++ )
 	{
 		BannedPlayer *pListHead = &m_PlayerHash[i];
@@ -85,7 +77,6 @@ void CVoiceBanMgr::Term()
 
 void CVoiceBanMgr::SaveState( char const *pGameDir )
 {
-	// Save the file out.
 	char filename[512];
 	_snprintf( filename, sizeof( filename ), "%s/%s", pGameDir, g_pBanMgrFilename );
 
@@ -117,7 +108,6 @@ void CVoiceBanMgr::SetPlayerBan( char const playerID[16], bool bSquelch )
 {
 	if ( bSquelch )
 	{
-		// Is this guy already squelched?
 		if ( GetPlayerBan( playerID ) )
 			return;
 
@@ -148,7 +138,6 @@ void CVoiceBanMgr::ForEachBannedPlayer( void ( *callback )( char id[16] ) )
 
 void CVoiceBanMgr::Clear()
 {
-	// Tie off the hash table entries.
 	for ( int i = 0; i < 256; i++ )
 		m_PlayerHash[i].m_pNext = m_PlayerHash[i].m_pPrev = &m_PlayerHash[i];
 }

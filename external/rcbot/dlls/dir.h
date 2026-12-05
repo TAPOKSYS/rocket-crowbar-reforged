@@ -28,8 +28,6 @@
  *    version.
  *
  */
- /////////////////////////////////////////////
- // DIRECTORY ROUTINES...
 
 #ifndef __RCBOT_DIR_H__
 #define __RCBOT_DIR_H__
@@ -45,8 +43,6 @@
 
 #ifndef __linux__
 
-// Windows OS Routine...
-// MS-DOS directory wildcard routines...
 
 HANDLE FindDirectory(HANDLE hFile, char* dirname, const char* dirspec);
 

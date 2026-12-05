@@ -15,10 +15,6 @@
 #ifndef VECTOR_H
 #define VECTOR_H
 
-//=========================================================
-// 2DVector - used for many pathfinding and many other
-// operations that are treated as planar rather than 3d.
-//=========================================================
 class Vector2D
 {
   public:
@@ -63,13 +59,9 @@ inline Vector2D operator*( float fl, const Vector2D &v )
 	return v * fl;
 }
 
-//=========================================================
-// 3D Vector
-//=========================================================
-class Vector // same data-layout as engine's vec3_t,
-{            //		which is a vec_t[3]
+class Vector
+{
   public:
-	// Construction/destruction
 	inline Vector( void ) {}
 	inline Vector( float X, float Y, float Z )
 	{
@@ -77,8 +69,6 @@ class Vector // same data-layout as engine's vec3_t,
 		y = Y;
 		z = Z;
 	}
-	// inline Vector(double X, double Y, double Z)		{ x = (float)X; y = (float)Y; z = (float)Z;	}
-	// inline Vector(int X, int Y, int Z)				{ x = (float)X; y = (float)Y; z = (float)Z;	}
 	inline Vector( const Vector &v )
 	{
 		x = v.x;
@@ -92,7 +82,6 @@ class Vector // same data-layout as engine's vec3_t,
 		z = rgfl[2];
 	}
 
-	// Operators
 	inline Vector operator-( void ) const { return Vector( -x, -y, -z ); }
 	inline int operator==( const Vector &v ) const { return x == v.x && y == v.y && z == v.z; }
 	inline int operator!=( const Vector &v ) const { return !( *this == v ); }
@@ -101,16 +90,15 @@ class Vector // same data-layout as engine's vec3_t,
 	inline Vector operator*( float fl ) const { return Vector( x * fl, y * fl, z * fl ); }
 	inline Vector operator/( float fl ) const { return Vector( x / fl, y / fl, z / fl ); }
 
-	// Methods
 	inline void CopyToArray( float *rgfl ) const { rgfl[0] = x, rgfl[1] = y, rgfl[2] = z; }
 	inline float Length( void ) const { return sqrt( x * x + y * y + z * z ); }
-	operator float *() { return &x; }             // Vectors will now automatically convert to float * when needed
-	operator const float *() const { return &x; } // Vectors will now automatically convert to float * when needed
+	operator float *() { return &x; }
+	operator const float *() const { return &x; }
 	inline Vector Normalize( void ) const
 	{
 		float flLen = Length();
 		if ( flLen == 0 )
-			return Vector( 0, 0, 1 ); // ????
+			return Vector( 0, 0, 1 );
 		flLen = 1 / flLen;
 		return Vector( x * flLen, y * flLen, z * flLen );
 	}
@@ -126,7 +114,6 @@ class Vector // same data-layout as engine's vec3_t,
 	}
 	inline float Length2D( void ) const { return sqrt( x * x + y * y ); }
 
-	// Members
 	vec_t x, y, z;
 };
 inline Vector operator*( float fl, const Vector &v )

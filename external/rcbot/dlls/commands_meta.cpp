@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// commands_meta.cpp - implementation of various console commands
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -34,29 +31,26 @@
  *
  */
 
-#include <ctype.h>		// isdigit()
+#include <ctype.h>
 
-#include <extdll.h>		// always
+#include <extdll.h>
 
-#include "commands_meta.h"	// me
-#include "metamod.h"		// Plugins, etc
-#include "log_meta.h"		// META_CONS, etc
-#include "info_name.h"		// VNAME, etc
-#include "vdate.h"			// COMPILE_TIME
+#include "commands_meta.h"
+#include "metamod.h"
+#include "log_meta.h"
+#include "info_name.h"
+#include "vdate.h"
 
 
-// Register commands and cvars.
 void meta_register_cmdcvar() {
 	CVAR_REGISTER(&meta_debug);
 	CVAR_REGISTER(&meta_version);
 	REG_SVR_COMMAND("meta", svr_meta);
 }
 
-// Parse "meta" console command.
 void svr_meta(void) {
 	const char *cmd;
 	cmd=CMD_ARGV(1);
-	// arguments: none
 	if(!strcasecmp(cmd, "version"))
 		cmd_meta_version();
 	else if(!strcasecmp(cmd, "gpl"))
@@ -73,7 +67,6 @@ void svr_meta(void) {
 		cmd_meta_game();
 	else if(!strcasecmp(cmd, "config"))
 		cmd_meta_config();
-	// arguments: existing plugin(s)
 	else if(!strcasecmp(cmd, "pause"))
 		cmd_doplug(PC_PAUSE);
 	else if(!strcasecmp(cmd, "unpause"))
@@ -92,10 +85,8 @@ void svr_meta(void) {
 		cmd_doplug(PC_INFO);
 	else if(!strcasecmp(cmd, "require"))
 		cmd_doplug(PC_REQUIRE);
-	// arguments: filename, description
 	else if(!strcasecmp(cmd, "load"))
 		cmd_meta_load();
-	// unrecognized
 	else {
 		META_CONS("Unrecognized meta command: %s", cmd);
 		cmd_meta_usage();
@@ -103,18 +94,15 @@ void svr_meta(void) {
 	}
 }
 
-// Parse "meta" client command.
 void client_meta(edict_t *pEntity) {
 	const char *cmd;
 	cmd=CMD_ARGV(1);
 	META_LOG("ClientCommand 'meta %s' from player '%s'", 
 				CMD_ARGS(), STRING(pEntity->v.netname));
-	// arguments: none
 	if(strmatch(cmd, "version"))
 		client_meta_version(pEntity);
 	else if(strmatch(cmd, "list"))
 		client_meta_pluginlist(pEntity);
-	// unrecognized
 	else {
 		META_CLIENT(pEntity, "Unrecognized meta command: %s", cmd);
 		client_meta_usage(pEntity);
@@ -122,7 +110,6 @@ void client_meta(edict_t *pEntity) {
 	}
 }
 
-// Print usage for "meta" console command.
 void cmd_meta_usage(void) {
 	META_CONS("usage: meta <command> [<arguments>]");
 	META_CONS("valid commands are:");
@@ -145,7 +132,6 @@ void cmd_meta_usage(void) {
 	META_CONS("   require <plugin> - exit server if plugin not loaded/running");
 }
 
-// Print usage for "meta" client command.
 void client_meta_usage(edict_t *pEntity) {
 	META_CLIENT(pEntity, "usage: meta <command> [<arguments>]");
 	META_CLIENT(pEntity, "valid commands are:");
@@ -153,7 +139,6 @@ void client_meta_usage(edict_t *pEntity) {
 	META_CLIENT(pEntity, "   list             - list plugins currently loaded");
 }
 
-// "meta version" console command.
 void cmd_meta_version(void) {
 	if(CMD_ARGC() != 2) {
 		META_CONS("usage: meta version");
@@ -165,7 +150,6 @@ void cmd_meta_version(void) {
 	META_CONS("compiled: %s Eastern (%s)", COMPILE_TIME, OPT_TYPE);
 }
 
-// "meta version" client command.
 void client_meta_version(edict_t *pEntity) {
 	if(CMD_ARGC() != 2) {
 		META_CLIENT(pEntity, "usage: meta version");
@@ -210,7 +194,6 @@ void cmd_meta_gpl(void) {
 	META_CONS("   delete this exception statement from your version.");
 }
 
-// "meta game" console command.
 void cmd_meta_game(void) {
 	if(CMD_ARGC() != 2) {
 		META_CONS("usage: meta game");
@@ -225,7 +208,6 @@ void cmd_meta_game(void) {
 	RegMsgs->show();
 }
 
-// "meta refresh" console command.
 void cmd_meta_refresh(void) {
 	if(CMD_ARGC() != 2) {
 		META_CONS("usage: meta refresh");
@@ -237,7 +219,6 @@ void cmd_meta_refresh(void) {
 	}
 }
 
-// "meta list" console command.
 void cmd_meta_pluginlist(void) {
 	if(CMD_ARGC() != 2) {
 		META_CONS("usage: meta list");
@@ -246,7 +227,6 @@ void cmd_meta_pluginlist(void) {
 	Plugins->show();
 }
 
-// "meta list" client command.
 void client_meta_pluginlist(edict_t *pEntity) {
 	if(CMD_ARGC() != 2) {
 		META_CLIENT(pEntity, "usage: meta list");
@@ -255,7 +235,6 @@ void client_meta_pluginlist(edict_t *pEntity) {
 	Plugins->show_client(pEntity);
 }
 
-// "meta cmds" console command.
 void cmd_meta_cmdlist(void) {
 	if(CMD_ARGC() != 2) {
 		META_CONS("usage: meta cmds");
@@ -264,7 +243,6 @@ void cmd_meta_cmdlist(void) {
 	RegCmds->show();
 }
 
-// "meta cvars" console command.
 void cmd_meta_cvarlist(void) {
 	if(CMD_ARGC() != 2) {
 		META_CONS("usage: meta cvars");
@@ -273,7 +251,6 @@ void cmd_meta_cvarlist(void) {
 	RegCvars->show();
 }
 
-// "meta config" console command.
 void cmd_meta_config(void) {
 	if(CMD_ARGC() != 2) {
 		META_CONS("usage: meta cvars");
@@ -282,19 +259,7 @@ void cmd_meta_config(void) {
 	Config->show();
 }
 
-// gamedir/filename
-// gamedir/dlls/filename
-//
-// dir/mm_file
-// dir/file
-//
-// path
-// path_mm
-// path_MM
-// path.so, path.dll
-// path_i386.so, path_i486.so, etc
 
-// "meta load" console command.
 void cmd_meta_load(void) {
 	int argc;
 	const char *args;
@@ -315,7 +280,7 @@ void cmd_meta_load(void) {
 		META_CONS("      name.dll");
 		META_CONS("      name_mm.dll");
 		META_CONS("      mm_name.dll");
-#endif /* linux */
+#endif
 		META_CONS("   in a number of directories, including:");
 		META_CONS("      <gamedir>");
 		META_CONS("      <gamedir>/dlls");
@@ -323,11 +288,9 @@ void cmd_meta_load(void) {
 		return;
 	}
 	args=CMD_ARGS();
-	// cmd_addload() handles all the feedback to the console..
 	Plugins->cmd_addload(args);
 }
 
-// Handle various console commands that refer to a known/loaded plugin.
 void cmd_doplug(PLUG_CMD pcmd) {
 	int i=0, argc;
 	const char *cmd, *arg;
@@ -341,29 +304,20 @@ void cmd_doplug(PLUG_CMD pcmd) {
 		META_CONS("   or a non-ambiguous prefix string matching name, desc, file, or logtag");
 		return;
 	}
-	// i=2 to skip first arg, as that's the "cmd"
 	for(i=2; i < argc; i++) {
 		arg=CMD_ARGV(i);
 
-		// try to match plugin id first
 		if(isdigit(arg[0]))
 			findp=Plugins->find(atoi(arg));
-		// else try to match some string (prefix)
 		else
 			findp=Plugins->find_match(arg);
 
-		// Require that:
-		//  - specified plugin was found in the list of current plugins
-		//  - plugin successfully loaded and began running
-		// Otherwise, print error and exit.
 		if(pcmd==PC_REQUIRE) {
 			if(findp && findp->status >= PL_RUNNING) {
 				META_DEBUG(3, ("Required plugin '%s' found loaded and running.",
 						arg));
 				return;
 			}
-			// Output to both places, because we don't want the admin
-			// to miss this..
 			if(!findp && meta_errno == ME_NOTUNIQ) {
 				META_ERROR("Unique match for required plugin '%s' was not found!  Exiting.", arg);
 				META_CONS("\nERROR: Unique match for required plugin '%s' was not found!  Exiting.\n", arg);
@@ -378,18 +332,12 @@ void cmd_doplug(PLUG_CMD pcmd) {
 				META_ERROR("Required plugin '%s' did not load successfully!  (status=%s)  Exiting.", arg, findp->str_status(ST_SIMPLE));
 				META_CONS("\nERROR: Required plugin '%s' did not load successfully!  (status=%s)  Exiting.\n", arg, findp->str_status(ST_SIMPLE));
 			}
-			// Allow chance to read the message, before any window closes.
 			sleep(1);
 #ifdef linux
-			// Argh, "quit" appears to segfault the server under linux; I
-			// was unable to determine why.
 			exit(1);
 #else
-			// Argh, and exit() appears to generate an "Application Error"
-			// under MSVC.  Interestingly, both seem to work fine with 
-			// mingw32.
 			SERVER_COMMAND("quit\n");
-#endif /* not linux */
+#endif
 		}
 
 		if(!findp) {

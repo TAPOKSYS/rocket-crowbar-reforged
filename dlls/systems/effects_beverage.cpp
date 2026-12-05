@@ -17,11 +17,6 @@
 #include "core/cbase.h"
 #include "systems/effects_beverage.h"
 
-//
-// Beverage Dispenser
-// overloaded pev->frags, is now a flag for whether or not a can is stuck in the dispenser.
-// overloaded pev->health, is now how many cans remain in the machine.
-//
 LINK_ENTITY_TO_CLASS( env_beverage, CEnvBeverage );
 
 void CEnvBeverage::Precache( void )
@@ -34,7 +29,6 @@ void CEnvBeverage::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE 
 {
 	if ( pev->frags != 0 || pev->health <= 0 )
 	{
-		// no more cans while one is waiting in the dispenser, or if I'm out of cans.
 		return;
 	}
 
@@ -42,7 +36,6 @@ void CEnvBeverage::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE 
 
 	if ( pev->skin == 6 )
 	{
-		// random
 		pCan->pev->skin = RANDOM_LONG( 0, 5 );
 	}
 	else
@@ -67,9 +60,6 @@ void CEnvBeverage::Spawn( void )
 	}
 }
 
-//
-// Soda can
-//
 LINK_ENTITY_TO_CLASS( item_sodacan, CItemSoda );
 
 void CItemSoda::Precache( void )
@@ -106,11 +96,10 @@ void CItemSoda::CanTouch( CBaseEntity *pOther )
 		return;
 	}
 
-	pOther->TakeHealth( 1, DMG_GENERIC ); // a bit of health.
+	pOther->TakeHealth( 1, DMG_GENERIC );
 
 	if ( !FNullEnt( pev->owner ) )
 	{
-		// tell the machine the can was taken
 		pev->owner->v.frags = 0;
 	}
 

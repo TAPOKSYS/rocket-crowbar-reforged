@@ -19,9 +19,6 @@
 #define NOMINMAX
 #endif
 
-//
-// Global header file for extension DLLs
-//
 
 #include <array>
 #include <cassert>
@@ -36,20 +33,17 @@
 #include <memory>
 #include <string>
 
-// Allow "DEBUG" in addition to default "_DEBUG"
 #ifdef _DEBUG
 #define DEBUG 1
 #endif
 
 #ifdef _WIN32
-// Silence certain warnings
-#pragma warning(disable : 4244)		// int or float down-conversion
-#pragma warning(disable : 4305)		// int or float data truncation
-#pragma warning(disable : 4201)		// nameless struct/union
-#pragma warning(disable : 4514)		// unreferenced inline function removed
-#pragma warning(disable : 4100)		// unreferenced formal parameter
+#pragma warning(disable : 4244)
+#pragma warning(disable : 4305)
+#pragma warning(disable : 4201)
+#pragma warning(disable : 4514)
+#pragma warning(disable : 4100)
 
-// Prevent tons of unused windows definitions
 #define WIN32_LEAN_AND_MEAN
 #define NOWINRES
 #define NOSERVICE
@@ -78,45 +72,37 @@
 #define true  1
 #endif
 
-//Fix for GCC 7 - [APG]RoboCop[CL]
 #include <algorithm>
 
-/*#ifndef max
-#define max(a,b) (((a) > (b)) ? (a) : (b))
-#endif
 
-#ifndef min
-#define min(a,b) (((a) < (b)) ? (a) : (b))
-#endif
 
-#undef max
-#undef min*/
+
+
+
+
+
+
+
 
 #define itoa(a,b,c) std::sprintf(b, "%d", a)
 
 typedef unsigned char BYTE;
 #endif
 
-// Header file containing definition of globalvars_t and entvars_t
-typedef int	func_t;					//
-typedef int	string_t;				// from engine's pr_comp.h;
-typedef float vec_t;				// needed before including progdefs.h
+typedef int	func_t;
+typedef int	string_t;
+typedef float vec_t;
 
-// Vector class
 #include "vector.h"
 
-// Defining it as a (bogus) struct helps enforce type-checking
 #define vec3_t Vector
 
-// Shared engine/DLL constants
 #include "const.h"
 #include "progdefs.h"
 #include "edict.h"
 
-// Shared header describing protocol between engine and DLLs
 #include "eiface.h"
 
-// Shared header between the client DLL and the game DLLs
 #include "cdll_dll.h"
 
-#endif //EXTDLL_H
+#endif

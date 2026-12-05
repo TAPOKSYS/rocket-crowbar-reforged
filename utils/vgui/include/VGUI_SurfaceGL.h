@@ -1,14 +1,8 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_SURFACEGL_H
 #define VGUI_SURFACEGL_H
 
-// macros borrowed from GLUT to get rid of win32 dependent junk in gl headers
 #ifdef _WIN32
 #ifndef APIENTRY
 #define VGUI_APIENTRY_DEFINED
@@ -93,6 +87,6 @@ class VGUIAPI SurfaceGL : public Surface
 	uchar _drawTextColor[3];
 };
 
-} // namespace vgui
+}
 
 #endif

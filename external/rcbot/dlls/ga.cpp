@@ -1,5 +1,3 @@
-// This is an open source non-commercial project. Dear PVS-Studio, please check it.
-// PVS-Studio Static Code Analyzer for C, C++, C#, and Java: http://www.viva64.com
 /*
  *    This file is part of RCBot.
  *
@@ -59,9 +57,6 @@ const float CGA::g_fCrossOverRate = 0.7f;
 const float CGA::g_fMutateRate = 0.1f;
 const float CGA::g_fMaxPerturbation = 0.3f;
 
-////////////////////
-// POPULATION
-////////////////////
 CPopulation::~CPopulation()
 {
 	freeMemory();
@@ -154,7 +149,6 @@ void CPopulation::load(std::FILE* bfp, const int chromosize, const int type)
 
 	for (unsigned i = 0; i < iSize; i++)
 	{
-		// reliability check
 		if (std::feof(bfp))
 			return;
 
@@ -194,7 +188,6 @@ ga_value CPopulation::averageFitness() const
 
 IIndividual* CPopulation::pick()
 {
-	//IIndividual *to_return = m_theIndividuals[RANDOM_LONG(0,m_theIndividuals.size()-1)];//m_theIndividuals.back();
 
 	IIndividual* to_return = m_theIndividuals.back();
 
@@ -211,11 +204,9 @@ ga_value CPopulation::diversity() const
 	const ga_value avgFit = averageFitness();
 	const ga_value bestFit = bestFitness();
 
-	// If best fitness is 0 or very small, return high diversity
 	if (bestFit < 0.0001f)
 		return 1.0f;
 
-	// Calculate coefficient of variation (normalized standard deviation)
 	ga_value variance = 0.0f;
 	for (const IIndividual* individual : m_theIndividuals)
 	{
@@ -224,15 +215,10 @@ ga_value CPopulation::diversity() const
 	}
 	variance /= static_cast<ga_value>(m_theIndividuals.size());
 
-	// Return diversity as ratio of std dev to best fitness
-	// Higher values = more diverse population
 	const ga_value stdDev = std::sqrt(variance);
 	return std::min(stdDev / bestFit, 1.0f);
 }
 
-////////////////////
-// GENETIC ALGORITHM
-////////////////////
 
 CGA::CGA(ISelection* selectFunction) : m_theSelectFunction(selectFunction)
 {
@@ -296,29 +282,28 @@ void CGA::saveTeam(const char* szName, const int iTeam) const
 		std::fclose(bfp);
 	}
 }
-/*
-void CGA :: loadBotGA ( char *szName, int iProfileId )
-{
-	FILE *bfp = RCBOpenFile(szName,"rb",SAVETYPE_BOT,iProfileId);
 
-	if ( bfp )
-	{
-		load(bfp, chromosize);
-		std::fclose(bfp);
-	}
-}
 
-void CGA :: saveBotGA ( char *szName, int iProfileId )
-{
-	FILE *bfp = RCBOpenFile(szName,"wb",SAVETYPE_BOT,iProfileId);
 
-	if ( bfp )
-	{
-		save(bfp);
-		std::fclose(bfp);
-	}
-}
-*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void CGA::save(std::FILE* bfp) const
 {
@@ -349,13 +334,11 @@ void CGA::epoch()
 		}
 	}
 
-	// Add elite to new population unchanged (no mutation)
 	for (IIndividual* e : elite)
 	{
 		m_theNewPopulation.add(e);
 	}
 
-	// Get adaptive mutation rate for this generation
 	const float currentMutateRate = getAdaptiveMutateRate();
 
 	while (m_theNewPopulation.size() < m_iMaxPopSize)
@@ -369,7 +352,6 @@ void CGA::epoch()
 		if (RANDOM_FLOAT(0, 1) < g_fCrossOverRate)
 			baby1->crossOver(baby2);
 
-		// Use adaptive mutation rate
 		baby1->mutateWithRate(currentMutateRate);
 		baby2->mutateWithRate(currentMutateRate);
 
@@ -380,14 +362,13 @@ void CGA::epoch()
 	m_fPrevAvgFitness = m_thePopulation.averageFitness();
 	m_iNumGenerations++;
 
-	/*
-	BotMessage(NULL,0,"-----GENERATION %d------",m_iNumGenerations);
-	BotMessage(NULL,0,"Adaptive Mutation Rate: %0.4f", currentMutateRate);
-	BotMessage(NULL,0,"Population Diversity: %0.4f", m_thePopulation.diversity());
-	BotMessage(NULL,0,"Best fitness : %0.4f",m_thePopulation.bestFitness());
-	BotMessage(NULL,0,"Average fitness : %0.4f",m_fPrevAvgFitness);
-	BotMessage(NULL,0,"------------------------");
-	*/
+
+
+
+
+
+
+
 }
 
 void CGA::freeLocalMemory()
@@ -395,7 +376,6 @@ void CGA::freeLocalMemory()
 	m_thePopulation.freeMemory();
 	m_theNewPopulation.freeMemory();
 	m_iNumGenerations = 0;
-	//	if (m_bestIndividual)
 	delete m_bestIndividual;
 	m_bestIndividual = nullptr;
 }
@@ -403,7 +383,6 @@ void CGA::freeLocalMemory()
 void CGA::freeGlobalMemory()
 {
 	freeLocalMemory();
-	//	if (m_theSelectFunction)
 	delete m_theSelectFunction;
 	m_theSelectFunction = nullptr;
 }
@@ -426,27 +405,19 @@ float CGA::getAdaptiveMutateRate() const
 	const ga_value avgFitness = m_thePopulation.averageFitness();
 	const ga_value bestFitness = m_thePopulation.bestFitness();
 
-	// If no valid fitness data, use default rate
 	if (bestFitness <= 0.0f)
 		return g_fMutateRate;
 
-	// Calculate population diversity (how spread out the fitness values are)
 	const ga_value diversity = m_thePopulation.diversity();
 
-	// When population converges (low diversity), increase mutation to explore more
-	// When population is diverse, decrease mutation to exploit good solutions
-	// Base rate is g_fMutateRate (0.1), can range from 0.05 to 0.3
 
 	constexpr float MIN_MUTATION = 0.05f;
 	constexpr float MAX_MUTATION = 0.30f;
 
-	// Invert diversity: low diversity = high mutation need
 	const float mutationNeed = 1.0f - diversity;
 
-	// Scale mutation rate based on diversity
 	float adaptiveRate = MIN_MUTATION + (MAX_MUTATION - MIN_MUTATION) * mutationNeed;
 
-	// Also consider generational progress - early generations need more exploration
 	if (m_iNumGenerations < 10)
 	{
 		adaptiveRate = std::max(adaptiveRate, 0.15f);
@@ -455,9 +426,6 @@ float CGA::getAdaptiveMutateRate() const
 	return adaptiveRate;
 }
 
-///////////////
-// SELECTION
-///////////////
 
 IIndividual* CRouletteSelection::select(CPopulation* population)
 {
@@ -477,9 +445,6 @@ IIndividual* CRouletteSelection::select(CPopulation* population)
 	return population->get(0);
 }
 
-///////////////
-// SAVING
-// TODO: not functional and may need to be redesigned to support team and bot saves properly - [APG]RoboCop[CL]
 std::FILE* RCBOpenFile(const char* file, const char* readtype, const eGASaveType savedtype, const int iId)
 {
 	char filename[256];
@@ -487,16 +452,15 @@ std::FILE* RCBOpenFile(const char* file, const char* readtype, const eGASaveType
 	char dirpath[256];
 
 	if (savedtype == SAVETYPE_BOT)
-		snprintf(tmpfilename, sizeof(tmpfilename), "%dp%s.rce", iId, file); // iId = profileid
+		snprintf(tmpfilename, sizeof(tmpfilename), "%dp%s.rce", iId, file);
 	else if (savedtype == SAVETYPE_TEAM)
-		snprintf(tmpfilename, sizeof(tmpfilename), "%dt%s.rce", iId, file); // iId = team id
+		snprintf(tmpfilename, sizeof(tmpfilename), "%dt%s.rce", iId, file);
 	else
 	{
 		BotMessage(nullptr, 0, "RCBOpenFile: Invalid save type %d", savedtype);
 		return nullptr;
 	}
 
-	// Ensure the profiles directory exists before attempting to write
 	UTIL_BuildFileName(dirpath, BOT_PROFILES_FOLDER, nullptr);
 
 #ifdef _WIN32

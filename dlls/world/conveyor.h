@@ -28,4 +28,4 @@ class CFuncConveyor : public CFuncWall
 	void UpdateSpeed( float speed );
 };
 
-#endif // CONVEYOR_H
+#endif

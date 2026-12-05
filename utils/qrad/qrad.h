@@ -46,9 +46,9 @@ typedef struct directlight_s
 	int style;
 	vec3_t origin;
 	vec3_t intensity;
-	vec3_t normal;  // for surfaces and spotlights
-	float stopdot;  // for spotlights
-	float stopdot2; // for spotlights
+	vec3_t normal;
+	float stopdot;
+	float stopdot2;
 } directlight_t;
 
 #define TRANSFER_SCALE ( 1.0f / 16384 )
@@ -66,7 +66,7 @@ typedef struct patch_s
 {
 	winding_t *winding;
 	vec3_t mins, maxs, face_mins, face_maxs;
-	struct patch_s *next; // next in face
+	struct patch_s *next;
 	int numtransfers;
 	transfer_t *transfers;
 	vec3_t origin;
@@ -74,28 +74,26 @@ typedef struct patch_s
 
 	dplane_t *plane;
 
-	float chop;     // smallest acceptable width of patch face
-	float scale[2]; // Scaling of texture in s & t
+	float chop;
+	float scale[2];
 
 	qboolean sky;
 
-	vec3_t totallight;  // accumulated by radiosity
-	                    // does NOT include light
-	                    // accounted for by direct lighting
-	vec3_t baselight;   // emissivity only
-	vec3_t directlight; // direct light value
+	vec3_t totallight;
+	vec3_t baselight;
+	vec3_t directlight;
 	float area;
 
-	vec3_t reflectivity; // Average RGB of texture, modified by material type.
+	vec3_t reflectivity;
 
 	vec3_t samplelight;
-	int samples; // for averaging direct light
+	int samples;
 	int faceNumber;
 } patch_t;
 
 extern patch_t *face_patches[MAX_MAP_FACES];
 extern entity_t *face_entity[MAX_MAP_FACES];
-extern vec3_t face_offset[MAX_MAP_FACES]; // for rotating bmodels
+extern vec3_t face_offset[MAX_MAP_FACES];
 extern vec3_t face_centroids[MAX_MAP_EDGES];
 extern patch_t patches[MAX_PATCHES];
 extern unsigned num_patches;
@@ -109,7 +107,6 @@ extern float coring;
 
 void MakeShadowSplits( void );
 
-//==============================================
 
 _int64 getfreespace( char *filepath );
 long getfilesize( char *filename );
@@ -120,7 +117,6 @@ void FreeVisMatrix( void );
 qboolean CheckVisBit( int p1, int p2 );
 void TouchVMFFile( void );
 
-//==============================================
 
 extern qboolean extra;
 extern vec3_t ambient;

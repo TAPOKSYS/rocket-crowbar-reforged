@@ -1,9 +1,6 @@
-// nav_area.cpp
-// AI Navigation areas
-// Author: Michael S. Booth (mike@turtlerockstudios.com), January 2003
 
-#pragma warning( disable : 4530 ) // STL uses exceptions, but we are not compiling with them - ignore warning
-#pragma warning( disable : 4786 ) // long STL names get truncated in browse info.
+#pragma warning( disable : 4530 )
+#pragma warning( disable : 4786 )
 
 #include <list>
 #include <vector>
@@ -30,7 +27,6 @@
 #include "gamerules.h"
 #include "bot_util.h"
 
-/// Hostage entity interaction logic
 #include "cs_bot.h"
 #include "cs_bot_manager.h"
 #include "hostage.h"
@@ -39,7 +35,7 @@
 #include "nav_node.h"
 #include "nav_area.h"
 
-#include "pm_shared.h" // for OBS_ROAMING
+#include "pm_shared.h"
 
 extern void HintMessageToAllPlayers( const char *message );
 
@@ -54,10 +50,8 @@ CNavArea *CNavArea::m_openList        = NULL;
 bool CNavArea::m_isReset       = false;
 static float lastDrawTimestamp = 0.0f;
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * This list contains all "good-sized" areas used to compute "approach points"
- */
+
+
 
 void CNavArea::Initialize( void )
 {
@@ -77,26 +71,21 @@ void CNavArea::Initialize( void )
 
 	m_approachCount = 0;
 
-	// set an ID for splitting and other interactive editing - loads will overwrite this
 	m_id = m_nextID++;
 
 	m_prevHash = NULL;
 	m_nextHash = NULL;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Constructor used during normal runtime.
- */
+
+
 CNavArea::CNavArea( void )
 {
 	Initialize();
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Assumes Z is flat
- */
+
+
 CNavArea::CNavArea( const Vector *corner, const Vector *otherCorner )
 {
 	Initialize();
@@ -134,10 +123,8 @@ CNavArea::CNavArea( const Vector *corner, const Vector *otherCorner )
 	m_swZ = otherCorner->z;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- *
- */
+
+
 CNavArea::CNavArea( const Vector *nwCorner, const Vector *neCorner, const Vector *seCorner, const Vector *swCorner )
 {
 	Initialize();
@@ -153,10 +140,8 @@ CNavArea::CNavArea( const Vector *nwCorner, const Vector *neCorner, const Vector
 	m_swZ = swCorner->z;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Constructor used during generation phase.
- */
+
+
 CNavArea::CNavArea( CNavNode *nwNode, CNavNode *neNode, CNavNode *seNode, CNavNode *swNode )
 {
 	Initialize();
@@ -176,21 +161,16 @@ CNavArea::CNavArea( CNavNode *nwNode, CNavNode *neNode, CNavNode *seNode, CNavNo
 	m_node[SOUTH_EAST] = seNode;
 	m_node[SOUTH_WEST] = swNode;
 
-	// mark internal nodes as part of this area
 	AssignNodes( this );
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Destructor
- */
+
+
 CNavArea::~CNavArea()
 {
-	// if we are resetting the system, don't bother cleaning up - all areas are being destroyed
 	if ( m_isReset )
 		return;
 
-	// tell the other areas we are going away
 	NavAreaList::iterator iter;
 	for ( iter = TheNavAreaList.begin(); iter != TheNavAreaList.end(); ++iter )
 	{
@@ -202,7 +182,6 @@ CNavArea::~CNavArea()
 		area->OnDestroyNotify( this );
 	}
 
-	// unhook from ladders
 	for ( int i = 0; i < NUM_LADDER_DIRECTIONS; ++i )
 	{
 		for ( NavLadderList::iterator liter = m_ladder[i].begin(); liter != m_ladder[i].end(); ++liter )
@@ -213,15 +192,12 @@ CNavArea::~CNavArea()
 		}
 	}
 
-	// remove the area from the grid
 	TheNavAreaGrid.RemoveNavArea( this );
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * This is invoked when an area is going away.
- * Remove any references we have to it.
- */
+
+
+
 void CNavArea::OnDestroyNotify( CNavArea *dead )
 {
 	NavConnect con;
@@ -232,10 +208,8 @@ void CNavArea::OnDestroyNotify( CNavArea *dead )
 	m_overlapList.remove( dead );
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Connect this area to given area in given direction
- */
+
+
 
 void DestroyLadders( void )
 {
@@ -247,15 +221,12 @@ void DestroyLadders( void )
 	}
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Free navigation map data.
- */
+
+
 void DestroyNavigationMap( void )
 {
 	CNavArea::m_isReset = true;
 
-	// remove each element of the list and delete them
 	while ( !TheNavAreaList.empty() )
 	{
 		CNavArea *area = TheNavAreaList.front();
@@ -265,13 +236,10 @@ void DestroyNavigationMap( void )
 
 	CNavArea::m_isReset = false;
 
-	// destroy ladder representations
 	DestroyLadders();
 
-	// destroy all hiding spots
 	DestroyHidingSpots();
 
-	// destroy navigation nodes created during map learning
 	CNavNode *node, *next;
 	for ( node = CNavNode::m_list; node; node = next )
 	{
@@ -280,14 +248,11 @@ void DestroyNavigationMap( void )
 	}
 	CNavNode::m_list = NULL;
 
-	// reset the grid
 	TheNavAreaGrid.Reset();
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Strip the "analyzed" data out of all navigation areas
- */
+
+
 void StripNavigationAreas( void )
 {
 	NavAreaList::iterator iter;
@@ -299,17 +264,14 @@ void StripNavigationAreas( void )
 	}
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Remove "analyzed" data from nav area
- */
+
+
 void CNavArea::Strip( void )
 {
 	m_approachCount = 0;
-	m_spotEncounterList.clear(); // memory leak
+	m_spotEncounterList.clear();
 }
 
-//--------------------------------------------------------------------------------------------------------------
 
 void MarkJumpAreas( void )
 {
@@ -318,7 +280,6 @@ void MarkJumpAreas( void )
 		CNavArea *area = *iter;
 		Vector u, v;
 
-		// compute our unit surface normal
 		u.x = area->m_extent.hi.x - area->m_extent.lo.x;
 		u.y = 0.0f;
 		u.z = area->m_neZ - area->m_extent.lo.z;
@@ -335,19 +296,16 @@ void MarkJumpAreas( void )
 	}
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * This function uses the CNavNodes that have been sampled from the map to
- * generate CNavAreas - rectangular areas of "walkable" space. These areas
- * are connected to each other, allowing the AI to know how to move from
- * area to area.
- *
- * This is a "greedy" algorithm that attempts to cover the walkable area
- * with the fewest, largest, rectangles.
- */
+
+
+
+
+
+
+
+
 void GenerateNavigationAreaMesh( void )
 {
-	// haven't yet seen a map use larger than 30...
 	int tryWidth       = 50;
 	int tryHeight      = 50;
 	int uncoveredNodes = CNavNode::GetListLength();
@@ -387,7 +345,6 @@ void GenerateNavigationAreaMesh( void )
 	extent.hi.x = -9999999999.9f;
 	extent.hi.y = -9999999999.9f;
 
-	// compute total extent
 	NavAreaList::iterator iter;
 	for ( iter = TheNavAreaList.begin(); iter != TheNavAreaList.end(); ++iter )
 	{
@@ -404,7 +361,6 @@ void GenerateNavigationAreaMesh( void )
 			extent.hi.y = areaExtent->hi.y;
 	}
 
-	// add the areas to the grid
 	TheNavAreaGrid.Initialize( extent.lo.x, extent.hi.x, extent.lo.y, extent.hi.y );
 
 	for ( iter = TheNavAreaList.begin(); iter != TheNavAreaList.end(); ++iter )
@@ -416,18 +372,14 @@ void GenerateNavigationAreaMesh( void )
 	MarkJumpAreas();
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return true if 'pos' is within 2D extents of area.
- */
+
+
 
 return true;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return direction from this area to the given point
- */
+
+
 NavDirType CNavArea::ComputeDirection( Vector *point ) const
 {
 	if ( point->x >= m_extent.lo.x && point->x <= m_extent.hi.x )
@@ -445,7 +397,6 @@ NavDirType CNavArea::ComputeDirection( Vector *point ) const
 			return EAST;
 	}
 
-	// find closest direction
 	Vector to = *point - m_center;
 
 	if ( abs( to.x ) > abs( to.y ) )
@@ -464,10 +415,8 @@ NavDirType CNavArea::ComputeDirection( Vector *point ) const
 	return NUM_DIRECTIONS;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Draw area for debugging
- */
+
+
 void CNavArea::Draw( byte red, byte green, byte blue, int duration )
 {
 	Vector nw, ne, sw, se;
@@ -536,10 +485,8 @@ void CNavArea::Draw( byte red, byte green, byte blue, int duration )
 	}
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Draw selected corner for debugging
- */
+
+
 void CNavArea::DrawMarkedCorner( NavCornerType corner, byte red, byte green, byte blue, int duration )
 {
 	Vector nw, ne, sw, se;
@@ -585,16 +532,12 @@ void CNavArea::DrawMarkedCorner( NavCornerType corner, byte red, byte green, byt
 	}
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Add to open list in decreasing value order
- */
+
+
 void CNavArea::AddToOpenList( void )
 {
-	// mark as being on open list for quick check
 	m_openMarker = m_masterMarker;
 
-	// if list is empty, add and return
 	if ( m_openList == NULL )
 	{
 		m_openList       = this;
@@ -603,7 +546,6 @@ void CNavArea::AddToOpenList( void )
 		return;
 	}
 
-	// insert self in ascending cost order
 	CNavArea *area, *last = NULL;
 	for ( area = m_openList; area; area = area->m_nextOpen )
 	{
@@ -615,7 +557,6 @@ void CNavArea::AddToOpenList( void )
 
 	if ( area )
 	{
-		// insert before this area
 		this->m_prevOpen = area->m_prevOpen;
 		if ( this->m_prevOpen )
 			this->m_prevOpen->m_nextOpen = this;
@@ -627,7 +568,6 @@ void CNavArea::AddToOpenList( void )
 	}
 	else
 	{
-		// append to end of list
 		last->m_nextOpen = this;
 
 		this->m_prevOpen = last;
@@ -635,18 +575,14 @@ void CNavArea::AddToOpenList( void )
 	}
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * A smaller value has been found, update this area on the open list
- * Priority queue position update for modified node
- */
+
+
+
 void CNavArea::UpdateOnOpenList( void )
 {
-	// since value can only decrease, bubble this area up from current spot
 	while ( m_prevOpen &&
 	        this->GetTotalCost() < m_prevOpen->GetTotalCost() )
 	{
-		// swap position with predecessor
 		CNavArea *other  = m_prevOpen;
 		CNavArea *before = other->m_prevOpen;
 		CNavArea *after  = this->m_nextOpen;
@@ -667,7 +603,6 @@ void CNavArea::UpdateOnOpenList( void )
 	}
 }
 
-//--------------------------------------------------------------------------------------------------------------
 void CNavArea::RemoveFromOpenList( void )
 {
 	if ( m_prevOpen )
@@ -678,27 +613,21 @@ void CNavArea::RemoveFromOpenList( void )
 	if ( m_nextOpen )
 		m_nextOpen->m_prevOpen = m_prevOpen;
 
-	// zero is an invalid marker
 	m_openMarker = 0;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Clears the open and closed lists for a new search
- */
+
+
 void CNavArea::ClearSearchLists( void )
 {
-	// effectively clears all open list pointers and closed flags
 	CNavArea::MakeNewMarker();
 
 	m_openList = NULL;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return the coordinates of the area's corner.
- * NOTE: Do not retain the returned pointer - it is temporary.
- */
+
+
+
 const Vector *CNavArea::GetCorner( NavCornerType corner ) const
 {
 	static Vector pos;
@@ -727,10 +656,8 @@ const Vector *CNavArea::GetCorner( NavCornerType corner ) const
 	return NULL;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Returns true if an existing hiding spot is too close to given position
- */
+
+
 
 int CNavArea::GetPlayerCount( int teamID, CBasePlayer *ignore ) const
 {
@@ -760,17 +687,16 @@ int CNavArea::GetPlayerCount( int teamID, CBasePlayer *ignore ) const
 	return count;
 }
 
-//--------------------------------------------------------------------------------------------------------------
 static CNavArea *markedArea       = NULL;
 static CNavArea *lastSelectedArea = NULL;
 static NavCornerType markedCorner = NUM_CORNERS;
 
-static bool isCreatingNavArea = false; ///< if true, we are manually creating a new nav area
+static bool isCreatingNavArea = false;
 static bool isAnchored        = false;
 static Vector anchor;
 
-static bool isPlaceMode     = false; ///< if true, we are in place editing mode
-static bool isPlacePainting = false; ///< if true, we set an area's place by pointing at it
+static bool isPlaceMode     = false;
+static bool isPlacePainting = false;
 
 static float editTimestamp = 0.0f;
 
@@ -779,9 +705,8 @@ CNavArea *GetMarkedArea( void )
 	return markedArea;
 }
 
-/**
- * Draw navigation areas and edit them
- */
+
+
 void EditNavAreasReset( void )
 {
 	markedArea        = NULL;
@@ -830,10 +755,8 @@ void DrawHidingSpots( const CNavArea *area )
 	}
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Draw ourselves and adjacent areas
- */
+
+
 void CNavArea::DrawConnectedAreas( void )
 {
 	CBasePlayer *player = UTIL_GetLocalPlayer();
@@ -843,7 +766,6 @@ void CNavArea::DrawConnectedAreas( void )
 	CCSBotManager *ctrl  = static_cast< CCSBotManager  *>( TheBots );
 	const float maxRange = 500.0f;
 
-	// draw self
 	if ( isPlaceMode )
 	{
 		if ( GetPlace() == 0 )
@@ -859,14 +781,11 @@ void CNavArea::DrawConnectedAreas( void )
 		DrawHidingSpots( this );
 	}
 
-	// randomize order of directions to make sure all connected areas are
-	// drawn, since we may have too many to render all at once
 	int dirSet[NUM_DIRECTIONS];
 	int i;
 	for ( i = 0; i < NUM_DIRECTIONS; ++i )
 		dirSet[i] = i;
 
-	// shuffle dirSet[]
 	for ( int swapCount = 0; swapCount < 3; ++swapCount )
 	{
 		int swapI = RANDOM_LONG( 0, NUM_DIRECTIONS - 1 );
@@ -879,7 +798,6 @@ void CNavArea::DrawConnectedAreas( void )
 		dirSet[swapI] = tmp;
 	}
 
-	// draw connected areas
 	for ( i = 0; i < NUM_DIRECTIONS; ++i )
 	{
 		NavDirType dir = (NavDirType)dirSet[i];
@@ -965,10 +883,8 @@ void CNavArea::DrawConnectedAreas( void )
 	}
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Raise/lower a corner
- */
+
+
 
 * /
     class PlaceFloodFillFunctor
@@ -995,10 +911,8 @@ void CNavArea::DrawConnectedAreas( void )
 	unsigned int m_initialPlace;
 };
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Draw navigation areas and edit them
- */
+
+
 void EditNavAreas( NavEditCmdType cmd )
 {
 	CCSBotManager *ctrl = static_cast< CCSBotManager * >( TheBots );
@@ -1007,7 +921,6 @@ void EditNavAreas( NavEditCmdType cmd )
 	if ( player == NULL )
 		return;
 
-	// don't draw too often on fast video cards or the areas may not appear (odd video effect)
 	float drawTimestamp     = gpGlobals->time;
 	const float maxDrawRate = 0.05f;
 
@@ -1022,13 +935,12 @@ void EditNavAreas( NavEditCmdType cmd )
 		lastDrawTimestamp = drawTimestamp;
 	}
 
-	const float maxRange = 1000.0f; // 500
+	const float maxRange = 1000.0f;
 
 	int beamTime = 1;
 
 	if ( doDraw )
 	{
-		// show ladder connections
 		for ( NavLadderList::iterator iter = TheNavLadderList.begin(); iter != TheNavLadderList.end(); ++iter )
 		{
 			CNavLadder *ladder = *iter;
@@ -1064,7 +976,6 @@ void EditNavAreas( NavEditCmdType cmd )
 				UTIL_DrawBeamPoints( top, *ladder->m_topBehindArea->GetCenter(), beamTime, 0, 0, 255 );
 		}
 
-		// draw approach points for marked area
 		if ( cv_bot_traceview.value == 3 && markedArea )
 		{
 			Vector ap;
@@ -1073,7 +984,6 @@ void EditNavAreas( NavEditCmdType cmd )
 			{
 				const CNavArea::ApproachInfo *info = markedArea->GetApproachInfo( i );
 
-				// compute approach point
 				if ( info->hereToNextHow <= GO_WEST )
 				{
 					info->here.area->ComputePortal( info->next.area, (NavDirType)info->hereToNextHow, &ap, &halfWidth );
@@ -1081,7 +991,6 @@ void EditNavAreas( NavEditCmdType cmd )
 				}
 				else
 				{
-					// use the area's center as an approach point
 					ap = *info->here.area->GetCenter();
 				}
 
@@ -1096,7 +1005,7 @@ void EditNavAreas( NavEditCmdType cmd )
 	Vector dir;
 	UTIL_MakeVectorsPrivate( player->pev->v_angle, dir, NULL, NULL );
 
-	Vector from = player->pev->origin + player->pev->view_ofs; // eye position
+	Vector from = player->pev->origin + player->pev->view_ofs;
 	Vector to   = from + maxRange * dir;
 
 	TraceResult result;
@@ -1104,7 +1013,6 @@ void EditNavAreas( NavEditCmdType cmd )
 
 	if ( result.flFraction != 1.0f )
 	{
-		// draw cursor
 		Vector cursor    = result.vecEndPos;
 		float cursorSize = 10.0f;
 
@@ -1114,15 +1022,12 @@ void EditNavAreas( NavEditCmdType cmd )
 			UTIL_DrawBeamPoints( cursor + Vector( cursorSize, 0, 0 ), cursor + Vector( -cursorSize, 0, 0 ), beamTime, 255, 255, 255 );
 			UTIL_DrawBeamPoints( cursor + Vector( 0, cursorSize, 0 ), cursor + Vector( 0, -cursorSize, 0 ), beamTime, 255, 255, 255 );
 
-			// show surface normal
-			// UTIL_DrawBeamPoints( cursor + 50.0f * result.vecPlaneNormal, cursor, beamTime, 255, 0, 255 );
 		}
 
 		if ( isCreatingNavArea )
 		{
 			if ( isAnchored )
 			{
-				// show drag rectangle
 				if ( doDraw )
 				{
 					float z = anchor.z + 2.0f;
@@ -1134,18 +1039,15 @@ void EditNavAreas( NavEditCmdType cmd )
 			}
 			else
 			{
-				// anchor starting corner
 				anchor     = cursor;
 				isAnchored = true;
 			}
 		}
 
-		// find the area the player is pointing at
 		CNavArea *area = TheNavAreaGrid.GetNearestNavArea( &result.vecEndPos );
 
 		if ( area )
 		{
-			// if area changed, print its ID
 			if ( area != lastSelectedArea )
 			{
 				lastSelectedArea = area;
@@ -1186,7 +1088,6 @@ void EditNavAreas( NavEditCmdType cmd )
 
 				UTIL_SayTextAll( buffer, player );
 
-				// do "place painting"
 				if ( isPlacePainting )
 				{
 					if ( area->GetPlace() != ctrl->GetNavPlace() )
@@ -1221,7 +1122,6 @@ void EditNavAreas( NavEditCmdType cmd )
 
 						EMIT_SOUND_DYN( ENT( UTIL_GetLocalPlayer()->pev ), CHAN_ITEM, "buttons/lightswitch2.wav", 1, ATTN_NORM, 0, 100 );
 
-						// paint the initial area
 						area->SetPlace( ctrl->GetNavPlace() );
 					}
 					break;
@@ -1238,9 +1138,8 @@ void EditNavAreas( NavEditCmdType cmd )
 					break;
 				}
 			}
-			else // normal editing mode
+			else
 			{
-				// draw the "marked" area
 				if ( markedArea && doDraw )
 				{
 					markedArea->Draw( 0, 255, 255, beamTime );
@@ -1249,12 +1148,10 @@ void EditNavAreas( NavEditCmdType cmd )
 
 					if ( cv_bot_traceview.value == 11 )
 					{
-						// draw areas connected to the marked area
 						markedArea->DrawConnectedAreas();
 					}
 				}
 
-				// draw split line
 				const Extent *extent = area->GetExtent();
 
 				float yaw = player->pev->v_angle.y;
@@ -1299,11 +1196,9 @@ void EditNavAreas( NavEditCmdType cmd )
 				if ( doDraw )
 					UTIL_DrawBeamPoints( from, to, beamTime, 255, 255, 255 );
 
-				// draw the area we are pointing at and all connected areas
 				if ( doDraw && ( cv_bot_traceview.value != 11 || markedArea == NULL ) )
 					area->DrawConnectedAreas();
 
-				// do area-dependant edit commands, if any
 				switch ( cmd )
 				{
 				case EDIT_TOGGLE_PLACE_MODE:
@@ -1537,7 +1432,6 @@ void EditNavAreas( NavEditCmdType cmd )
 			}
 		}
 
-		// do area-independant edit commands, if any
 		switch ( cmd )
 		{
 		case EDIT_BEGIN_AREA:
@@ -1560,13 +1454,11 @@ void EditNavAreas( NavEditCmdType cmd )
 		{
 			if ( isCreatingNavArea )
 			{
-				// create the new nav area
 				CNavArea *newArea = new CNavArea( &anchor, &cursor );
 				TheNavAreaList.push_back( newArea );
 				TheNavAreaGrid.AddNavArea( newArea );
 				EMIT_SOUND_DYN( ENT( UTIL_GetLocalPlayer()->pev ), CHAN_ITEM, "buttons/blip1.wav", 1, ATTN_NORM, 0, 100 );
 
-				// if we have a marked area, inter-connect the two
 				if ( markedArea )
 				{
 					const Extent *extent = markedArea->GetExtent();
@@ -1592,7 +1484,6 @@ void EditNavAreas( NavEditCmdType cmd )
 						newArea->ConnectTo( markedArea, SOUTH );
 					}
 
-					// propogate marked area to new area
 					markedArea = newArea;
 				}
 
@@ -1607,14 +1498,12 @@ void EditNavAreas( NavEditCmdType cmd )
 		}
 	}
 
-	// if our last command was not mark (or no command), clear the mark area
 	if ( cmd != EDIT_MARK && cmd != EDIT_BEGIN_AREA && cmd != EDIT_END_AREA &&
 	     cmd != EDIT_MARK_UNNAMED && cmd != EDIT_WARP_TO_MARK &&
 	     cmd != EDIT_SELECT_CORNER && cmd != EDIT_RAISE_CORNER && cmd != EDIT_LOWER_CORNER &&
 	     cmd != EDIT_NONE )
 		markedArea = NULL;
 
-	// if our last command was not affecting the corner, clear the corner selection
 	if ( cmd != EDIT_SELECT_CORNER && cmd != EDIT_RAISE_CORNER && cmd != EDIT_LOWER_CORNER && cmd != EDIT_NONE )
 		markedCorner = NUM_CORNERS;
 
@@ -1622,11 +1511,9 @@ void EditNavAreas( NavEditCmdType cmd )
 		isCreatingNavArea = false;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return the ground height below this point in "height".
- * Return false if position is invalid (outside of map, in a solid area, etc).
- */
+
+
+
 
 CNavAreaGrid::CNavAreaGrid( void )
     : m_cellSize( 300.0f )
@@ -1641,9 +1528,8 @@ CNavAreaGrid::~CNavAreaGrid()
 	m_grid = NULL;
 }
 
-/**
- * Clear the grid
- */
+
+
 void CNavAreaGrid::Reset( void )
 {
 	if ( m_grid )
@@ -1653,18 +1539,16 @@ void CNavAreaGrid::Reset( void )
 	m_gridSizeX = 0;
 	m_gridSizeY = 0;
 
-	// clear the hash table
 	for ( int i = 0; i < HASH_TABLE_SIZE; ++i )
 		m_hashTable[i] = NULL;
 
 	m_areaCount = 0;
 
-	EditNavAreasReset(); // reset static vars
+	EditNavAreasReset();
 }
 
-/**
- * Allocate the grid and define its extents
- */
+
+
 void CNavAreaGrid::Initialize( float minX, float maxX, float minY, float maxY )
 {
 	if ( m_grid )
@@ -1679,12 +1563,10 @@ void CNavAreaGrid::Initialize( float minX, float maxX, float minY, float maxY )
 	m_grid = new NavAreaList[m_gridSizeX * m_gridSizeY];
 }
 
-/**
- * Add an area to the grid
- */
+
+
 void CNavAreaGrid::AddNavArea( CNavArea *area )
 {
-	// add to grid
 	const Extent *extent = area->GetExtent();
 
 	int loX = WorldToGridX( extent->lo.x );
@@ -1696,12 +1578,10 @@ void CNavAreaGrid::AddNavArea( CNavArea *area )
 		for ( int x = loX; x <= hiX; ++x )
 			m_grid[x + y * m_gridSizeX].push_back( const_cast< CNavArea * >( area ) );
 
-	// add to hash table
 	int key = ComputeHashKey( area->GetID() );
 
 	if ( m_hashTable[key] )
 	{
-		// add to head of list in this slot
 		area->m_prevHash             = NULL;
 		area->m_nextHash             = m_hashTable[key];
 		m_hashTable[key]->m_prevHash = area;
@@ -1709,7 +1589,6 @@ void CNavAreaGrid::AddNavArea( CNavArea *area )
 	}
 	else
 	{
-		// first entry in this slot
 		m_hashTable[key] = area;
 		area->m_nextHash = NULL;
 		area->m_prevHash = NULL;
@@ -1718,12 +1597,10 @@ void CNavAreaGrid::AddNavArea( CNavArea *area )
 	++m_areaCount;
 }
 
-/**
- * Remove an area from the grid
- */
+
+
 void CNavAreaGrid::RemoveNavArea( CNavArea *area )
 {
-	// add to grid
 	const Extent *extent = area->GetExtent();
 
 	int loX = WorldToGridX( extent->lo.x );
@@ -1735,7 +1612,6 @@ void CNavAreaGrid::RemoveNavArea( CNavArea *area )
 		for ( int x = loX; x <= hiX; ++x )
 			m_grid[x + y * m_gridSizeX].remove( area );
 
-	// remove from hash table
 	int key = ComputeHashKey( area->GetID() );
 
 	if ( area->m_prevHash )
@@ -1744,7 +1620,6 @@ void CNavAreaGrid::RemoveNavArea( CNavArea *area )
 	}
 	else
 	{
-		// area was at start of list
 		m_hashTable[key] = area->m_nextHash;
 
 		if ( m_hashTable[key] )
@@ -1759,20 +1634,17 @@ void CNavAreaGrid::RemoveNavArea( CNavArea *area )
 	--m_areaCount;
 }
 
-/**
- * Given a position, return the nav area that IsOverlapping and is *immediately* beneath it
- */
+
+
 CNavArea *CNavAreaGrid::GetNavArea( const Vector *pos, float beneathLimit ) const
 {
 	if ( m_grid == NULL )
 		return NULL;
 
-	// get list in cell that contains position
 	int x             = WorldToGridX( pos->x );
 	int y             = WorldToGridY( pos->y );
 	NavAreaList *list = &m_grid[x + y * m_gridSizeX];
 
-	// search cell list to find correct area
 	CNavArea *use  = NULL;
 	float useZ     = -99999999.9f;
 	Vector testPos = *pos + Vector( 0, 0, 5 );
@@ -1781,21 +1653,16 @@ CNavArea *CNavAreaGrid::GetNavArea( const Vector *pos, float beneathLimit ) cons
 	{
 		CNavArea *area = *iter;
 
-		// check if position is within 2D boundaries of this area
 		if ( area->IsOverlapping( &testPos ) )
 		{
-			// project position onto area to get Z
 			float z = area->GetZ( &testPos );
 
-			// if area is above us, skip it
 			if ( z > testPos.z )
 				continue;
 
-			// if area is too far below us, skip it
 			if ( z < pos->z - beneathLimit )
 				continue;
 
-			// if area is higher than the one we have, use this instead
 			if ( z > useZ )
 			{
 				use  = area;
@@ -1807,12 +1674,10 @@ CNavArea *CNavAreaGrid::GetNavArea( const Vector *pos, float beneathLimit ) cons
 	return use;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Given a position in the world, return the nav area that is closest
- * and at the same height, or beneath it.
- * Used to find initial area if we start off of the mesh.
- */
+
+
+
+
 CNavArea *CNavAreaGrid::GetNearestNavArea( const Vector *pos, bool anyZ ) const
 {
 	if ( m_grid == NULL )
@@ -1821,12 +1686,10 @@ CNavArea *CNavAreaGrid::GetNearestNavArea( const Vector *pos, bool anyZ ) const
 	CNavArea *close   = NULL;
 	float closeDistSq = 99999999.9f;
 
-	// quick check
 	close = GetNavArea( pos );
 	if ( close )
 		return close;
 
-	// ensure source position is well behaved
 	Vector source;
 	source.x = pos->x;
 	source.y = pos->y;
@@ -1835,9 +1698,7 @@ CNavArea *CNavAreaGrid::GetNearestNavArea( const Vector *pos, bool anyZ ) const
 
 	source.z += HalfHumanHeight;
 
-	/// Grid-accelerated incremental step traversal
 
-	// find closest nav area
 	for ( NavAreaList::iterator iter = TheNavAreaList.begin(); iter != TheNavAreaList.end(); ++iter )
 	{
 		CNavArea *area = *iter;
@@ -1847,10 +1708,8 @@ CNavArea *CNavAreaGrid::GetNearestNavArea( const Vector *pos, bool anyZ ) const
 
 		float distSq = ( areaPos - source ).LengthSquared();
 
-		// keep the closest area
 		if ( distSq < closeDistSq )
 		{
-			// check LOS to area
 			if ( !anyZ )
 			{
 				TraceResult result;
@@ -1867,10 +1726,8 @@ CNavArea *CNavAreaGrid::GetNearestNavArea( const Vector *pos, bool anyZ ) const
 	return close;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Given an ID, return the associated area
- */
+
+
 CNavArea *CNavAreaGrid::GetNavAreaByID( unsigned int id ) const
 {
 	if ( id == 0 )
@@ -1885,10 +1742,8 @@ CNavArea *CNavAreaGrid::GetNavAreaByID( unsigned int id ) const
 	return NULL;
 }
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- * Return radio chatter place for given coordinate
- */
+
+
 unsigned int CNavAreaGrid::GetPlace( const Vector *pos ) const
 {
 	CNavArea *area = GetNearestNavArea( pos, true );

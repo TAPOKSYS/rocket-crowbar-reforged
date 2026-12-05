@@ -12,9 +12,6 @@
  *   without written permission from Valve LLC.
  *
  ****/
-//
-// teamplay_gamerules.cpp
-//
 #include "core/extdll.h"
 #include "core/util.h"
 #include "core/cbase.h"
@@ -56,9 +53,6 @@ class CMultiplayGameMgrHelper : public IVoiceGameMgrHelper
 };
 static CMultiplayGameMgrHelper g_GameMgrHelper;
 
-//*********************************************************
-// Rules for the half-life multiplayer game.
-//*********************************************************
 
 CHalfLifeMultiplay ::CHalfLifeMultiplay()
 {
@@ -68,22 +62,12 @@ CHalfLifeMultiplay ::CHalfLifeMultiplay()
 	m_flIntermissionEndTime   = 0;
 	g_flIntermissionStartTime = 0;
 
-	// 11/8/98
-	// Modified by YWB:  Server .cfg file is now a cvar, so that
-	//  server ops can run multiple game servers, with different server .cfg files,
-	//  from a single installed directory.
-	// Mapcyclefile is already a cvar.
 
-	// 3/31/99
-	// Added lservercfg file cvar, since listen and dedicated servers should not
-	// share a single config file. (sjb)
 	if ( IS_DEDICATED_SERVER() )
 	{
-		// this code has been moved into engine, to only run server.cfg once
 	}
 	else
 	{
-		// listen server
 		char *lservercfgfile = (char *)CVAR_GET_STRING( "lservercfgfile" );
 
 		if ( lservercfgfile && lservercfgfile[0] )
@@ -118,16 +102,11 @@ void Satchel_MultiplaySkill( void );
 void Tripmine_MultiplaySkill( void );
 void Hornetgun_MultiplaySkill( void );
 
-//=========================================================
-//=========================================================
 void CHalfLifeMultiplay::RefreshSkillData( void )
 {
-	// load all default values
 	CGameRules::RefreshSkillData();
 
-	// override some values for multiplay.
 
-	// suitcharger
 	gSkillData.suitchargerCapacity = 30;
 
 	Crowbar_MultiplaySkill();
@@ -144,22 +123,18 @@ void CHalfLifeMultiplay::RefreshSkillData( void )
 	Hornetgun_MultiplaySkill();
 }
 
-//=========================================================
-//=========================================================
 void CHalfLifeMultiplay ::Think( void )
 {
 	g_VoiceGameMgr.Update( gpGlobals->frametime );
 
-	///// Check game rules /////
 	static int last_frags;
 	static int last_time;
 
 	int frags_remaining = 0;
 	int time_remaining  = 0;
 
-	if ( g_fGameOver ) // someone else quit the game already
+	if ( g_fGameOver )
 	{
-		// bounds check
 		int time = (int)CVAR_GET_FLOAT( "mp_chattime" );
 		if ( time < 1 )
 			CVAR_SET_STRING( "mp_chattime", "1" );
@@ -168,12 +143,11 @@ void CHalfLifeMultiplay ::Think( void )
 
 		m_flIntermissionEndTime = g_flIntermissionStartTime + mp_chattime.value;
 
-		// check to see if we should change levels now
 		if ( m_flIntermissionEndTime < gpGlobals->time )
 		{
-			if ( m_iEndIntermissionButtonHit // check that someone has pressed a key, or the max intermission time is over
+			if ( m_iEndIntermissionButtonHit
 			     || ( ( g_flIntermissionStartTime + MAX_INTERMISSION_TIME ) < gpGlobals->time ) )
-				ChangeLevel(); // intermission is over
+				ChangeLevel();
 		}
 
 		return;
@@ -195,7 +169,6 @@ void CHalfLifeMultiplay ::Think( void )
 		int bestfrags = 9999;
 		int remain;
 
-		// check if any player is over the frag limit
 		for ( int i = 1; i <= gpGlobals->maxClients; i++ )
 		{
 			CBaseEntity *pPlayer = UTIL_PlayerByIndex( i );
@@ -218,13 +191,11 @@ void CHalfLifeMultiplay ::Think( void )
 		frags_remaining = bestfrags;
 	}
 
-	// Updates when frags change
 	if ( frags_remaining != last_frags )
 	{
 		g_engfuncs.pfnCvar_DirectSet( &fragsleft, UTIL_VarArgs( "%i", frags_remaining ) );
 	}
 
-	// Updates once per second
 	if ( timeleft.value != last_time )
 	{
 		g_engfuncs.pfnCvar_DirectSet( &timeleft, UTIL_VarArgs( "%i", time_remaining ) );
@@ -234,35 +205,28 @@ void CHalfLifeMultiplay ::Think( void )
 	last_time  = time_remaining;
 }
 
-//=========================================================
-//=========================================================
 BOOL CHalfLifeMultiplay::IsMultiplayer( void )
 {
 	return TRUE;
 }
 
-//=========================================================
-//=========================================================
 BOOL CHalfLifeMultiplay::IsDeathmatch( void )
 {
 	return TRUE;
 }
 
-//=========================================================
-//=========================================================
 BOOL CHalfLifeMultiplay::IsCoOp( void )
 {
 	return gpGlobals->coop;
 }
 
-//=========================================================
 float CHalfLifeMultiplay ::FlPlayerFallDamage( CBasePlayer *pPlayer )
 {
 	int iFallDamage = (int)falldamage.value;
 
 	switch ( iFallDamage )
 	{
-	case 1: // progressive
+	case 1:
 		pPlayer->m_flFallVelocity -= PLAYER_MAX_SAFE_FALL_SPEED;
 		return pPlayer->m_flFallVelocity * DAMAGE_FOR_FALL_SPEED;
 		break;
@@ -270,26 +234,20 @@ float CHalfLifeMultiplay ::FlPlayerFallDamage( CBasePlayer *pPlayer )
 		return 1;
 		break;
 	default:
-	case 0: // fixed
+	case 0:
 		return 10;
 		break;
 	}
 }
 
-//=========================================================
-//=========================================================
 BOOL CHalfLifeMultiplay::FPlayerCanTakeDamage( CBasePlayer *pPlayer, CBaseEntity *pAttacker )
 {
 	return Cult_CanTakeDamage( pPlayer, pAttacker );
 }
 
-//=========================================================
 
-//=========================================================
-//=========================================================
 int CHalfLifeMultiplay::PlayerRelationship( CBaseEntity *pPlayer, CBaseEntity *pTarget )
 {
-	// half life deathmatch has only enemies
 	return GR_NOTTEAMMATE;
 }
 
@@ -299,7 +257,7 @@ BOOL CHalfLifeMultiplay ::PlayFootstepSounds( CBasePlayer *pl, float fvol )
 		return FALSE;
 
 	if ( pl->IsOnLadder() || pl->pev->velocity.Length2D() > 220 )
-		return TRUE; // only make step sounds in multiplayer if the player is moving fast enough
+		return TRUE;
 
 	return FALSE;
 }
@@ -309,26 +267,21 @@ BOOL CHalfLifeMultiplay ::FAllowFlashlight( void )
 	return flashlight.value != 0;
 }
 
-//=========================================================
-//=========================================================
 BOOL CHalfLifeMultiplay ::FAllowMonsters( void )
 {
 	return ( allowmonsters.value != 0 );
 }
 
-//=========================================================
-//======== CHalfLifeMultiplay private functions ===========
 #define INTERMISSION_TIME 6
 
 void CHalfLifeMultiplay ::GoToIntermission( void )
 {
 	if ( g_fGameOver )
-		return; // intermission has already been triggered, so ignore.
+		return;
 
 	MESSAGE_BEGIN( MSG_ALL, SVC_INTERMISSION );
 	MESSAGE_END();
 
-	// bounds check
 	int time = (int)CVAR_GET_FLOAT( "mp_chattime" );
 	if ( time < 1 )
 		CVAR_SET_STRING( "mp_chattime", "1" );
@@ -350,7 +303,7 @@ typedef struct mapcycle_item_s
 
 	char mapname[32];
 	int minplayers, maxplayers;
-	int played; // shuffle: already picked in this round
+	int played;
 	char rulebuffer[MAX_RULE_BUFFER];
 } mapcycle_item_t;
 
@@ -360,13 +313,12 @@ typedef struct mapcycle_s
 	struct mapcycle_item_s *next_item;
 } mapcycle_t;
 
-/*
-==============
-DestroyMapCycle
 
-Clean up memory used by mapcycle when switching it
-==============
-*/
+
+
+
+
+
 void DestroyMapCycle( mapcycle_t *cycle )
 {
 	mapcycle_item_t *p, *n, *start;
@@ -390,13 +342,12 @@ void DestroyMapCycle( mapcycle_t *cycle )
 
 static char com_token[1500];
 
-/*
-==============
-COM_Parse
 
-Parse a token out of a string
-==============
-*/
+
+
+
+
+
 char *COM_Parse( char *data )
 {
 	int c;
@@ -408,16 +359,14 @@ char *COM_Parse( char *data )
 	if ( !data )
 		return NULL;
 
-// skip whitespace
 skipwhite:
 	while ( ( c = *data ) <= ' ' )
 	{
 		if ( c == 0 )
-			return NULL; // end of file;
+			return NULL;
 		data++;
 	}
 
-	// skip // comments
 	if ( c == '/' && data[1] == '/' )
 	{
 		while ( *data && *data != '\n' )
@@ -425,7 +374,6 @@ skipwhite:
 		goto skipwhite;
 	}
 
-	// handle quoted strings specially
 	if ( c == '\"' )
 	{
 		data++;
@@ -442,7 +390,6 @@ skipwhite:
 		}
 	}
 
-	// parse single characters
 	if ( c == '{' || c == '}' || c == ')' || c == '(' || c == '\'' || c == ',' )
 	{
 		com_token[len] = c;
@@ -451,7 +398,6 @@ skipwhite:
 		return data + 1;
 	}
 
-	// parse a regular word
 	do
 	{
 		com_token[len] = c;
@@ -466,13 +412,12 @@ skipwhite:
 	return data;
 }
 
-/*
-==============
-COM_TokenWaiting
 
-Returns 1 if additional data is waiting to be processed on this line
-==============
-*/
+
+
+
+
+
 int COM_TokenWaiting( char *buffer )
 {
 	char *p;
@@ -489,14 +434,13 @@ int COM_TokenWaiting( char *buffer )
 	return 0;
 }
 
-/*
-==============
-ReloadMapCycleFile
 
 
-Parses mapcycle.txt file into mapcycle_t structure
-==============
-*/
+
+
+
+
+
 int ReloadMapCycleFile( char *filename, mapcycle_t *cycle )
 {
 	char szBuffer[MAX_RULE_BUFFER];
@@ -509,7 +453,6 @@ int ReloadMapCycleFile( char *filename, mapcycle_t *cycle )
 
 	if ( pFileList && length )
 	{
-		// the first map name in the file becomes the default
 		while ( 1 )
 		{
 			hasbuffer = 0;
@@ -522,7 +465,6 @@ int ReloadMapCycleFile( char *filename, mapcycle_t *cycle )
 			strncpy( szMap, com_token, sizeof( szMap ) );
 			szMap[sizeof( szMap ) - 1] = '\0';
 
-			// Any more tokens on this line?
 			if ( COM_TokenWaiting( pFileList ) )
 			{
 				pFileList = COM_Parse( pFileList );
@@ -534,10 +476,8 @@ int ReloadMapCycleFile( char *filename, mapcycle_t *cycle )
 				}
 			}
 
-			// Check map
 			if ( IS_MAP_VALID( szMap ) )
 			{
-				// Create entry
 				char *s;
 
 				item = new mapcycle_item_s;
@@ -568,8 +508,6 @@ int ReloadMapCycleFile( char *filename, mapcycle_t *cycle )
 						item->maxplayers = min( item->maxplayers, gpGlobals->maxClients );
 					}
 
-					// Remove keys
-					//
 					g_engfuncs.pfnInfo_RemoveKey( szBuffer, "minplayers" );
 					g_engfuncs.pfnInfo_RemoveKey( szBuffer, "maxplayers" );
 
@@ -589,10 +527,8 @@ int ReloadMapCycleFile( char *filename, mapcycle_t *cycle )
 		FREE_FILE( aFileList );
 	}
 
-	// Fixup circular list pointer
 	item = cycle->items;
 
-	// Reverse it to get original order
 	while ( item )
 	{
 		next       = item->next;
@@ -603,7 +539,6 @@ int ReloadMapCycleFile( char *filename, mapcycle_t *cycle )
 	cycle->items = newlist;
 	item         = cycle->items;
 
-	// Didn't parse anything
 	if ( !item )
 	{
 		return 0;
@@ -620,13 +555,12 @@ int ReloadMapCycleFile( char *filename, mapcycle_t *cycle )
 	return 1;
 }
 
-/*
-==============
-CountPlayers
 
-Determine the current # of active players on the server for map cycling logic
-==============
-*/
+
+
+
+
+
 int CountPlayers( void )
 {
 	int num = 0;
@@ -644,20 +578,17 @@ int CountPlayers( void )
 	return num;
 }
 
-/*
-==============
-ExtractCommandString
 
-Parse commands/key value pairs to issue right after map command is issued on server
- level transition
-==============
-*/
+
+
+
+
+
+
 void ExtractCommandString( char *s, char *szCommand )
 {
-	// Now make rules happen
 	char pkey[512];
-	char value[512]; // use two buffers so compares
-	                 // work without stomping on each other
+	char value[512];
 	char *o;
 
 	if ( *s == '\\' )
@@ -699,13 +630,12 @@ void ExtractCommandString( char *s, char *szCommand )
 	}
 }
 
-/*
-==============
-ChangeLevel
 
-Server is changing to a new level, check mapcycle.txt for map name and setup info
-==============
-*/
+
+
+
+
+
 void CHalfLifeMultiplay ::ChangeLevel( void )
 {
 	static char szPreviousMapCycleFile[256];
@@ -716,13 +646,12 @@ void CHalfLifeMultiplay ::ChangeLevel( void )
 	char szCommands[1500];
 	char szRules[1500];
 	int minplayers = 0, maxplayers = 0;
-	strncpy( szFirstMapInList, "hldm1", sizeof( szFirstMapInList ) - 1 ); // the absolute default level is hldm1
+	strncpy( szFirstMapInList, "hldm1", sizeof( szFirstMapInList ) - 1 );
 	szFirstMapInList[sizeof( szFirstMapInList ) - 1] = '\0';
 
 	int curplayers;
 	BOOL do_cycle = TRUE;
 
-	// find the map to change to
 	char *mapcfile = (char *)CVAR_GET_STRING( "mapcyclefile" );
 	ASSERT( mapcfile != NULL );
 
@@ -731,7 +660,6 @@ void CHalfLifeMultiplay ::ChangeLevel( void )
 
 	curplayers = CountPlayers();
 
-	// Has the map cycle filename changed?
 	if ( stricmp( mapcfile, szPreviousMapCycleFile ) )
 	{
 		strncpy( szPreviousMapCycleFile, mapcfile, sizeof( szPreviousMapCycleFile ) - 1 );
@@ -751,13 +679,11 @@ void CHalfLifeMultiplay ::ChangeLevel( void )
 		BOOL found       = FALSE;
 		mapcycle_item_s *item;
 
-		// Assume current map
 		strncpy( szNextMap, STRING( gpGlobals->mapname ), sizeof( szNextMap ) - 1 );
 		szNextMap[sizeof( szNextMap ) - 1] = '\0';
 		strncpy( szFirstMapInList, STRING( gpGlobals->mapname ), sizeof( szFirstMapInList ) - 1 );
 		szFirstMapInList[sizeof( szFirstMapInList ) - 1] = '\0';
 
-		// Random pick: every map once per round, never the current one
 		item = NULL;
 		for ( int pass = 0; pass < 2 && !item; pass++ )
 		{
@@ -774,7 +700,6 @@ void CHalfLifeMultiplay ::ChangeLevel( void )
 
 			if ( count == 0 )
 			{
-				// round finished: start a new one
 				do
 				{
 					it->played = 0;
@@ -811,13 +736,11 @@ void CHalfLifeMultiplay ::ChangeLevel( void )
 		}
 		else
 		{
-			item = mapcycle.next_item; // single map in the cycle
+			item = mapcycle.next_item;
 		}
 
-		// Increment next item pointer
 		mapcycle.next_item = item->next;
 
-		// Perform logic on current item
 		strncpy( szNextMap, item->mapname, sizeof( szNextMap ) - 1 );
 		szNextMap[sizeof( szNextMap ) - 1] = '\0';
 
@@ -851,11 +774,6 @@ void CHalfLifeMultiplay ::ChangeLevel( void )
 	}
 }
 
-//=========================================================
-//=========================================================
-// Busters Gamerules
-//=========================================================
-//=========================================================
 
 #define EGON_BUSTING_TIME 10
 
@@ -881,20 +799,17 @@ BOOL BustingCanHaveItem( CBasePlayer *pPlayer, CBaseEntity *pItem )
 		bIsWeaponOrAmmo = TRUE;
 	}
 
-	// Busting players can't have ammo nor weapons
 	if ( IsPlayerBusting( pPlayer ) && bIsWeaponOrAmmo )
 		return FALSE;
 
 	return TRUE;
 }
 
-//=========================================================
 CMultiplayBusters::CMultiplayBusters()
 {
 	m_flEgonBustingCheckTime = -1;
 }
 
-//=========================================================
 void CMultiplayBusters::Think()
 {
 	CheckForEgons();
@@ -902,28 +817,23 @@ void CMultiplayBusters::Think()
 	CHalfLifeMultiplay::Think();
 }
 
-//=========================================================
 int CMultiplayBusters::IPointsForKill( CBasePlayer *pAttacker, CBasePlayer *pKilled )
 {
-	// If the attacker is busting, they get a point per kill
 	if ( IsPlayerBusting( pAttacker ) )
 		return 1;
 
-	// If the victim is busting, then the attacker gets a point
 	if ( IsPlayerBusting( pKilled ) )
 		return 2;
 
 	return 0;
 }
 
-//=========================================================
 void CMultiplayBusters::PlayerKilled( CBasePlayer *pVictim, entvars_t *pKiller, entvars_t *pInflictor )
 {
 	if ( IsPlayerBusting( pVictim ) )
 	{
 		UTIL_ClientPrintAll( HUD_PRINTCENTER, "The Buster is dead!!" );
 
-		// Reset egon check time
 		m_flEgonBustingCheckTime = -1;
 
 		CBasePlayer *peKiller = NULL;
@@ -952,23 +862,19 @@ void CMultiplayBusters::PlayerKilled( CBasePlayer *pVictim, entvars_t *pKiller, 
 
 		pVictim->pev->renderfx    = kRenderFxNone;
 		pVictim->pev->rendercolor = g_vecZero;
-		// pVictim->pev->effects &= ~EF_BRIGHTFIELD;
 	}
 
 	CHalfLifeMultiplay::PlayerKilled( pVictim, pKiller, pInflictor );
 }
 
-//=========================================================
 void CMultiplayBusters::DeathNotice( CBasePlayer *pVictim, entvars_t *pKiller, entvars_t *pevInflictor )
 {
-	// Only death notices that the Buster was involved in in Busting game mode
 	if ( !IsPlayerBusting( pVictim ) && !IsPlayerBusting( CBaseEntity::Instance( pKiller ) ) )
 		return;
 
 	CHalfLifeMultiplay::DeathNotice( pVictim, pKiller, pevInflictor );
 }
 
-//=========================================================
 int CMultiplayBusters::WeaponShouldRespawn( CBasePlayerItem *pWeapon )
 {
 	if ( pWeapon->m_iId == WEAPON_EGON )
@@ -977,12 +883,6 @@ int CMultiplayBusters::WeaponShouldRespawn( CBasePlayerItem *pWeapon )
 	return CHalfLifeMultiplay::WeaponShouldRespawn( pWeapon );
 }
 
-//=========================================================
-// CheckForEgons:
-// Check to see if any player has an egon
-// If they don't then get the lowest player on the scoreboard and give them one
-// Then check to see if any weapon boxes out there has an egon, and delete it
-//=========================================================
 void CMultiplayBusters::CheckForEgons()
 {
 	if ( m_flEgonBustingCheckTime <= 0.0f )
@@ -999,7 +899,6 @@ void CMultiplayBusters::CheckForEgons()
 		{
 			CBasePlayer *pPlayer = (CBasePlayer *)UTIL_PlayerByIndex( i );
 
-			// Someone is busting, no need to continue
 			if ( IsPlayerBusting( pPlayer ) )
 				return;
 		}
@@ -1024,7 +923,6 @@ void CMultiplayBusters::CheckForEgons()
 
 			CBaseEntity *pEntity = NULL;
 
-			// Find a weaponbox that includes an Egon, then destroy it
 			while ( ( pEntity = UTIL_FindEntityByClassname( pEntity, "weaponbox" ) ) != NULL )
 			{
 				CWeaponBox *pWeaponBox = (CWeaponBox *)pEntity;
@@ -1039,7 +937,6 @@ void CMultiplayBusters::CheckForEgons()
 
 						while ( pWeapon )
 						{
-							// There you are, bye box
 							if ( pWeapon->m_iId == WEAPON_EGON )
 							{
 								pWeaponBox->Kill();
@@ -1055,10 +952,8 @@ void CMultiplayBusters::CheckForEgons()
 	}
 }
 
-//=========================================================
 BOOL CMultiplayBusters::CanHavePlayerItem( CBasePlayer *pPlayer, CBasePlayerItem *pItem )
 {
-	// Buster cannot have more weapons nor ammo
 	if ( BustingCanHaveItem( pPlayer, pItem ) == FALSE )
 	{
 		return FALSE;
@@ -1067,10 +962,8 @@ BOOL CMultiplayBusters::CanHavePlayerItem( CBasePlayer *pPlayer, CBasePlayerItem
 	return CHalfLifeMultiplay::CanHavePlayerItem( pPlayer, pItem );
 }
 
-//=========================================================
 BOOL CMultiplayBusters::CanHaveItem( CBasePlayer *pPlayer, CItem *pItem )
 {
-	// Buster cannot have more weapons nor ammo
 	if ( BustingCanHaveItem( pPlayer, pItem ) == FALSE )
 	{
 		return FALSE;
@@ -1079,7 +972,6 @@ BOOL CMultiplayBusters::CanHaveItem( CBasePlayer *pPlayer, CItem *pItem )
 	return CHalfLifeMultiplay::CanHaveItem( pPlayer, pItem );
 }
 
-//=========================================================
 void CMultiplayBusters::PlayerGotWeapon( CBasePlayer *pPlayer, CBasePlayerItem *pWeapon )
 {
 	if ( pWeapon->m_iId == WEAPON_EGON )
@@ -1111,7 +1003,6 @@ void CMultiplayBusters::ClientUserInfoChanged( CBasePlayer *pPlayer, char *infob
 {
 	SetPlayerModel( pPlayer );
 
-	// Set preferences
 	pPlayer->SetPrefsFromUserinfo( infobuffer );
 }
 

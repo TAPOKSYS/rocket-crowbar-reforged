@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_SCROLLBAR_H
 #define VGUI_SCROLLBAR_H
@@ -42,7 +37,7 @@ class VGUIAPI ScrollBar : public Panel
 	virtual void setButtonPressedScrollValue( int value );
 	virtual void validate();
 
-  public: // bullshit public
+  public:
 	virtual void fireIntChangeSignal();
 
   protected:
@@ -55,6 +50,6 @@ class VGUIAPI ScrollBar : public Panel
 	int _buttonPressedScrollValue;
 };
 
-} // namespace vgui
+}
 
 #endif

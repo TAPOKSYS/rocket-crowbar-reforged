@@ -1,22 +1,16 @@
 //========= Copyright ? 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #if !defined( EV_HLDMH )
 #define EV_HLDMH
 
-// bullet types
 typedef enum
 {
 	BULLET_NONE = 0,
-	BULLET_PLAYER_9MM,      // glock
-	BULLET_PLAYER_MP5,      // mp5
-	BULLET_PLAYER_357,      // python
-	BULLET_PLAYER_BUCKSHOT, // shotgun
-	BULLET_PLAYER_CROWBAR,  // crowbar swipe
+	BULLET_PLAYER_9MM,
+	BULLET_PLAYER_MP5,
+	BULLET_PLAYER_357,
+	BULLET_PLAYER_BUCKSHOT,
+	BULLET_PLAYER_CROWBAR,
 
 	BULLET_MONSTER_9MM,
 	BULLET_MONSTER_MP5,
@@ -75,8 +69,8 @@ enum python_e
 	PYTHON_IDLE3
 };
 
-#define GAUSS_PRIMARY_CHARGE_VOLUME 256 // how loud gauss is while charging
-#define GAUSS_PRIMARY_FIRE_VOLUME 450   // how loud gauss is when discharged
+#define GAUSS_PRIMARY_CHARGE_VOLUME 256
+#define GAUSS_PRIMARY_FIRE_VOLUME 450
 
 enum gauss_e
 {
@@ -197,7 +191,6 @@ enum snark_e
 #define VECTOR_CONE_15DEGREES Vector( 0.13053, 0.13053, 0.13053 )
 #define VECTOR_CONE_20DEGREES Vector( 0.17365, 0.17365, 0.17365 )
 
-// Helpers
 void EV_GetGunPosition( struct event_args_s *args, float *pos, float *origin );
 void EV_GetDefaultShellInfo( struct event_args_s *args, float *origin, float *velocity, float *Angles, float *forward, float *right, float *up, float forwardScale, float upScale, float rightScale );
 void EV_EjectBrass( float *origin, float *velocity, float rotation, int model, int soundtype );
@@ -208,7 +201,6 @@ void EV_HLDM_DecalGunshot( pmtrace_t *pTrace, int iBulletType );
 int EV_HLDM_CheckTracer( int idx, float *vecSrc, float *end, float *forward, float *right, int iBulletType, int iTracerFreq, int *tracerCount );
 void EV_HLDM_FireBullets( int idx, float *forward, float *right, float *up, int cShots, float *vecSrc, float *vecDirShooting, float flDistance, int iBulletType, int iTracerFreq, int *tracerCount, float flSpreadX, float flSpreadY );
 
-// C-linkage event entry points
 extern "C"
 {
 	void EV_FireGlock1( struct event_args_s *args );
@@ -234,4 +226,4 @@ extern "C"
 	void EV_HLDM_Init( void );
 }
 
-#endif // EV_HLDMH
+#endif

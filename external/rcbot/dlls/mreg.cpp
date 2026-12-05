@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// mreg.cpp - functions for registered items (classes MRegCmd, MRegCmdList)
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -35,28 +32,24 @@
  */
 
 #ifdef linux
-// enable extra routines in system header files, like strsignal
 #define _GNU_SOURCE
-#endif /* linux */
+#endif
 
-#include <string.h>			// strsignal, strdup, etc
-#include <errno.h>			// strerror, etc
+#include <string.h>
+#include <errno.h>
 
-#include <extdll.h>			// always
+#include <extdll.h>
 
-#include "mreg.h"			// me
-#include "metamod.h"		// Plugins, etc
-#include "mlist.h"			// class MPluginList
-#include "mplugin.h"		// class MPlugin
-#include "types_meta.h"		// mBOOL
-#include "log_meta.h"		// META_LOG, etc
-#include "osdep.h"			// os_safe_call, etc
+#include "mreg.h"
+#include "metamod.h"
+#include "mlist.h"
+#include "mplugin.h"
+#include "types_meta.h"
+#include "log_meta.h"
+#include "osdep.h"
 
 
-///// class MRegCmd:
 
-// Init values.  It would probably be more "proper" to use containers and
-// constructors, rather than arrays and init-functions.
 void MRegCmd::init(int idx)
 {
 	index = idx;
@@ -66,52 +59,35 @@ void MRegCmd::init(int idx)
 	status = RG_INVALID;
 }
 
-// Try to call the function.  Relies on OS-specific routine to attempt
-// calling the function without generating a segfault from an unloaded
-// plugin DLL.
-// meta_errno values:
-//  - ME_BADREQ		function disabled/invalid
-//  - ME_ARGUMENT	function pointer is null
 mBOOL MRegCmd::call(void) {
 	mBOOL ret;
 
-	// can we expect to call this function?
 	if(status != RG_VALID)
 		RETURN_ERRNO(mFALSE, ME_BADREQ);
 	if(!pfnCmd)
 		RETURN_ERRNO(mFALSE, ME_ARGUMENT);
 
-	// try to call this function
 	ret=os_safe_call(pfnCmd);
 	if(!ret) {
 		META_DEBUG(4, ("Plugin reg_cmd '%s' called after unloaded; removed from list", name));
 		status=RG_INVALID;
 		pfnCmd=NULL;
-		// NOTE: we can't free the malloc'd space for the name, as that
-		// would just re-introduce the segfault problem..
 	}
-	// meta_errno (if failed) is set already in os_safe_call()
 	return(ret);
 }
 
 
-///// class MRegCmdList:
 
-// Constructor
 MRegCmdList::MRegCmdList(void)
 	: mlist(0), size(REG_CMD_GROWSIZE), endlist(0)
 {
 	int i;
 	mlist = (MRegCmd *) malloc(size * sizeof(MRegCmd));
-	// initialize array
 	for(i=0; i< size; i++)
-		mlist[i].init(i+1);		// 1-based index
+		mlist[i].init(i+1);
 	endlist=0;
 }
 
-// Try to find a registered function with the given name.
-// meta_errno values:
-//  - ME_NOTFOUND	couldn't find a matching function
 MRegCmd *MRegCmdList::find(const char *findname) {
 	int i;
 	for(i=0; i < endlist; i++) {
@@ -121,16 +97,10 @@ MRegCmd *MRegCmdList::find(const char *findname) {
 	RETURN_ERRNO(NULL, ME_NOTFOUND);
 }
 
-// Add the given name to the list and return the instance.  This only
-// writes the "name" to the new cmd; other fields are writtin by caller
-// (meta_AddServerCommand).
-// meta_errno values:
-//  - ME_NOMEM			couldn't realloc or malloc for various parts
 MRegCmd *MRegCmdList::add(const char *addname) {
 	MRegCmd *icmd;
 
 	if(endlist==size) {
-		// grow array
 		MRegCmd *temp;
 		int i, newsize;
 		newsize=size+REG_CMD_GROWSIZE;
@@ -142,17 +112,11 @@ MRegCmd *MRegCmdList::add(const char *addname) {
 		}
 		mlist=temp;
 		size=newsize;
-		// initialize new (unused) entries
 		for(i=endlist; i<size; i++)
-			mlist[i].init(i+1);		// 1-based
+			mlist[i].init(i+1);
 	}
 	icmd = &mlist[endlist];
 
-	// Malloc space separately for the command name, because:
-	//  - Can't point to memory loc in plugin (another segv waiting to 
-	//    happen).
-	//  - Can't point to memory in mlist which might get moved later by 
-	//    realloc (again, segv).
 	icmd->name=strdup(addname);
 	if(!icmd->name) {
 		META_ERROR("Couldn't strdup for adding reg cmd name '%s': %s", 
@@ -164,7 +128,6 @@ MRegCmd *MRegCmdList::add(const char *addname) {
 	return(icmd);
 }
 
-// Disable any functions belonging to the given plugin (by index id).
 void MRegCmdList::disable(int plugin_id) {
 	int i;
 	for(i=0; i< size; i++) {
@@ -173,12 +136,11 @@ void MRegCmdList::disable(int plugin_id) {
 	}
 }
 
-// List all the registered commands.
 void MRegCmdList::show(void) {
 	int i, n=0, a=0;
 	MRegCmd *icmd;
 	MPlugin *iplug;
-	char bplug[18+1];	// +1 for term null
+	char bplug[18+1];
 
 	META_CONS("Registered plugin commands:");
 	META_CONS("  %*s  %-*s  %-s", 
@@ -205,13 +167,10 @@ void MRegCmdList::show(void) {
 	META_CONS("%d commands, %d available (%d allocated)", n, a, size);
 }
 
-// List all the registered commands for the given plugin id.
 void MRegCmdList::show(int plugin_id) {
 	int i, n=0;
 	MRegCmd *icmd;
 
-	// If OS doesn't support DLFNAME, then we can't know what the plugin's
-	// registered cvars are.
 	DLFNAME(NULL);
 	if(meta_errno==ME_OSNOTSUP) {
 		META_CONS("Registered commands: unknown (can't get info under this OS)");
@@ -229,10 +188,7 @@ void MRegCmdList::show(int plugin_id) {
 }
 
 
-///// class MRegCvar:
 
-// Init values.  It would probably be more "proper" to use containers and
-// constructors, rather than arrays and init-functions.
 void MRegCvar::init(int idx)
 {
 	index = idx;
@@ -241,17 +197,12 @@ void MRegCvar::init(int idx)
 	status = RG_INVALID;
 }
 
-// Set the cvar, copying values from given cvar.
-// meta_errno values:
-//  - ME_ARGUMENT	given cvar doesn't match this cvar
 mBOOL MRegCvar::set(cvar_t *src) {
 	if(strcasecmp(src->name, data->name)) {
 		META_ERROR("Tried to set cvar with mismatched name; src=%s dst=%s",
 				src->name, data->name);
 		RETURN_ERRNO(mFALSE, ME_ARGUMENT);
 	}
-	// Would like to free() existing string, but can't tell where it was
-	// allocated...
 	data->string = strdup(src->string);
 	data->flags = src->flags;
 	data->value = src->value;
@@ -260,30 +211,21 @@ mBOOL MRegCvar::set(cvar_t *src) {
 }
 
 
-///// class MRegCvarList:
 
-// Constructor
 MRegCvarList::MRegCvarList(void)
 	: vlist(0), size(REG_CVAR_GROWSIZE), endlist(0)
 {
 	int i;
 	vlist = (MRegCvar *) malloc(size * sizeof(MRegCvar));
-	// initialize array
 	for(i=0; i< size; i++)
-		vlist[i].init(i+1);		// 1-based
+		vlist[i].init(i+1);
 	endlist=0;
 }
 
-// Add the given cvar name to the list and return the instance.  This only
-// writes the "name" to the new cvar; other fields are written with
-// cvar::set().
-// meta_errno values:
-//  - ME_NOMEM			couldn't alloc or realloc for various parts
 MRegCvar *MRegCvarList::add(const char *addname) {
 	MRegCvar *icvar;
 
 	if(endlist==size) {
-		// grow array
 		MRegCvar *temp;
 		int i, newsize;
 		newsize=size+REG_CVAR_GROWSIZE;
@@ -295,18 +237,12 @@ MRegCvar *MRegCvarList::add(const char *addname) {
 		}
 		vlist=temp;
 		size=newsize;
-		// initialize new (unused) entries
 		for(i=endlist; i<size; i++)
-			vlist[i].init(i+1);		// 1-based
+			vlist[i].init(i+1);
 	}
 
 	icvar = &vlist[endlist];
 
-	// Malloc space for the cvar and cvar name, for two reasons:
-	//  - Can't point to memory loc in plugin (another segv waiting to 
-	//    happen).
-	//  - Can't point to memory in vlist which might get moved later by 
-	//    realloc (again, segv).
 	icvar->data = (cvar_t *) malloc(sizeof(cvar_t));
 	if(!icvar->data) {
 		META_ERROR("Couldn't malloc cvar for adding reg cvar name '%s': %s", 
@@ -324,9 +260,6 @@ MRegCvar *MRegCvarList::add(const char *addname) {
 	return(icvar);
 }
 
-// Try to find a registered cvar with the given name.
-// meta_errno values:
-//  - ME_NOTFOUND	couldn't find a matching cvar
 MRegCvar *MRegCvarList::find(const char *findname) {
 	int i;
 	for(i=0; i < endlist; i++) {
@@ -336,7 +269,6 @@ MRegCvar *MRegCvarList::find(const char *findname) {
 	RETURN_ERRNO(NULL, ME_NOTFOUND);
 }
 
-// Disable any cvars belonging to the given plugin (by index id).
 void MRegCvarList::disable(int plugin_id) {
 	int i;
 	MRegCvar *icvar;
@@ -345,19 +277,15 @@ void MRegCvarList::disable(int plugin_id) {
 		if(icvar->plugid == plugin_id) {
 			icvar->status = RG_INVALID;
 			icvar->plugid = 0;
-			// Decided not to do this, in order to keep pre-existing values
-			// after a plugin reload.
-			// CVAR_SET_STRING(icvar->data->name, "[metamod: cvar invalid; plugin unloaded]");
 		}
 	}
 }
 
-// List all the registered cvars.
 void MRegCvarList::show(void) {
 	int i, n=0, a=0;
 	MRegCvar *icvar;
 	MPlugin *iplug;
-	char bplug[13+1], bname[20+1], bval[15+1];	// +1 for term null
+	char bplug[13+1], bname[20+1], bval[15+1];
 
 	META_CONS("Registered plugin cvars:");
 	META_CONS("  %*s  %-*s  %-*s  %*s  %s", 
@@ -391,14 +319,11 @@ void MRegCvarList::show(void) {
 	META_CONS("%d cvars, %d available (%d allocated)", n, a, size);
 }
 
-// List the registered cvars for the given plugin id.
 void MRegCvarList::show(int plugin_id) {
 	int i, n=0;
 	MRegCvar *icvar;
-	char bname[30+1], bval[15+1];	// +1 for term null
+	char bname[30+1], bval[15+1];
 
-	// If OS doesn't support DLFNAME, then we can't know what the plugin's
-	// registered cvars are.
 	DLFNAME(NULL);
 	if(meta_errno==ME_OSNOTSUP) {
 		META_CONS("Registered cvars: unknown (can't get info under this OS)");
@@ -424,29 +349,22 @@ void MRegCvarList::show(int plugin_id) {
 }
 
 
-///// class MRegMsgList:
 
-// Constructor
 MRegMsgList::MRegMsgList(void)
 	: size(MAX_REG_MSGS), endlist(0)
 {
 	int i;
-	// initialize array
 	memset(mlist, 0, sizeof(mlist));
 	for(i=0; i< size; i++) {
-		mlist[i].index=i+1;		// 1-based
+		mlist[i].index=i+1;
 	}
 	endlist=0;
 }
 
-// Add the given user msg the list and return the instance.
-// meta_errno values:
-//  - ME_MAXREACHED		reached max number of msgs allowed
 MRegMsg *MRegMsgList::add(const char *addname, int addmsgid, int addsize) {
 	MRegMsg *imsg;
 
 	if(endlist==size) {
-		// all slots used
 		META_ERROR("Couldn't add registered msg '%s' to list; reached max msgs (%d)",
 				addname, size);
 		RETURN_ERRNO(NULL, ME_MAXREACHED);
@@ -455,9 +373,6 @@ MRegMsg *MRegMsgList::add(const char *addname, int addmsgid, int addsize) {
 	imsg = &mlist[endlist];
 	endlist++;
 
-	// Copy msg data into empty slot.
-	// Note: 'addname' assumed to be a constant string allocated in the
-	// gamedll.
 	imsg->name=addname;
 	imsg->msgid=addmsgid;
 	imsg->size=addsize;
@@ -465,9 +380,6 @@ MRegMsg *MRegMsgList::add(const char *addname, int addmsgid, int addsize) {
 	return(imsg);
 }
 
-// Try to find a registered msg with the given name.
-// meta_errno values:
-//  - ME_NOTFOUND	couldn't find a matching cvar
 MRegMsg *MRegMsgList::find(const char *findname) {
 	int i;
 	for(i=0; i < endlist; i++) {
@@ -477,9 +389,6 @@ MRegMsg *MRegMsgList::find(const char *findname) {
 	RETURN_ERRNO(NULL, ME_NOTFOUND);
 }
 
-// Try to find a registered msg with the given msgid.
-// meta_errno values:
-//  - ME_NOTFOUND	couldn't find a matching cvar
 MRegMsg *MRegMsgList::find(int findmsgid) {
 	int i;
 	for(i=0; i < endlist; i++) {
@@ -489,11 +398,10 @@ MRegMsg *MRegMsgList::find(int findmsgid) {
 	RETURN_ERRNO(NULL, ME_NOTFOUND);
 }
 
-// List the registered usermsgs for the gamedll.
 void MRegMsgList::show(void) {
 	int i, n=0;
 	MRegMsg *imsg;
-	char bname[25+1];	// +1 for term null
+	char bname[25+1];
 
 	META_CONS("%-*s    %5s  %5s", 
 			sizeof(bname)-1, "Game registered user msgs:", "msgid", "size");

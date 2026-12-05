@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_TABLEPANEL_H
 #define VGUI_TABLEPANEL_H
@@ -71,6 +66,6 @@ class VGUIAPI TablePanel : public Panel
 	virtual void privateKeyTyped( KeyCode code, Panel *panel );
 };
 
-} // namespace vgui
+}
 
 #endif

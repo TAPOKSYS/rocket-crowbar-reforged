@@ -3,9 +3,6 @@
 #include "core/cbase.h"
 #include "systems/triggers_brush.h"
 
-//=========================================================
-// CTriggerCDAudio & PlayCDTrack
-//=========================================================
 LINK_ENTITY_TO_CLASS( trigger_cdaudio, CTriggerCDAudio );
 
 void PlayCDTrack( int iTrack )

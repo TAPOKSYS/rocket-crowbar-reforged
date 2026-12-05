@@ -1,5 +1,3 @@
-// This is an open source non-commercial project. Dear PVS-Studio, please check it.
-// PVS-Studio Static Code Analyzer for C, C++, C#, and Java: http://www.viva64.com
 /*
  *    This file is part of RCBot.
  *
@@ -30,21 +28,6 @@
  *    version.
  *
  */
- //////////////////////////////////////////////////
- // RCBOT : Paul Murphy @ {cheeseh@rcbot.net}
- //
- // (http://www.rcbot.net)
- //
- // Based on botman's High Ping Bastard bot
- //
- // (http://planethalflife.com/botman/)
- //
- // bot_client.cpp
- //
- //////////////////////////////////////////////////
- //
- // Bot net message functions
- //
 
 #include "extdll.h"
 #include "enginecallback.h"
@@ -60,38 +43,35 @@
 #define strcmpi _strcmpi
 #endif
 
-#define DMG_GENERIC			0			// generic damage was done
-#define DMG_CRUSH			(1 << 0)	// crushed by falling or moving object
-#define DMG_BULLET			(1 << 1)	// shot
-#define DMG_SLASH			(1 << 2)	// cut, clawed, stabbed
-#define DMG_BURN			(1 << 3)	// heat burned
-#define DMG_FREEZE			(1 << 4)	// frozen
-#define DMG_FALL			(1 << 5)	// fell too far
-#define DMG_BLAST			(1 << 6)	// explosive blast damage
-#define DMG_CLUB			(1 << 7)	// crowbar, punch, headbutt
-#define DMG_SHOCK			(1 << 8)	// electric shock
-#define DMG_SONIC			(1 << 9)	// sound pulse shockwave
-#define DMG_ENERGYBEAM		(1 << 10)	// laser or other high energy beam
-#define DMG_NEVERGIB		(1 << 12)	// with this bit OR'd in, no damage type will be able to gib victims upon death
-#define DMG_ALWAYSGIB		(1 << 13)	// with this bit OR'd in, any damage type can be made to gib victims upon death.
-#define DMG_DROWN			(1 << 14)	// Drowning
-// time-based damage
-#define DMG_TIMEBASED		(~(0x3fff))	// mask for time-based damage
+#define DMG_GENERIC			0
+#define DMG_CRUSH			(1 << 0)
+#define DMG_BULLET			(1 << 1)
+#define DMG_SLASH			(1 << 2)
+#define DMG_BURN			(1 << 3)
+#define DMG_FREEZE			(1 << 4)
+#define DMG_FALL			(1 << 5)
+#define DMG_BLAST			(1 << 6)
+#define DMG_CLUB			(1 << 7)
+#define DMG_SHOCK			(1 << 8)
+#define DMG_SONIC			(1 << 9)
+#define DMG_ENERGYBEAM		(1 << 10)
+#define DMG_NEVERGIB		(1 << 12)
+#define DMG_ALWAYSGIB		(1 << 13)
+#define DMG_DROWN			(1 << 14)
+#define DMG_TIMEBASED		(~(0x3fff))
 
-#define DMG_PARALYZE		(1 << 15)	// slows affected creature down
-#define DMG_NERVEGAS		(1 << 16)	// nerve toxins, very bad
-#define DMG_POISON			(1 << 17)	// blood poisioning
-#define DMG_RADIATION		(1 << 18)	// radiation exposure
-#define DMG_DROWNRECOVER	(1 << 19)	// drowning recovery
-#define DMG_ACID			(1 << 20)	// toxic chemicals or acid burns
-#define DMG_SLOWBURN		(1 << 21)	// in an oven
-#define DMG_SLOWFREEZE		(1 << 22)	// in a subzero freezer
-#define DMG_MORTAR			(1 << 23)	// Hit by air raid (done to distinguish grenade from mortar)
+#define DMG_PARALYZE		(1 << 15)
+#define DMG_NERVEGAS		(1 << 16)
+#define DMG_POISON			(1 << 17)
+#define DMG_RADIATION		(1 << 18)
+#define DMG_DROWNRECOVER	(1 << 19)
+#define DMG_ACID			(1 << 20)
+#define DMG_SLOWBURN		(1 << 21)
+#define DMG_SLOWFREEZE		(1 << 22)
+#define DMG_MORTAR			(1 << 23)
 
-// these are the damage types that are allowed to gib corpses
 #define DMG_GIB_CORPSE		( DMG_CRUSH | DMG_FALL | DMG_BLAST | DMG_SONIC | DMG_CLUB )
 
-// these are the damage types that have client hud art
 #define DMG_SHOWNHUD		(DMG_POISON | DMG_ACID | DMG_FREEZE | DMG_SLOWFREEZE | DMG_DROWN | DMG_BURN | DMG_SLOWBURN | DMG_NERVEGAS | DMG_RADIATION | DMG_SHOCK)
 #endif
 
@@ -100,17 +80,14 @@
 #include "bot_client.h"
 #include "bot_weapons.h"
 
-// types of damage to ignore...
 #define IGNORE_DAMAGE (DMG_CRUSH | DMG_FREEZE | DMG_FALL | \
 					   DMG_DROWN | DMG_NERVEGAS | DMG_RADIATION | \
 					   DMG_DROWNRECOVER | DMG_ACID | DMG_SLOWBURN | \
 					   DMG_SLOWFREEZE | 0xFF000000)
 
-//extern bot_weapon_t weapon_defs[MAX_WEAPONS]; // array of weapon definitions
 
 extern CBotGlobals gBotGlobals;
 
-// Science and Industry research state
 extern bot_research_t g_Researched[2][NUM_RESEARCH_OPTIONS];
 extern int g_iResearchGoal[2];
 
@@ -143,15 +120,10 @@ void SetupNetMessages()
 	gBotGlobals.m_NetEntityMessages.AddNetMessage(new BotClient_Generic_Damage());
 	gBotGlobals.m_NetEntityMessages.AddNetMessage(new BotClient_Generic_ScreenFade());
 	gBotGlobals.m_NetEntityMessages.AddNetMessage(new BotClient_Generic_TeamScore());
-	// DMC Items
 	gBotGlobals.m_NetEntityMessages.AddNetMessage(new BotClient_DMC_QuakeItem());
-	// get vgui message
 	gBotGlobals.m_NetEntityMessages.AddNetMessage(new BotClient_Generic_VGUIMenu());
-	// Wizard Wars VGUIMenu: handles 2-arg class menu correctly
 	gBotGlobals.m_NetEntityMessages.AddNetMessage(new BotClient_WW_VGUIMenu());
-	// ns 3.0 tech upgrades??
 	gBotGlobals.m_NetEntityMessages.AddNetMessage(new BotClient_NS_TechSlots());
-	// need to catch message to show a menu
 	gBotGlobals.m_NetEntityMessages.AddNetMessage(new BotClient_Generic_ShowMenu());
 	gBotGlobals.m_NetEntityMessages.AddNetMessage(new BotClient_NS_Commndr());
 	gBotGlobals.m_NetEntityMessages.AddNetMessage(new BotClient_NS_HudText());
@@ -159,7 +131,6 @@ void SetupNetMessages()
 	gBotGlobals.m_NetEntityMessages.AddNetMessage(new BotClient_NS_SetTech());
 	gBotGlobals.m_NetEntityMessages.AddNetMessage(new BotClient_NS_AlienInfo());
 	gBotGlobals.m_NetEntityMessages.AddNetMessage(new BotClient_BG_MakeMessage());
-	// Science and Industry
 	gBotGlobals.m_NetEntityMessages.AddNetMessage(new BotClient_SI_WeaponList());
 	gBotGlobals.m_NetEntityMessages.AddNetMessage(new BotClient_SI_TeamCash());
 	gBotGlobals.m_NetEntityMessages.AddNetMessage(new BotClient_SI_SciCount());
@@ -170,13 +141,10 @@ void SetupNetMessages()
 	gBotGlobals.m_NetEntityMessages.AddNetMessage(new BotClient_SI_Battery());
 
 	gBotGlobals.m_NetEntityMessages.AddNetMessage(new BotClient_Generic_ScreenShake());
-	//gBotGlobals.m_NetEntityMessages.AddNetMessage(BotClient_NS_Progress,			"Progress",		MOD_NS);
 
 	gBotGlobals.m_NetEntityMessages.AddNetMessage(new BotClient_Generic_TextMessage());
-	// say to team etc.?
 	gBotGlobals.m_NetEntityMessages.AddNetMessage(new BotClient_Generic_SayText());
 
-	// MESSAGES to all players ?
 	gBotGlobals.m_NetAllMessages.AddNetMessage(new BotClient_Generic_TeamScore());
 	gBotGlobals.m_NetAllMessages.AddNetMessage(new BotClient_All_Generic_SayText());
 	gBotGlobals.m_NetAllMessages.AddNetMessage(new BotClient_Generic_DeathMessage());
@@ -214,9 +182,9 @@ void BotClient_TS_TeamInfo::execute(void* p, const int iIndex)
 
 	switch (POINTER_VALUE(state))
 	{
-	case 0:		// player id ( byte)
+	case 0:
 		break;
-	case 1: // team name (string)
+	case 1:
 		break;
 	}
 
@@ -277,8 +245,6 @@ void BotClient_TS_RoundTime::execute(void* p, const int iIndex)
 	{
 	case 0:
 	{
-		//if ( gBotGlobals.m_Bots[iIndex].IsUsed() )
-		//	gBotGlobals.m_Bots[iIndex].SpawnInit(false);
 	}
 	break;
 	}
@@ -301,19 +267,19 @@ void BotClient_TS_Objective::execute(void* p, const int iIndex)
 
 	switch (POINTER_VALUE(state))
 	{
-	case 0://x
+	case 0:
 		origin.x = POINTER_TO_FLOAT(p);
 		break;
-	case 1://y
+	case 1:
 		origin.y = POINTER_TO_FLOAT(p);
 		break;
-	case 2://z
+	case 2:
 		origin.z = POINTER_TO_FLOAT(p);
 		break;
-	case 3://index
+	case 3:
 		id = POINTER_TO_INT(p);
 		break;
-	case 4://name
+	case 4:
 		name = static_cast<char*>(p);
 
 		gBotGlobals.m_Bots[iIndex].UpdateCondition(BOT_CONDITION_DONT_CLEAR_OBJECTIVES);
@@ -339,7 +305,6 @@ void BotClient_TS_WStatus::execute(void* p, const int iIndex)
 		{
 			CBot* pBot = &gBotGlobals.m_Bots[iIndex];
 			pBot->m_pCurrentWeapon = pBot->m_Weapons.GetWeapon(36);
-			//ALERT(at_console,"%s lost a weapon!!!\n",gBotGlobals.m_Bots[iIndex].m_szBotName);
 		}
 		break;
 	}
@@ -360,7 +325,6 @@ void BotClient_TS_ClipInfo::execute(void* p, const int iIndex)
 	{
 		CBot* pBot = &gBotGlobals.m_Bots[iIndex];
 
-		// Remove try-catch with empty handler - validate data instead
 		if (pBot->m_pCurrentWeapon)
 		{
 			const int clipValue = *static_cast<int*>(p);
@@ -402,7 +366,6 @@ void BotClient_TS_DelObj::execute(void* p, int iIndex)
 
 			if (pBot->IsUsed())
 			{
-				//delete gBotGlobals.m_Bots[iIndex].m_TSObjectives.top();
 				if (!pBot->m_TSObjectives.IsEmpty())
 				{
 					for (int j = 0; j < pBot->m_TSObjectives.Size(); j++)
@@ -446,7 +409,7 @@ void BotClient_TS_WeaponInfo::execute(void* p, const int iIndex)
 	case 0:
 		id = *static_cast<int*>(p);
 		if (!id)
-			id = static_cast<int>(TSWeapon::KungFu); // TS sends 0 for Kung Fu
+			id = static_cast<int>(TSWeapon::KungFu);
 		break;
 	case 1:
 		clip = *static_cast<int*>(p);
@@ -461,21 +424,16 @@ void BotClient_TS_WeaponInfo::execute(void* p, const int iIndex)
 		pBot->m_Weapons.AddWeapon(id);
 		CBotWeapon* pWeapon = pBot->m_Weapons.GetWeapon(id);
 
-		// Add null check before dereferencing
 		if (pWeapon)
 		{
 			pBot->m_pCurrentWeapon = pWeapon;
 			pWeapon->SetWeapon(id, nullptr);
 			pWeapon->UpdateWeapon(clip);
-			//pBot->m_iBotWeapons |= id;	// Weapon ID total is over 32 and can overflow in 32-bit bitfield.
-			// Sucks that Valve dropped hlds_amd64 support near 2006 and that ts_amd64.so doesn't exist eh? [APG]RoboCop[CL]
 			
-			// Use proper bit-setting and handle IDs > 31 safely
 			if (id < 32)
 			{
 				pBot->m_iBotWeapons |= (1 << id);
 			}
-			// For TS mod, rely on CBotWeapon::HasWeapon() which uses m_bHasWeapon flag
 
 			pWeapon->setHasWeapon(true);
 			pWeapon->setReserve(ammo);
@@ -494,7 +452,7 @@ void BotClient_TS_WeaponInfo::execute(void* p, const int iIndex)
 
 void BotClient_NS_TechSlots::execute(void* p, const int iIndex)
 {
-	static int iSlots; //TODO: Needs to be revised [APG]RoboCop[CL]
+	static int iSlots;
 
 	if (p == nullptr || iIndex == -1)
 	{
@@ -522,7 +480,6 @@ void BotClient_NS_TechSlots::execute(void* p, const int iIndex)
 void BotClient_BG_MakeMessage::execute(void* p, const int iIndex)
 {
 	static int iSenderId = 0;
-	//static int iMsg = 0; //Unused? [APG]RoboCop[CL]
 
 	if (p == nullptr || iIndex == -1)
 		return;
@@ -537,7 +494,6 @@ void BotClient_BG_MakeMessage::execute(void* p, const int iIndex)
 	{
 		edict_t* pSender = INDEXENT(iSenderId);
 
-		// not a bot
 		if (pSender && UTIL_GetBotPointer(pSender) == nullptr)
 		{
 			if (CClient* pClient = gBotGlobals.m_Clients.GetClientByEdict(pSender))
@@ -550,9 +506,7 @@ void BotClient_BG_MakeMessage::execute(void* p, const int iIndex)
 					break;
 				case BOT_BG_MSG_FOLLOW:
 				case BOT_BG_MSG_RALLY:
-					// make squad
 					BotFunc_MakeSquad(pClient);
-					// follow leader hack :)
 					pClient->m_iLastMenuItemSelected = 4;
 					BotMenu_Func_SquadMode1(pClient);
 					break;
@@ -562,8 +516,7 @@ void BotClient_BG_MakeMessage::execute(void* p, const int iIndex)
 				case BOT_BG_MSG_UNDERFIRE:
 					break;
 				case BOT_BG_MSG_SPREADOUT:
-					// enlarge spread
-					pClient->m_iLastMenuItemSelected = 1; // hack :)
+					pClient->m_iLastMenuItemSelected = 1;
 					BotMenu_Func_Squad_Spread(pClient);
 					break;
 				case BOT_BG_MSG_BATTLECRY:
@@ -578,10 +531,8 @@ void BotClient_BG_MakeMessage::execute(void* p, const int iIndex)
 				case BOT_BG_MSG_HALT:
 					break;
 				case BOT_BG_MSG_LINEUP:
-					// make squad
 					BotFunc_MakeSquad(pClient);
-					// line formation
-					pClient->m_iLastMenuItemSelected = 2; // hack >:)
+					pClient->m_iLastMenuItemSelected = 2;
 					BotMenu_Func_Squad_Form(pClient);
 					break;
 				case BOT_BG_MSG_MAKEREADY:
@@ -590,7 +541,7 @@ void BotClient_BG_MakeMessage::execute(void* p, const int iIndex)
 					break;
 				case BOT_BG_MSG_FIRE:
 				case BOT_BG_MSG_CEASEFIRE:
-					pClient->m_iLastMenuItemSelected = 1; // hack for open/hold fire
+					pClient->m_iLastMenuItemSelected = 1;
 					BotMenu_Func_SquadMode1(pClient);
 					break;
 				default:
@@ -603,11 +554,8 @@ void BotClient_BG_MakeMessage::execute(void* p, const int iIndex)
 	POINTER_INCREMENT_VALUE(iState);
 }
 
-//TODO: Science and Industry - Experimental [APG]RoboCop[CL]
 void BotClient_SI_WeaponList::execute(void* p, const int iIndex)
 {
-	// SI WeaponList has 7 fields (no slot/position):
-	// classname, ammo1_index, ammo1_max, ammo2_index, ammo2_max, weapon_id, flags
 	static char* szClassname;
 	static int iAmmo1;
 	static int iAmmo1Max;
@@ -643,7 +591,6 @@ void BotClient_SI_WeaponList::execute(void* p, const int iIndex)
 	case 6:
 	{
 		const int iFlags = POINTER_TO_INT(p);
-		// Register weapon with slot=0, position=0 since SI doesn't send these
 		gBotGlobals.m_Weapons.AddWeapon(iId, szClassname, iAmmo1Max, iAmmo2Max, 0, 0, iFlags, iAmmo1, iAmmo2);
 		break;
 	}
@@ -709,7 +656,6 @@ void BotClient_SI_CarryInfo::execute(void* p, const int iIndex)
 	{
 		iCarry = POINTER_TO_INT(p);
 
-		// Update per-bot carry type
 		CBot* pBot = &gBotGlobals.m_Bots[iIndex];
 
 		if (pBot->IsUsed())
@@ -721,7 +667,6 @@ void BotClient_SI_CarryInfo::execute(void* p, const int iIndex)
 	}
 	else if (POINTER_VALUE(iState) == 1)
 	{
-		// Second field is the carry name (string) — just consume it
 	}
 
 	POINTER_INCREMENT_VALUE(iState);
@@ -745,7 +690,6 @@ void BotClient_SI_Goal::execute(void* p, const int iIndex)
 	{
 		iGoalTeam = POINTER_TO_INT(p);
 
-		// Update the global research goal tracker
 		if (iGoal >= 0 && iGoalTeam >= 0 && iGoalTeam <= 1)
 		{
 			g_iResearchGoal[iGoalTeam] = iGoal;
@@ -773,7 +717,6 @@ void BotClient_SI_Notice::execute(void* p, const int iIndex)
 	}
 	else if (POINTER_VALUE(iState) == 3)
 	{
-		// After reading all 4 fields (notice + 3 string params), process the notice
 		const CBot* pBot = &gBotGlobals.m_Bots[iIndex];
 
 		if (pBot->IsUsed())
@@ -782,7 +725,6 @@ void BotClient_SI_Notice::execute(void* p, const int iIndex)
 
 			if (team >= 0 && team <= 1)
 			{
-				// Mark the current research goal as completed
 				if (iNotice == Notice_Research_Completed)
 				{
 					g_Researched[team][g_iResearchGoal[team]].researched = true;
@@ -799,9 +741,6 @@ void BotClient_SI_Notice::execute(void* p, const int iIndex)
 
 void BotClient_SI_VoteInfo::execute(void* p, const int iIndex)
 {
-	// The VoteInfo message sends 4 "chunks" of data (researched, candidate, stolen, disabled).
-	// Each chunk is a LONG (32 bits) + BYTE (remaining bits) to cover all research options.
-	// We parse these to fill the g_Researched array so bots know their team's capabilities.
 	static int data[4][2];
 	static int sec = 0;
 	static int byte = 0;
@@ -812,7 +751,6 @@ void BotClient_SI_VoteInfo::execute(void* p, const int iIndex)
 	short* iState = &gBotGlobals.m_iCurrentMessageState;
 	const int state = POINTER_VALUE(iState);
 
-	// Determine the team from the entity this message is sent to
 	const CBot* pBot = &gBotGlobals.m_Bots[iIndex];
 	const int team = UTIL_GetTeam(pBot->m_pEdict);
 
@@ -839,10 +777,8 @@ void BotClient_SI_VoteInfo::execute(void* p, const int iIndex)
 	{
 		sec = byte = 0;
 
-		// Parse the 4 chunks: researched, candidate, stolen, disabled
 		for (int i = 0; i < 4; i++)
 		{
-         // LONG data: bits 0-31
 			const int iLongBits = (NUM_RESEARCH_OPTIONS < 32) ? NUM_RESEARCH_OPTIONS : 32;
 			for (int r = 0; r < iLongBits; r++)
 			{
@@ -853,7 +789,6 @@ void BotClient_SI_VoteInfo::execute(void* p, const int iIndex)
 				else if (i == 2) g_Researched[team][r].stolen = yes;
 				else if (i == 3) g_Researched[team][r].disabled = yes;
 			}
-			// BYTE data: bits 32+
 			for (int r = 32; r < NUM_RESEARCH_OPTIONS; r++)
 			{
 				const bool yes = (data[i][1] & (1 << (r - 32))) != 0;
@@ -871,7 +806,6 @@ void BotClient_SI_VoteInfo::execute(void* p, const int iIndex)
 
 void BotClient_SI_Battery::execute(void* p, const int iIndex)
 {
-	// SI Battery message: 2 fields - current battery (armour) and max battery
 	static int iMaxBattery = -1;
 
 	if (p == nullptr || iIndex == -1)
@@ -881,7 +815,6 @@ void BotClient_SI_Battery::execute(void* p, const int iIndex)
 
 	if (POINTER_VALUE(iState) == 0)
 	{
-		// First field: current battery (armour) value — just consume it
 	}
 	else if (POINTER_VALUE(iState) == 1)
 	{
@@ -902,30 +835,27 @@ void BotClient_SI_Battery::execute(void* p, const int iIndex)
 
 void BotClient_Generic_TextMessage::execute(void* p, const int iIndex)
 {
-	/*typedef enum
-	{
-		TXTMSG_TYPE_NONE;
-		TXTMSG_TYPE_BUILD_TELE_ENTRANCE,
-		TXTMSG_TYPE_BUILD_TELE_EXIT,
-		TXTMSG_TYPE_BUILD_SENTRY
-	}eTextMessageType;
-	static bool bCheckTeleEntrance = false;
-	static bool bCheckTeleExit = false;
-	static bool bBuiltSentry = false;*/
 
-	//int iType;
 
-	/*if (p == nullptr)
-	{
-		bCheckTeleEntrance = false;
-		bCheckTeleExit = false;
-		bBuiltSentry = false;
-		bSentryDestroyed = false;
-		TeleExitDestroyed = false;
-		bTeleEntranceDestroyed = false;
 
-		return;
-	}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 	switch (short* iState = &gBotGlobals.m_iCurrentMessageState; POINTER_VALUE(iState))
 	{
@@ -936,169 +866,162 @@ void BotClient_Generic_TextMessage::execute(void* p, const int iIndex)
 	case 1:
 	{
 		CBot* pBot;
-		// not a MSG_ALL message
-	//if ( iIndex != -1 )
-	//{
 		if (iIndex != -1)
 			pBot = &gBotGlobals.m_Bots[iIndex];
 		else
 			pBot = nullptr;
 
-		/*if (gBotGlobals.IsMod(MOD_TFC))
-		{
-			const char* szMessage = POINTER_TO_STRING(p);
 
-			CClient* pClient = gBotGlobals.m_Clients.GetClientByEdict(gBotGlobals.m_pMessageEntity);
 
-			if (FStrEq(szMessage, "#Teleporter_Entrance_Built"))
-			{
-				bCheckTeleEntrance = true;
-			}
-			else if (FStrEq(szMessage, "#Teleporter_Exit_Built"))
-			{
-				bCheckTeleExit = true;
-			}
-			else if (FStrEq(szMessage, "#Teleporter_Exit_Destroyed"))
-			{
-				if (pClient)
-					pClient->TFCTeleExitDestroyed();
-			}
-			else if (FStrEq(szMessage, "#Teleporter_Entrance_Destroyed"))
-			{
-				if (pClient)
-					pClient->TFCTeleEntranceDestroyed();
-			}
-			else if (FStrEq(szMessage, "#Teleporter_entrance_dismantle"))
-			{
-				if (pClient)
-					pClient->TFCTeleEntranceDestroyed();
-			}
-			else if (FStrEq(szMessage, "#Teleporter_exit_dismantle"))
-			{
-				if (pClient)
-					pClient->TFCTeleExitDestroyed();
-			}
-			else if (FStrEq(szMessage, "#Sentry_built"))
-			{
-				bBuiltSentry = true;
-			}
-			else if (FStrEq(szMessage, "#Sentry_upgrade"))  // sentry gun upgraded
-			{
-				if (pClient)
-				{
-					if (pClient->getTFCSentry())
-						pClient->getTFCSentry()->v.iuser1++;
-				}
 
-				//pBot->UpgradedSentry();
-			}
-			else if (FStrEq(szMessage, "#Sentry_destroyed") || FStrEq(szMessage, "#Sentry_dismantle"))  // sentry gun destroyed
-			{
-				if (pClient)
-				{
-					pClient->TFCSentryDestroyed();
-				}
 
-				//	pBot->SentryDestroyed();
-			}
-			else if (pBot)
-			{
-				if ( FStrEq(szMessage, "#Sentry_sbar") )
-				{
-				ALERT(at_console,"sbar\n");
-				}
-					else
-				if (FStrEq(szMessage, "#Build_nometal") || FStrEq(szMessage, "#Build_notenoughmetal"))
-				{
-					pBot->NeedMetal();
-				}
-				else if (FStrEq(szMessage, "#Build_stop"))
-				{
-					pBot->StoppedBuilding();
-				}
-				else if (FStrEq(szMessage, "#Build_air") || FStrEq(szMessage, "#Build_nobuild") || FStrEq(szMessage, "#Build_noroom"))
-				{
-					pBot->CantBuildHere();
-				}
-				else if (FStrEq(szMessage, "#Dispenser_used")) // enemy using disp
-				{
-					pBot->AddPriorityTask(CBotTask(BOT_TASK_TFC_DETONATE_DISPENSER));
-				}
-				else if (FStrEq(szMessage, "#Dispenser_finish"))  // dispenser built
-				{
-					pBot->DispenserBuilt();
-				}
-				else if (FStrEq(szMessage, "#Dispenser_destroyed"))  // dispenser destroyed
-				{
-					pBot->DispenserDestroyed();
-				}
-				else if (FStrEq(szMessage, "#Disguise_now"))//Disguise_start") )
-				{
-					pBot->Disguised();
-				}
-				else if (FStrEq(szMessage, "#Disguise_stop") || FStrEq(szMessage, "#Disguise_Lost")) // lost disguise
-				{
-					pBot->LostDisguise();
-				}
-			}
-		}
 
-		//}
 
-		POINTER_INCREMENT_VALUE(iState);
-		break;
-	}
-	case 2:
 
-	{
-		// begin- foxbot
-		char builder[255];
-		std::strcpy(builder, static_cast<char*>(p));
-		// end
 
-		edict_t* pent = gBotGlobals.m_Clients.FindClient(builder);
 
-		if (pent)
-		{
-			CClient* pClient = gBotGlobals.m_Clients.GetClientByEdict(pent);
 
-			if (pClient)
-			{
-				if (bCheckTeleEntrance)
-				{
-					pClient->setTFCTeleEntrance(UTIL_CheckTeleEntrance(pent->v.origin, pClient->getTFCTeleExit(), pent));
-				}
-				else if (bCheckTeleExit)
-				{
-					pClient->setTFCTeleExit(UTIL_CheckTeleExit(pent->v.origin, pent, pClient->getTFCTeleEntrance()));
-				}
-				else if (bBuiltSentry)
-				{
-					edict_t* sentry = nullptr;
 
-					pClient->clearIgnoreSentries();
 
-					while ((sentry = UTIL_FindEntityByClassname(sentry, "building_sentrygun")) != nullptr)
-					{
-						pClient->addIgnoreSentry(sentry);
-					}
 
-					pClient->checkBuiltSentry();
-				}
-			}
-		}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	}
 	POINTER_INCREMENT_VALUE(iState);
 	break;
 	}
 }
 
-//
-// global (all)
 void BotClient_All_Generic_SayText::execute(void* p, int iIndex)
 {
 	static int iSenderId;
-	//	char *szMsg;
 	short* iState = &gBotGlobals.m_iCurrentMessageState;
 
 	if (p == nullptr)
@@ -1112,14 +1035,9 @@ void BotClient_All_Generic_SayText::execute(void* p, int iIndex)
 
 	POINTER_INCREMENT_VALUE(iState);
 }
-//
-// Happens when someone says a message
-// ... this does not happen to bots in NS 3.. WHY??!
-// (sticking to "say" / "say_team" catching in clientcommand
 void BotClient_Generic_SayText::execute(void* p, int iIndex)
 {
 	static int iSenderId;
-	//	char *szMsg;
 	short* iState = &gBotGlobals.m_iCurrentMessageState;
 
 	if (p == nullptr)
@@ -1129,68 +1047,63 @@ void BotClient_Generic_SayText::execute(void* p, int iIndex)
 		iSenderId = POINTER_TO_INT(p);
 	else
 	{
-		/*edict_t *pSender;
 
-		pSender = INDEXENT(iSenderId);
 
-		if ( pSender )
-		{
-			int iLen;
-			char *pName;
 
-			pName = (char*)STRING(pSender->v.netname);
-			szMsg = POINTER_TO_STRING(p);
 
-			if ( szMsg && *szMsg )
-			{
-				szMsg = std::strstr(szMsg,pName);
 
-				if ( szMsg && *szMsg )
-				{
-					// skip name
-					szMsg = szMsg + std::strlen(pName);
 
-					szMsg = std::strstr(szMsg,": ");
 
-					if ( szMsg && *szMsg )
-					{
-						// skip colon
-						szMsg = szMsg + 2;
 
-						iLen = std::strlen(szMsg);
 
-						if ( szMsg[iLen-1] == '\n' )
-							szMsg[iLen-1] = 0;
-					}
 
-					// do stuff with msg
-				}
-			}
-		}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	}
 
 	POINTER_INCREMENT_VALUE(iState);
 }
 
-// PM - use QItems!
 void BotClient_DMC_QuakeItem::execute(void* p, const int iIndex)
 {
 	if (p == nullptr || iIndex == -1)
 		return;
 
-	// new DMC Weapon info
 	CBot* pBot = &gBotGlobals.m_Bots[iIndex];
 
 	pBot->m_iQuakeItems = POINTER_TO_INT(p);
 
-	// remove all weapons
 	pBot->m_Weapons.RemoveWeapons();
 
 	for (int i = 0; i <= 7; i++)
 	{
-		// re add them from the info
 		if (pBot->m_iQuakeItems & 1 << i)
-			pBot->m_Weapons.AddWeapon(i + 1);	// dmc weapon ids start at 0.. add 1.
+			pBot->m_Weapons.AddWeapon(i + 1);
 	}
 }
 
@@ -1200,40 +1113,32 @@ void BotClient_Generic_VGUIMenu::execute(void* p, const int iIndex)
 	{
 		return;
 	}
-	/*
-	#ifdef _DEBUG
 
-		FILE *fp = fopen ("bot_vgui.txt","a");
 
-		if ( fp )
-		{
-			std::fprintf(fp,"\n new Vgui menu : index = %d",iIndex);
 
-			std::fclose(fp);
-		}
 
-	#endif
-	*/
-	// update bots current vgui menu that is on its screen
+
+
+
+
+
+
+
+
+
 	CBot* pBot = &gBotGlobals.m_Bots[iIndex];
 
 	pBot->SetVGUIState(POINTER_TO_INT(p));
 }
 
-// Wizard Wars VGUIMenu handler.
-// Team menu sends 1 arg (menu ID 2). Class menu sends 2 args (menu ID 3,
-// then team number).  Only the first arg should update the bot's VGUI state;
-// the second arg of the class menu must be skipped so it doesn't overwrite
-// the menu type.
 void BotClient_WW_VGUIMenu::execute(void* p, const int iIndex)
 {
 	if (p == nullptr || iIndex == -1)
 	{
-		m_iState = 0; // reset on message end
+		m_iState = 0;
 		return;
 	}
 
-	// Only process the first arg (the menu type ID)
 	if (m_iState == 0)
 	{
 		CBot* pBot = &gBotGlobals.m_Bots[iIndex];
@@ -1243,15 +1148,14 @@ void BotClient_WW_VGUIMenu::execute(void* p, const int iIndex)
 	m_iState++;
 }
 
-/*
 
-  Alien Info
 
-  for Natural Selection
 
-  catches new upgrades and hive info
 
-  */
+
+
+
+
 void BotClient_NS_AlienInfo::execute(void* p, const int iIndex)
 {
 	static short state = 0;
@@ -1259,7 +1163,6 @@ void BotClient_NS_AlienInfo::execute(void* p, const int iIndex)
 	static int num_loops = 0;
 	static int got_loops = 0;
 
-	// HiveInfo
 
 	static int theHiveInfoChanged = 0;
 	static int theSentCoords = 0;
@@ -1272,7 +1175,6 @@ void BotClient_NS_AlienInfo::execute(void* p, const int iIndex)
 	static int mUnderAttack = 0;
 	static int mTechnology = 0;
 
-	// End - HiveInfo
 
 	static int read_states = 0;
 
@@ -1307,7 +1209,7 @@ void BotClient_NS_AlienInfo::execute(void* p, const int iIndex)
 		if (gBotGlobals.IsDebugLevelOn(BOT_DEBUG_MESSAGE_LEVEL))
 			BotMessage(nullptr, 0, "---- BEGIN Alien Info Message ----");
 
-		message_type = *static_cast<int*>(p);// 0 means upgrades, 1 means hive info
+		message_type = *static_cast<int*>(p);
 
 		if (gBotGlobals.IsDebugLevelOn(BOT_DEBUG_MESSAGE_LEVEL))
 		{
@@ -1354,7 +1256,6 @@ void BotClient_NS_AlienInfo::execute(void* p, const int iIndex)
 			{
 				if (gBotGlobals.IsDebugLevelOn(BOT_DEBUG_MESSAGE_LEVEL))
 				{
-					//BotMessage(NULL,0,"reading upgrade info : %d...",got_loops);
 					BotMessage(nullptr, 0, "Upgrade Info : %d...", *static_cast<int*>(p));
 				}
 
@@ -1371,7 +1272,6 @@ void BotClient_NS_AlienInfo::execute(void* p, const int iIndex)
 					break;
 				}
 
-				// READ UPGRADE INFO
 				got_loops++;
 			}
 		}
@@ -1390,8 +1290,6 @@ void BotClient_NS_AlienInfo::execute(void* p, const int iIndex)
 			}
 			else if (got_loops < num_loops)
 			{
-				// hive_info = *(int*)p
-				//
 
 				if (read_states == 0)
 				{
@@ -1589,7 +1487,7 @@ void BotClient_NS_HudText::execute(void* p, int iIndex)
 	static short state = 0;
 	const char* msg;
 
-	if (p == nullptr /*|| (iIndex==-1) */)
+	if (p == nullptr )
 	{
 		state = 0;
 		return;
@@ -1601,39 +1499,36 @@ void BotClient_NS_HudText::execute(void* p, int iIndex)
 
 		if (const size_t length = std::strlen(msg); length >= 3)
 		{
-			// If a team has won (used to say "one" duhhh), round is over
 			if (!strcmpi(&msg[length - 3], "Won"))
 			{
 				BotMessage(nullptr, 0, "-----------\nRound Restart\n---------");
 
-				// reset commander
 				gBotGlobals.SetCommander(nullptr);
 				gBotGlobals.m_bAutoBuilt = false;
 				gBotGlobals.m_fAutoBuildTime = 0.0f;
 
-				/*CBot *pBot = UTIL_GetBotPointer(INDEXENT(iIndex));
 
-				if ( gBotGlobals.IsNS() &&  gBotGlobals.IsCombatMap() )
-				{
-					if ( pBot )
-					{
-						pBot->m_pCombatBits->setFitness((float)pBot->iCombatFitness);
-						gBotGlobals.m_pCombatGA[pBot->m_iCombatTeam].addToPopulation(pBot->m_pCombatBits->copy());
-						delete pBot->m_pCombatBits;
-						pBot->m_pCombatBits = NULL;
 
-						if ( gBotGlobals.m_pCombatGA[pBot->m_iCombatTeam].canPick() )
-						{
-							pBot->m_pCombatBits = (CIntGAValues*)gBotGlobals.m_pCombatGA[pBot->m_iCombatTeam].pick();
-							pBot->m_iCombatInfo = pBot->m_pCombatBits->get();
-						}
-						else
-						{
-							pBot->m_iCombatInfo = RANDOM_LONG(0,(BOT_COMBAT_WANT_SENUP3*2)-1);
-							pBot->m_pCombatBits = new CIntGAValues(pBot->m_iCombatInfo);
-						}
-					}
-				}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 			}
 		}
 	}
@@ -1641,7 +1536,6 @@ void BotClient_NS_HudText::execute(void* p, int iIndex)
 	state++;
 }
 
-// tells who is the commander
 void BotClient_NS_Commndr::execute(void* p, int iIndex)
 {
 	if (!p)
@@ -1665,22 +1559,19 @@ void BotClient_NS_SetTech::execute(void* p, const int iIndex)
 	static short iSlot = 0;
 	static short iCost = 0;
 	static short iRadius = 0;
-	/*
 
-	  WRITE_BYTE(43) // message "impulse" (& iuser2) 0
-	  WRITE_BYTE(3) // slot? /unique 1
-	  WRITE_BYTE(0) // ?? 2
-	  WRITE_BYTE(0) // ?? 3
-	  WRITE_SHORT(10) // cost 4
-	  WRITE_SHORT(2) // build radius? 5
-	  WRITE_BYTE(7) // ?? 6
-		*/
+
+
+
+
+
+
+
+
 
 	if (p == nullptr || iIndex == -1)
 		return;
 
-	// Taken after the bounds check: with iIndex -1 this used to form the
-	// address of m_Bots[-1] before anything had validated it. [APG]RoboCop[CL]
 	const CBot* pBot = &gBotGlobals.m_Bots[iIndex];
 
 	switch (POINTER_VALUE(state))
@@ -1703,7 +1594,6 @@ void BotClient_NS_SetTech::execute(void* p, const int iIndex)
 		break;
 	case 6:
 	{
-		// pBot is the address of an array element, so it is never null
 		const int team = pBot->GetTeam();
 
 		if (team >= 0 && team < MAX_TEAMS) {
@@ -1720,7 +1610,6 @@ void BotClient_NS_SetTech::execute(void* p, const int iIndex)
 
 constexpr int IS_NS_3_FINAL = 1;
 
-// When a marine bot receives an order...
 void BotClient_NS_SetOrder::execute(void* p, const int iIndex)
 {
 	static Vector				vOrigin;
@@ -1740,8 +1629,6 @@ void BotClient_NS_SetOrder::execute(void* p, const int iIndex)
 		if (iIndex == -1)
 			return;
 
-		//	   eBotTask GoalTask = BOT_TASK_NONE;
-		//	   CBotTask GoalTaskToAdd;
 		eBotTask TryOrderTask = BOT_TASK_NONE;
 		eBotTask OrderTask = BOT_TASK_NONE;
 		eScheduleDesc OrderSched = BOT_SCHED_NONE;
@@ -1755,15 +1642,12 @@ void BotClient_NS_SetOrder::execute(void* p, const int iIndex)
 					break;
 			}
 		}
-		//eBotTask iTask, edict_t *pInfo = NULL, int iInfo = 0,
-		//float fInfo = 0, Vector vInfo = Vector(0,0,0) )
 		switch (iOrderType)
 		{
 		case ORDERTYPE_UNDEFINED:
 			OrderTask = BOT_TASK_NONE;
 			break;
 		case ORDERTYPET_ATTACK:
-			// depends on health/skill etc whether we want a range/flank/normal attack...
 			OrderTask = BOT_TASK_NORMAL_ATTACK;
 			break;
 		case ORDERTYPET_BUILD:
@@ -1798,8 +1682,6 @@ void BotClient_NS_SetOrder::execute(void* p, const int iIndex)
 		case ORDERTYPEG_CODE_RED:
 		case ORDERTYPE_MAX:
 			break;
-		//default:
-		//	OrderTask = BOT_TASK_NONE;
 		}
 
 		dataStack<int> tempStack = iReceiverIndexes;
@@ -1814,7 +1696,6 @@ void BotClient_NS_SetOrder::execute(void* p, const int iIndex)
 
 			if (CBot* pBot = UTIL_GetBotPointer(INDEXENT(iReceiverIndex)))
 			{
-				// Flush current tasks
 				pBot->ClearTasks();
 
 				pBot->m_bHasOrder = bHasOrder;
@@ -1823,11 +1704,8 @@ void BotClient_NS_SetOrder::execute(void* p, const int iIndex)
 				{
 					switch (TryOrderTask)
 					{
-						// If the bot has been given an order to weld
-						// see if it has the weapon
 
 					case BOT_TASK_WELD_OBJECT:
-						// if has the weapon then do the welding
 						if (pBot->HasWeapon(static_cast<int>(NSWeapon::WELDER)))
 							OrderTaskToAdd = CBotTask(TryOrderTask, 1, pEntity, 0, 0, vOrigin);
 						break;
@@ -1849,7 +1727,6 @@ void BotClient_NS_SetOrder::execute(void* p, const int iIndex)
 				}
 				else
 				{
-					// finished
 					pBot->m_Tasks.RemoveSameTask(pBot->m_OrderTask);
 					pBot->m_iOrderType = ORDERTYPE_UNDEFINED;
 				}
@@ -1889,15 +1766,13 @@ void BotClient_NS_SetOrder::execute(void* p, const int iIndex)
 		{
 			iOrderType = static_cast<AvHOrderType>(POINTER_TO_INT(p));
 		}
-		/*else if ( POINTER_VALUE(state2) == 1 )
-		{
-			iOrderTargetType = (AvHOrderTargetType)POINTER_TO_INT(p);
-		}*/
+
+
+
 		else if (POINTER_VALUE(state2) >= 1)
 		{
-			//AvHOrderTargetType t = iOrderTargetType;
 
-			if (iOrderType != ORDERTYPET_GUARD)//(iOrderTargetType == ORDERTARGETTYPE_LOCATION)
+			if (iOrderType != ORDERTYPET_GUARD)
 			{
 				switch (POINTER_VALUE(state2))
 				{
@@ -1918,7 +1793,7 @@ void BotClient_NS_SetOrder::execute(void* p, const int iIndex)
 					break;
 				}
 			}
-			else// if ( iOrderTargetType == ORDERTARGETTYPE_TARGET )// iOrderType == ORDER_DEFEND )
+			else
 			{
 				switch (POINTER_VALUE(state2))
 				{
@@ -1962,7 +1837,6 @@ void BotClient_Generic_DeathMessage::execute(void* p, int iIndex)
 		break;
 	case 2:
 	{
-		// stuff in here to do when a bot is killed by/kills another player/bot
 		if (killer_index == victim_index || killer_index == -1)
 		{
 			const edict_t* victim_edict = INDEXENT(victim_index);
@@ -1972,16 +1846,14 @@ void BotClient_Generic_DeathMessage::execute(void* p, int iIndex)
 			if (pBotVictim)
 				pBotVictim->BotEvent(BOT_EVENT_KILL_SELF);
 
-			/*for ( i = 0; i < MAX_PLAYERS; i ++ )
-			{
-				pBot = &gBotGlobals.m_Bots[i];
 
-				if ( (pBot->DistanceFromEdict(victim_edict) < BOT_HEAR_DISTANCE) && pBot->FVisible(EntityOrigin(victim_edict)) )
-				{
-					pBot->BotEvent(BOT_EVENT_SEE_TEAMMATE_DIE,victim_edict);
-				}
-			}*/
-			// killed self
+
+
+
+
+
+
+
 		}
 		else if (victim_index != -1 && killer_index != -1)
 		{
@@ -2004,7 +1876,6 @@ void BotClient_Generic_DeathMessage::execute(void* p, int iIndex)
 				pBotVictim->BotEvent(BOT_EVENT_DIED, killer_edict);
 			}
 
-			// fire some bot events
 
 			bool iNotHandled[MAX_PLAYERS];
 
@@ -2082,7 +1953,7 @@ void BotClient_Generic_DeathMessage::execute(void* p, int iIndex)
 				{
 					pBot = &gBotGlobals.m_Bots[i];
 
-					if (!pBot->IsEnemy(victim_edict)) // team-mate?
+					if (!pBot->IsEnemy(victim_edict))
 					{
 						if (pBot->DistanceFromEdict(victim_edict) < BOT_HEAR_DISTANCE && pBot->FVisible(EntityOrigin(victim_edict)))
 						{
@@ -2101,7 +1972,6 @@ void BotClient_Generic_DeathMessage::execute(void* p, int iIndex)
 
 void BotClient_Generic_WeaponList::execute(void* p, const int iIndex)
 {
-	// current state machine state
 	static char* szClassname;
 	static int iAmmo1Max;
 	static int iAmmo1;
@@ -2122,34 +1992,33 @@ void BotClient_Generic_WeaponList::execute(void* p, const int iIndex)
 		szClassname = gBotGlobals.m_Strings.GetString(static_cast<char*>(p));
 		break;
 	case 1:
-		iAmmo1 = POINTER_TO_INT(p);  // ammo index 1
+		iAmmo1 = POINTER_TO_INT(p);
 		break;
 	case 2:
-		iAmmo1Max = POINTER_TO_INT(p);  // max ammo1
+		iAmmo1Max = POINTER_TO_INT(p);
 		break;
 	case 3:
-		iAmmo2 = POINTER_TO_INT(p);  // ammo index 2
+		iAmmo2 = POINTER_TO_INT(p);
 		break;
 	case 4:
-		iAmmo2Max = POINTER_TO_INT(p);  // max ammo2
+		iAmmo2Max = POINTER_TO_INT(p);
 		break;
 	case 5:
-		iSlot = POINTER_TO_INT(p);  // slot for this weapon
+		iSlot = POINTER_TO_INT(p);
 		break;
 	case 6:
-		iPosition = POINTER_TO_INT(p);  // position in slot
+		iPosition = POINTER_TO_INT(p);
 		break;
 	case 7:
-		iId = POINTER_TO_INT(p);  // weapon ID
+		iId = POINTER_TO_INT(p);
 		break;
 	case 8:
 	{
 		static int iFlags;
 		const int iHackedId = iId;
 
-		//BotMessage(NULL,0,"Weapon ID: %d Classname: \"%s\"",iId,szClassname);
 
-		iFlags = POINTER_TO_INT(p);  // flags for weapon
+		iFlags = POINTER_TO_INT(p);
 
 		if (gBotGlobals.IsMod(MOD_DMC))
 		{
@@ -2166,9 +2035,6 @@ void BotClient_Generic_WeaponList::execute(void* p, const int iIndex)
 			pBot->m_Weapons.AddWeapon(iId);
 		}
 	}
-	// got all the info, now...
-   // store away this weapon with it's ammo information...
-   //weapon_defs[bot_weapon.iId] = bot_weapon;
 	break;
 	}
 
@@ -2189,13 +2055,13 @@ void BotClient_Generic_CurrentWeapon::execute(void* p, const int iIndex)
 	switch (POINTER_VALUE(state))
 	{
 	case 0:
-		iState = POINTER_TO_INT(p);  // state of the current weapon
+		iState = POINTER_TO_INT(p);
 		break;
 	case 1:
-		iId = POINTER_TO_INT(p);  // weapon ID of current weapon
+		iId = POINTER_TO_INT(p);
 		break;
 	case 2:
-		iClip = POINTER_TO_INT(p);  // ammo currently in the clip for this weapon
+		iClip = POINTER_TO_INT(p);
 
 		CBot* pBot;
 		CBotWeapon* pWeapon;
@@ -2225,19 +2091,13 @@ void BotClient_Generic_CurrentWeapon::execute(void* p, const int iIndex)
 		}
 		else if (iId < MAX_WEAPONS)
 		{
-			//int st = iState; //Unused? [APG]RoboCop[CL]
-			/*WEAPON_ON_TARGET    = 0x01,
-			WEAPON_IS_CURRENT    = 0x02,
-			WEAPON_IS_ENABLED    = 0x04*/
+
+
 			if ((gBotGlobals.IsNS() && iState & WEAPON_IS_CURRENT) || iState == 1)
 			{
 				pBot->m_Weapons.AddWeapon(iId);
 				pWeapon = pBot->m_Weapons.GetWeapon(iId);
 
-				//if ( pWeapon->HasWeapon(NULL) == false )
-				//{
-					 // try to add
-				//}
 
 				if (pWeapon)
 					pWeapon->UpdateWeapon(iClip);
@@ -2261,8 +2121,6 @@ void BotClient_Generic_CurrentWeapon::execute(void* p, const int iIndex)
 		}
 		else if (gBotGlobals.IsMod(MOD_SI))
 		{
-			// SI CurWeapon has a 4th field: secondary clip
-			// Just consume it; the primary weapon tracking is already done in case 2
 		}
 	default:
 		break;
@@ -2275,7 +2133,6 @@ void BotClient_Generic_AmmoX::execute(void* p, const int iIndex)
 {
 	static int index;
 	static int amount;
-	//	int ammo_index;
 
 	if (p == nullptr || iIndex == -1)
 		return;
@@ -2285,10 +2142,10 @@ void BotClient_Generic_AmmoX::execute(void* p, const int iIndex)
 	switch (POINTER_VALUE(state))
 	{
 	case 0:
-		index = POINTER_TO_INT(p);  // ammo index (for type of ammo)
+		index = POINTER_TO_INT(p);
 		break;
 	case 1:
-		amount = POINTER_TO_INT(p);  // the amount of ammo currently available
+		amount = POINTER_TO_INT(p);
 		{
 			CBot* pBot = &gBotGlobals.m_Bots[iIndex];
 
@@ -2304,7 +2161,6 @@ void BotClient_Generic_AmmoPickup::execute(void* p, const int iIndex)
 {
 	static int index;
 	static int amount;
-	//   int ammo_index;
 
 	if (p == nullptr || iIndex == -1)
 		return;
@@ -2352,20 +2208,19 @@ void BotClient_Generic_WeaponPickup::execute(void* p, const int iIndex)
 		}
 	}
 
-	/*else if (gBotGlobals.IsMod(MOD_SVENCOOP))
-	{
-		switch (iWeaponIndex)
-		{
-		case VALVE_WEAPON_RPG:
-			// only when the bot picks up rpg for the first time
-			if (!pBot->HasWeapon(VALVE_WEAPON_RPG))
-			{
-				// make bot use laser
-				pBot->UseRPGLaser();
-			}
-			break;
-		}
-	}*/
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 	pBot->m_Weapons.AddWeapon(iWeaponIndex);
 
@@ -2398,7 +2253,7 @@ void BotClient_Generic_Health::execute(void* p, const int iIndex)
 			if (!pBot->m_Tasks.HasTask(BOT_TASK_ACCEPT_HEALTH))
 			{
 				edict_t* pSupplier = nullptr;
-				const float nearest = 96.0f;  // Remove constexpr - it's modified in logic below
+				const float nearest = 96.0f;
 
 				for (int i = 1; i <= gpGlobals->maxClients; i++)
 				{
@@ -2417,12 +2272,10 @@ void BotClient_Generic_Health::execute(void* p, const int iIndex)
 
 					if (dist < nearest)
 					{
-						// crude way of checking player is holding fire
-						/*if (pPlayer->v.button & IN_ATTACK && pPlayer->v.weapons & SVEN_WEAPON_MEDKIT)
-						{
-							nearest = dist;
-							pSupplier = pPlayer;
-						}*/
+
+
+
+
 					}
 				}
 
@@ -2455,14 +2308,13 @@ void BotClient_TS_TSMessage::execute(void* p, const int iIndex)
 	if (p == nullptr || iIndex == -1)
 		return;
 
-	// ALERT(at_console,"TS_TSMessage message (iIndex = %d) message = \"%s\"\n",iIndex,(char*)p);
 }
 
 void BotClient_Generic_Damage::execute(void* p, const int iIndex)
 {
 	static int damage_armor;
 	static int damage_taken;
-	static int damage_bits;  // type of damage being done
+	static int damage_bits;
 	static Vector damage_origin;
 
 	if (p == nullptr || iIndex == -1)
@@ -2492,28 +2344,20 @@ void BotClient_Generic_Damage::execute(void* p, const int iIndex)
 
 		if (damage_armor > 0 || damage_taken > 0)
 		{
-			// ignore certain types of damage...
 			if (damage_bits & IGNORE_DAMAGE)
 				return;
-			/*if (!gBotGlobals.IsMod(MOD_SVENCOOP))
-			{
-				// can get shocked by some monsters, dont ignore in svencoop
-				// only in other mods
-				if (damage_bits & DMG_SHOCK)
-					return;
-			}*/
+
+
+
+
+
+
 
 			CBot* pBot = &gBotGlobals.m_Bots[iIndex];
 
 			pBot->BotEvent(BOT_EVENT_HURT, nullptr, nullptr, damage_origin);
 
-			//if ( damage_taken > (int)(pBot->pev->max_health/4) )
-		   //	 pBot->BotEvent(BOT_EVENT_HEAVY_DAMAGE,NULL,NULL,(float*)damage_origin);
-			//else
-		   //	 pBot->BotEvent(BOT_EVENT_LIGHT_DAMAGE,NULL,NULL,(float*)damage_origin);
 
-			// if the bot doesn't have an enemy and someone is shooting at it then
-			// turn in the attacker's direction...
 		}
 
 		break;

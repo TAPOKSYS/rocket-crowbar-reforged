@@ -1,9 +1,6 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
 #ifdef UNFINISHED
 
-// tqueue.h - template classes for Queue and QItem
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -41,23 +38,18 @@
 
 #define MAX_QUEUE_SIZE	50
 
-#include "osdep.h"			// MUTEX_T, etc
+#include "osdep.h"
 
-// Forward declarations.
 template<class qdata_t> class Queue;
 
-// Template for Queue.
 template<class qdata_t>
 class Queue {
 	private:
-	// private copy/assign constructors:
 		Queue(const Queue &src);
 		void operator=(const Queue &src);
 	protected:
-	// structs:
 		class QItem {
 			private:
-			// private copy/assign constructors:
 				QItem(const QItem &src);
 				void operator=(const QItem &src);
 			public:
@@ -66,7 +58,6 @@ class Queue {
 				QItem(void) :data(NULL), next(NULL) { };
 				QItem(qdata_t *dnew) :data(dnew), next(NULL) { };
 		};
-	// data:
 		int size;
 		int max_size;
 		QItem *front;
@@ -74,22 +65,17 @@ class Queue {
 		MUTEX_T mx_queue;
 		COND_T cv_push;
 		COND_T cv_pop;
-	//functions
 		int MXlock(void) { return(MUTEX_LOCK(&mx_queue)); };
 		int MXunlock(void) { return(MUTEX_UNLOCK(&mx_queue)); };
 	public:
-	// constructor:
 		Queue(void);
 		Queue(int qmaxsize);
-	// functions:
 		void push(qdata_t *qadd);
 		qdata_t* pop(void);
 };
 
 
-///// Template Queue:
 
-// Queue constructor (default).
 template<class qdata_t> Queue<qdata_t>::Queue(void)
 	: size(0), max_size(MAX_QUEUE_SIZE), front(NULL), end(NULL), mx_queue(), 
 	  cv_push(), cv_pop()
@@ -99,7 +85,6 @@ template<class qdata_t> Queue<qdata_t>::Queue(void)
 	COND_INIT(&cv_pop);
 }
 
-// Queue constructor.
 template<class qdata_t> Queue<qdata_t>::Queue(int qmaxsize)
 	: size(0), max_size(qmaxsize), front(NULL), end(NULL), mx_queue(), 
 	  cv_push(), cv_pop()
@@ -109,7 +94,6 @@ template<class qdata_t> Queue<qdata_t>::Queue(int qmaxsize)
 	COND_INIT(&cv_pop);
 }
 
-// Push onto the queue (at end).
 template<class qdata_t> void Queue<qdata_t>::push(qdata_t *qadd) {
 	QItem *qnew;
 	MXlock();
@@ -122,8 +106,6 @@ template<class qdata_t> void Queue<qdata_t>::push(qdata_t *qadd) {
 	MXunlock();
 }
 
-// Pop from queue (from front).  Wait for an item to actually be available
-// on the queue (block until there's something there).
 template<class qdata_t> qdata_t* Queue<qdata_t>::pop(void) {
 	QItem *qtmp;
 	qdata_t *ret;
@@ -139,6 +121,6 @@ template<class qdata_t> qdata_t* Queue<qdata_t>::pop(void) {
 	return(ret);
 }
 
-#endif /* TQUEUE_H */
+#endif
 
-#endif /* UNFINISHED */
+#endif

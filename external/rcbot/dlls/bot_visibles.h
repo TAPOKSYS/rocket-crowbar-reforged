@@ -28,21 +28,6 @@
  *    version.
  *
  */
- //////////////////////////////////////////////////
- // RCBOT : Paul Murphy @ {cheeseh@rcbot.net}
- //
- // (http://www.rcbot.net)
- //
- // Based on botman's High Ping Bastard bot
- //
- // (http://planethalflife.com/botman/)
- //
- // bot_visibles.h
- //
- //////////////////////////////////////////////////
- //
- // Bot definitions header
- //
 #ifndef __RCBOT_BOT_VISIBLES_H__
 #define __RCBOT_BOT_VISIBLES_H__
 
@@ -66,7 +51,6 @@ public:
 
 	void freeMemory();
 
-	// Prevent copying (or implement properly)
 	CBotVisibles(const CBotVisibles&) = delete;
 	CBotVisibles& operator=(const CBotVisibles&) = delete;
 private:

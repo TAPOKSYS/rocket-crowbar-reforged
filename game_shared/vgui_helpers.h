@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_HELPERS_H
 #define VGUI_HELPERS_H
@@ -51,7 +46,6 @@ inline int PanelHeight( vgui::Panel *pPanel )
 	return h;
 }
 
-// Places child at the requested position inside pParent. iAlignment is from Label::Alignment.
 void AlignPanel( vgui::Panel *pChild, vgui::Panel *pParent, int alignment );
 
-#endif // VGUI_HELPERS_H
+#endif

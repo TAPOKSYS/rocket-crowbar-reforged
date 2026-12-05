@@ -12,9 +12,6 @@
  *   without written permission from Valve LLC.
  *
  ****/
-//
-//  hud_msg.cpp
-//
 
 #include "hud.h"
 #include "cl_util.h"
@@ -35,13 +32,11 @@ extern BEAM *pBeam2;
 void ClearEventList( void );
 #endif
 
-/// USER-DEFINED SERVER MESSAGE HANDLERS
 
 int CHud ::MsgFunc_ResetHUD( const char *pszName, int iSize, void *pbuf )
 {
 	ASSERT( iSize == 0 );
 
-	// clear all hud data
 	HUDLIST *pList = m_pHudList;
 
 	while ( pList )
@@ -51,10 +46,8 @@ int CHud ::MsgFunc_ResetHUD( const char *pszName, int iSize, void *pbuf )
 		pList = pList->pNext;
 	}
 
-	// reset sensitivity
 	m_flMouseSensitivity = 0;
 
-	// reset concussion effect
 	m_iConcussionEffect = 0;
 
 	return 1;
@@ -69,7 +62,6 @@ void CHud ::MsgFunc_ViewMode( const char *pszName, int iSize, void *pbuf )
 
 void CHud ::MsgFunc_InitHUD( const char *pszName, int iSize, void *pbuf )
 {
-	// prepare all hud data
 	HUDLIST *pList = m_pHudList;
 
 	while ( pList )
@@ -82,7 +74,6 @@ void CHud ::MsgFunc_InitHUD( const char *pszName, int iSize, void *pbuf )
 #if defined( _TFC )
 	ClearEventList();
 
-	// catch up on any building events that are going on
 	gEngfuncs.pfnServerCmd( "sendevents" );
 #endif
 
@@ -90,7 +81,6 @@ void CHud ::MsgFunc_InitHUD( const char *pszName, int iSize, void *pbuf )
 		g_pParticleMan->ResetParticles();
 
 #if !defined( _TFC )
-	// Probably not a good place to put this.
 	pBeam = pBeam2 = NULL;
 #endif
 }
@@ -103,7 +93,7 @@ int CHud ::MsgFunc_GameMode( const char *pszName, int iSize, void *pbuf )
 	if ( m_Teamplay )
 		gEngfuncs.pfnClientCmd( "richpresence_gamemode Teamplay\n" );
 	else
-		gEngfuncs.pfnClientCmd( "richpresence_gamemode\n" ); // reset
+		gEngfuncs.pfnClientCmd( "richpresence_gamemode\n" );
 
 	gEngfuncs.pfnClientCmd( "richpresence_update\n" );
 
@@ -129,7 +119,6 @@ int CHud ::MsgFunc_Damage( const char *pszName, int iSize, void *pbuf )
 	if ( count < 10 )
 		count = 10;
 
-	// Apply view angle kick and visual damage indicators
 
 	return 1;
 }

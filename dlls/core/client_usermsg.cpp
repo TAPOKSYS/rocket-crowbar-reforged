@@ -69,7 +69,6 @@ int gmsgStatusValue   = 0;
 
 void LinkUserMessages( void )
 {
-	// Already taken care of?
 	if ( gmsgSelAmmo )
 	{
 		return;
@@ -85,18 +84,17 @@ void LinkUserMessages( void )
 	gmsgDamage       = REG_USER_MSG( "Damage", 12 );
 	gmsgBattery      = REG_USER_MSG( "Battery", 2 );
 	gmsgTrain        = REG_USER_MSG( "Train", 1 );
-	// gmsgHudText = REG_USER_MSG( "HudTextPro", -1 );
-	gmsgHudText       = REG_USER_MSG( "HudText", -1 ); // we don't use the message but 3rd party addons may!
+	gmsgHudText       = REG_USER_MSG( "HudText", -1 );
 	gmsgSayText       = REG_USER_MSG( "SayText", -1 );
 	gmsgTextMsg       = REG_USER_MSG( "TextMsg", -1 );
 	gmsgWeaponList    = REG_USER_MSG( "WeaponList", -1 );
-	gmsgResetHUD      = REG_USER_MSG( "ResetHUD", 1 ); // called every respawn
-	gmsgInitHUD       = REG_USER_MSG( "InitHUD", 0 );  // called every time a new player joins the server
+	gmsgResetHUD      = REG_USER_MSG( "ResetHUD", 1 );
+	gmsgInitHUD       = REG_USER_MSG( "InitHUD", 0 );
 	gmsgShowGameTitle = REG_USER_MSG( "GameTitle", 1 );
 	gmsgDeathMsg      = REG_USER_MSG( "DeathMsg", -1 );
 	gmsgScoreInfo     = REG_USER_MSG( "ScoreInfo", 9 );
-	gmsgTeamInfo      = REG_USER_MSG( "TeamInfo", -1 );  // sets the name of a player's team
-	gmsgTeamScore     = REG_USER_MSG( "TeamScore", -1 ); // sets the score of a team on the scoreboard
+	gmsgTeamInfo      = REG_USER_MSG( "TeamInfo", -1 );
+	gmsgTeamScore     = REG_USER_MSG( "TeamScore", -1 );
 	gmsgGameMode      = REG_USER_MSG( "GameMode", 1 );
 	gmsgMOTD          = REG_USER_MSG( "MOTD", -1 );
 	gmsgServerName    = REG_USER_MSG( "ServerName", -1 );

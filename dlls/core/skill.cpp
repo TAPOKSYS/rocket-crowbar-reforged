@@ -12,19 +12,12 @@
  *   without written permission from Valve LLC.
  *
  ****/
-//=========================================================
-// skill.cpp - code for skill level concerns
-//=========================================================
 #include "core/extdll.h"
 #include "core/util.h"
 #include "core/skill.h"
 
 skilldata_t gSkillData;
 
-//=========================================================
-// take the name of a cvar, tack a digit for the skill level
-// on, and return the value.of that Cvar
-//=========================================================
 float GetSkillCvar( char *pName )
 {
 	float flValue = SkillManager::Query( pName, 0.0f );

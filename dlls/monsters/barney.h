@@ -17,9 +17,6 @@
 
 #include "ai/talkmonster.h"
 
-//=========================================================
-// Monster's Anim Events Go Here
-//=========================================================
 #define BARNEY_AE_DRAW ( 2 )
 #define BARNEY_AE_SHOOT ( 3 )
 #define BARNEY_AE_HOLSTER ( 4 )
@@ -48,7 +45,6 @@ class CBarney : public CTalkMonster
 
 	void DeclineFollowing( void );
 
-	// Override these to set behavior
 	Schedule_t *GetScheduleOfType( int Type );
 	Schedule_t *GetSchedule( void );
 	MONSTERSTATE GetIdealState( void );
@@ -70,15 +66,11 @@ class CBarney : public CTalkMonster
 	float m_checkAttackTime;
 	BOOL m_lastAttackCheck;
 
-	// Accumulated player-inflicted damage score
-	float m_flPlayerDamage; // how much pain has the player inflicted on me?
+	float m_flPlayerDamage;
 
 	CUSTOM_SCHEDULES;
 };
 
-//=========================================================
-// DEAD BARNEY PROP
-//=========================================================
 class CDeadBarney : public CBaseMonster
 {
   public:
@@ -87,8 +79,8 @@ class CDeadBarney : public CBaseMonster
 
 	void KeyValue( KeyValueData *pkvd );
 
-	int m_iPose; // which sequence to display -- temporary, don't need to save
+	int m_iPose;
 	static char *m_szPoses[3];
 };
 
-#endif // MONSTERS_BARNEY_H
+#endif

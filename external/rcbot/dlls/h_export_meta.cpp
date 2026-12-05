@@ -1,8 +1,3 @@
-//
-// botman's stripper2 - MetaMOD plugin
-//
-// h_export.cpp
-//
 
 /***
 *
@@ -18,13 +13,12 @@
 *   without written permission from Valve LLC.
 *
 ****/
-/*
 
-===== h_export.cpp ========================================================
 
-  Entity classes exported by Halflife.
 
-*/
+
+
+
 
 #ifdef RCBOT_META_BUILD
 

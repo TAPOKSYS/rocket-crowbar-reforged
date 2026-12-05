@@ -37,7 +37,7 @@ class CGrenade : public CBaseMonster
 	virtual int BloodColor( void ) { return DONT_BLEED; }
 	virtual void Killed( entvars_t *pevAttacker, int iGib );
 
-	BOOL m_fRegisteredSound; // whether or not this grenade has issued its DANGER sound to the world sound list yet.
+	BOOL m_fRegisteredSound;
 };
 
-#endif // PROJECTILE_GRENADE_H
+#endif

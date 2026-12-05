@@ -1,35 +1,28 @@
 #include "sound_local.h"
 
-// ==================== GENERIC AMBIENT SOUND ======================================
 
-// runtime pitch shift and volume fadein/out structure
 
-// NOTE: IF YOU CHANGE THIS STRUCT YOU MUST CHANGE THE SAVE/RESTORE VERSION NUMBER
-// SEE BELOW (in the typedescription for the class)
 typedef struct dynpitchvol
 {
-	// NOTE: do not change the order of these parameters
-	// NOTE: unless you also change order of rgdpvpreset array elements!
 	int preset;
 
-	int pitchrun;   // pitch shift % when sound is running 0 - 255
-	int pitchstart; // pitch shift % when sound stops or starts 0 - 255
-	int spinup;     // spinup time 0 - 100
-	int spindown;   // spindown time 0 - 100
+	int pitchrun;
+	int pitchstart;
+	int spinup;
+	int spindown;
 
-	int volrun;   // volume change % when sound is running 0 - 10
-	int volstart; // volume change % when sound stops or starts 0 - 10
-	int fadein;   // volume fade in time 0 - 100
-	int fadeout;  // volume fade out time 0 - 100
+	int volrun;
+	int volstart;
+	int fadein;
+	int fadeout;
 
-	// Low Frequency Oscillator
-	int lfotype; // 0) off 1) square 2) triangle 3) random
-	int lforate; // 0 - 1000, how fast lfo osciallates
+	int lfotype;
+	int lforate;
 
-	int lfomodpitch; // 0-100 mod of current pitch. 0 is off.
-	int lfomodvol;   // 0-100 mod of current volume. 0 is off.
+	int lfomodpitch;
+	int lfomodvol;
 
-	int cspinup; // each trigger hit increments counter and spinup pitch
+	int cspinup;
 
 	int cspincount;
 
@@ -50,11 +43,9 @@ typedef struct dynpitchvol
 
 #define CDPVPRESETMAX 27
 
-// presets for runtime pitch and vol modulation of ambient sounds
 
 dynpitchvol_t rgdpvpreset[CDPVPRESETMAX] =
     {
-        // pitch	pstart	spinup	spindwn	volrun	volstrt	fadein	fadeout	lfotype	lforate	modptch modvol	cspnup
         { 1, 255, 75, 95, 95, 10, 1, 50, 95, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
         { 2, 255, 85, 70, 88, 10, 1, 20, 88, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
         { 3, 255, 100, 50, 75, 10, 1, 10, 75, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
@@ -98,11 +89,11 @@ class CAmbientGeneric : public CBaseEntity
 	static TYPEDESCRIPTION m_SaveData[];
 	virtual int ObjectCaps( void ) { return ( CBaseEntity ::ObjectCaps() & ~FCAP_ACROSS_TRANSITION ); }
 
-	float m_flAttenuation; // attenuation value
+	float m_flAttenuation;
 	dynpitchvol_t m_dpv;
 
-	BOOL m_fActive;  // only TRUE when the entity is playing a looping sound
-	BOOL m_fLooping; // TRUE when the sound played will loop
+	BOOL m_fActive;
+	BOOL m_fLooping;
 };
 
 LINK_ENTITY_TO_CLASS( ambient_generic, CAmbientGeneric );
@@ -112,28 +103,19 @@ TYPEDESCRIPTION CAmbientGeneric::m_SaveData[] =
         DEFINE_FIELD( CAmbientGeneric, m_fActive, FIELD_BOOLEAN ),
         DEFINE_FIELD( CAmbientGeneric, m_fLooping, FIELD_BOOLEAN ),
 
-        // HACKHACK - This is not really in the spirit of the save/restore design, but save this
-        // out as a binary data block.  If the dynpitchvol_t is changed, old saved games will NOT
-        // load these correctly, so bump the save/restore version if you change the size of the struct
-        // The right way to do this is to split the input parms (read in keyvalue) into members and re-init this
-        // struct in Precache(), but it's unlikely that the struct will change, so it's not worth the time right now.
         DEFINE_ARRAY( CAmbientGeneric, m_dpv, FIELD_CHARACTER, sizeof( dynpitchvol_t ) ),
 };
 
 IMPLEMENT_SAVERESTORE( CAmbientGeneric, CBaseEntity );
 
-//
-// ambient_generic - general-purpose user-defined static sound
-//
 void CAmbientGeneric ::Spawn( void )
 {
-	/*
-	        -1 : "Default"
-	        0  : "Everywhere"
-	        200 : "Small Radius"
-	        125 : "Medium Radius"
-	        80  : "Large Radius"
-	*/
+
+
+
+
+
+
 
 	if ( FBitSet( pev->spawnflags, AMBIENT_SOUND_EVERYWHERE ) )
 	{
@@ -152,7 +134,7 @@ void CAmbientGeneric ::Spawn( void )
 		m_flAttenuation = ATTN_NORM;
 	}
 	else
-	{ // if the designer didn't set a sound attenuation, default to one.
+	{
 		m_flAttenuation = ATTN_STATIC;
 	}
 
@@ -168,14 +150,10 @@ void CAmbientGeneric ::Spawn( void )
 	pev->solid    = SOLID_NOT;
 	pev->movetype = MOVETYPE_NONE;
 
-	// Set up think function for dynamic modification
-	// of ambient sound's pitch or volume. Don't
-	// start thinking yet.
 
 	SetThink( &CAmbientGeneric::RampThink );
 	pev->nextthink = 0;
 
-	// allow on/off switching via 'use' function.
 
 	SetUse( &CAmbientGeneric::ToggleUse );
 
@@ -197,12 +175,10 @@ void CAmbientGeneric ::Precache( void )
 		if ( *szSoundFile != '!' )
 			PRECACHE_SOUND( szSoundFile );
 	}
-	// init all dynamic modulation parms
 	InitModulationParms();
 
 	if ( !FBitSet( pev->spawnflags, AMBIENT_SOUND_START_SILENT ) )
 	{
-		// start the sound ASAP
 		if ( m_fLooping )
 			m_fActive = TRUE;
 	}
@@ -214,10 +190,6 @@ void CAmbientGeneric ::Precache( void )
 	}
 }
 
-// RampThink - Think at 5hz if we are dynamically modifying
-// pitch or volume of the playing sound.  This function will
-// ramp pitch and/or volume up or down, modify pitch/volume
-// with lfo if active.
 
 void CAmbientGeneric ::RampThink( void )
 {
@@ -225,15 +197,12 @@ void CAmbientGeneric ::RampThink( void )
 	int pitch         = m_dpv.pitch;
 	int vol           = m_dpv.vol;
 	int flags         = 0;
-	int fChanged      = 0; // FALSE if pitch and vol remain unchanged this round
+	int fChanged      = 0;
 	int prev;
 
 	if ( !m_dpv.spinup && !m_dpv.spindown && !m_dpv.fadein && !m_dpv.fadeout && !m_dpv.lfotype )
-		return; // no ramps or lfo, stop thinking
+		return;
 
-	// ==============
-	// pitch envelope
-	// ==============
 	if ( m_dpv.spinup || m_dpv.spindown )
 	{
 		prev = m_dpv.pitchfrac >> 8;
@@ -248,18 +217,16 @@ void CAmbientGeneric ::RampThink( void )
 		if ( pitch > m_dpv.pitchrun )
 		{
 			pitch        = m_dpv.pitchrun;
-			m_dpv.spinup = 0; // done with ramp up
+			m_dpv.spinup = 0;
 		}
 
 		if ( pitch < m_dpv.pitchstart )
 		{
 			pitch          = m_dpv.pitchstart;
-			m_dpv.spindown = 0; // done with ramp down
+			m_dpv.spindown = 0;
 
-			// shut sound off
 			UTIL_EmitAmbientSound( ENT( pev ), pev->origin, szSoundFile, 0, 0, SND_STOP, 0 );
 
-			// return without setting nextthink
 			return;
 		}
 
@@ -274,9 +241,6 @@ void CAmbientGeneric ::RampThink( void )
 		flags |= SND_CHANGE_PITCH;
 	}
 
-	// ==================
-	// amplitude envelope
-	// ==================
 	if ( m_dpv.fadein || m_dpv.fadeout )
 	{
 		prev = m_dpv.volfrac >> 8;
@@ -291,18 +255,16 @@ void CAmbientGeneric ::RampThink( void )
 		if ( vol > m_dpv.volrun )
 		{
 			vol          = m_dpv.volrun;
-			m_dpv.fadein = 0; // done with ramp up
+			m_dpv.fadein = 0;
 		}
 
 		if ( vol < m_dpv.volstart )
 		{
 			vol           = m_dpv.volstart;
-			m_dpv.fadeout = 0; // done with ramp down
+			m_dpv.fadeout = 0;
 
-			// shut sound off
 			UTIL_EmitAmbientSound( ENT( pev ), pev->origin, szSoundFile, 0, 0, SND_STOP, 0 );
 
-			// return without setting nextthink
 			return;
 		}
 
@@ -317,9 +279,6 @@ void CAmbientGeneric ::RampThink( void )
 		flags |= SND_CHANGE_VOL;
 	}
 
-	// ===================
-	// pitch/amplitude LFO
-	// ===================
 	if ( m_dpv.lfotype )
 	{
 		int pos;
@@ -327,7 +286,6 @@ void CAmbientGeneric ::RampThink( void )
 		if ( m_dpv.lfofrac > 0x6fffffff )
 			m_dpv.lfofrac = 0;
 
-		// update lfo, lfofrac/255 makes a triangle wave 0-255
 		m_dpv.lfofrac += m_dpv.lforate;
 		pos = m_dpv.lfofrac >> 8;
 
@@ -367,7 +325,6 @@ void CAmbientGeneric ::RampThink( void )
 		{
 			prev = pitch;
 
-			// pitch 0-255
 			pitch += ( ( m_dpv.lfomult - 128 ) * m_dpv.lfomodpitch ) / 100;
 
 			if ( pitch > 255 )
@@ -381,7 +338,6 @@ void CAmbientGeneric ::RampThink( void )
 
 		if ( m_dpv.lfomodvol )
 		{
-			// vol 0-100
 			prev = vol;
 
 			vol += ( ( m_dpv.lfomult - 128 ) * m_dpv.lfomodvol ) / 100;
@@ -396,43 +352,34 @@ void CAmbientGeneric ::RampThink( void )
 		}
 	}
 
-	// Send update to playing sound only if we actually changed
-	// pitch or volume in this routine.
 
 	if ( flags && fChanged )
 	{
 		if ( pitch == PITCH_NORM )
-			pitch = PITCH_NORM + 1; // don't send 'no pitch' !
+			pitch = PITCH_NORM + 1;
 
 		UTIL_EmitAmbientSound( ENT( pev ), pev->origin, szSoundFile, ( vol * 0.01 ), m_flAttenuation, flags, pitch );
 	}
 
-	// update ramps at 5hz
 	pev->nextthink = gpGlobals->time + 0.2;
 	return;
 }
 
-// Init all ramp params in preparation to
-// play a new sound
 
 void CAmbientGeneric ::InitModulationParms( void )
 {
 	int pitchinc;
 
-	m_dpv.volrun = pev->health * 10; // 0 - 100
+	m_dpv.volrun = pev->health * 10;
 	if ( m_dpv.volrun > 100 )
 		m_dpv.volrun = 100;
 	if ( m_dpv.volrun < 0 )
 		m_dpv.volrun = 0;
 
-	// get presets
 	if ( m_dpv.preset != 0 && m_dpv.preset <= CDPVPRESETMAX )
 	{
-		// load preset values
 		m_dpv = rgdpvpreset[m_dpv.preset - 1];
 
-		// fixup preset values, just like
-		// fixups in KeyValue routine.
 		if ( m_dpv.spindown > 0 )
 			m_dpv.spindown = ( 101 - m_dpv.spindown ) * 64;
 		if ( m_dpv.spinup > 0 )
@@ -491,16 +438,9 @@ void CAmbientGeneric ::InitModulationParms( void )
 	}
 
 	if ( ( m_dpv.spinupsav || m_dpv.spindownsav || ( m_dpv.lfotype && m_dpv.lfomodpitch ) ) && ( m_dpv.pitch == PITCH_NORM ) )
-		m_dpv.pitch = PITCH_NORM + 1; // must never send 'no pitch' as first pitch
-		                              // if we intend to pitch shift later!
+		m_dpv.pitch = PITCH_NORM + 1;
 }
 
-//
-// ToggleUse - turns an ambient sound on or off.  If the
-// ambient is a looping sound, mark sound as active (m_fActive)
-// if it's playing, innactive if not.  If the sound is not
-// a looping sound, never mark it as active.
-//
 void CAmbientGeneric ::ToggleUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
 {
 	char *szSoundFile = (char *)STRING( pev->message );
@@ -511,9 +451,8 @@ void CAmbientGeneric ::ToggleUse( CBaseEntity *pActivator, CBaseEntity *pCaller,
 		if ( ( m_fActive && useType == USE_ON ) || ( !m_fActive && useType == USE_OFF ) )
 			return;
 	}
-	// Directly change pitch if arg passed. Only works if sound is already playing.
 
-	if ( useType == USE_SET && m_fActive ) // Momentary buttons will pass down a float in here
+	if ( useType == USE_SET && m_fActive )
 	{
 
 		fraction = value;
@@ -530,23 +469,18 @@ void CAmbientGeneric ::ToggleUse( CBaseEntity *pActivator, CBaseEntity *pCaller,
 		return;
 	}
 
-	// Toggle
 
-	// m_fActive is TRUE only if a looping sound is playing.
 
 	if ( m_fActive )
-	{ // turn sound off
+	{
 
 		if ( m_dpv.cspinup )
 		{
-			// Don't actually shut off. Each toggle causes
-			// incremental spinup to max pitch
 
 			if ( m_dpv.cspincount <= m_dpv.cspinup )
 			{
 				int pitchinc;
 
-				// start a new spinup
 				m_dpv.cspincount++;
 
 				pitchinc = ( 255 - m_dpv.pitchstart ) / m_dpv.cspinup;
@@ -565,12 +499,10 @@ void CAmbientGeneric ::ToggleUse( CBaseEntity *pActivator, CBaseEntity *pCaller,
 		{
 			m_fActive = FALSE;
 
-			// HACKHACK - this makes the code in Precache() work properly after a save/restore
 			pev->spawnflags |= AMBIENT_SOUND_START_SILENT;
 
 			if ( m_dpv.spindownsav || m_dpv.fadeoutsav )
 			{
-				// spin it down (or fade it) before shutoff if spindown is set
 				m_dpv.spindown = m_dpv.spindownsav;
 				m_dpv.spinup   = 0;
 
@@ -583,20 +515,14 @@ void CAmbientGeneric ::ToggleUse( CBaseEntity *pActivator, CBaseEntity *pCaller,
 		}
 	}
 	else
-	{ // turn sound on
+	{
 
-		// only toggle if this is a looping sound.  If not looping, each
-		// trigger will cause the sound to play.  If the sound is still
-		// playing from a previous trigger press, it will be shut off
-		// and then restarted.
 
 		if ( m_fLooping )
 			m_fActive = TRUE;
 		else
-			// shut sound off now - may be interrupting a long non-looping sound
 			UTIL_EmitAmbientSound( ENT( pev ), pev->origin, szSoundFile, 0, 0, SND_STOP, 0 );
 
-		// init all ramp params for startup
 
 		InitModulationParms();
 
@@ -605,22 +531,16 @@ void CAmbientGeneric ::ToggleUse( CBaseEntity *pActivator, CBaseEntity *pCaller,
 		pev->nextthink = gpGlobals->time + 0.1;
 	}
 }
-// KeyValue - load keyvalue pairs into member data of the
-// ambient generic. NOTE: called BEFORE spawn!
 
 void CAmbientGeneric ::KeyValue( KeyValueData *pkvd )
 {
-	// NOTE: changing any of the modifiers in this code
-	// NOTE: also requires changing InitModulationParms code.
 
-	// preset
 	if ( FStrEq( pkvd->szKeyName, "preset" ) )
 	{
 		m_dpv.preset   = atoi( pkvd->szValue );
 		pkvd->fHandled = TRUE;
 	}
 
-	// pitchrun
 	else if ( FStrEq( pkvd->szKeyName, "pitch" ) )
 	{
 		m_dpv.pitchrun = atoi( pkvd->szValue );
@@ -632,7 +552,6 @@ void CAmbientGeneric ::KeyValue( KeyValueData *pkvd )
 			m_dpv.pitchrun = 0;
 	}
 
-	// pitchstart
 	else if ( FStrEq( pkvd->szKeyName, "pitchstart" ) )
 	{
 		m_dpv.pitchstart = atoi( pkvd->szValue );
@@ -644,7 +563,6 @@ void CAmbientGeneric ::KeyValue( KeyValueData *pkvd )
 			m_dpv.pitchstart = 0;
 	}
 
-	// spinup
 	else if ( FStrEq( pkvd->szKeyName, "spinup" ) )
 	{
 		m_dpv.spinup = atoi( pkvd->szValue );
@@ -660,7 +578,6 @@ void CAmbientGeneric ::KeyValue( KeyValueData *pkvd )
 		pkvd->fHandled  = TRUE;
 	}
 
-	// spindown
 	else if ( FStrEq( pkvd->szKeyName, "spindown" ) )
 	{
 		m_dpv.spindown = atoi( pkvd->szValue );
@@ -676,7 +593,6 @@ void CAmbientGeneric ::KeyValue( KeyValueData *pkvd )
 		pkvd->fHandled    = TRUE;
 	}
 
-	// volstart
 	else if ( FStrEq( pkvd->szKeyName, "volstart" ) )
 	{
 		m_dpv.volstart = atoi( pkvd->szValue );
@@ -686,12 +602,11 @@ void CAmbientGeneric ::KeyValue( KeyValueData *pkvd )
 		if ( m_dpv.volstart < 0 )
 			m_dpv.volstart = 0;
 
-		m_dpv.volstart *= 10; // 0 - 100
+		m_dpv.volstart *= 10;
 
 		pkvd->fHandled = TRUE;
 	}
 
-	// fadein
 	else if ( FStrEq( pkvd->szKeyName, "fadein" ) )
 	{
 		m_dpv.fadein = atoi( pkvd->szValue );
@@ -707,7 +622,6 @@ void CAmbientGeneric ::KeyValue( KeyValueData *pkvd )
 		pkvd->fHandled  = TRUE;
 	}
 
-	// fadeout
 	else if ( FStrEq( pkvd->szKeyName, "fadeout" ) )
 	{
 		m_dpv.fadeout = atoi( pkvd->szValue );
@@ -723,7 +637,6 @@ void CAmbientGeneric ::KeyValue( KeyValueData *pkvd )
 		pkvd->fHandled   = TRUE;
 	}
 
-	// lfotype
 	else if ( FStrEq( pkvd->szKeyName, "lfotype" ) )
 	{
 		m_dpv.lfotype = atoi( pkvd->szValue );
@@ -732,7 +645,6 @@ void CAmbientGeneric ::KeyValue( KeyValueData *pkvd )
 		pkvd->fHandled = TRUE;
 	}
 
-	// lforate
 	else if ( FStrEq( pkvd->szKeyName, "lforate" ) )
 	{
 		m_dpv.lforate = atoi( pkvd->szValue );
@@ -746,7 +658,6 @@ void CAmbientGeneric ::KeyValue( KeyValueData *pkvd )
 
 		pkvd->fHandled = TRUE;
 	}
-	// lfomodpitch
 	else if ( FStrEq( pkvd->szKeyName, "lfomodpitch" ) )
 	{
 		m_dpv.lfomodpitch = atoi( pkvd->szValue );
@@ -758,7 +669,6 @@ void CAmbientGeneric ::KeyValue( KeyValueData *pkvd )
 		pkvd->fHandled = TRUE;
 	}
 
-	// lfomodvol
 	else if ( FStrEq( pkvd->szKeyName, "lfomodvol" ) )
 	{
 		m_dpv.lfomodvol = atoi( pkvd->szValue );
@@ -770,7 +680,6 @@ void CAmbientGeneric ::KeyValue( KeyValueData *pkvd )
 		pkvd->fHandled = TRUE;
 	}
 
-	// cspinup
 	else if ( FStrEq( pkvd->szKeyName, "cspinup" ) )
 	{
 		m_dpv.cspinup = atoi( pkvd->szValue );
@@ -785,4 +694,3 @@ void CAmbientGeneric ::KeyValue( KeyValueData *pkvd )
 		CBaseEntity::KeyValue( pkvd );
 }
 
-// =================== ROOM SOUND FX ==========================================

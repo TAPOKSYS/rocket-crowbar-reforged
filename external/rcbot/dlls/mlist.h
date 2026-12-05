@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// mlist.h - class and constants to describe a list of plugins
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -38,51 +35,43 @@
 #define MLIST_H
 
 #include "const.h"
-#include "types_meta.h"		// mBOOL
-#include "mplugin.h"		// class MPlugin
-#include "plinfo.h"			// plid_t, etc
+#include "types_meta.h"
+#include "mplugin.h"
+#include "plinfo.h"
 
-// Max number of plugins we can manage.  This is an arbitrary, fixed number,
-// for convenience.  It would probably be better to dynamically grow the
-// list as needed, but we do this for now.
 enum : std::uint8_t
 {
 	MAX_PLUGINS = 50,
-	// Width required to printf above MAX, for show() functions.
 	WIDTH_MAX_PLUGINS = 2
 };
 
 
-// A list of plugins.
 class MPluginList {
 	public:
-	// data:
-		char inifile[PATH_MAX];				// full pathname
-		MPlugin plist[MAX_PLUGINS];			// array of plugins
-		int size;							// size of list, ie MAX_PLUGINS
-		int endlist;						// index of last used entry
+		char inifile[PATH_MAX];
+		MPlugin plist[MAX_PLUGINS];
+		int size;
+		int endlist;
 
-	// constructor:
 		MPluginList(const char *ifile);
 
-	// functions:
-		MPlugin *find(int pindex);			// find by index
-		MPlugin *find(const char *findpath); // find by pathname
-		MPlugin *find(plid_t id);			// find by plid_t
-		MPlugin *find_memloc(void *memptr);	// find by memory location
-		MPlugin *find_match(const char *prefix);	// find by partial prefix match
+		MPlugin *find(int pindex);
+		MPlugin *find(const char *findpath);
+		MPlugin *find(plid_t id);
+		MPlugin *find_memloc(void *memptr);
+		MPlugin *find_match(const char *prefix);
 		MPlugin *add(MPlugin *padd);
 
-		mBOOL ini_startup();			// read inifile at startup
-		mBOOL ini_refresh();			// re-read inifile
-		mBOOL cmd_addload(const char *args);	// load from console command
+		mBOOL ini_startup();
+		mBOOL ini_refresh();
+		mBOOL cmd_addload(const char *args);
 
-		mBOOL load();					// load the list, at startup
-		mBOOL refresh(PLUG_LOADTIME now);	// update from re-read inifile
-		void unpause_all();				// unpause any paused plugins
-		void retry_all(PLUG_LOADTIME now);	// retry any pending plugin actions
-		void show();					// list plugins to console
-		void show_client(edict_t *pEntity);	// list plugins to player client
+		mBOOL load();
+		mBOOL refresh(PLUG_LOADTIME now);
+		void unpause_all();
+		void retry_all(PLUG_LOADTIME now);
+		void show();
+		void show_client(edict_t *pEntity);
 };
 
-#endif /* MLIST_H */
+#endif

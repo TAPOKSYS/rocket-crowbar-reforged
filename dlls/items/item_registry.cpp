@@ -46,7 +46,7 @@ void ItemRegistry::Register( const ItemDescriptor &desc )
 		if ( existing.pszClassname && desc.pszClassname &&
 		     strcmp( existing.pszClassname, desc.pszClassname ) == 0 )
 		{
-			return; // Avoid duplicate registration
+			return;
 		}
 	}
 	storage.push_back( desc );
@@ -112,7 +112,7 @@ void ItemRegistry::RegisterImpulse101Item( const char *pszClassname )
 	{
 		if ( strcmp( existing, pszClassname ) == 0 )
 		{
-			return; // Avoid duplicate registration
+			return;
 		}
 	}
 	storage.push_back( pszClassname );

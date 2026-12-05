@@ -1,11 +1,5 @@
 //========= Copyright � 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose: dll-agnostic routines (no dll dependencies here)
-//
-// $NoKeywords: $
-//=============================================================================
 
-// Author: Matthew D. Campbell (matt@turtlerockstudios.com), 2003
 
 #include <port.h>
 #include <stdarg.h>
@@ -18,13 +12,11 @@
 static char s_shared_token[1500];
 static char s_shared_quote = '\"';
 
-//--------------------------------------------------------------------------------------------------------------
-/**
- *  Wrapper for vgui::localize()->Find() that doesn't return NULL
- */
+
+
 #ifdef CLIENT_DLL
 #include <vgui/IVGui.h>
-#include <vgui_controls/Controls.h> // for localize()
+#include <vgui_controls/Controls.h>
 #include <vgui/ILocalize.h>
 wchar_t *SharedFindString( char *asciiIdentifier )
 {
@@ -46,7 +38,6 @@ wchar_t *SharedFindString( char *asciiIdentifier )
 }
 #endif
 
-//--------------------------------------------------------------------------------------------------------------
 wchar_t *SharedWVarArgs( wchar_t *format, ... )
 {
 	va_list argptr;
@@ -64,7 +55,6 @@ wchar_t *SharedWVarArgs( wchar_t *format, ... )
 	return string[curstring];
 }
 
-//--------------------------------------------------------------------------------------------------------------
 char *SharedVarArgs( char *format, ... )
 {
 	va_list argptr;
@@ -86,7 +76,6 @@ char *SharedVarArgs( char *format, ... )
 	return string[curstring];
 }
 
-//--------------------------------------------------------------------------------------------------------------
 char *BufPrintf( char *buf, int &len, const char *fmt, ... )
 {
 	if ( len <= 0 )
@@ -102,7 +91,6 @@ char *BufPrintf( char *buf, int &len, const char *fmt, ... )
 	return buf + strlen( buf );
 }
 
-//--------------------------------------------------------------------------------------------------------------
 wchar_t *BufWPrintf( wchar_t *buf, int &len, const wchar_t *fmt, ... )
 {
 	if ( len <= 0 )
@@ -118,7 +106,6 @@ wchar_t *BufWPrintf( wchar_t *buf, int &len, const wchar_t *fmt, ... )
 	return buf + wcslen( buf );
 }
 
-//--------------------------------------------------------------------------------------------------------------
 const wchar_t *NumAsWString( int val )
 {
 	const int BufLen     = 16;
@@ -133,7 +120,6 @@ const wchar_t *NumAsWString( int val )
 	return string[curstring];
 }
 
-//--------------------------------------------------------------------------------------------------------------
 const char *NumAsString( int val )
 {
 	const int BufLen     = 16;
@@ -148,28 +134,22 @@ const char *NumAsString( int val )
 	return string[curstring];
 }
 
-//--------------------------------------------------------------------------------------------------------
-/**
- * Returns the token parsed by SharedParse()
- */
+
+
 char *SharedGetToken( void )
 {
 	return s_shared_token;
 }
 
-//--------------------------------------------------------------------------------------------------------
-/**
- * Returns the token parsed by SharedParse()
- */
+
+
 void SharedSetQuoteChar( char c )
 {
 	s_shared_quote = c;
 }
 
-//--------------------------------------------------------------------------------------------------------
-/**
- * Parse a token out of a string
- */
+
+
 const char *SharedParse( const char *data )
 {
 	int c;
@@ -181,16 +161,14 @@ const char *SharedParse( const char *data )
 	if ( !data )
 		return NULL;
 
-// skip whitespace
 skipwhite:
 	while ( ( c = *data ) <= ' ' )
 	{
 		if ( c == 0 )
-			return NULL; // end of file;
+			return NULL;
 		data++;
 	}
 
-	// skip // comments
 	if ( c == '/' && data[1] == '/' )
 	{
 		while ( *data && *data != '\n' )
@@ -198,7 +176,6 @@ skipwhite:
 		goto skipwhite;
 	}
 
-	// handle quoted strings specially
 	if ( c == s_shared_quote )
 	{
 		data++;
@@ -215,7 +192,6 @@ skipwhite:
 		}
 	}
 
-	// parse single characters
 	if ( len < sizeof( s_shared_token ) - 1 )
 	{
 		if ( c == '{' || c == '}' || c == ')' || c == '(' || c == '\'' || c == ',' )
@@ -227,7 +203,6 @@ skipwhite:
 		}
 	}
 
-	// parse a regular word
 	while ( len < sizeof( s_shared_token ) - 1 )
 	{
 		s_shared_token[len] = c;
@@ -246,10 +221,8 @@ skipwhite:
 	return data;
 }
 
-//--------------------------------------------------------------------------------------------------------
-/**
- * Returns true if additional data is waiting to be processed on this line
- */
+
+
 bool SharedTokenWaiting( const char *buffer )
 {
 	const char *p;

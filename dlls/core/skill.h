@@ -12,9 +12,6 @@
  *   without written permission from Valve LLC.
  *
  ****/
-//=========================================================
-// skill.h - skill level concerns
-//=========================================================
 #ifndef SKILL_H
 #define SKILL_H
 
@@ -25,9 +22,8 @@
 struct skilldata_t
 {
 
-	int iSkillLevel; // game skill level
+	int iSkillLevel;
 
-	// Monster Health & Damage
 	float agruntHealth;
 	float agruntDmgPunch;
 
@@ -35,10 +31,10 @@ struct skilldata_t
 
 	float barneyHealth;
 
-	float bigmommaHealthFactor; // Multiply each node's health by this
-	float bigmommaDmgSlash;     // melee attack damage
-	float bigmommaDmgBlast;     // mortar attack damage
-	float bigmommaRadiusBlast;  // mortar attack radius
+	float bigmommaHealthFactor;
+	float bigmommaDmgSlash;
+	float bigmommaDmgBlast;
+	float bigmommaRadiusBlast;
 
 	float bullsquidHealth;
 	float bullsquidDmgBite;
@@ -96,7 +92,6 @@ struct skilldata_t
 	float miniturretHealth;
 	float sentryHealth;
 
-	// Player Weapons
 	float plrDmgCrowbar;
 	float plrDmg9MM;
 	float plrDmg357;
@@ -114,34 +109,29 @@ struct skilldata_t
 	float plrDmgSatchel;
 	float plrDmgTripmine;
 
-	// weapons shared by monsters
 	float monDmg9MM;
 	float monDmgMP5;
 	float monDmg12MM;
 	float monDmgHornet;
 
-	// health/suit charge
 	float suitchargerCapacity;
 	float batteryCapacity;
 	float healthchargerCapacity;
 	float healthkitCapacity;
 	float scientistHeal;
 
-	// monster damage adj
 	float monHead;
 	float monChest;
 	float monStomach;
 	float monLeg;
 	float monArm;
 
-	// player damage adj
 	float plrHead;
 	float plrChest;
 	float plrStomach;
 	float plrLeg;
 	float plrArm;
 
-	// Monster Behavioral Attributes (Difficulty-scaled)
 	float houndeyeCastSpeed;
 	float bullsquidSpitSpread;
 	float headcrabJumpSpeed;
@@ -163,4 +153,4 @@ extern DLL_GLOBAL int g_iSkillLevel;
 
 #include "core/skill_manager.h"
 
-#endif // SKILL_H
+#endif

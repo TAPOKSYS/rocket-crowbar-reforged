@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_HEADERPANEL_H
 #define VGUI_HEADERPANEL_H
@@ -46,13 +41,13 @@ class VGUIAPI HeaderPanel : public Panel
 	virtual void getSectionExtents( int sectionIndex, int &x0, int &x1 );
 	virtual void addChangeSignal( ChangeSignal *s );
 
-  public: // bullshit public
+  public:
 	virtual void fireChangeSignal();
 	virtual void privateCursorMoved( int x, int y, Panel *panel );
 	virtual void privateMousePressed( MouseCode code, Panel *panel );
 	virtual void privateMouseReleased( MouseCode code, Panel *panel );
 };
 
-} // namespace vgui
+}
 
 #endif

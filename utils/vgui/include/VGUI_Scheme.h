@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_SCHEME_H
 #define VGUI_SCHEME_H
@@ -79,6 +74,6 @@ class VGUIAPI Scheme
 	friend class Canvas;
 };
 
-} // namespace vgui
+}
 
 #endif

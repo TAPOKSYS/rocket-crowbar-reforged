@@ -1,11 +1,5 @@
 //========= Copyright � 1996-2001, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
-// There are hud.h's coming out of the woodwork so this ensures that we get the right one.
 #if defined( THREEWAVE ) || defined( DMC_BUILD )
 #include "../dmc/cl_dll/hud.h"
 #elif defined( CSTRIKE )
@@ -40,14 +34,11 @@ using namespace vgui;
 extern int cam_thirdperson;
 
 #define VOICE_MODEL_INTERVAL 0.3
-#define SCOREBOARD_BLINK_FREQUENCY 0.3 // How often to blink the scoreboard icons.
+#define SCOREBOARD_BLINK_FREQUENCY 0.3
 #define SQUELCHOSCILLATE_PER_SECOND 2.0f
 
 extern BitmapTGA *LoadTGA( const char *pImageName );
 
-// ---------------------------------------------------------------------- //
-// The voice manager for the client.
-// ---------------------------------------------------------------------- //
 CVoiceStatus g_VoiceStatus;
 
 CVoiceStatus *GetClientVoiceMgr()
@@ -55,9 +46,6 @@ CVoiceStatus *GetClientVoiceMgr()
 	return &g_VoiceStatus;
 }
 
-// ---------------------------------------------------------------------- //
-// CVoiceStatus.
-// ---------------------------------------------------------------------- //
 
 static CVoiceStatus *g_pInternalVoiceStatus = NULL;
 
@@ -99,9 +87,6 @@ void ShowBannedCallback()
 	}
 }
 
-// ---------------------------------------------------------------------- //
-// CVoiceStatus.
-// ---------------------------------------------------------------------- //
 
 CVoiceStatus::CVoiceStatus()
 {
@@ -166,7 +151,6 @@ int CVoiceStatus::Init(
     IVoiceStatusHelper *pHelper,
     Panel **pParentPanel )
 {
-	// Setup the voice_modenable cvar.
 	gEngfuncs.pfnRegisterVariable( "voice_modenable", "1", FCVAR_ARCHIVE );
 
 	gEngfuncs.pfnRegisterVariable( "voice_clientdebug", "0", 0 );
@@ -232,7 +216,6 @@ int CVoiceStatus::Init(
 	HOOK_MESSAGE( VoiceMask );
 	HOOK_MESSAGE( ReqState );
 
-	// Cache the game directory for use when we shut down
 	const char *pchGameDirT = gEngfuncs.pfnGetGameDirectory();
 	size_t dirSize          = strlen( pchGameDirT ) + 1;
 	m_pchGameDir            = (char *)malloc( dirSize );
@@ -256,7 +239,7 @@ int CVoiceStatus::VidInit()
 
 	if ( m_pAckBitmap = vgui_LoadTGA( "gfx/vgui/icntlk_sv.tga" ) )
 	{
-		m_pAckBitmap->setColor( Color( 255, 255, 255, 135 ) ); // Give just a tiny bit of translucency so software draws correctly.
+		m_pAckBitmap->setColor( Color( 255, 255, 255, 135 ) );
 	}
 
 	if ( m_pLocalLabel )
@@ -266,27 +249,26 @@ int CVoiceStatus::VidInit()
 	}
 
 	if ( m_pSpeakerLabelIcon = vgui_LoadTGANoInvertAlpha( "gfx/vgui/speaker4.tga" ) )
-		m_pSpeakerLabelIcon->setColor( Color( 255, 255, 255, 1 ) ); // Give just a tiny bit of translucency so software draws correctly.
+		m_pSpeakerLabelIcon->setColor( Color( 255, 255, 255, 1 ) );
 
 	if ( m_pScoreboardNeverSpoken = vgui_LoadTGANoInvertAlpha( "gfx/vgui/640_speaker1.tga" ) )
-		m_pScoreboardNeverSpoken->setColor( Color( 255, 255, 255, 1 ) ); // Give just a tiny bit of translucency so software draws correctly.
+		m_pScoreboardNeverSpoken->setColor( Color( 255, 255, 255, 1 ) );
 
 	if ( m_pScoreboardNotSpeaking = vgui_LoadTGANoInvertAlpha( "gfx/vgui/640_speaker2.tga" ) )
-		m_pScoreboardNotSpeaking->setColor( Color( 255, 255, 255, 1 ) ); // Give just a tiny bit of translucency so software draws correctly.
+		m_pScoreboardNotSpeaking->setColor( Color( 255, 255, 255, 1 ) );
 
 	if ( m_pScoreboardSpeaking = vgui_LoadTGANoInvertAlpha( "gfx/vgui/640_speaker3.tga" ) )
-		m_pScoreboardSpeaking->setColor( Color( 255, 255, 255, 1 ) ); // Give just a tiny bit of translucency so software draws correctly.
+		m_pScoreboardSpeaking->setColor( Color( 255, 255, 255, 1 ) );
 
 	if ( m_pScoreboardSpeaking2 = vgui_LoadTGANoInvertAlpha( "gfx/vgui/640_speaker4.tga" ) )
-		m_pScoreboardSpeaking2->setColor( Color( 255, 255, 255, 1 ) ); // Give just a tiny bit of translucency so software draws correctly.
+		m_pScoreboardSpeaking2->setColor( Color( 255, 255, 255, 1 ) );
 
 	if ( m_pScoreboardSquelch = vgui_LoadTGA( "gfx/vgui/icntlk_squelch.tga" ) )
-		m_pScoreboardSquelch->setColor( Color( 255, 255, 255, 1 ) ); // Give just a tiny bit of translucency so software draws correctly.
+		m_pScoreboardSquelch->setColor( Color( 255, 255, 255, 1 ) );
 
 	if ( m_pScoreboardBanned = vgui_LoadTGA( "gfx/vgui/640_voiceblocked.tga" ) )
-		m_pScoreboardBanned->setColor( Color( 255, 255, 255, 1 ) ); // Give just a tiny bit of translucency so software draws correctly.
+		m_pScoreboardBanned->setColor( Color( 255, 255, 255, 1 ) );
 
-	// Figure out the voice head model height.
 	m_VoiceHeadModelHeight = 45;
 	char *pFile            = (char *)gEngfuncs.COM_LoadFile( "scripts/voicemodel.txt", 5, NULL );
 	if ( pFile )
@@ -307,7 +289,6 @@ int CVoiceStatus::VidInit()
 
 void CVoiceStatus::Frame( double frametime )
 {
-	// check server banned players once per second
 	if ( gEngfuncs.GetClientTime() - m_LastUpdateServerState > 1 )
 	{
 		UpdateServerState( false );
@@ -315,7 +296,6 @@ void CVoiceStatus::Frame( double frametime )
 
 	m_BlinkTimer += frametime;
 
-	// Update speaker labels.
 	if ( m_pHelper->CanShowSpeakerLabels() )
 	{
 		for ( int i = 0; i < MAX_VOICE_SPEAKERS; i++ )
@@ -352,15 +332,12 @@ void CVoiceStatus::CreateEntities()
 
 		cl_entity_s *pClient = gEngfuncs.GetEntityByIndex( i + 1 );
 
-		// Don't show an icon if the player is not in our PVS.
 		if ( !pClient || pClient->curstate.messagenum < localPlayer->curstate.messagenum )
 			continue;
 
-		// Don't show an icon for dead or spectating players (ie: invisible entities).
 		if ( pClient->curstate.effects & EF_NODRAW )
 			continue;
 
-		// Don't show an icon for the local player unless we're in thirdperson mode.
 		if ( pClient == localPlayer && !cam_thirdperson )
 			continue;
 
@@ -384,7 +361,6 @@ void CVoiceStatus::CreateEntities()
 
 		VectorAdd( pEnt->origin, pClient->origin, pEnt->origin );
 
-		// Tell the engine.
 		gEngfuncs.CL_CreateVisibleEntity( ET_NORMAL, pEnt );
 	}
 }
@@ -407,18 +383,14 @@ void CVoiceStatus::UpdateSpeakerStatus( int entindex, qboolean bTalking )
 
 	int iLocalPlayerIndex = gEngfuncs.GetLocalPlayer()->index;
 
-	// Is it the local player talking?
 	if ( entindex == -1 )
 	{
 		m_bTalking = !!bTalking;
 		if ( bTalking )
 		{
-			// Enable voice for them automatically if they try to talk.
 			gEngfuncs.pfnClientCmd( "voice_modenable 1" );
 		}
 
-		// now set the player index to the correct index for the local player
-		// this will allow us to have the local player's icon flash in the scoreboard
 		entindex = iLocalPlayerIndex;
 
 		pVoiceLoopback = gEngfuncs.pfnGetCvarPointer( "voice_loopback" );
@@ -442,15 +414,12 @@ void CVoiceStatus::UpdateSpeakerStatus( int entindex, qboolean bTalking )
 			m_VoicePlayers[iClient]        = true;
 			m_VoiceEnabledPlayers[iClient] = true;
 
-			// If we don't have a label for this guy yet, then create one.
 			if ( !pLabel )
 			{
-				// if this isn't the local player (unless they have voice_loopback on)
 				if ( ( entindex != iLocalPlayerIndex ) || ( pVoiceLoopback && pVoiceLoopback->value ) )
 				{
 					if ( pLabel = GetFreeVoiceLabel() )
 					{
-						// Get the name from the engine.
 						hud_player_info_t info;
 						memset( &info, 0, sizeof( info ) );
 						gEngfuncs.pfnGetPlayerInfo( entindex, &info );
@@ -484,7 +453,6 @@ void CVoiceStatus::UpdateSpeakerStatus( int entindex, qboolean bTalking )
 		{
 			m_VoicePlayers[iClient] = false;
 
-			// If we have a label for this guy, kill it.
 			if ( pLabel )
 			{
 				pLabel->m_pBackground->setVisible( false );
@@ -498,7 +466,6 @@ void CVoiceStatus::UpdateSpeakerStatus( int entindex, qboolean bTalking )
 
 void CVoiceStatus::UpdateServerState( bool bForce )
 {
-	// Can't do anything when we're not in a level.
 	char const *pLevelName = gEngfuncs.pfnGetLevelName();
 	if ( pLevelName[0] == 0 )
 	{
@@ -551,7 +518,6 @@ void CVoiceStatus::UpdateServerState( bool bForce )
 		if ( serverBanMask != banMask )
 			bChange = true;
 
-		// Ok, the server needs to be updated.
 		char numStr[512];
 		snprintf( numStr, sizeof( numStr ), " %x", banMask );
 		strncat( str, numStr, sizeof( str ) - strlen( str ) - 1 );
@@ -566,7 +532,7 @@ void CVoiceStatus::UpdateServerState( bool bForce )
 			gEngfuncs.pfnConsolePrint( msg );
 		}
 
-		gEngfuncs.pfnServerCmdUnreliable( str ); // Tell the server..
+		gEngfuncs.pfnServerCmdUnreliable( str );
 	}
 	else
 	{
@@ -597,13 +563,11 @@ void CVoiceStatus::UpdateBanButton( int iClient )
 	if ( !HACK_GetPlayerUniqueID( iClient + 1, playerID ) )
 		return;
 
-	// Figure out if it's blinking or not.
 	bool bBlink       = fmod( m_BlinkTimer, SCOREBOARD_BLINK_FREQUENCY * 2 ) < SCOREBOARD_BLINK_FREQUENCY;
 	bool bTalking     = !!m_VoicePlayers[iClient];
 	bool bBanned      = m_BanMgr.GetPlayerBan( playerID );
 	bool bNeverSpoken = !m_VoiceEnabledPlayers[iClient];
 
-	// Get the appropriate image to display on the panel.
 	if ( bBanned )
 	{
 		pPanel->setImage( m_pScoreboardBanned );
@@ -705,7 +669,6 @@ CVoiceLabel *CVoiceStatus::GetFreeVoiceLabel()
 
 void CVoiceStatus::RepositionLabels()
 {
-	// find starting position to draw from, along right-hand side of screen
 	int y = ScreenHeight / 2;
 
 	int iconWide = 8, iconTall = 8;
@@ -714,7 +677,6 @@ void CVoiceStatus::RepositionLabels()
 		m_pSpeakerLabelIcon->getSize( iconWide, iconTall );
 	}
 
-	// Reposition active labels.
 	for ( int i = 0; i < MAX_VOICE_SPEAKERS; i++ )
 	{
 		CVoiceLabel *pLabel = &m_Labels[i];
@@ -730,20 +692,16 @@ void CVoiceStatus::RepositionLabels()
 		int textWide, textTall;
 		pLabel->m_pLabel->getContentSize( textWide, textTall );
 
-		// Don't let it stretch too far across their screen.
 		if ( textWide > ( ScreenWidth * 2 ) / 3 )
 			textWide = ( ScreenWidth * 2 ) / 3;
 
-		// Setup the background label to fit everything in.
 		int border = 2;
 		int bgWide = textWide + iconWide + border * 3;
 		int bgTall = max( textTall, iconTall ) + border * 2;
 		pLabel->m_pBackground->setBounds( ScreenWidth - bgWide - 8, y, bgWide, bgTall );
 
-		// Put the text at the left.
 		pLabel->m_pLabel->setBounds( border, ( bgTall - textTall ) / 2, textWide, textTall );
 
-		// Put the icon at the right.
 		int iconLeft = border + textWide + border;
 		int iconTop  = ( bgTall - iconTall ) / 2;
 		if ( pLabel->m_pIcon )
@@ -781,7 +739,6 @@ void CVoiceStatus::RepositionLabels()
 
 void CVoiceStatus::FreeBitmaps()
 {
-	// Delete all the images we have loaded.
 	delete m_pLocalBitmap;
 	m_pLocalBitmap = NULL;
 
@@ -809,7 +766,6 @@ void CVoiceStatus::FreeBitmaps()
 	delete m_pScoreboardBanned;
 	m_pScoreboardBanned = NULL;
 
-	// Clear references to the images in panels.
 	for ( int i = 0; i < VOICE_MAX_PLAYERS; i++ )
 	{
 		if ( m_pBanButtons[i] )
@@ -822,11 +778,6 @@ void CVoiceStatus::FreeBitmaps()
 		m_pLocalLabel->setImage( NULL );
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: returns true if the target client has been banned
-// Input  : playerID -
-// Output : Returns true on success, false on failure.
-//-----------------------------------------------------------------------------
 bool CVoiceStatus::IsPlayerBlocked( int iPlayer )
 {
 	char playerID[16];
@@ -836,21 +787,11 @@ bool CVoiceStatus::IsPlayerBlocked( int iPlayer )
 	return m_BanMgr.GetPlayerBan( playerID );
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: returns true if the player can't hear the other client due to game rules (eg. the other team)
-// Input  : playerID -
-// Output : Returns true on success, false on failure.
-//-----------------------------------------------------------------------------
 bool CVoiceStatus::IsPlayerAudible( int iPlayer )
 {
 	return !!m_AudiblePlayers[iPlayer - 1];
 }
 
-//-----------------------------------------------------------------------------
-// Purpose: blocks/unblocks the target client from being heard
-// Input  : playerID -
-// Output : Returns true on success, false on failure.
-//-----------------------------------------------------------------------------
 void CVoiceStatus::SetPlayerBlockedState( int iPlayer, bool blocked )
 {
 	if ( gEngfuncs.pfnGetCvarFloat( "voice_clientdebug" ) )
@@ -867,7 +808,6 @@ void CVoiceStatus::SetPlayerBlockedState( int iPlayer, bool blocked )
 		gEngfuncs.pfnConsolePrint( "CVoiceStatus::SetPlayerBlockedState part 2\n" );
 	}
 
-	// Squelch or (try to) unsquelch this player.
 	if ( gEngfuncs.pfnGetCvarFloat( "voice_clientdebug" ) )
 	{
 		char str[256];

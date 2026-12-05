@@ -22,13 +22,11 @@
 #define ACT_T_STRIKE 1030
 #define ACT_T_REARIDLE 1040
 
-// strike sounds
 #define TE_NONE -1
 #define TE_SILO 0
 #define TE_DIRT 1
 #define TE_WATER 2
 
-// animation sequence aliases
 typedef enum
 {
 	TENTACLE_ANIM_Pit_Idle,
@@ -105,7 +103,6 @@ class CTentacle : public CBaseMonster
 	int Restore( CRestore &restore );
 	static TYPEDESCRIPTION m_SaveData[];
 
-	// Don't allow the tentacle to go across transitions!!!
 	virtual int ObjectCaps( void ) { return CBaseMonster ::ObjectCaps() & ~FCAP_ACROSS_TRANSITION; }
 
 	void SetObjectCollisionBox( void )
@@ -174,4 +171,4 @@ class CTentacleMaw : public CBaseMonster
 	void Precache();
 };
 
-#endif // MONSTERS_TENTACLE_H
+#endif

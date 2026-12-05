@@ -19,7 +19,6 @@
 #pragma once
 #endif
 
-//  interpolation class
 class CInterpolation
 {
   public:
@@ -31,7 +30,6 @@ class CInterpolation
 	void SetFOVs( float start, float end );
 	void SetSmoothing( bool start, bool end );
 
-	// get interpolated point 0 =< t =< 1, 0 = start, 1 = end
 	void Interpolate( float t, vec3_t &point, vec3_t &angle, float *fov );
 
   protected:
@@ -50,4 +48,4 @@ class CInterpolation
 	bool m_SmoothEnd;
 };
 
-#endif // INTERPOLATION_H
+#endif

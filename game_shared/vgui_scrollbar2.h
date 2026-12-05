@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_SCROLLBAR2_H
 #define VGUI_SCROLLBAR2_H
@@ -22,9 +17,6 @@ class IntChangeSignal;
 class Button;
 class Slider2;
 
-//-----------------------------------------------------------------------------
-// Purpose: Hacked up version of the vgui scrollbar
-//-----------------------------------------------------------------------------
 class VGUIAPI ScrollBar2 : public Panel
 {
   public:
@@ -48,7 +40,7 @@ class VGUIAPI ScrollBar2 : public Panel
 	virtual void setButtonPressedScrollValue( int value );
 	virtual void validate();
 
-  public: // bullshit public
+  public:
 	virtual void fireIntChangeSignal();
 
   protected:
@@ -61,6 +53,6 @@ class VGUIAPI ScrollBar2 : public Panel
 	int _buttonPressedScrollValue;
 };
 
-} // namespace vgui
+}
 
-#endif // VGUI_SCROLLBAR2_H
+#endif

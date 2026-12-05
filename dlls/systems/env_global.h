@@ -17,7 +17,7 @@
 
 #include "core/cbase.h"
 
-#define SF_GLOBAL_SET 1 // Set global state to initial state on spawn
+#define SF_GLOBAL_SET 1
 
 class CEnvGlobal : public CPointEntity
 {
@@ -36,4 +36,4 @@ class CEnvGlobal : public CPointEntity
 	int m_initialstate;
 };
 
-#endif // ENV_GLOBAL_H
+#endif

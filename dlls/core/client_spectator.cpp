@@ -22,13 +22,12 @@
 
 extern cvar_t allow_spectators;
 
-/*
-================
-SpectatorConnect
 
-A spectator has joined the game
-================
-*/
+
+
+
+
+
 void SpectatorConnect( edict_t *pEntity )
 {
 	entvars_t *pev          = &pEntity->v;
@@ -38,13 +37,12 @@ void SpectatorConnect( edict_t *pEntity )
 		pPlayer->SpectatorConnect();
 }
 
-/*
-================
-SpectatorConnect
 
-A spectator has left the game
-================
-*/
+
+
+
+
+
 void SpectatorDisconnect( edict_t *pEntity )
 {
 	entvars_t *pev          = &pEntity->v;
@@ -54,13 +52,12 @@ void SpectatorDisconnect( edict_t *pEntity )
 		pPlayer->SpectatorDisconnect();
 }
 
-/*
-================
-SpectatorConnect
 
-A spectator has sent a usercmd
-================
-*/
+
+
+
+
+
 void SpectatorThink( edict_t *pEntity )
 {
 	entvars_t *pev          = &pEntity->v;

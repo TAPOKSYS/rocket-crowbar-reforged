@@ -28,26 +28,11 @@
  *    version.
  *
  */
- //////////////////////////////////////////////////
- // RCBOT : Paul Murphy @ {cheeseh@rcbot.net}
- //
- // (http://www.rcbot.net)
- //
- // Based on botman's High Ping Bastard bot
- //
- // (http://planethalflife.com/botman/)
- //
- // bot_ns.h
- //
- //////////////////////////////////////////////////
- //
- // Natural Selection definitions header
 #ifndef BOT_NS_H
 #define BOT_NS_H
 
 #include <cstdint>
 
-// TODO: Experimental and NS AlienAction may need to be tested [APG]RoboCop[CL]
 enum class eAlienAction : std::uint8_t
 {
 	ACTION_BUILD_DEF,
@@ -73,11 +58,11 @@ enum class eMaskAlienActionResult : std::uint8_t
 
 enum class eAlienMaskEvidence : std::uint32_t
 {
-	MASK_EVD_SLOW_RESOURCES = 1, // 1
-	MASK_EVD_NORM_RESOURCES = 2, // 2
-	MASK_EVD_FAST_RESOURCES = 4, // 3
-	MASK_EVD_LOW_RESOURCES = 8, // 4
-	MASK_EVD_FULL_RESOURCES = 16, // 5
+	MASK_EVD_SLOW_RESOURCES = 1,
+	MASK_EVD_NORM_RESOURCES = 2,
+	MASK_EVD_FAST_RESOURCES = 4,
+	MASK_EVD_LOW_RESOURCES = 8,
+	MASK_EVD_FULL_RESOURCES = 16,
 	MASK_EVD_LOW_HEALTH = 32,
 	MASK_EVD_MID_HEALTH = 64,
 	MASK_EVD_FULL_HEALTH = 128,
@@ -92,7 +77,6 @@ enum class eAlienMaskEvidence : std::uint32_t
 	MASK_EVD_MANY_MOVS = 65536
 };
 
-// Helper operators for bitwise operations on enum classes
 template<typename T>
 constexpr T operator|(T a, T b) {
 	return static_cast<T>(static_cast<std::underlying_type_t<T>>(a) | static_cast<std::underlying_type_t<T>>(b));
@@ -253,64 +237,62 @@ private:
 	std::vector<CAlienAction> m_Actions;
 };
 
-// TODO: may need to be tested [APG]RoboCop[CL]
-/*typedef enum
-{
-	CH_BASE_ATTACK = 1,
-	CH_ENEMY_SPOT = 2,
-	CH_NO_RESOURCES = 4,
-	CH_ENEMY_STRUCT = 8,
-	CH_ENEMY_RESOURCE_ON_FOUNTAIN = 16,
-	CH_ENEMY_HIVE = 32
-}eCommanderHappen;
 
-typedef enum
-{
-	CE_ENEMY_SPOT = 1,
-	CE_MARINE_SPOT_ENEMY = 2,
-	CE_MARINE_DEATH = 4,
-	CE_ALIEN_SOUND = 8
-}eCommanderEvidence;
 
-class CCommEvidence
-{
-public:
 
-private:
-	eCommanderEvidence m_iType;
-	ga_value m_fWeight;
-};
 
-class CCommanderEvidenceList
-{
-public:
-	void addEvidence();
-	void removeEvidence();
-	void workProbability(Vector loc, float fRange);
-private:
-	std::vector<CCommEvidence*> m_evd;
-};
 
-void CBot::CommanderStrategy()
-{
-}
 
-float CBot::CommanderUtility(eCommanderAction action, Vector vLocation)
-{
-	switch (action)
-	{
-	case CMD_ACT_BUILD_TURRET_FACTORY:
 
-	case CMD_ACT_BUILD_TURRET:
-	case CMD_ACT_UPGRADE_TURRET_FACTORY:
-	}
-}
 
-float CBot::CommanderProbability(eCommanderHappen happen, std::vector<comm_evid_t*> evd)
-{
-	switch (happen)
-	{
-	}
-}*/
 
-#endif // BOT_NS_H
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#endif

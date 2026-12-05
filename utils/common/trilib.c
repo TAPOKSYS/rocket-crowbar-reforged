@@ -8,22 +8,17 @@
  *
  ****/
 
-//
-// trilib.c: library for loading triangles from an Alias triangle file
-//
 
 #include <stdio.h>
 #include "cmdlib.h"
 #include "mathlib.h"
 #include "trilib.h"
 
-// on disk representation of a face
 
 #define FLOAT_START 99999.0
 #define FLOAT_END -FLOAT_START
 #define MAGIC 123322
 
-// #define NOISY 1
 
 typedef struct
 {
@@ -32,11 +27,11 @@ typedef struct
 
 typedef struct
 {
-	vector n; /* normal */
-	vector p; /* point */
-	vector c; /* color */
-	float u;  /* u */
-	float v;  /* v */
+	vector n;
+	vector p;
+	vector c;
+	float u;
+	float v;
 } aliaspoint_t;
 
 typedef struct
@@ -99,27 +94,19 @@ void LoadTriangleList( char *filename, triangle_t **pptri, int *numtriangles )
 		{
 			if ( start == FLOAT_START )
 			{
-				/* Start of an object or group of objects. */
 				i = -1;
 				do
 				{
-					/* There are probably better ways to read a string from */
-					/* a file, but this does allow you to do error checking */
-					/* (which I'm not doing) on a per character basis.      */
 					++i;
 					fread( &( name[i] ), sizeof( char ), 1, input );
 				} while ( name[i] != '\0' );
 
-				//			indent();
-				//			fprintf(stdout,"OBJECT START: %s\n",name);
 				fread( &count, sizeof( int ), 1, input );
 				count = BigLong( count );
 				++iLevel;
 				if ( count != 0 )
 				{
-					//				indent();
 
-					//				fprintf(stdout,"NUMBER OF TRIANGLES: %d\n",count);
 
 					i = -1;
 					do
@@ -128,20 +115,11 @@ void LoadTriangleList( char *filename, triangle_t **pptri, int *numtriangles )
 						fread( &( tex[i] ), sizeof( char ), 1, input );
 					} while ( tex[i] != '\0' );
 
-					//				indent();
-					//				fprintf(stdout,"  Object texture name: '%s'\n",tex);
 				}
 
-				/* Else (count == 0) this is the start of a group, and */
-				/* no texture name is present. */
 			}
 			else if ( start == FLOAT_END )
 			{
-				/* End of an object or group. Yes, the name should be */
-				/* obvious from context, but it is in here just to be */
-				/* safe and to provide a little extra information for */
-				/* those who do not wish to write a recursive reader. */
-				/* Mia culpa. */
 				--iLevel;
 				i = -1;
 				do
@@ -150,15 +128,10 @@ void LoadTriangleList( char *filename, triangle_t **pptri, int *numtriangles )
 					fread( &( name[i] ), sizeof( char ), 1, input );
 				} while ( name[i] != '\0' );
 
-				//			indent();
-				//			fprintf(stdout,"OBJECT END: %s\n",name);
 				continue;
 			}
 		}
 
-		//
-		// read the triangles
-		//
 		for ( i = 0; i < count; ++i )
 		{
 			int j;

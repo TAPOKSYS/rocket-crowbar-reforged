@@ -12,10 +12,6 @@
  *   use or distribution of this code by or to any unlicensed person is illegal.
  *
  ****/
-//=========================================================
-// monster template
-//=========================================================
-// Holster weapon handling
 
 #include "core/extdll.h"
 #include "core/util.h"
@@ -43,12 +39,9 @@ TYPEDESCRIPTION CBarney::m_SaveData[] =
 
 IMPLEMENT_SAVERESTORE( CBarney, CTalkMonster );
 
-//=========================================================
-// AI Schedules Specific to this monster
-//=========================================================
 Task_t tlBaFollow[] =
     {
-        { TASK_MOVE_TO_TARGET_RANGE, (float)128 }, // Move within 128 of target ent (client)
+        { TASK_MOVE_TO_TARGET_RANGE, (float)128 },
         { TASK_SET_SCHEDULE, (float)SCHED_TARGET_FACE },
 };
 
@@ -65,10 +58,6 @@ Schedule_t slBaFollow[] =
           "Follow" },
 };
 
-//=========================================================
-// BarneyDraw- much better looking draw schedule for when
-// barney knows who he's gonna attack.
-//=========================================================
 Task_t tlBarneyEnemyDraw[] =
     {
         { TASK_STOP_MOVING, 0 },
@@ -110,8 +99,8 @@ Task_t tlIdleBaStand[] =
     {
         { TASK_STOP_MOVING, 0 },
         { TASK_SET_ACTIVITY, (float)ACT_IDLE },
-        { TASK_WAIT, (float)2 },          // repick IDLESTAND every two seconds.
-        { TASK_TLK_HEADRESET, (float)0 }, // reset head position
+        { TASK_WAIT, (float)2 },
+        { TASK_TLK_HEADRESET, (float)0 },
 };
 
 Schedule_t slIdleBaStand[] =
@@ -125,9 +114,9 @@ Schedule_t slIdleBaStand[] =
               bits_COND_SMELL |
               bits_COND_PROVOKED,
 
-          bits_SOUND_COMBAT | // sound flags - change these, and you'll break the talking code.
+          bits_SOUND_COMBAT |
               bits_SOUND_DANGER |
-              bits_SOUND_MEAT | // scents
+              bits_SOUND_MEAT |
               bits_SOUND_CARCASS |
               bits_SOUND_GARBAGE,
           "IdleStand" },
@@ -164,10 +153,6 @@ void CBarney ::RunTask( Task_t *pTask )
 	}
 }
 
-//=========================================================
-// ISoundMask - returns a bit mask indicating which types
-// of sounds this monster regards.
-//=========================================================
 int CBarney ::ISoundMask( void )
 {
 	return bits_SOUND_WORLD |
@@ -179,18 +164,11 @@ int CBarney ::ISoundMask( void )
 	       bits_SOUND_PLAYER;
 }
 
-//=========================================================
-// Classify - indicates this monster's place in the
-// relationship table.
-//=========================================================
 int CBarney ::Classify( void )
 {
 	return CLASS_PLAYER_ALLY;
 }
 
-//=========================================================
-// ALertSound - barney says "Freeze!"
-//=========================================================
 void CBarney ::AlertSound( void )
 {
 	if ( m_hEnemy != NULL )
@@ -201,10 +179,6 @@ void CBarney ::AlertSound( void )
 		}
 	}
 }
-//=========================================================
-// SetYawSpeed - allows each sequence to have a different
-// turn rate associated with it.
-//=========================================================
 void CBarney ::SetYawSpeed( void )
 {
 	int ys;
@@ -230,9 +204,6 @@ void CBarney ::SetYawSpeed( void )
 	pev->yaw_speed = ys;
 }
 
-//=========================================================
-// CheckRangeAttack1
-//=========================================================
 BOOL CBarney ::CheckRangeAttack1( float flDot, float flDist )
 {
 	if ( flDist <= 1024 && flDot >= 0.5 )
@@ -257,10 +228,6 @@ BOOL CBarney ::CheckRangeAttack1( float flDot, float flDist )
 	return FALSE;
 }
 
-//=========================================================
-// BarneyFirePistol - shoots one round from the pistol at
-// the enemy barney is facing.
-//=========================================================
 void CBarney ::BarneyFirePistol( void )
 {
 	Vector vecShootOrigin;
@@ -277,7 +244,6 @@ void CBarney ::BarneyFirePistol( void )
 
 	int pitchShift = RANDOM_LONG( 0, 20 );
 
-	// Only shift about half the time
 	if ( pitchShift > 10 )
 		pitchShift = 0;
 	else
@@ -286,16 +252,9 @@ void CBarney ::BarneyFirePistol( void )
 
 	CSoundEnt::InsertSound( bits_SOUND_COMBAT, pev->origin, 384, 0.3 );
 
-	// Reload check on empty magazine
-	m_cAmmoLoaded--; // take away a bullet!
+	m_cAmmoLoaded--;
 }
 
-//=========================================================
-// HandleAnimEvent - catches the monster-specific messages
-// that occur when tagged animation frames are played.
-//
-// Returns number of events handled, 0 if none.
-//=========================================================
 void CBarney ::HandleAnimEvent( MonsterEvent_t *pEvent )
 {
 	switch ( pEvent->event )
@@ -305,13 +264,11 @@ void CBarney ::HandleAnimEvent( MonsterEvent_t *pEvent )
 		break;
 
 	case BARNEY_AE_DRAW:
-		// barney's bodygroup switches here so he can pull gun from holster
 		pev->body   = BARNEY_BODY_GUNDRAWN;
 		m_fGunDrawn = TRUE;
 		break;
 
 	case BARNEY_AE_HOLSTER:
-		// change bodygroup to replace gun in holster
 		pev->body   = BARNEY_BODY_GUNHOLSTERED;
 		m_fGunDrawn = FALSE;
 		break;
@@ -321,9 +278,6 @@ void CBarney ::HandleAnimEvent( MonsterEvent_t *pEvent )
 	}
 }
 
-//=========================================================
-// Spawn
-//=========================================================
 void CBarney ::Spawn()
 {
 	Precache();
@@ -335,11 +289,11 @@ void CBarney ::Spawn()
 	pev->movetype   = MOVETYPE_STEP;
 	m_bloodColor    = BLOOD_COLOR_RED;
 	pev->health     = gSkillData.barneyHealth;
-	pev->view_ofs   = Vector( 0, 0, 50 ); // position of the eyes relative to monster's origin.
-	m_flFieldOfView = VIEW_FIELD_WIDE;    // NOTE: we need a wide field of view so npc will notice player and say hello
+	pev->view_ofs   = Vector( 0, 0, 50 );
+	m_flFieldOfView = VIEW_FIELD_WIDE;
 	m_MonsterState  = MONSTERSTATE_NONE;
 
-	pev->body   = 0; // gun in holster
+	pev->body   = 0;
 	m_fGunDrawn = FALSE;
 
 	m_afCapability = bits_CAP_HEAR | bits_CAP_TURN_HEAD | bits_CAP_DOORS_GROUP;
@@ -348,9 +302,6 @@ void CBarney ::Spawn()
 	SetUse( &CBarney::FollowerUse );
 }
 
-//=========================================================
-// Precache - precaches all resources this monster needs
-//=========================================================
 void CBarney ::Precache()
 {
 	PRECACHE_MODEL( "models/barney.mdl" );
@@ -366,19 +317,15 @@ void CBarney ::Precache()
 	PRECACHE_SOUND( "barney/ba_die2.wav" );
 	PRECACHE_SOUND( "barney/ba_die3.wav" );
 
-	// every new barney must call this, otherwise
-	// when a level is loaded, nobody will talk (time is reset to 0)
 	TalkInit();
 	CTalkMonster::Precache();
 }
 
-// Init talk data
 void CBarney ::TalkInit()
 {
 
 	CTalkMonster::TalkInit();
 
-	// scientists speach group names (group names are in sentences.txt)
 
 	m_szGrp[TLK_ANSWER]   = "BA_ANSWER";
 	m_szGrp[TLK_QUESTION] = "BA_QUESTION";
@@ -395,16 +342,15 @@ void CBarney ::TalkInit()
 	m_szGrp[TLK_PLHURT2] = "!BA_CUREB";
 	m_szGrp[TLK_PLHURT3] = "!BA_CUREC";
 
-	m_szGrp[TLK_PHELLO]    = NULL;        //"BA_PHELLO";		// Reserved talk group
-	m_szGrp[TLK_PIDLE]     = NULL;        //"BA_PIDLE";			// Reserved talk group
-	m_szGrp[TLK_PQUESTION] = "BA_PQUEST"; // Question response talk group
+	m_szGrp[TLK_PHELLO]    = NULL;
+	m_szGrp[TLK_PIDLE]     = NULL;
+	m_szGrp[TLK_PQUESTION] = "BA_PQUEST";
 
 	m_szGrp[TLK_SMELL] = "BA_SMELL";
 
 	m_szGrp[TLK_WOUND]  = "BA_WOUND";
 	m_szGrp[TLK_MORTAL] = "BA_MORTAL";
 
-	// get voice for head - just one barney voice for now
 	m_voicePitch = 100;
 }
 
@@ -417,8 +363,7 @@ static BOOL IsFacing( entvars_t *pevTest, const Vector &reference )
 	angle   = pevTest->v_angle;
 	angle.x = 0;
 	UTIL_MakeVectorsPrivate( angle, forward, NULL, NULL );
-	// He's facing me, he meant it
-	if ( DotProduct( forward, vecDir ) > 0.96 ) // +/- 15 degrees or so
+	if ( DotProduct( forward, vecDir ) > 0.96 )
 	{
 		return TRUE;
 	}
@@ -427,7 +372,6 @@ static BOOL IsFacing( entvars_t *pevTest, const Vector &reference )
 
 int CBarney ::TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType )
 {
-	// make sure friends talk about it if player hurts talkmonsters...
 	int ret = CTalkMonster::TakeDamage( pevInflictor, pevAttacker, flDamage, bitsDamageType );
 	if ( !IsAlive() || pev->deadflag == DEAD_DYING )
 		return ret;
@@ -436,14 +380,10 @@ int CBarney ::TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, float
 	{
 		m_flPlayerDamage += flDamage;
 
-		// This is a heurstic to determine if the player intended to harm me
-		// If I have an enemy, we can't establish intent (may just be crossfire)
 		if ( m_hEnemy == NULL )
 		{
-			// If the player was facing directly at me, or I'm already suspicious, get mad
 			if ( ( m_afMemory & bits_MEMORY_SUSPICIOUS ) || IsFacing( pevAttacker, pev->origin ) )
 			{
-				// Alright, now I'm pissed!
 				PlaySentence( "BA_MAD", 4, VOL_NORM, ATTN_NORM );
 
 				Remember( bits_MEMORY_PROVOKED );
@@ -451,7 +391,6 @@ int CBarney ::TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, float
 			}
 			else
 			{
-				// Hey, be careful with that
 				PlaySentence( "BA_SHOT", 4, VOL_NORM, ATTN_NORM );
 				Remember( bits_MEMORY_SUSPICIOUS );
 			}
@@ -465,9 +404,6 @@ int CBarney ::TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, float
 	return ret;
 }
 
-//=========================================================
-// PainSound
-//=========================================================
 void CBarney ::PainSound( void )
 {
 	if ( gpGlobals->time < m_painTime )
@@ -489,9 +425,6 @@ void CBarney ::PainSound( void )
 	}
 }
 
-//=========================================================
-// DeathSound
-//=========================================================
 void CBarney ::DeathSound( void )
 {
 	switch ( RANDOM_LONG( 0, 2 ) )
@@ -529,7 +462,6 @@ void CBarney::TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vecDir
 				flDamage = 0.01;
 			}
 		}
-		// always a head shot
 		ptr->iHitgroup = HITGROUP_HEAD;
 		break;
 	}
@@ -540,7 +472,7 @@ void CBarney::TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vecDir
 void CBarney::Killed( entvars_t *pevAttacker, int iGib )
 {
 	if ( pev->body < BARNEY_BODY_GUNGONE )
-	{ // drop the gun!
+	{
 		Vector vecGunPos;
 		Vector vecGunAngles;
 
@@ -555,9 +487,6 @@ void CBarney::Killed( entvars_t *pevAttacker, int iGib )
 	CTalkMonster::Killed( pevAttacker, iGib );
 }
 
-//=========================================================
-// AI Schedules Specific to this monster
-//=========================================================
 
 Schedule_t *CBarney ::GetScheduleOfType( int Type )
 {
@@ -568,19 +497,15 @@ Schedule_t *CBarney ::GetScheduleOfType( int Type )
 	case SCHED_ARM_WEAPON:
 		if ( m_hEnemy != NULL )
 		{
-			// face enemy, then draw.
 			return slBarneyEnemyDraw;
 		}
 		break;
 
-	// Hook these to make a looping schedule
 	case SCHED_TARGET_FACE:
-		// call base class default so that barney will talk
-		// when 'used'
 		psched = CTalkMonster::GetScheduleOfType( Type );
 
 		if ( psched == slIdleStand )
-			return slBaFaceTarget; // override this for different target face behavior
+			return slBaFaceTarget;
 		else
 			return psched;
 
@@ -588,13 +513,10 @@ Schedule_t *CBarney ::GetScheduleOfType( int Type )
 		return slBaFollow;
 
 	case SCHED_IDLE_STAND:
-		// call base class default so that scientist will talk
-		// when standing during idle
 		psched = CTalkMonster::GetScheduleOfType( Type );
 
 		if ( psched == slIdleStand )
 		{
-			// just look straight ahead.
 			return slIdleBaStand;
 		}
 		else
@@ -604,12 +526,6 @@ Schedule_t *CBarney ::GetScheduleOfType( int Type )
 	return CTalkMonster::GetScheduleOfType( Type );
 }
 
-//=========================================================
-// GetSchedule - Decides which type of schedule best suits
-// the monster's current state and conditions. Then calls
-// monster's member function to get a pointer to a schedule
-// of the proper type.
-//=========================================================
 Schedule_t *CBarney ::GetSchedule( void )
 {
 	if ( HasConditions( bits_COND_HEAR_SOUND ) )
@@ -630,18 +546,14 @@ Schedule_t *CBarney ::GetSchedule( void )
 	{
 	case MONSTERSTATE_COMBAT:
 	{
-		// dead enemy
 		if ( HasConditions( bits_COND_ENEMY_DEAD ) )
 		{
-			// call base class, all code to handle dead enemies is centralized there.
 			return CBaseMonster ::GetSchedule();
 		}
 
-		// always act surprized with a new enemy
 		if ( HasConditions( bits_COND_NEW_ENEMY ) && HasConditions( bits_COND_LIGHT_DAMAGE ) )
 			return GetScheduleOfType( SCHED_SMALL_FLINCH );
 
-		// wait for one schedule to draw gun
 		if ( !m_fGunDrawn )
 			return GetScheduleOfType( SCHED_ARM_WEAPON );
 
@@ -654,7 +566,6 @@ Schedule_t *CBarney ::GetSchedule( void )
 	case MONSTERSTATE_IDLE:
 		if ( HasConditions( bits_COND_LIGHT_DAMAGE | bits_COND_HEAVY_DAMAGE ) )
 		{
-			// flinch if hurt
 			return GetScheduleOfType( SCHED_SMALL_FLINCH );
 		}
 
@@ -662,7 +573,6 @@ Schedule_t *CBarney ::GetSchedule( void )
 		{
 			if ( !m_hTargetEnt->IsAlive() )
 			{
-				// Dead companion reaction handling
 				StopFollowing( FALSE );
 				break;
 			}
@@ -681,7 +591,6 @@ Schedule_t *CBarney ::GetSchedule( void )
 			return GetScheduleOfType( SCHED_MOVE_AWAY );
 		}
 
-		// try to say something about smells
 		TrySmellTalk();
 		break;
 	}
@@ -699,16 +608,6 @@ void CBarney::DeclineFollowing( void )
 	PlaySentence( "BA_POK", 2, VOL_NORM, ATTN_NORM );
 }
 
-//=========================================================
-// DEAD BARNEY PROP
-//
-// Designer selects a pose in worldcraft, 0 through num_poses-1
-// this value is added to what is selected as the 'first dead pose'
-// among the monster's normal animations. All dead poses must
-// appear sequentially in the model file. Be sure and set
-// the m_iFirstPose properly!
-//
-//=========================================================
 char *CDeadBarney::m_szPoses[] = { "lying_on_back", "lying_on_side", "lying_on_stomach" };
 
 void CDeadBarney::KeyValue( KeyValueData *pkvd )
@@ -724,9 +623,6 @@ void CDeadBarney::KeyValue( KeyValueData *pkvd )
 
 LINK_ENTITY_TO_CLASS( monster_barney_dead, CDeadBarney );
 
-//=========================================================
-// ********** DeadBarney SPAWN **********
-//=========================================================
 void CDeadBarney ::Spawn()
 {
 	PRECACHE_MODEL( "models/barney.mdl" );
@@ -742,8 +638,7 @@ void CDeadBarney ::Spawn()
 	{
 		ALERT( at_console, "Dead barney with bad pose\n" );
 	}
-	// Corpses have less health
-	pev->health = 8; // gSkillData.barneyHealth;
+	pev->health = 8;
 
 	MonsterInitDead();
 }

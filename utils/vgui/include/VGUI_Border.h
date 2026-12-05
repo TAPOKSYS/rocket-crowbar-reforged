@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_BORDER_H
 #define VGUI_BORDER_H
@@ -11,7 +6,6 @@
 #include <VGUI.h>
 #include <VGUI_Image.h>
 
-// TODO: all borders should be titled
 
 namespace vgui
 {
@@ -44,6 +38,6 @@ class VGUIAPI Border : public Image
 	friend class BorderPair;
 };
 
-} // namespace vgui
+}
 
 #endif

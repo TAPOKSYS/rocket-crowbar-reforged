@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// api_info.h - structures to store info about api routines
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -37,21 +34,20 @@
 #ifndef API_INFO_H
 #define API_INFO_H
 
-#include "types_meta.h"			// mBOOL
+#include "types_meta.h"
 
 
-#define P_PRE 0		// plugin function called before gamedll
-#define P_POST 1	// plugin function called after gamedll
+#define P_PRE 0
+#define P_POST 1
 
 
 typedef struct api_info_s {
-	mBOOL trace;		// if true, log info about this function
-	int loglevel;		// level at which to log info about this function
-	char *name;			// string representation of function name
+	mBOOL trace;
+	int loglevel;
+	char *name;
 } api_info_t;
 
 
-// DLL api functions
 typedef struct dllapi_info_s {
 	api_info_t pfnGameInit;
 	api_info_t pfnSpawn;
@@ -107,7 +103,6 @@ typedef struct dllapi_info_s {
 } dllapi_info_t;
 
 
-// "New" api functions
 typedef struct newapi_info_s {
 	api_info_t pfnOnFreeEntPrivateData;
 	api_info_t pfnGameShutdown;
@@ -116,7 +111,6 @@ typedef struct newapi_info_s {
 } newapi_info_t;
 
 
-// Engine functions
 typedef struct engine_info_s {
 	api_info_t pfnPrecacheModel;
 	api_info_t pfnPrecacheSound;
@@ -259,12 +253,9 @@ typedef struct engine_info_s {
 	api_info_t pfnForceUnmodified;
 	api_info_t pfnGetPlayerStats;
 	api_info_t pfnAddServerCommand;
-	// Added in SDK 2.2:
 	api_info_t pfnVoice_GetClientListening;
 	api_info_t pfnVoice_SetClientListening;
-	// Added for HL 1109 (no SDK update):
 	api_info_t pfnGetPlayerAuthId;
-	// Added 2003/11/10 (no SDK update):
 	api_info_t pfnSequenceGet;
 	api_info_t pfnSequencePickSentence;
 	api_info_t pfnGetFileSize;
@@ -276,7 +267,6 @@ typedef struct engine_info_s {
 	api_info_t pfnProcessTutorMessageDecayBuffer;
 	api_info_t pfnConstructTutorMessageDecayBuffer;
 	api_info_t pfnResetTutorMessageDecayData;
-	// end
 	api_info_t END;
 } engine_info_t;
 
@@ -285,4 +275,4 @@ extern dllapi_info_t dllapi_info;
 extern newapi_info_t newapi_info;
 extern engine_info_t engine_info;
 
-#endif /* API_INFO_H */
+#endif

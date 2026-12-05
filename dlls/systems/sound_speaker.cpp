@@ -15,7 +15,7 @@ class CSpeaker : public CBaseEntity
 
 	virtual int ObjectCaps( void ) { return ( CBaseEntity ::ObjectCaps() & ~FCAP_ACROSS_TRANSITION ); }
 
-	int m_preset; // preset number
+	int m_preset;
 };
 
 LINK_ENTITY_TO_CLASS( speaker, CSpeaker );
@@ -26,9 +26,6 @@ TYPEDESCRIPTION CSpeaker::m_SaveData[] =
 
 IMPLEMENT_SAVERESTORE( CSpeaker, CBaseEntity );
 
-//
-// ambient_generic - general-purpose user-defined static sound
-//
 void CSpeaker ::Spawn( void )
 {
 	char *szSoundFile = (char *)STRING( pev->message );
@@ -46,7 +43,6 @@ void CSpeaker ::Spawn( void )
 	SetThink( &CSpeaker::SpeakerThink );
 	pev->nextthink = 0.0;
 
-	// allow on/off switching via 'use' function.
 
 	SetUse( &CSpeaker::ToggleUse );
 
@@ -59,7 +55,6 @@ void CSpeaker ::Spawn( void )
 void CSpeaker ::Precache( void )
 {
 	if ( !FBitSet( pev->spawnflags, SPEAKER_START_SILENT ) )
-		// set first announcement time for random n second
 		pev->nextthink = gpGlobals->time + RANDOM_FLOAT( 5.0, 15.0 );
 }
 void CSpeaker ::SpeakerThink( void )
@@ -70,7 +65,6 @@ void CSpeaker ::SpeakerThink( void )
 	int flags           = 0;
 	int pitch           = 100;
 
-	// Wait for the talkmonster to finish first.
 	if ( gpGlobals->time <= CTalkMonster::g_talkWaitTime )
 	{
 		pev->nextthink = CTalkMonster::g_talkWaitTime + RANDOM_FLOAT( 5, 10 );
@@ -79,7 +73,6 @@ void CSpeaker ::SpeakerThink( void )
 
 	if ( m_preset )
 	{
-		// go lookup preset text, assign szSoundFile
 		switch ( m_preset )
 		{
 		case 1:
@@ -125,81 +118,63 @@ void CSpeaker ::SpeakerThink( void )
 
 	if ( szSoundFile[0] == '!' )
 	{
-		// play single sentence, one shot
 		UTIL_EmitAmbientSound( ENT( pev ), pev->origin, szSoundFile, flvolume, flattenuation, flags, pitch );
 
-		// shut off and reset
 		pev->nextthink = 0.0;
 	}
 	else
 	{
-		// make random announcement from sentence group
 
 		if ( SENTENCEG_PlayRndSz( ENT( pev ), szSoundFile, flvolume, flattenuation, flags, pitch ) < 0 )
 			ALERT( at_console, "Level Design Error!\nSPEAKER has bad sentence group name: %s\n", szSoundFile );
 
-		// set next announcement time for random 5 to 10 minute delay
 		pev->nextthink = gpGlobals->time +
 		                 RANDOM_FLOAT( ANNOUNCE_MINUTES_MIN * 60.0, ANNOUNCE_MINUTES_MAX * 60.0 );
 
-		CTalkMonster::g_talkWaitTime = gpGlobals->time + 5; // time delay until it's ok to speak: used so that two NPCs don't talk at once
+		CTalkMonster::g_talkWaitTime = gpGlobals->time + 5;
 	}
 
 	return;
 }
 
-//
-// ToggleUse - if an announcement is pending, cancel it.  If no announcement is pending, start one.
-//
 void CSpeaker ::ToggleUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
 {
 	int fActive = ( pev->nextthink > 0.0 );
 
-	// fActive is TRUE only if an announcement is pending
 
 	if ( useType != USE_TOGGLE )
 	{
-		// ignore if we're just turning something on that's already on, or
-		// turning something off that's already off.
 		if ( ( fActive && useType == USE_ON ) || ( !fActive && useType == USE_OFF ) )
 			return;
 	}
 
 	if ( useType == USE_ON )
 	{
-		// turn on announcements
 		pev->nextthink = gpGlobals->time + 0.1;
 		return;
 	}
 
 	if ( useType == USE_OFF )
 	{
-		// turn off announcements
 		pev->nextthink = 0.0;
 		return;
 	}
 
-	// Toggle announcements
 
 	if ( fActive )
 	{
-		// turn off announcements
 		pev->nextthink = 0.0;
 	}
 	else
 	{
-		// turn on announcements
 		pev->nextthink = gpGlobals->time + 0.1;
 	}
 }
 
-// KeyValue - load keyvalue pairs into member data
-// NOTE: called BEFORE spawn!
 
 void CSpeaker ::KeyValue( KeyValueData *pkvd )
 {
 
-	// preset
 	if ( FStrEq( pkvd->szKeyName, "preset" ) )
 	{
 		m_preset       = atoi( pkvd->szValue );

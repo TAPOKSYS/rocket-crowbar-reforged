@@ -17,13 +17,10 @@
 
 #include "ai/monsters.h"
 
-#define BARNACLE_BODY_HEIGHT 44 // how 'tall' the barnacle's model is.
+#define BARNACLE_BODY_HEIGHT 44
 #define BARNACLE_PULL_SPEED 8
-#define BARNACLE_KILL_VICTIM_DELAY 5 // how many seconds after pulling prey in to gib them.
+#define BARNACLE_KILL_VICTIM_DELAY 5
 
-//=========================================================
-// Monster's Anim Events Go Here
-//=========================================================
 #define BARNACLE_AE_PUKEGIB 2
 
 class CBarnacle : public CBaseMonster
@@ -44,10 +41,10 @@ class CBarnacle : public CBaseMonster
 
 	float m_flAltitude;
 	float m_flKillVictimTime;
-	int m_cGibs; // barnacle loads up on gibs each time it kills something.
+	int m_cGibs;
 	BOOL m_fTongueExtended;
 	BOOL m_fLiftingPrey;
 	float m_flTongueAdj;
 };
 
-#endif // MONSTERS_BARNACLE_H
+#endif

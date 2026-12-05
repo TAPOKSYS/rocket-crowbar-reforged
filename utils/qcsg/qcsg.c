@@ -8,19 +8,17 @@
  *
  ****/
 
-// csg4.c
 
 #include "csg.h"
 
-/*
 
 
-NOTES
------
 
-  check map size for +/- 4k limit at load time
 
-*/
+
+
+
+
 
 int brushfaces;
 int c_csgfaces;
@@ -39,13 +37,12 @@ qboolean wadtextures = true;
 
 vec3_t world_mins, world_maxs;
 
-/*
-==================
-NewFaceFromFace
 
-Duplicates the non point information of a face, used by SplitFace
-==================
-*/
+
+
+
+
+
 bface_t *NewFaceFromFace( bface_t *in )
 {
 	bface_t *newf;
@@ -66,20 +63,19 @@ void FreeFace( bface_t *f )
 	free( f );
 }
 
-/*
-=================
-ClipFace
 
-Clips a faces by a plane, returning the fragment on the backside
-and adding any fragment to the outside.
 
-Faces exactly on the plane will stay inside unless overdrawn by later brush
 
-frontside is the side of the plane that holds the outside list
 
-Precedence is necesary to handle overlapping coplanar faces.
-=================
-*/
+
+
+
+
+
+
+
+
+
 #define SPLIT_EPSILON 0.3
 bface_t *ClipFace( brush_t *b, bface_t *f, bface_t **outside,
                    int splitplane, qboolean precedence )
@@ -90,19 +86,16 @@ bface_t *ClipFace( brush_t *b, bface_t *f, bface_t **outside,
 	plane_t *split;
 	int i, count[3];
 
-	// handle exact plane matches special
 
 	if ( f->planenum == ( splitplane ^ 1 ) )
-	{ // opposite side, so put on inside list
+	{
 		return f;
 	}
 
 	if ( f->planenum == splitplane )
 	{
-		// coplanar
 		if ( precedence )
-		{ // this fragment will go to the inside, because
-			// the earlier one was clipped to the outside
+		{
 			return f;
 		}
 		f->next  = *outside;
@@ -162,11 +155,10 @@ bface_t *ClipFace( brush_t *b, bface_t *f, bface_t **outside,
 	return f;
 }
 
-/*
-===========
-WriteFace
-===========
-*/
+
+
+
+
 void WriteFace( int hull, bface_t *f )
 {
 	int i, j;
@@ -180,7 +172,6 @@ void WriteFace( int hull, bface_t *f )
 
 	if ( glview )
 	{
-		// .gl format
 		w = f->w;
 		fprintf( out[hull], "%i\n", w->numpoints );
 		level += 28;
@@ -193,7 +184,6 @@ void WriteFace( int hull, bface_t *f )
 	}
 	else
 	{
-		// .p0 format
 		w = f->w;
 		fprintf( out[hull], "%i %i %i %i\n", f->planenum, f->texinfo, f->contents, w->numpoints );
 		for ( i = 0; i < w->numpoints; i++ )
@@ -206,17 +196,16 @@ void WriteFace( int hull, bface_t *f )
 	ThreadUnlock();
 }
 
-/*
-==================
-SaveOutside
 
-The faces remaining on the outside list are final
-polygons.  Write them to the output file.
 
-Passable contents (water, lava, etc) will generate
-a mirrored copy of the face to be seen from the inside.
-==================
-*/
+
+
+
+
+
+
+
+
 void SaveOutside( brush_t *b, int hull, bface_t *outside, int mirrorcontents )
 {
 	bface_t *f, *next, *f2;
@@ -235,7 +224,6 @@ void SaveOutside( brush_t *b, int hull, bface_t *outside, int mirrorcontents )
 			continue;
 		}
 
-		// count unique faces
 		if ( !hull )
 		{
 			for ( f2 = b->hulls[hull].faces; f2; f2 = f2->next )
@@ -254,14 +242,12 @@ void SaveOutside( brush_t *b, int hull, bface_t *outside, int mirrorcontents )
 
 		WriteFace( hull, f );
 
-		//		if (mirrorcontents != CONTENTS_SOLID)
 		{
 			f->planenum ^= 1;
 			f->plane    = &mapplanes[f->planenum];
 			f->contents = mirrorcontents;
 
-			// swap point orders
-			for ( i = 0; i < f->w->numpoints / 2; i++ ) // add points backwards
+			for ( i = 0; i < f->w->numpoints / 2; i++ )
 			{
 				VectorCopy( f->w->p[i], temp );
 				VectorCopy( f->w->p[f->w->numpoints - 1 - i], f->w->p[i] );
@@ -274,14 +260,13 @@ void SaveOutside( brush_t *b, int hull, bface_t *outside, int mirrorcontents )
 	}
 }
 
-/*
-==================
-EncloseInside
 
-Changes the contents on all faces that got clipped out
-and moves them back to the outside list
-==================
-*/
+
+
+
+
+
+
 void EncloseInside( bface_t *inside, bface_t **outside, int contents )
 {
 	bface_t *f, *next;
@@ -296,7 +281,6 @@ void EncloseInside( bface_t *inside, bface_t **outside, int contents )
 	}
 }
 
-//==========================================================================
 
 bface_t *CopyFace( bface_t *f )
 {
@@ -309,20 +293,19 @@ bface_t *CopyFace( bface_t *f )
 	return n;
 }
 
-/*
-==================
-CopyFacesToOutside
 
-Make a copy of all the faces of the brush, so they
-can be chewed up by other brushes.
 
-All of the faces start on the outside list.
-As other brushes take bites out of the faces, the
-fragments are moved to the inside list, so they
-can be freed when they are determined to be
-completely enclosed in solid.
-==================
-*/
+
+
+
+
+
+
+
+
+
+
+
 bface_t *CopyFacesToOutside( brushhull_t *bh )
 {
 	bface_t *f, *newf;
@@ -343,13 +326,11 @@ bface_t *CopyFacesToOutside( brushhull_t *bh )
 	return outside;
 }
 
-//============================================================
 
-/*
-===========
-CSGBrush
-===========
-*/
+
+
+
+
 void CSGBrush( int brushnum )
 {
 	int hull;
@@ -373,17 +354,15 @@ void CSGBrush( int brushnum )
 	{
 		bh1 = &b1->hulls[hull];
 
-		// set outside to a copy of the brush's faces
 		outside   = CopyFacesToOutside( bh1 );
 		overwrite = false;
 
 		for ( bn = 0; bn < e->numbrushes; bn++ )
 		{
-			// see if b2 needs to clip a chunk out of b1
 
 			if ( bn == brushnum )
 			{
-				overwrite = true; // later brushes now overwrite
+				overwrite = true;
 				continue;
 			}
 
@@ -391,17 +370,14 @@ void CSGBrush( int brushnum )
 			bh2 = &b2->hulls[hull];
 
 			if ( !bh2->faces )
-				continue; // brush isn't in this hull
+				continue;
 
-			// check brush bounding box first
 			for ( i = 0; i < 3; i++ )
 				if ( bh1->mins[i] > bh2->maxs[i] || bh1->maxs[i] < bh2->mins[i] )
 					break;
 			if ( i < 3 )
 				continue;
 
-			// divide faces by the planes of the b2 to find which
-			// fragments are inside
 
 			f       = outside;
 			outside = NULL;
@@ -409,22 +385,19 @@ void CSGBrush( int brushnum )
 			{
 				next = f->next;
 
-				// check face bounding box first
 				for ( i = 0; i < 3; i++ )
 					if ( bh2->mins[i] > f->maxs[i] || bh2->maxs[i] < f->mins[i] )
 						break;
 				if ( i < 3 )
-				{ // this face doesn't intersect brush2's bbox
+				{
 					f->next = outside;
 					outside = f;
 					continue;
 				}
 
 				oldoutside = outside;
-				fcopy      = CopyFace( f ); // save to avoid fake splits
+				fcopy      = CopyFace( f );
 
-				// throw pieces on the front sides of the planes
-				// into the outside list, return the remains on the inside
 				for ( f2 = bh2->faces; f2 && f; f2 = f2->next )
 					f = ClipFace( b1, f, &outside, f2->planenum, overwrite );
 
@@ -438,25 +411,20 @@ void CSGBrush( int brushnum )
 				}
 				if ( f )
 				{
-					// there is one convex fragment of the original
-					// face left inside brush2
 					FreeFace( fcopy );
 
 					if ( b1->contents > b2->contents )
-					{ // inside a water brush
+					{
 						f->contents = b2->contents;
 						f->next     = outside;
 						outside     = f;
 					}
-					else               // inside a solid brush
-						FreeFace( f ); // throw it away
+					else
+						FreeFace( f );
 				}
 				else
-				{ // the entire thing was on the outside, even
-					// though the bounding boxes intersected,
-					// which will never happen with axial planes
+				{
 
-					// free the fragments chopped to the outside
 					while ( outside != oldoutside )
 					{
 						f2 = outside->next;
@@ -464,26 +432,21 @@ void CSGBrush( int brushnum )
 						outside = f2;
 					}
 
-					// revert to the original face to avoid
-					// unneeded false cuts
 					fcopy->next = outside;
 					outside     = fcopy;
 				}
 			}
 		}
 
-		// all of the faces left in outside are real surface faces
 		SaveOutside( b1, hull, outside, b1->contents );
 	}
 }
 
-//======================================================================
 
-/*
-============
-EmitPlanes
-============
-*/
+
+
+
+
 void EmitPlanes( void )
 {
 	int i;
@@ -501,11 +464,10 @@ void EmitPlanes( void )
 	}
 }
 
-/*
-============
-SetModelNumbers
-============
-*/
+
+
+
+
 void SetModelNumbers( void )
 {
 	int i;
@@ -524,11 +486,10 @@ void SetModelNumbers( void )
 	}
 }
 
-/*
-============
-SetLightStyles
-============
-*/
+
+
+
+
 #define MAX_SWITCHED_LIGHTS 32
 void SetLightStyles( void )
 {
@@ -539,8 +500,6 @@ void SetLightStyles( void )
 	char value[10];
 	char lighttargets[MAX_SWITCHED_LIGHTS][64];
 
-	// any light that is controlled (has a targetname)
-	// must have a unique style number generated for it
 
 	stylenum = 0;
 	for ( i = 1; i < num_entities; i++ )
@@ -554,7 +513,6 @@ void SetLightStyles( void )
 		if ( !t[0] )
 			continue;
 
-		// find this targetname
 		for ( j = 0; j < stylenum; j++ )
 			if ( !strcmp( lighttargets[j], t ) )
 				break;
@@ -570,11 +528,10 @@ void SetLightStyles( void )
 	}
 }
 
-/*
-============
-WriteBSP
-============
-*/
+
+
+
+
 void WriteBSP( char *name )
 {
 	char path[1024];
@@ -592,13 +549,11 @@ void WriteBSP( char *name )
 	WriteBSPFile( path );
 }
 
-//======================================================================
 
-/*
-============
-ProcessModels
-============
-*/
+
+
+
+
 int typecontents[4] = { CONTENTS_WATER, CONTENTS_SLIME, CONTENTS_LAVA, CONTENTS_SKY };
 
 void ProcessModels( void )
@@ -614,9 +569,6 @@ void ProcessModels( void )
 		if ( !entities[i].numbrushes )
 			continue;
 
-		//
-		// sort the contents down so stone bites water, etc
-		//
 		first  = entities[i].firstbrush;
 		placed = 0;
 		for ( type = 0; type < 4; type++ )
@@ -634,9 +586,6 @@ void ProcessModels( void )
 			}
 		}
 
-		//
-		// csg them in order
-		//
 		if ( i == 0 )
 		{
 			RunThreadsOnIndividual( entities[i].numbrushes, 1, CSGBrush );
@@ -647,7 +596,6 @@ void ProcessModels( void )
 				CSGBrush( first + j );
 		}
 
-		// write end of model marker
 		if ( !glview )
 		{
 			for ( j = 0; j < NUM_HULLS; j++ )
@@ -656,13 +604,11 @@ void ProcessModels( void )
 	}
 }
 
-//=========================================
 
-/*
-============
-BoundWorld
-============
-*/
+
+
+
+
 void BoundWorld( void )
 {
 	int i;
@@ -693,11 +639,10 @@ void BoundWorld( void )
 	Draw_ClearWindow();
 }
 
-/*
-============
-main
-============
-*/
+
+
+
+
 extern char qproject[];
 
 int main( int argc, char **argv )
@@ -786,11 +731,8 @@ int main( int argc, char **argv )
 	StripExtension( source );
 
 	strcpy( name, ExpandArg( argv[i] ) );
-	DefaultExtension( name, ".map" ); // might be .reg
+	DefaultExtension( name, ".map" );
 
-	//
-	// if onlyents, just grab the entites and resave
-	//
 	if ( onlyents && !glview )
 	{
 		char out[1024];
@@ -798,10 +740,8 @@ int main( int argc, char **argv )
 		sprintf( out, "%s.bsp", source );
 		LoadBSPFile( out );
 
-		// Get the new entity data from the map file
 		LoadMapFile( name );
 
-		// Write it all back out again.
 		WriteBSP( source );
 
 		end = I_FloatTime();
@@ -809,9 +749,6 @@ int main( int argc, char **argv )
 		return 0;
 	}
 
-	//
-	// start from scratch
-	//
 	LoadMapFile( name );
 
 	RunThreadsOnIndividual( nummapbrushes, true, CreateBrush );

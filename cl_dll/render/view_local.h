@@ -1,9 +1,4 @@
 //========= Copyright ? 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose: Internal view and camera rendering headers and declarations.
-//
-// $NoKeywords: $
-//=============================================================================
 
 #if !defined( VIEW_LOCAL_H )
 #define VIEW_LOCAL_H
@@ -76,7 +71,6 @@ extern float v_idlescale;
 extern float vJumpOrigin[3];
 extern float vJumpAngles[3];
 
-// Camera functions
 int CL_IsThirdPerson( void );
 void CL_CameraOffset( float *ofs );
 void V_NormalizeAngles( float *angles );
@@ -94,7 +88,6 @@ void V_GetMapFreePosition( float *cl_angles, float *origin, float *angles );
 void V_GetMapChasePosition( int target, float *cl_angles, float *origin, float *angles );
 void V_CalcSpectatorRefdef( struct ref_params_s *pparams );
 
-// Bob and view dynamics
 float V_CalcBob( struct ref_params_s *pparams );
 float V_CalcRoll( vec3_t angles, vec3_t velocity, float rollangle, float rollspeed );
 void V_StartPitchDrift( void );
@@ -106,7 +99,6 @@ void V_CalcViewRoll( struct ref_params_s *pparams );
 void V_DropPunchAngle( float frametime, float *ev_punchangle );
 void V_PunchAxis( int axis, float punch );
 
-// Core view
 void V_CalcIntermissionRefdef( struct ref_params_s *pparams );
 void V_CalcNormalRefdef( struct ref_params_s *pparams );
 int V_FindViewModelByWeaponModel( int weaponindex );
@@ -124,4 +116,4 @@ extern "C" float Distance( const float *v1, const float *v2 );
 float AngleBetweenVectors( const float *v1, const float *v2 );
 void VectorAngles( const float *forward, float *angles );
 
-#endif // VIEW_LOCAL_H
+#endif

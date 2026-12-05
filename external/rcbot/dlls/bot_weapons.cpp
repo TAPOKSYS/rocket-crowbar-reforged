@@ -1,5 +1,3 @@
-// This is an open source non-commercial project. Dear PVS-Studio, please check it.
-// PVS-Studio Static Code Analyzer for C, C++, C#, and Java: http://www.viva64.com
 /*
  *    This file is part of RCBot.
  *
@@ -30,22 +28,6 @@
  *    version.
  *
  */
- //////////////////////////////////////////////////
- // RCBOT : Paul Murphy @ {cheeseh@rcbot.net}
- //
- // (http://www.rcbot.net)
- //
- // Based on botman's High Ping Bastard bot
- //
- // (http://planethalflife.com/botman/)
- //
- // bot_weapons.h
- //
- //////////////////////////////////////////////////
- //
- // Weapons available in game and weapons that bots have
- // including ammo info etc.
- //
 
 #include <functional>
 #include <unordered_map>
@@ -76,7 +58,6 @@
 #include <sstream>
 #include <vector>
 
-// begin -- TS metamod weapon restriction plugin
 
 constexpr std::array<std::string_view, MAX_WEAPONS> pszTSWeaponModels = { "0","models/w_glock18.mdl","models/v_beretta.mdl","models/w_uzi.mdl"
 ,"models/w_m3.mdl","models/w_m4.mdl","models/w_mp5sd.mdl","models/w_mp5k.mdl"
@@ -89,7 +70,6 @@ constexpr std::array<std::string_view, MAX_WEAPONS> pszTSWeaponModels = { "0","m
 ,"models/w_m60.mdl","models/w_sawedoff.mdl","models/w_katana.mdl","models/w_sealknife.mdl"
 ,"models/w_contender.mdl","models/v_skorpion_ak.mdl","models/v_melee.mdl" };
 
-// end
 
 extern CBotGlobals gBotGlobals;
 
@@ -111,9 +91,8 @@ void CWeapon::SetWeapon(const int iId, const char* szClassname, const int iPrimA
 	m_bRegistered = true;
 }
 
-void CBotWeapon::Reset() //TODO: Experimental [APG]RoboCop[CL]
+void CBotWeapon::Reset()
 {
-	// Reset fields to their initial state
 	m_iId = 0;
 	m_pWeaponInfo = nullptr;
 	m_bHasWeapon = false;
@@ -194,11 +173,6 @@ void CBotWeapons::AddWeapon(const int iId)
 void CWeapons::AddWeapon(const int iId, const char* szClassname, const int iPrimAmmoMax, const int iSecAmmoMax,
 	const int iHudSlot, const int iHudPosition, const int iFlags, const int iAmmoIndex1, const int iAmmoIndex2)
 {
-	// One-shot diagnostic for finding mod-specific weapon IDs.
-	// NOTE: AHL does NOT fire WeaponList, so this never runs in MOD_AHL.
-	// For AHL, see the CurrentWeapon-based diagnostic in bot_client.cpp instead.
-	// Uncomment, connect once, copy the console output, then re-comment. [APG]RoboCop[CL]
-	//BotMessage(nullptr, 0, "Weapon registered: iId=%d cls=%s slot=%d pos=%d primAmmo=%d secAmmo=%d", iId, szClassname, iHudSlot, iHudPosition, iPrimAmmoMax, iSecAmmoMax);
 
 	if (iId >= 0 && iId < MAX_WEAPONS)
 	{
@@ -241,7 +215,6 @@ void CWeaponPresets::ReadPresets()
 			continue;
 		}
 
-		// Trim whitespace and carriage returns
 		line.erase(line.find_last_not_of(" \n\r\t") + 1);
 
 		if (line.empty()) {
@@ -258,7 +231,7 @@ void CWeaponPresets::ReadPresets()
 				continue;
 			}
 			else if (line.rfind("[weapon_id=", 0) == 0) {
-				sWeaponPreset = {}; // Reset for new weapon
+				sWeaponPreset = {};
 				sWeaponPreset.m_iModId = iModId;
 				sWeaponPreset.m_iId = std::stoi(line.substr(11, line.length() - 12));
 			}
@@ -294,12 +267,10 @@ void CWeaponPresets::ReadPresets()
 
 		catch (const std::invalid_argument& ia)
 		{
-			// Log the error for invalid number format - [APG]RoboCop[CL]
 			BotMessage(nullptr, 0, "Invalid argument in weapon preset file. Line: '%s' (%s)", line.c_str(), ia.what());
 		}
 		catch (const std::out_of_range& oor)
 		{
-			// Log the error for out-of-range number - [APG]RoboCop[CL]
 			BotMessage(nullptr, 0, "Out of range value in weapon preset file. Line: '%s' (%s)", line.c_str(), oor.what());
 		}
 	}
@@ -325,7 +296,7 @@ bool CBotWeapon::HasWeapon(const edict_t* pEdict) const
 					const char* szClassname = this->GetClassname();
 
 					if (szClassname == nullptr)
-						return false; // error
+						return false;
 
 					while ((pWeapon = UTIL_FindEntityByClassname(pWeapon, szClassname)) != nullptr)
 					{
@@ -338,14 +309,13 @@ bool CBotWeapon::HasWeapon(const edict_t* pEdict) const
 
 					if (pWeapon)
 					{
-						/*if ( !gBotGlobals.IsConfigSettingOn(BOT_CONFIG_NOT_NS3_FINAL) )
-						{
-							if ( m_pWeaponInfo )
-								return (m_pWeaponInfo->HudSlot())<=(UTIL_GetNumHives()+1);
 
-							return false;
-						}
-						else*/ if (pWeapon->v.iuser3 != 1)
+
+
+
+
+
+ if (pWeapon->v.iuser3 != 1)
 						{
 							return false;
 						}
@@ -365,9 +335,6 @@ bool CBotWeapon::HasWeapon(const edict_t* pEdict) const
 	return m_bHasWeapon;
 }
 
-// Fill arrays, each element represents a weapon id
-// 1 indicates available, 0 indicates that it is not
-// available...
 void GetNoWeaponArray(short* Array)
 {
 	std::fill_n(Array, MAX_WEAPONS, 0);
@@ -416,7 +383,7 @@ void GetAllowedWeapons(CBot* pBot, edict_t* pEnemy, const float fEnemyDist, shor
 					iAllowedWeapons[static_cast<int>(NSWeapon::STOMP)] = 0;
 			}
 		}
-		else // Marine
+		else
 		{
 			iAllowedWeapons[static_cast<int>(NSWeapon::MINE)] = 0;
 		}
@@ -427,7 +394,7 @@ void GetAllowedWeapons(CBot* pBot, edict_t* pEnemy, const float fEnemyDist, shor
 		{
 			iAllowedWeapons[static_cast<int>(GearboxWeapon::GRAPPLE)] = 0;
 
-			if (pEnemy->v.spawnflags & 512) // Explosive breakable
+			if (pEnemy->v.spawnflags & 512)
 			{
 				GetNoWeaponArray(iAllowedWeapons);
 				GetArrayOfExplosives(iAllowedWeapons);
@@ -438,7 +405,7 @@ void GetAllowedWeapons(CBot* pBot, edict_t* pEnemy, const float fEnemyDist, shor
 						iAllowedWeapons[static_cast<int>(GearboxWeapon::MP5)] = 1;
 				}
 			}
-			else if (pEnemy->v.spawnflags & 256) // Melee breakable
+			else if (pEnemy->v.spawnflags & 256)
 			{
 				const bool hasInstantBreakWep = pBot->HasWeapon(static_cast<int>(GearboxWeapon::PIPEWRENCH));
 				if (hasInstantBreakWep || pEnemy->v.health > 1000) {
@@ -454,14 +421,12 @@ void GetAllowedWeapons(CBot* pBot, edict_t* pEnemy, const float fEnemyDist, shor
 		break;
 
 	case MOD_WW:
-		// Disallow utility/defensive spells when fighting enemies
 		iAllowedWeapons[static_cast<int>(WizWeapon::SHIELD)] = 0;
 		iAllowedWeapons[static_cast<int>(WizWeapon::SEAL)] = 0;
 		iAllowedWeapons[static_cast<int>(WizWeapon::LEVITATE)] = 0;
 		iAllowedWeapons[static_cast<int>(WizWeapon::BEANSTALK)] = 0;
 		iAllowedWeapons[static_cast<int>(WizWeapon::THORNBLAST)] = 0;
 
-		// Life wizard: don't use Whiteray on enemies (it's a healing spell)
 		if (pBot->pev->playerclass == WWCLASS_LIFE)
 		{
 			const int enemy_team = UTIL_GetTeam(pEnemy);
@@ -473,30 +438,22 @@ void GetAllowedWeapons(CBot* pBot, edict_t* pEnemy, const float fEnemyDist, shor
 		break;
 
 	case MOD_SI:
-		// Mindray is for recruiting scientists, not fighting enemies
 		iAllowedWeapons[static_cast<int>(SIWeapon::MINDRAY)] = 0;
-		// Cloak is not a combat weapon
 		iAllowedWeapons[static_cast<int>(SIWeapon::CLOAK)] = 0;
-		// Resource pickup is not a weapon
 		iAllowedWeapons[static_cast<int>(SIWeapon::RESOURCE)] = 0;
-		// Transistor (radio) is not a combat weapon
 		iAllowedWeapons[static_cast<int>(SIWeapon::TRANSISTOR)] = 0;
 
-		// Against scientists: ONLY use briefcase (to steal, not kill)
 		if (FStrEq("monster_scientist", STRING(pEnemy->v.classname)))
 		{
-			// Disable all weapons except briefcase when targeting a scientist
 			for (int w = 0; w < MAX_WEAPONS; w++)
 				iAllowedWeapons[w] = 0;
 			iAllowedWeapons[static_cast<int>(SIWeapon::BRIEFCASE)] = 1;
 		}
 		else
 		{
-			// Don't use briefcase in combat against players if we have other weapons
 			if (pBot->HasWeapons())
 				iAllowedWeapons[static_cast<int>(SIWeapon::BRIEFCASE)] = 0;
 
-			// Don't use vomit if enemy is too far away (short range weapon)
 			if (fEnemyDist > 170.0f)
 				iAllowedWeapons[static_cast<int>(SIWeapon::VOMIT)] = 0;
 		}
@@ -504,9 +461,6 @@ void GetAllowedWeapons(CBot* pBot, edict_t* pEnemy, const float fEnemyDist, shor
 	}
 }
 
-//
-// Get the best weapon Id number for a bot facing an enemy pEnemy.
-//
 bool RcrWeaponAllowed(int id)
 {
 	switch (id)
@@ -554,7 +508,6 @@ int CBotWeapons::GetBestWeaponId(CBot* pBot, edict_t* pEnemy)
 	GetAllowedWeapons(pBot, pEnemy, fEnemyDist, iAllowedWeapons);
 	for (int i = 1; i < MAX_WEAPONS; ++i)
 		if (!RcrWeaponAllowed(i)) iAllowedWeapons[i] = 0;
-	// hlrefactor: no RPG indoors or with the enemy close by
 	if (pEnemy && FightRpgBanned(pBot, pEnemy))
 		iAllowedWeapons[VALVE_WEAPON_RPG] = 0;
 
@@ -653,7 +606,6 @@ int CBotWeapons::GetBestWeaponId(CBot* pBot, edict_t* pEnemy)
 
 			otherWeapons.push_back(pWeapon);
 
-			// Only consider melee as a primary choice at close range for TS [APG]RoboCop[CL]
 			if (gBotGlobals.IsMod(MOD_TS) && pEnemy && fEnemyDist > 40.0f)
 				continue;
 
@@ -663,7 +615,6 @@ int CBotWeapons::GetBestWeaponId(CBot* pBot, edict_t* pEnemy)
 
 		if (!pWeapon->CanShootPrimary(pEdict, fEnemyDist, pBot->m_fDistanceFromWall))
 		{
-			// Gun can't fire right now but may just need a reload [APG]RoboCop[CL]
 			if (pWeapon->NeedToReload())
 			{
 				otherWeapons.push_back(pWeapon);
@@ -686,16 +637,15 @@ int CBotWeapons::GetBestWeaponId(CBot* pBot, edict_t* pEnemy)
 
 		if (pWeapon->NeedToReload())
 		{
-			usableWeapons.emplace_back(pWeapon); // Add to a list of weapons that could be reloaded
-			continue; // But don't select it for immediate firing
+			usableWeapons.emplace_back(pWeapon);
+			continue;
 		}
 
-		usableWeapons.emplace_back(pWeapon); // Add usable weapon to the main selection list
+		usableWeapons.emplace_back(pWeapon);
 	}
 
 	if (!usableWeapons.empty())
 	{
-		// hlrefactor: the priority of the table, changed by what each weapon has done at this range
 		const auto worth = [&](const CBotWeapon* pWeapon)
 		{
 			const float priority = std::max(0.5f, static_cast<float>(pWeapon->GetPriority()) + 1.0f);
@@ -734,7 +684,7 @@ int CBotWeapons::GetBestWeaponId(CBot* pBot, edict_t* pEnemy)
 
 bool CBotWeapon::NeedToReload() const
 {
-	if (IsMelee() || m_iMaxClip == 0) // Melee weapons or weapons without a clip don't need to reload
+	if (IsMelee() || m_iMaxClip == 0)
 		return false;
 
 	switch (gBotGlobals.m_iCurrentMod)
@@ -743,7 +693,6 @@ bool CBotWeapon::NeedToReload() const
 	case MOD_DMC:
 		return false;
 	case MOD_TS:
-		// TS tracks reserve ammo per-weapon in m_iReserve [APG]RoboCop[CL]
 		return m_iClip <= 0 && m_iReserve > 0;
 	case MOD_HL_DM:
 	case MOD_GEARBOX:
@@ -764,12 +713,10 @@ bool CBotWeapon::CanShootPrimary(const edict_t* pEdict, const float flFireDist, 
 	if (gBotGlobals.m_iCurrentMod == MOD_DMC)
 		return this->PrimaryAmmo() > 0;
 
-	// hlrefactor: a weapon with lines in rcbot/attacks.txt takes its ranges from there
 	if (flFireDist > 0 && AttackListed(GetID(), pEdict))
 		return !OutOfAmmo() && !ClipIsEmpty() && (pEdict->v.waterlevel != 3 || CanBeUsedUnderWater()) &&
 			AttackFits(GetID(), pEdict, flFireDist);
 
-	// Check if clip is empty or completely out of ammo - [APG]RoboCop[CL]
 	if (this->OutOfAmmo() || this->ClipIsEmpty() ||
 		(pEdict->v.waterlevel == 3 && !CanBeUsedUnderWater()) ||
 		!m_pWeaponInfo->CanUsePrimary() ||
@@ -792,7 +739,6 @@ bool CBotWeapons::HasWeapon(edict_t* pEdict, const char* szClassname) const
 	if (!szClassname) {
 		return false;
 	}
-	// Use auto to deduce the iterator type - [APG]RoboCop[CL]
 	const auto it = std::find_if(
 		m_Weapons.begin() + 1, m_Weapons.end(),
 		[&](const CBotWeapon& weapon)

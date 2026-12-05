@@ -38,10 +38,8 @@ void UpdateBeams( void )
 	cl_entity_t *pthisplayer = gEngfuncs.GetLocalPlayer();
 	int idx                  = pthisplayer->index;
 
-	// Get our exact viewangles from engine
 	gEngfuncs.GetViewAngles( (float *)angles );
 
-	// Determine our last predicted origin
 	HUD_GetLastOrg( (float *)&origin );
 
 	AngleVectors( angles, forward, right, up );
@@ -52,10 +50,8 @@ void UpdateBeams( void )
 
 	gEngfuncs.pEventAPI->EV_SetUpPlayerPrediction( false, true );
 
-	// Store off the old count
 	gEngfuncs.pEventAPI->EV_PushPMStates();
 
-	// Now add in all of the players.
 	gEngfuncs.pEventAPI->EV_SetSolidPlayers( idx - 1 );
 
 	gEngfuncs.pEventAPI->EV_SetTraceHull( 2 );
@@ -66,23 +62,22 @@ void UpdateBeams( void )
 	if ( pBeam )
 	{
 		pBeam->target = tr.endpos;
-		pBeam->die    = gEngfuncs.GetClientTime() + 0.1; // We keep it alive just a little bit forward in the future, just in case.
+		pBeam->die    = gEngfuncs.GetClientTime() + 0.1;
 	}
 
 	if ( pBeam2 )
 	{
 		pBeam2->target = tr.endpos;
-		pBeam2->die    = gEngfuncs.GetClientTime() + 0.1; // We keep it alive just a little bit forward in the future, just in case.
+		pBeam2->die    = gEngfuncs.GetClientTime() + 0.1;
 	}
 }
 
-/*
-=====================
-Game_AddObjects
 
-Add game specific, client-side objects here
-=====================
-*/
+
+
+
+
+
 void Game_AddObjects( void )
 {
 	if ( pBeam && pBeam2 )

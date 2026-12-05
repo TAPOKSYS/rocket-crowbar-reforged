@@ -1,7 +1,4 @@
-// vi: set ts=4 sw=4 :
-// vim: set tw=75 :
 
-// games.h - list of supported game mods and their data
 
 /*
  * Copyright (c) 2001-2003 Will Day <willday@hpgx.net>
@@ -34,8 +31,6 @@
  *
  */
 
-// This list is now kept in a separate file to facilitate generating the
-// list from game data stored in a convenient db.
 
 
 	{"action",	"ahl_i386.so",	"ahl.dll",	"Action Half-Life"},

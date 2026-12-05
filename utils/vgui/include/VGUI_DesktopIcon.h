@@ -1,9 +1,4 @@
 //========= Copyright © 1996-2002, Valve LLC, All rights reserved. ============
-//
-// Purpose:
-//
-// $NoKeywords: $
-//=============================================================================
 
 #ifndef VGUI_DESKTOPICON_H
 #define VGUI_DESKTOPICON_H
@@ -27,7 +22,7 @@ class VGUIAPI DesktopIcon : public Panel
 	virtual void doActivate();
 	virtual void setImage( Image *image );
 
-  public: // bullshit public
+  public:
 	virtual void setDesktop( Desktop *desktop );
 	virtual MiniApp *getMiniApp();
 
@@ -40,6 +35,6 @@ class VGUIAPI DesktopIcon : public Panel
 	Image *_image;
 };
 
-} // namespace vgui
+}
 
 #endif

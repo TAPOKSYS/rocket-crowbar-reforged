@@ -7,11 +7,7 @@
  *	All Rights Reserved.
  *
  ****/
-// updates:
-// 1-4-99	fixed file texture load and file read bug
-// 2-8-99	fixed demand loaded sequence bug (thanks to Frans 'Otis' Bouma)
 
-////////////////////////////////////////////////////////////////////////
 #include <stdio.h>
 
 #include <windows.h>
@@ -20,26 +16,23 @@
 #include <gl\glu.h>
 
 #include "mathlib.h"
-#include "../../public/steam/steamtypes.h" // defines int32, required by studio.h
+#include "../../public/steam/steamtypes.h"
 #include "..\..\engine\studio.h"
 #include "mdlviewer.h"
 
-#pragma warning( disable : 4244 ) // double to float
+#pragma warning( disable : 4244 )
 
-////////////////////////////////////////////////////////////////////////
 
 static int g_texnum = 1;
 
 void StudioModel::UploadTexture( mstudiotexture_t *ptexture, byte *data, byte *pal )
 {
-	// unsigned *in, int inwidth, int inheight, unsigned *out,  int outwidth, int outheight;
 	int outwidth, outheight;
 	int i, j;
 	int row1[256], row2[256], col1[256], col2[256];
 	byte *pix1, *pix2, *pix3, *pix4;
 	byte *tex, *out;
 
-	// convert texture to power of 2
 	for ( outwidth = 1; outwidth < ptexture->width; outwidth <<= 1 )
 		;
 
@@ -66,7 +59,6 @@ void StudioModel::UploadTexture( mstudiotexture_t *ptexture, byte *data, byte *p
 		row2[i] = (int)( ( i + 0.75 ) * ( ptexture->height / (float)outheight ) ) * ptexture->width;
 	}
 
-	// scale down and convert to 32bit RGB
 	for ( i = 0; i < outheight; i++ )
 	{
 		for ( j = 0; j < outwidth; j++, out += 4 )
@@ -84,13 +76,11 @@ void StudioModel::UploadTexture( mstudiotexture_t *ptexture, byte *data, byte *p
 	}
 
 	glBindTexture( GL_TEXTURE_2D, g_texnum );
-	glTexImage2D( GL_TEXTURE_2D, 0, 3 /*??*/, outwidth, outheight, 0, GL_RGBA, GL_UNSIGNED_BYTE, tex );
+	glTexImage2D( GL_TEXTURE_2D, 0, 3 , outwidth, outheight, 0, GL_RGBA, GL_UNSIGNED_BYTE, tex );
 	glTexEnvf( GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE );
 	glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR );
 	glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR );
 
-	// ptexture->width = outwidth;
-	// ptexture->height = outheight;
 	ptexture->index = g_texnum;
 
 	g_texnum++;
@@ -104,7 +94,6 @@ studiohdr_t *StudioModel::LoadModel( char *modelname )
 	long size;
 	void *buffer;
 
-	// load the model
 	if ( ( fp = fopen( modelname, "rb" ) ) == NULL )
 	{
 		printf( "unable to open %s\n", modelname );
@@ -130,13 +119,10 @@ studiohdr_t *StudioModel::LoadModel( char *modelname )
 	{
 		for ( i = 0; i < phdr->numtextures; i++ )
 		{
-			// strcpy( name, mod->name );
-			// strcpy( name, ptexture[i].name );
 			UploadTexture( &ptexture[i], pin + ptexture[i].index, pin + ptexture[i].width * ptexture[i].height + ptexture[i].index );
 		}
 	}
 
-	// UNDONE: free texture memory
 
 	fclose( fp );
 
@@ -149,7 +135,6 @@ studioseqhdr_t *StudioModel::LoadDemandSequences( char *modelname )
 	long size;
 	void *buffer;
 
-	// load the model
 	if ( ( fp = fopen( modelname, "rb" ) ) == NULL )
 	{
 		printf( "unable to open %s\n", modelname );
@@ -171,7 +156,6 @@ void StudioModel::Init( char *modelname )
 {
 	m_pstudiohdr = LoadModel( modelname );
 
-	// preload textures
 	if ( m_pstudiohdr->numtextures == 0 )
 	{
 		char texturename[256];
@@ -186,7 +170,6 @@ void StudioModel::Init( char *modelname )
 		m_ptexturehdr = m_pstudiohdr;
 	}
 
-	// preload animations
 	if ( m_pstudiohdr->numseqgroups > 1 )
 	{
 		for ( int i = 1; i < m_pstudiohdr->numseqgroups; i++ )
@@ -201,7 +184,6 @@ void StudioModel::Init( char *modelname )
 	}
 }
 
-////////////////////////////////////////////////////////////////////////
 
 int StudioModel::GetSequence()
 {
@@ -260,7 +242,6 @@ float StudioModel::SetController( int iController, float flValue )
 	int i;
 	mstudiobonecontroller_t *pbonecontroller = (mstudiobonecontroller_t *)( (byte *)m_pstudiohdr + m_pstudiohdr->bonecontrollerindex );
 
-	// find first controller that matches the index
 	for ( i = 0; i < m_pstudiohdr->numbonecontrollers; i++, pbonecontroller++ )
 	{
 		if ( pbonecontroller->index == iController )
@@ -269,14 +250,11 @@ float StudioModel::SetController( int iController, float flValue )
 	if ( i >= m_pstudiohdr->numbonecontrollers )
 		return flValue;
 
-	// wrap 0..360 if it's a rotational controller
 	if ( pbonecontroller->type & ( STUDIO_XR | STUDIO_YR | STUDIO_ZR ) )
 	{
-		// ugly hack, invert value if end < start
 		if ( pbonecontroller->end < pbonecontroller->start )
 			flValue = -flValue;
 
-		// does the controller not wrap?
 		if ( pbonecontroller->start + 359.0 >= pbonecontroller->end )
 		{
 			if ( flValue > ( ( pbonecontroller->start + pbonecontroller->end ) / 2.0 ) + 180 )
@@ -308,21 +286,17 @@ float StudioModel::SetMouth( float flValue )
 {
 	mstudiobonecontroller_t *pbonecontroller = (mstudiobonecontroller_t *)( (byte *)m_pstudiohdr + m_pstudiohdr->bonecontrollerindex );
 
-	// find first controller that matches the mouth
 	for ( int i = 0; i < m_pstudiohdr->numbonecontrollers; i++, pbonecontroller++ )
 	{
 		if ( pbonecontroller->index == 4 )
 			break;
 	}
 
-	// wrap 0..360 if it's a rotational controller
 	if ( pbonecontroller->type & ( STUDIO_XR | STUDIO_YR | STUDIO_ZR ) )
 	{
-		// ugly hack, invert value if end < start
 		if ( pbonecontroller->end < pbonecontroller->start )
 			flValue = -flValue;
 
-		// does the controller not wrap?
 		if ( pbonecontroller->start + 359.0 >= pbonecontroller->end )
 		{
 			if ( flValue > ( ( pbonecontroller->start + pbonecontroller->end ) / 2.0 ) + 180 )
@@ -361,11 +335,9 @@ float StudioModel::SetBlending( int iBlender, float flValue )
 
 	if ( pseqdesc->blendtype[iBlender] & ( STUDIO_XR | STUDIO_YR | STUDIO_ZR ) )
 	{
-		// ugly hack, invert value if end < start
 		if ( pseqdesc->blendend[iBlender] < pseqdesc->blendstart[iBlender] )
 			flValue = -flValue;
 
-		// does the controller not wrap?
 		if ( pseqdesc->blendstart[iBlender] + 359.0 >= pseqdesc->blendend[iBlender] )
 		{
 			if ( flValue > ( ( pseqdesc->blendstart[iBlender] + pseqdesc->blendend[iBlender] ) / 2.0 ) + 180 )

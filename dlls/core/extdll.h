@@ -15,25 +15,19 @@
 #ifndef EXTDLL_H
 #define EXTDLL_H
 
-//
-// Global header file for extension DLLs
-//
 
-// Allow "DEBUG" in addition to default "_DEBUG"
 #ifdef _DEBUG
 #define DEBUG 1
 #endif
 
-// Silence certain warnings
-#pragma warning( disable : 4244 ) // int or float down-conversion
-#pragma warning( disable : 4305 ) // int or float data truncation
-#pragma warning( disable : 4201 ) // nameless struct/union
-#pragma warning( disable : 4514 ) // unreferenced inline function removed
-#pragma warning( disable : 4100 ) // unreferenced formal parameter
+#pragma warning( disable : 4244 )
+#pragma warning( disable : 4305 )
+#pragma warning( disable : 4201 )
+#pragma warning( disable : 4514 )
+#pragma warning( disable : 4100 )
 
-#include "archtypes.h" // DAL
+#include "archtypes.h"
 
-// Prevent tons of unused windows definitions
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #define NOWINRES
@@ -43,7 +37,7 @@
 #include "winsani_in.h"
 #include "windows.h"
 #include "winsani_out.h"
-#else // _WIN32
+#else
 #define FALSE 0
 #define TRUE ( !FALSE )
 typedef uint32 ULONG;
@@ -52,14 +46,13 @@ typedef int BOOL;
 #define MAX_PATH PATH_MAX
 #include <limits.h>
 #include <stdarg.h>
-#include <string.h> // memset
+#include <string.h>
 #ifndef max
 #define max( a, b ) ( ( ( a ) > ( b ) ) ? ( a ) : ( b ) )
 #define _vsnprintf( a, b, c, d ) vsnprintf( a, b, c, d )
 #endif
-#endif //_WIN32
+#endif
 
-// Misc C-runtime library headers
 #include "stdio.h"
 #include "stdlib.h"
 #include "minmax.h"
@@ -68,26 +61,20 @@ typedef int BOOL;
 #endif
 #include "math.h"
 
-// Header file containing definition of globalvars_t and entvars_t
-typedef unsigned int func_t;   //
-typedef unsigned int string_t; // from engine's pr_comp.h;
-typedef float vec_t;           // needed before including progdefs.h
+typedef unsigned int func_t;
+typedef unsigned int string_t;
+typedef float vec_t;
 
-// Vector class
 #include "core/vector.h"
 
-// Defining it as a (bogus) struct helps enforce type-checking
 #define vec3_t Vector
 
-// Shared engine/DLL constants
 #include "const.h"
 #include "progdefs.h"
 #include "edict.h"
 
-// Shared header describing protocol between engine and DLLs
 #include "eiface.h"
 
-// Shared header between the client DLL and the game DLLs
 #include "core/cdll_dll.h"
 
-#endif // EXTDLL_H
+#endif
