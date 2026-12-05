@@ -1,2 +1,5 @@
 build-cmake/
 build-win/
+
+dist/
+winbuild/msvc-wine/

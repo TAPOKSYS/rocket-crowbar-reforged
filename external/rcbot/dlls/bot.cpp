@@ -8020,6 +8020,7 @@ void CBot::RunPlayerMove()
 	AttackFrame(this);
 	FightRpgGuard(this);
 	FightFrame(this);
+	FightSwordChase(this);
 	NavGuard(this);
 
 	if (pev->deadflag == DEAD_NO && CVAR_GET_FLOAT("rcbot_freeze") != 0)

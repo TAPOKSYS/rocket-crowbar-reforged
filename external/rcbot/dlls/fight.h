@@ -25,6 +25,7 @@ bool FightUnderSky(const edict_t* pEdict);
 bool FightRpgBanned(CBot* pBot, const edict_t* pEnemy);
 void FightRpgGuard(CBot* pBot);
 void FightFrame(CBot* pBot);
+void FightSwordChase(CBot* pBot);
 void FightDied(CBot* pBot);
 void FightServerFrame();
 void FightFlush();

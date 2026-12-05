@@ -1,6 +1,6 @@
 # Rocket Crowbar Reforged (rcreforged)
 
-A multiplayer mod for Half-Life (GoldSrc), alpha 0.2.179, for Windows and Linux, with bots.
+A multiplayer mod for Half-Life (GoldSrc), alpha 0.2.188, for Windows and Linux, with bots.
 
 The game code is based on the Half-Life SDK (Valve), reworked by [Half-Life Refactored](https://github.com/urgorri/halflife-refactored).
 
@@ -62,6 +62,10 @@ cd ~/hlds
 If SteamCMD stops with an error, run the first command again. Open UDP port 27015 on the firewall and the router so other players can connect. Bot administrators are listed in `rcreforged/rcbot/bot_users.ini` (name, password, access level, Steam ID).
 
 ## Building from source
+
+Everything at once (Linux and Windows libraries and the release archive): run `./build-all.sh` (needs Docker; on Windows use WSL 2). The first run downloads the Microsoft build tools and asks you to accept their license: `ACCEPT_MSVC_LICENSE=1 ./build-all.sh`. The result is in `rcreforged` and `dist/`.
+
+Or one system at a time:
 
 Windows: run `build-win.bat`. It finds Visual Studio (or offers to install Build Tools through winget), builds the 32-bit `hl.dll`, `rcbot.dll` and `client.dll` and copies them into `rcreforged`.
 

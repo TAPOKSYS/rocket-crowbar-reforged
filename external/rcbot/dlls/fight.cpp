@@ -616,6 +616,60 @@ void FightFrame(CBot* pBot)
 	pBot->m_fStrafeSpeed = side * pBot->m_fMaxSpeed;
 }
 
+void FightSwordChase(CBot* pBot)
+{
+	entvars_t* pev = pBot->pev;
+	edict_t* foe = pBot->m_pEnemy;
+	if (pBot->m_pCurrentWeapon == nullptr || pBot->m_pCurrentWeapon->GetID() != VALVE_WEAPON_LIGHTSABER || foe == nullptr || foe->free)
+		return;
+	if (!FightMayShoot(pev, foe) || Strength(foe->v) <= 0 || pev->deadflag != DEAD_NO || pev->health <= 0 ||
+		pev->movetype != MOVETYPE_WALK || pev->waterlevel >= 2 || !NavMayChase(pBot))
+		return;
+	Vector flat = foe->v.origin - pev->origin;
+	const float height = flat.z;
+	flat.z = 0;
+	const float distance = flat.Length();
+	if (distance > 900.0f || !pBot->FVisible(foe))
+		return;
+	const int index = ENTINDEX(pBot->m_pEdict);
+	if (index < 1 || index > 32)
+		return;
+	const float now = gpGlobals->time;
+	{
+		const Vector eye = pev->origin + pev->view_ofs;
+		const Vector aim = (foe->v.origin + (foe->v.view_ofs * 0.5f)) - eye;
+		UTIL_MakeVectors(pev->v_angle);
+		if (aim.Length() <= 78.0f && DotProduct(aim.Normalize(), gpGlobals->v_forward) > 0.85f)
+			pev->button |= IN_ATTACK;
+	}
+	static Vector s_where[33];
+	static float s_when[33];
+	if (distance <= 52.0f)
+	{
+		pBot->m_fMoveSpeed = pBot->m_fStrafeSpeed = 0;
+		s_when[index] = now;
+		return;
+	}
+	const Vector dir = flat.Normalize();
+	if (!(pev->flags & FL_ONGROUND))
+		return;
+	bool bJump = height > 24.0f && distance < 120.0f;
+	if (now - s_when[index] > 0.5f || now < s_when[index])
+	{
+		if (s_when[index] != 0 && now >= s_when[index] && (pev->origin - s_where[index]).Length() < 12.0f)
+			bJump = true;
+		s_where[index] = pev->origin;
+		s_when[index] = now;
+	}
+	if (!NavSafeWay(pBot, dir, 48.0f) && !bJump)
+		return;
+	UTIL_MakeVectors(Vector(0, pev->angles.y, 0));
+	pBot->m_fMoveSpeed = DotProduct(dir, gpGlobals->v_forward) * pBot->m_fMaxSpeed;
+	pBot->m_fStrafeSpeed = DotProduct(dir, gpGlobals->v_right) * pBot->m_fMaxSpeed;
+	if (bJump)
+		pev->button |= IN_JUMP;
+}
+
 void FightDied(CBot* pBot)
 {
 	CountRpgDeath(pBot);

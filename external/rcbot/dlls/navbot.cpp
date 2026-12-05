@@ -4619,6 +4619,12 @@ bool NavFree(CBot* pBot)
 		!(s.backUntil > gpGlobals->time && s.backUntil < gpGlobals->time + 5.0f);
 }
 
+bool NavMayChase(CBot* pBot)
+{
+	const NavState& s = StateOf(pBot);
+	return (s.mode == NAV_IDLE || s.mode == NAV_DIRECT || s.mode == NAV_COMBAT) && s_strike == STRIKE_NONE && s.tripPhase == 0;
+}
+
 bool NavSafeWay(CBot* pBot, const Vector& dir, const float distance)
 {
 	if (dir.Length() < 0.5f)
