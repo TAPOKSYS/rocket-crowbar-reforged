@@ -1,0 +1,17 @@
+// sniper: lines of sprites/hud.txt (name, resolution, file, x, y, width, height)
+d_sniper_shot	2560	2560/hud_d_sniper_shot	0	0	256	48
+d_sniper_shot	1280	1280/hud_d_sniper_shot	0	0	128	32
+d_sniper_shot	640	640/hud_d_sniper_shot	0	0	64	16
+d_sniper_shot	320	320/hud_d_sniper_shot	0	0	64	16
+d_sniper_pierce	2560	2560/hud_d_sniper_pierce	0	0	256	48
+d_sniper_pierce	1280	1280/hud_d_sniper_pierce	0	0	128	32
+d_sniper_pierce	640	640/hud_d_sniper_pierce	0	0	64	16
+d_sniper_pierce	320	320/hud_d_sniper_pierce	0	0	64	16
+d_sniper_homing	2560	2560/hud_d_sniper_homing	0	0	256	48
+d_sniper_homing	1280	1280/hud_d_sniper_homing	0	0	128	32
+d_sniper_homing	640	640/hud_d_sniper_homing	0	0	64	16
+d_sniper_homing	320	320/hud_d_sniper_homing	0	0	64	16
+d_sniper_blast	2560	2560/hud_d_sniper_blast	0	0	256	48
+d_sniper_blast	1280	1280/hud_d_sniper_blast	0	0	128	32
+d_sniper_blast	640	640/hud_d_sniper_blast	0	0	64	16
+d_sniper_blast	320	320/hud_d_sniper_blast	0	0	64	16

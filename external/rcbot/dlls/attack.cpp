@@ -36,7 +36,7 @@ namespace
 		{ "rpg", VALVE_WEAPON_RPG }, { "gauss", VALVE_WEAPON_GAUSS }, { "egon", VALVE_WEAPON_EGON },
 		{ "hornetgun", VALVE_WEAPON_HORNETGUN }, { "grenade", VALVE_WEAPON_HANDGRENADE },
 		{ "tripmine", VALVE_WEAPON_TRIPMINE }, { "satchel", VALVE_WEAPON_SATCHEL }, { "snark", VALVE_WEAPON_SNARK },
-		{ "lightsaber", VALVE_WEAPON_LIGHTSABER },
+		{ "lightsaber", VALVE_WEAPON_LIGHTSABER }, { "sniper", VALVE_WEAPON_SNIPER },
 	};
 
 	std::vector<Attack> s_attacks;

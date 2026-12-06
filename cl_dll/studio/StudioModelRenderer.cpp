@@ -22,6 +22,7 @@
 #include "rcr/gauss/cl_hud.h"
 #include "rcr/crowbar/cl_hud.h"
 #include "rcr/lightsaber/cl_hud.h"
+#include "rcr/sniper/cl_hud.h"
 #include "rcr/rpg/cl_hud.h"
 #include "rcr/powerup/cl_light.h"
 #include "rcr/glock/cl_hud.h"
@@ -2093,6 +2094,7 @@ void CStudioModelRenderer::StudioRenderFinal_Hardware( void )
 			Snark_StudioPartLight( pParts[i].name, m_pCurrentEntity );
 			Satchel_StudioPartLight( pParts[i].name, m_pCurrentEntity );
 			Hornetgun_StudioPartLight( pParts[i].name, m_pCurrentEntity );
+			Sniper_StudioPartLight( pParts[i].name, m_pCurrentEntity );
 			const int iSkinOwn = m_pCurrentEntity->curstate.skin;
 			Lightsaber_StudioPartLight( pParts[i].name, m_pCurrentEntity );
 

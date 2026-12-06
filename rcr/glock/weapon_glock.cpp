@@ -28,6 +28,10 @@
 int HUD_HasPowerUp( void );
 #endif
 #include "gameplay/gamerules.h"
+#ifndef CLIENT_DLL
+#include "shake.h"
+extern int gmsgGlkDrip;
+#endif
 
 #define GLOCK_GIB_REFIRE      0.3f
 #define GLOCK_POWER_REFIRE    0.5f
@@ -59,6 +63,8 @@ int HUD_HasPowerUp( void );
 #define GLOCK_ACID_MOVESPEED     200.0f
 #define GLOCK_ACID_MOVEFRACTION  0.75f
 #define GLOCK_STICKY_THINK       0.01f
+#define GLOCK_STICKY_TELL        0.25f
+#define GLOCK_STICKY_SLOW        0.5f
 
 #ifndef CLIENT_DLL
 static int s_iGibTrail;
@@ -252,6 +258,8 @@ class CGlockSticky : public CBaseEntity
 	void Burst( void );
 	void Gas( void );
 	void GasOne( CBaseEntity *pEntity );
+	void Slow( void );
+	void Release( void );
 	entvars_t *Attacker( void ) { return (CBaseEntity *)m_hShooter ? m_hShooter->pev : pev; }
 
 	EHANDLE m_hShooter;
@@ -266,6 +274,9 @@ class CGlockSticky : public CBaseEntity
 	float m_flNextStep;
 	float m_flNextPuff;
 	int m_iTicks;
+	BOOL m_bSlowed;
+	float m_flSavedSpeed;
+	float m_flNextTell;
 };
 
 LINK_ENTITY_TO_CLASS( glock_sticky, CGlockSticky );
@@ -356,6 +367,67 @@ void CGlockSticky::StickTouch( CBaseEntity *pOther )
 		                vecFlight, ( m_bAcid ? DMG_ACID : DMG_CLUB ) | DMG_NEVERGIB );
 	if ( m_bOnLiving && !pOther->IsAlive() )
 		UTIL_Remove( this );
+	else
+		Slow();
+}
+
+void CGlockSticky::Slow( void )
+{
+	CBaseEntity *pHost = m_hHost;
+	if ( !m_bOnLiving || !pHost || !( pHost->pev->flags & FL_CLIENT ) || !pHost->IsAlive() )
+		return;
+
+	if ( !m_bSlowed )
+	{
+		m_bSlowed      = TRUE;
+		m_flSavedSpeed = pHost->pev->maxspeed;
+		CBaseEntity *pOther = NULL;
+		while ( ( pOther = UTIL_FindEntityByClassname( pOther, "glock_sticky" ) ) != NULL )
+		{
+			CGlockSticky *pLump = (CGlockSticky *)pOther;
+			if ( pLump != this && pLump->m_bSlowed && (CBaseEntity *)pLump->m_hHost == pHost )
+			{
+				m_flSavedSpeed = pLump->m_flSavedSpeed;
+				break;
+			}
+		}
+		if ( m_flSavedSpeed <= 0 )
+			m_flSavedSpeed = CVAR_GET_FLOAT( "sv_maxspeed" );
+	}
+
+	const float flSlow = m_flSavedSpeed * GLOCK_STICKY_SLOW;
+	if ( pHost->pev->maxspeed != flSlow )
+		g_engfuncs.pfnSetClientMaxspeed( pHost->edict(), flSlow );
+
+	if ( pHost->IsPlayer() && m_flNextTell <= gpGlobals->time )
+	{
+		m_flNextTell = gpGlobals->time + GLOCK_STICKY_TELL;
+		UTIL_ScreenFade( pHost, m_bAcid ? Vector( 60, 220, 0 ) : Vector( 200, 10, 10 ), 0.3f, GLOCK_STICKY_TELL + 0.15f,
+		                 m_bAcid ? 55 : 60, FFADE_IN );
+		MESSAGE_BEGIN( MSG_ONE, gmsgGlkDrip, NULL, pHost->pev );
+		WRITE_BYTE( m_bAcid ? 2 : 1 );
+		MESSAGE_END();
+	}
+}
+
+void CGlockSticky::Release( void )
+{
+	if ( !m_bSlowed )
+		return;
+	m_bSlowed = FALSE;
+
+	CBaseEntity *pHost = m_hHost;
+	if ( !pHost || !( pHost->pev->flags & FL_CLIENT ) )
+		return;
+	CBaseEntity *pOther = NULL;
+	while ( ( pOther = UTIL_FindEntityByClassname( pOther, "glock_sticky" ) ) != NULL )
+	{
+		CGlockSticky *pLump = (CGlockSticky *)pOther;
+		if ( pLump != this && pLump->m_bSlowed && (CBaseEntity *)pLump->m_hHost == pHost && !( pLump->pev->flags & FL_KILLME ) )
+			return;
+	}
+	if ( pHost->pev->maxspeed == m_flSavedSpeed * GLOCK_STICKY_SLOW )
+		g_engfuncs.pfnSetClientMaxspeed( pHost->edict(), m_flSavedSpeed );
 }
 
 void CGlockSticky::AttachedThink( void )
@@ -369,6 +441,7 @@ void CGlockSticky::AttachedThink( void )
 
 		if ( bGone || ( m_bOnLiving && !pHost->IsAlive() ) )
 		{
+			Release();
 			if ( m_bAcid )
 				UTIL_Remove( this );
 			else
@@ -380,6 +453,7 @@ void CGlockSticky::AttachedThink( void )
 		Vector vecAt( m_vecOffset.x * cos( flTurn ) - m_vecOffset.y * sin( flTurn ),
 		              m_vecOffset.x * sin( flTurn ) + m_vecOffset.y * cos( flTurn ), m_vecOffset.z );
 		UTIL_SetOrigin( pev, pHost->pev->origin + vecAt );
+		Slow();
 	}
 
 	if ( m_bAcid && m_flNextPuff <= gpGlobals->time )
@@ -400,12 +474,16 @@ void CGlockSticky::AttachedThink( void )
 	m_flNextStep += GLOCK_ACID_TICK;
 	Gas();
 	if ( ++m_iTicks >= GLOCK_ACID_TICKS )
+	{
+		Release();
 		UTIL_Remove( this );
+	}
 }
 
 void CGlockSticky::Burst( void )
 {
 	SetThink( NULL );
+	Release();
 	Vector vecCenter   = pev->origin + m_vecOut * 4;
 	CBaseEntity *pHost = m_hHost;
 

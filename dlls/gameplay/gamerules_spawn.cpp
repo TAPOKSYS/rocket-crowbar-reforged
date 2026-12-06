@@ -173,6 +173,8 @@ void CHalfLifeMultiplay ::PlayerSpawn( CBasePlayer *pPlayer )
 	{
 		pPlayer->GiveNamedItem( "weapon_crowbar" );
 		pPlayer->GiveNamedItem( "weapon_lightsaber" );
+		pPlayer->GiveNamedItem( "weapon_sniper" );
+		pPlayer->GiveAmmo( 10, "357", SNIPER_MAX_CARRY );
 		pPlayer->GiveNamedItem( "weapon_9mmhandgun" );
 		pPlayer->GiveAmmo( 68, "9mm", _9MM_MAX_CARRY );
 	}

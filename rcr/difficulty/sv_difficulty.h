@@ -9,6 +9,7 @@ void Difficulty_Hello( struct entvars_s *pevPlayer );
 void Difficulty_Disconnect( struct edict_s *pEntity );
 void Difficulty_Frame( void );
 bool Difficulty_Command( struct edict_s *pEntity );
+bool Difficulty_IsAdmin( struct edict_s *pEntity );
 
 class CAimAssist
 {

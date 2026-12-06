@@ -146,6 +146,11 @@ static bool IsAdmin( edict_t *pEntity )
 	return s_iAdmin[slot] != 0 && s_iAdmin[slot] == GETPLAYERUSERID( pEntity );
 }
 
+bool Difficulty_IsAdmin( edict_t *pEntity )
+{
+	return IsAdmin( pEntity );
+}
+
 static const char *WeaponCvar( int i )
 {
 	static char name[48];

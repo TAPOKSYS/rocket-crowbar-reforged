@@ -256,6 +256,7 @@ void CBasePlayer::CheatImpulseCommands( int iImpulse )
 		    "item_battery",
 		    "weapon_crowbar",
 		    "weapon_lightsaber",
+		    "weapon_sniper",
 		    "weapon_9mmhandgun",
 		    "ammo_9mmclip",
 		    "weapon_shotgun",

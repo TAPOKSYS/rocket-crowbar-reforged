@@ -18,6 +18,7 @@
 #include "core/player.h"
 #include "core/client.h"
 #include "rcr/difficulty/sv_difficulty.h"
+#include "rcr/testmode/sv_testmode.h"
 #include "gameplay/gamerules.h"
 #include "core/game.h"
 #include "core/player_network.h"
@@ -270,6 +271,8 @@ void ClientCommand( edict_t *pEntity )
 	if ( !pPlayer )
 		return;
 
+	if ( TestMode_Command( pEntity ) )
+		return;
 	if ( Difficulty_Command( pEntity ) )
 		return;
 

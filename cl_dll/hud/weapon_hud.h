@@ -16,6 +16,7 @@ struct WeaponHud
 	int hRightBadge[2];
 	const char *pszAlignedBadge;
 	int hAlignedBadge;
+	void ( *pfnOverlay )( void );
 	WeaponHud *pNext;
 
 	static WeaponHud *&List( void )
@@ -32,6 +33,7 @@ struct WeaponHud
 		hRightBadge[0] = hRightBadge[1] = 0;
 		pszAlignedBadge = aligned;
 		hAlignedBadge = 0;
+		pfnOverlay = NULL;
 		List() = this;
 	}
 };

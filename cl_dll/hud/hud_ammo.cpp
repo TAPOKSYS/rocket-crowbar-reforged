@@ -298,6 +298,7 @@ DECLARE_MESSAGE( m_Ammo, WpnEvo );
 DECLARE_MESSAGE( m_Ammo, PwrUp );
 
 #include "rcr/powerup/cl_energy.h"
+#include "rcr/glock/cl_drips.h"
 
 int g_iPowerUpCarrier = 0;
 
@@ -332,6 +333,7 @@ int CHudAmmo::Init( void )
 	HOOK_MESSAGE( WpnEvo );
 	HOOK_MESSAGE( PwrUp );
 	HUD_PowerUpEnergyInit();
+	Glock_DripsInit();
 
 	HOOK_COMMAND( "slot1", Slot1 );
 	HOOK_COMMAND( "slot2", Slot2 );
@@ -790,6 +792,11 @@ int CHudAmmo::Draw( float flTime )
 	if ( !m_pWeapon )
 		return 0;
 
+	{
+		const WeaponHud *pOverlay = FindWeaponHud( m_pWeapon->szName );
+		if ( pOverlay && pOverlay->pfnOverlay )
+			pOverlay->pfnOverlay();
+	}
 	DrawPowerUpGlow( ( m_iWpnEvo & 2 ) != 0, flTime );
 	DrawWeaponBadge();
 	DrawPowerUp();

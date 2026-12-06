@@ -57,6 +57,7 @@ cvar_t rcbot_weapon_handgrenade = { "rcbot_weapon_handgrenade", "1", FCVAR_SERVE
 cvar_t rcbot_weapon_satchel = { "rcbot_weapon_satchel", "1", FCVAR_SERVER };
 cvar_t rcbot_weapon_snark = { "rcbot_weapon_snark", "1", FCVAR_SERVER };
 cvar_t rcbot_weapon_lightsaber = { "rcbot_weapon_lightsaber", "1", FCVAR_SERVER };
+cvar_t rcbot_weapon_sniper = { "rcbot_weapon_sniper", "1", FCVAR_SERVER };
 
 #endif
 
@@ -456,6 +457,7 @@ void GameDLLInit( void )
 	CVAR_REGISTER( &rcbot_weapon_satchel );
 	CVAR_REGISTER( &rcbot_weapon_snark );
 	CVAR_REGISTER( &rcbot_weapon_lightsaber );
+	CVAR_REGISTER( &rcbot_weapon_sniper );
 
 #endif
 

@@ -60,6 +60,7 @@ int gmsgCbarTrail     = 0;
 int gmsgWpnEvo        = 0;
 int gmsgPwrUp         = 0;
 int gmsgPwrEn         = 0;
+int gmsgGlkDrip       = 0;
 int gmsgHeadshot      = 0;
 int gmsgFlashRing     = 0;
 int gmsgRcrVer        = 0;
@@ -110,6 +111,7 @@ void LinkUserMessages( void )
 	gmsgWpnEvo        = REG_USER_MSG( "WpnEvo", 1 );
 	gmsgPwrUp         = REG_USER_MSG( "PwrUp", 1 );
 	gmsgPwrEn         = REG_USER_MSG( "PwrEn", 2 );
+	gmsgGlkDrip       = REG_USER_MSG( "GlkDrip", 1 );
 	gmsgHeadshot      = REG_USER_MSG( "Headshot", 0 );
 	gmsgFlashRing     = REG_USER_MSG( "FlashRing", 0 );
 	gmsgRcrVer        = REG_USER_MSG( "RcrVer", -1 );

@@ -9,6 +9,8 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 THUMB = 16
 SS = 3
+Q = 1.0
+FINE = ('+0medkit', '+amedkit', '+0recharge', '+arecharge')
 BOLD = '/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf'
 rng = np.random.default_rng(11)
 
@@ -116,7 +118,7 @@ class C:
         self.im.paste(Image.new('RGB', m.size, colour), (round(x), round(y)), m)
 
     def done(self):
-        return self.im.resize((self.w, self.h), Image.LANCZOS)
+        return self.im.resize((round(self.w * Q), round(self.h * Q)), Image.LANCZOS)
 
 
 
@@ -495,6 +497,8 @@ def main():
     out = [b'RCRB', struct.pack('<I', len(TEXTURES))]
     made = []
     for name, draw in TEXTURES.items():
+        global SS, Q
+        SS, Q = (4, 1.3125) if name in FINE else (3, 1.0)
         orig, im = wad[name], draw()
         assert im.width * orig.height == im.height * orig.width, name
         out += [struct.pack('<16sHH', name.encode(), im.width, im.height),

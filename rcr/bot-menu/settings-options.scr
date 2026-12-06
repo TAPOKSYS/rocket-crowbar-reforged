@@ -104,3 +104,10 @@
 		{ "1" }
 	}
 
+	"rcbot_weapon_sniper"
+	{
+		"Bots: Sniper rifle"
+		{ BOOL }
+		{ "1" }
+	}
+

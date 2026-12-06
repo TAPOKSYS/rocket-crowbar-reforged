@@ -479,6 +479,7 @@ bool RcrWeaponAllowed(int id)
 	case VALVE_WEAPON_SATCHEL: return CVAR_GET_FLOAT("rcbot_weapon_satchel") != 0;
 	case VALVE_WEAPON_SNARK: return CVAR_GET_FLOAT("rcbot_weapon_snark") != 0;
 	case VALVE_WEAPON_LIGHTSABER: return CVAR_GET_FLOAT("rcbot_weapon_lightsaber") != 0;
+	case VALVE_WEAPON_SNIPER: return CVAR_GET_FLOAT("rcbot_weapon_sniper") != 0;
 	default: return true;
 	}
 }

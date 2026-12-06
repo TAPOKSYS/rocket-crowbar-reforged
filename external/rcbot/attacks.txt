@@ -8,6 +8,10 @@ lightsaber rmb normal   0  200 yes 1.7
 lightsaber lmb power    0   90 yes 0
 lightsaber rmb power    0  260 yes 2.0
 
+sniper    lmb normal    0 4096 yes 0
+sniper    lmb power     0 4096 yes 0
+sniper    rmb power   220 3000 yes 1.0
+
 glock     lmb normal    0  800 yes 0
 glock     rmb normal  160  700 yes 0
 glock     lmb power   120  800 yes 0

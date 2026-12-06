@@ -37,6 +37,7 @@
 #include "core/game.h"
 #include "pm_shared.h"
 #include "hltv.h"
+#include "rcr/testmode/sv_testmode.h"
 
 
 extern DLL_GLOBAL ULONG g_ulModelIndexPlayer;
@@ -863,6 +864,7 @@ void CBasePlayer::Spawn( void )
 	pev->max_health = pev->health;
 	pev->flags &= FL_PROXY;
 	pev->flags |= FL_CLIENT;
+	TestMode_Spawn( this );
 	pev->air_finished = gpGlobals->time + 12;
 	pev->dmg          = 2;
 	pev->effects      = 0;

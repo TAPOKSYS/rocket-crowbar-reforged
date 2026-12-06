@@ -1,0 +1,6 @@
+#pragma once
+
+#define SNIPER_WEIGHT 12
+#define SNIPER_MAX_CLIP 5
+#define SNIPER_DEFAULT_GIVE 5
+#define SNIPER_MAX_CARRY 36

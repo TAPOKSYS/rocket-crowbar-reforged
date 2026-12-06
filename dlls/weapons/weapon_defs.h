@@ -39,6 +39,7 @@
 #define WEAPON_SATCHEL 14
 #define WEAPON_SNARK 15
 #define WEAPON_LIGHTSABER 16
+#define WEAPON_SNIPER 17
 
 #define WEAPON_ALLWEAPONS ( ~( 1 << WEAPON_SUIT ) )
 #define WEAPON_SUIT 31
@@ -54,6 +55,7 @@
 
 #include "rcr/crowbar/inventory.h"
 #include "rcr/lightsaber/inventory.h"
+#include "rcr/sniper/inventory.h"
 #include "rcr/glock/inventory.h"
 #include "rcr/python/inventory.h"
 #include "rcr/mp5/inventory.h"

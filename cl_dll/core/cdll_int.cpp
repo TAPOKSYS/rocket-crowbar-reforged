@@ -50,6 +50,7 @@ TeamFortressViewport *gViewPort = NULL;
 #include "rcr/buttons/cl_buttons.h"
 #include "rcr/version/cl_version.h"
 #include "rcr/difficulty/cl_difficulty.h"
+#include "rcr/glock/cl_drips.h"
 CSysModule *g_hParticleManModule = NULL;
 IParticleMan *g_pParticleMan     = NULL;
 
@@ -199,6 +200,7 @@ int CL_DLLEXPORT HUD_Redraw( float time, int intermission )
 	gHUD.Redraw( time, intermission );
 	Version_Draw( time, intermission );
 	Difficulty_Think( intermission );
+	Glock_DripsDraw( time );
 
 	return 1;
 }

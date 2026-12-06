@@ -167,6 +167,13 @@ DESCRIPTION SERVER_OPTIONS
 		{ "1" }
 	}
 
+	"rcbot_weapon_sniper"
+	{
+		"Bots: Sniper rifle"
+		{ BOOL }
+		{ "1" }
+	}
+
 	"sv_password"
 	{
 		"#Valve_Server_Password"
