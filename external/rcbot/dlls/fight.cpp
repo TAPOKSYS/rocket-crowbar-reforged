@@ -525,7 +525,7 @@ void FightFrame(CBot* pBot)
 
 	edict_t* foe = pBot->m_pEnemy;
 	bool bFight = FightMayShoot(pev, foe) && !foe->free && Strength(foe->v) > 0 && pev->deadflag == DEAD_NO && pev->health > 0 &&
-		pev->movetype == MOVETYPE_WALK && pev->waterlevel < 2 && NavFree(pBot) &&
+		pev->movetype == MOVETYPE_WALK && pev->waterlevel < 2 && NavFree(pBot) && !NavExploring(pBot) &&
 		!(pBot->m_pCurrentWeapon != nullptr && (pBot->m_pCurrentWeapon->GetID() == VALVE_WEAPON_CROWBAR ||
 			pBot->m_pCurrentWeapon->GetID() == VALVE_WEAPON_LIGHTSABER));
 	float distance = 0;

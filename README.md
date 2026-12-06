@@ -1,6 +1,6 @@
 # Rocket Crowbar Reforged (rcreforged)
 
-A multiplayer mod for Half-Life (GoldSrc), alpha 0.2.210, for Windows and Linux, with bots.
+A multiplayer mod for Half-Life (GoldSrc), alpha 0.3.003, for Windows and Linux, with bots.
 
 The game code is based on the Half-Life SDK (Valve), reworked by [Half-Life Refactored](https://github.com/urgorri/halflife-refactored).
 

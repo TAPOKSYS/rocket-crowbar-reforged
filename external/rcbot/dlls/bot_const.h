@@ -33,7 +33,7 @@
 #define __BOT_CONST_H__
 
 constexpr int EXPLODE_RADIUS = 300;
-constexpr int MAX_WAYPOINTS = 1024;
+constexpr int MAX_WAYPOINTS = 4000;
 
 enum : std::uint8_t
 {

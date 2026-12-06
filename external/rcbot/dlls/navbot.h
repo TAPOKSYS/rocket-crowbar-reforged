@@ -12,6 +12,8 @@ int NavHumanIndex(int index);
 int NavHumanCount();
 void NavLoadBot();
 void NavSaveBot();
+int NavStale10(const Vector& at);
+bool NavExploring(CBot* pBot);
 int NavRoamGoal(CBot* pBot, int iGoal);
 edict_t* NavPreferCarrier(CBot* pBot, edict_t* pEnemy);
 void NavFrame(CBot* pBot);

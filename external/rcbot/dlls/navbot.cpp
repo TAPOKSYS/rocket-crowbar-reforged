@@ -50,6 +50,7 @@ namespace
 	float s_nextSave = 0, s_nextLog = 0;
 	int s_newPoints = 0, s_newLinks = 0, s_walks = 0, s_walksDone = 0, s_stuck = 0;
 	int s_itemGoals = 0, s_itemRuns = 0;
+	std::map<long long, float> s_seen;
 
 	constexpr size_t BOTS_TO_BLOCK = 4;
 
@@ -73,6 +74,7 @@ namespace
 	struct NavState
 	{
 		float dropFrom = 0, dropUntil = 0;
+		float hurtAt = 0, hpSeen = 0;
 		bool bDropJumped = false;
 		Vector dropDir;
 		float stillSince = 0, stillSeen = 0;
@@ -3244,6 +3246,7 @@ void NavReset()
 	s_itemGoals = s_itemRuns = 0;
 	s_banned = s_stood = 0;
 	s_items.clear();
+	s_seen.clear();
 	s_lifts.clear();
 	s_liftsFound = false;
 	s_nextAuto = 0;
@@ -3533,6 +3536,44 @@ void NavFlush()
 		s_dirty = false;
 	else
 		Log("can't save the waypoints");
+}
+
+namespace
+{
+	long long SeenKey(const int cx, const int cy)
+	{
+		return (static_cast<long long>(cx) << 32) ^ static_cast<unsigned int>(cy);
+	}
+	int SeenCell(const float v)
+	{
+		return static_cast<int>(std::floor(v / 256.0f));
+	}
+}
+
+int NavStale10(const Vector& at)
+{
+	const float now = gpGlobals->time;
+	const int cx = SeenCell(at.x), cy = SeenCell(at.y);
+	float sum = 0;
+	for (int dx = -1; dx <= 1; dx++)
+		for (int dy = -1; dy <= 1; dy++)
+		{
+			const auto it = s_seen.find(SeenKey(cx + dx, cy + dy));
+			float age = 300.0f;
+			if (it != s_seen.end() && it->second <= now)
+				age = std::min(now - it->second, 300.0f);
+			sum += age;
+		}
+	return 10 + static_cast<int>(sum / 9.0f / 300.0f * 50.0f);
+}
+
+bool NavExploring(CBot* pBot)
+{
+	const NavState& s = StateOf(pBot);
+	const int goal = pBot->m_iWaypointGoalIndex;
+	if (goal < 0 || goal >= num_waypoints || (waypoints[goal].flags & W_FL_DELETED))
+		return false;
+	return gpGlobals->time - s.hurtAt > 3.0f && NavStale10(waypoints[goal].origin) >= 35;
 }
 
 int NavRoamGoal(CBot* pBot, const int iGoal)
@@ -4225,6 +4266,11 @@ void NavFrame(CBot* pBot)
 
 	const bool gap = now - s.lastFrame > 0.5f || now < s.lastFrame;
 	s.lastFrame = now;
+	if (pev->health < s.hpSeen || now < s.hurtAt)
+		s.hurtAt = now;
+	s.hpSeen = pev->health;
+	if (pev->health > 0)
+		s_seen[SeenKey(SeenCell(pev->origin.x), SeenCell(pev->origin.y))] = now;
 	if (gap)
 	{
 		s.mode = NAV_IDLE;

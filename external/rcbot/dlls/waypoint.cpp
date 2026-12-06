@@ -468,7 +468,8 @@ bool WaypointLoad(edict_t* pEntity)
 		else
 		{
 			snprintf(msg, sizeof(msg), "%s is not a RCBot compatible waypoint file!\n", filename);
-			ClientPrint(pEntity, HUD_PRINTNOTIFY, msg);
+			if (pEntity)
+				ClientPrint(pEntity, HUD_PRINTNOTIFY, msg);
 		}
 
 		bfp = std::fopen(filename, "rb");
@@ -519,7 +520,9 @@ bool WaypointLoad(edict_t* pEntity)
 
 			header.mapname[31] = 0;
 
-			if (std::strcmp(header.mapname, STRING(gpGlobals->mapname)) == 0)
+			char oldName[64];
+			snprintf(oldName, sizeof(oldName), "new_%s", STRING(gpGlobals->mapname));
+			if (std::strcmp(header.mapname, STRING(gpGlobals->mapname)) == 0 || std::strcmp(header.mapname, oldName) == 0)
 			{
 				int i;
 				WaypointInit();
@@ -597,7 +600,10 @@ bool WaypointLoad(edict_t* pEntity)
 			{
 				{
 					snprintf(msg, sizeof(msg), "%s waypoints are not for this map!\n", filename);
-					ClientPrint(pEntity, HUD_PRINTNOTIFY, msg);
+					if (pEntity)
+						ClientPrint(pEntity, HUD_PRINTNOTIFY, msg);
+					else
+						BotMessage(nullptr, 0, "%s", msg);
 				}
 
 				std::fclose(bfp);
@@ -1383,6 +1389,7 @@ int WaypointFindRandomGoal(edict_t* pEntity, const int team, const dataStack<int
 			weight = 6;
 		if ((waypoint->flags & W_FL_HEALTH) && pEntity && pEntity->v.health < 70.0f)
 			weight = 40;
+		weight = weight * NavStale10(waypoint->origin) / 10;
 
 		count += weight;
 		if (RANDOM_LONG(1, count) <= weight)
@@ -2366,7 +2373,7 @@ bool CWaypointVisibilityTable::SaveToFile() const
 	if (IS_DEDICATED_SERVER())
 		std::printf("saving visibility table file: %s\n", filename);
 
-	const uint32_t dataSize = static_cast<uint32_t>(Ceiling(static_cast<float>(num_waypoints * num_waypoints) / 8));
+	const uint32_t dataSize = static_cast<uint32_t>(Ceiling(static_cast<float>(num_waypoints) * MAX_WAYPOINTS / 8));
 
 	if (RCZ_CompressToFile(filename, m_VisTable, dataSize))
 	{
@@ -2394,7 +2401,7 @@ bool CWaypointVisibilityTable::ReadFromFile() const
 	if (IS_DEDICATED_SERVER())
 		std::printf("loading visibility table file: %s\n", filename);
 
-	const int iDesiredSize = Ceiling(static_cast<float>(num_waypoints * num_waypoints) / 8);
+	const int iDesiredSize = Ceiling(static_cast<float>(num_waypoints) * MAX_WAYPOINTS / 8);
 
 	std::memset(m_VisTable, 0, g_iMaxVisibilityByte);
 

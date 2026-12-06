@@ -3,8 +3,8 @@ chcp 65001 >nul
 setlocal EnableDelayedExpansion
 
 set "REPO=https://github.com/TAPOKSYS/rocket-crowbar-reforged"
-set "TAG=v0.2.210-alpha"
-set "ZIP=rcreforged-0.2.210-alpha.zip"
+set "TAG=v0.3.003-alpha"
+set "ZIP=rcreforged-0.3.003-alpha.zip"
 
 echo Rocket Crowbar Reforged: install
 echo.
