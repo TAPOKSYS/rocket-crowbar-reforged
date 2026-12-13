@@ -34,7 +34,7 @@ static const char *const s_pszLevels[4] = { "Easy", "Medium", "Hard", "Hardcore"
 
 static const char *const s_pszWeapons[DIFF_WEAPONS] = {
     "crowbar", "glock", "python", "mp5", "crossbow", "shotgun", "rpg",
-    "gauss", "egon", "hornetgun", "handgrenade", "satchel", "snark", "lightsaber",
+    "gauss", "egon", "hornetgun", "handgrenade", "satchel", "snark", "lightsaber", "sniper", "blaster",
 };
 
 static int s_iWantBots = -1;
@@ -173,7 +173,7 @@ static void Send( entvars_t *pev, int action )
 	WRITE_BYTE( action );
 	WRITE_BYTE( Level() );
 	WRITE_BYTE( (int)CVAR_GET_FLOAT( "rcbot_bots" ) );
-	WRITE_SHORT( bits );
+	WRITE_LONG( bits );
 	MESSAGE_END();
 }
 

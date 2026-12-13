@@ -77,10 +77,14 @@ namespace
 		float hurtAt = 0, hpSeen = 0;
 		bool bDropJumped = false;
 		Vector dropDir;
+		float runCheck = 0, runUntil = 0;
+		Vector runCheckAt, runFallbackDir;
 		float stillSince = 0, stillSeen = 0;
 		float heldFrame = -1;
 		int tripPhase = 0;
-		float tripUntil = 0, nextTrip = 0, beamSince = 0, backUntil = 0, beamLog = 0;
+		float tripUntil = 0, nextTrip = 0, backUntil = 0, beamLog = 0;
+		float duckBeamUntil = 0;
+		Vector duckBeamEnd;
 		Vector tripAt;
 		float tripYaw = 0;
 		float nextBounce = 0, bounceLog = 0, bounceUntil = 0, bounceOn = 0;
@@ -129,6 +133,10 @@ namespace
 		std::map<int, float> taken;
 		bool bClimbing = false, bClimbFrom = false;
 		Vector climbFrom;
+		Vector swimGoal, swimFrom, swimVisited[8];
+		std::map<int, float> swimLadderRetry;
+		unsigned swimVisits = 0;
+		float swimCheck = 0;
 		int ladder = -1, climbA = -1, climbB = -1, badLadder = -1;
 		bool bWasOn = false, bLined = false;
 		int exitTry = 0;
@@ -2066,66 +2074,151 @@ namespace
 		return false;
 	}
 
+	TraceResult SwimTrace(CBot* pBot, const Vector& end)
+	{
+		TraceResult tr{};
+		const int hull = (pBot->pev->flags & FL_DUCKING) ? head_hull : human_hull;
+		TRACE_HULL(pBot->pev->origin, end, ignore_monsters, hull, pBot->m_pEdict, &tr);
+		return tr;
+	}
+
+	void FindSwimGoal(CBot* pBot, NavState& s)
+	{
+		const Vector pos = pBot->pev->origin;
+		const float now = gpGlobals->time;
+		s.ladder = -1;
+		float nearest = 400.0f;
+		for (size_t k = 0; k < s_ladders.size(); ++k)
+		{
+			const edict_t* e = s_ladders[k];
+			const auto tried = s.swimLadderRetry.find(static_cast<int>(k));
+			if (e->v.absmax.z < pos.z + 24.0f || (tried != s.swimLadderRetry.end() && tried->second > now))
+				continue;
+
+			const Vector front = LadderFront(e, pos);
+			const Vector half = (e->v.absmax - e->v.absmin) * 0.5f;
+			const float depth = std::fabs(front.x) > 0 ? half.x : half.y;
+			Vector approach = Middle(e) + front * (depth + 30.0f);
+			approach.z = std::max(e->v.absmin.z + 8.0f, std::min(pos.z + 16.0f, e->v.absmax.z));
+			const float distance = (approach - pos).Length();
+			if (distance < nearest && SwimTrace(pBot, approach).flFraction >= 1.0f)
+			{
+				s.ladder = static_cast<int>(k);
+				nearest = distance;
+			}
+		}
+
+		s.swimFrom = pos;
+		s.swimCheck = now + 1.5f;
+		s.deadline = now + (s.ladder < 0 ? 2.5f : 20.0f);
+		s.bWasOn = s.bLined = false;
+		s.exitTry = 0;
+		s.exitTime = 0;
+		if (s.ladder >= 0)
+			return;
+
+		s.swimGoal = pos + Vector(0, 0, 64);
+		float best = -1e9f;
+		const int start = RANDOM_LONG(0, 11);
+		for (int k = 0; k < 13; ++k)
+		{
+			const float yaw = ((k + start) % 12) * 0.52359878f;
+			for (const float rise : { 0.0f, 64.0f, -64.0f })
+			{
+				if (k == 12 && rise == 0)
+					continue;
+				const Vector step = k == 12 ? Vector(0, 0, rise)
+					: Vector(std::cos(yaw) * 128.0f, std::sin(yaw) * 128.0f, rise);
+				const TraceResult tr = SwimTrace(pBot, pos + step);
+				const Vector end = pos + step * std::max(0.0f, tr.flFraction - 0.04f);
+				const int contents = POINT_CONTENTS(end);
+				if (tr.fStartSolid || (end - pos).Length() < 24.0f ||
+					(contents != CONTENTS_WATER && contents != CONTENTS_EMPTY))
+					continue;
+
+				float score = (end - pos).Length() + (end.z - pos.z) * 0.7f;
+				if (contents == CONTENTS_EMPTY && step.Length2D() > 0 && !EdgeAhead(end, step, 0, pBot->m_pEdict))
+					score += 85.0f;
+				for (unsigned i = 0; i < std::min(s.swimVisits, 8u); ++i)
+					score -= std::max(0.0f, 100.0f - (end - s.swimVisited[i]).Length());
+				if (score > best)
+				{
+					s.swimGoal = end;
+					best = score;
+				}
+			}
+		}
+
+		int item = -1;
+		for (int i = gpGlobals->maxClients + 1; i < gpGlobals->maxEntities; ++i)
+		{
+			const edict_t* e = INDEXENT(i);
+			if (!IsItem(e) || !ForHim(pBot, e) || TakenLately(s, i) || Banned(i))
+				continue;
+			const Vector goal = e->v.origin + Vector(0, 0, 20);
+			const float distance = (goal - pos).Length();
+			const float score = 225.0f - distance * 0.5f;
+			if (distance < 24.0f || distance > 160.0f || score <= best ||
+				SwimTrace(pBot, goal).flFraction < 1.0f)
+				continue;
+			best = score;
+			s.swimGoal = goal;
+			item = i;
+		}
+		if (item >= 0)
+			s.taken[item] = now;
+	}
+
 	bool Swim(CBot* pBot, NavState& s)
 	{
 		entvars_t* pev = pBot->pev;
 		const float now = gpGlobals->time;
 		const Vector pos = pev->origin;
 		const bool bOn = pev->movetype == MOVETYPE_FLY;
-		const bool bFloor = (pev->flags & FL_ONGROUND) != 0;
+		if (pev->waterlevel < 2 && !bOn && (pev->flags & FL_ONGROUND))
+		{
+			if (s.mode == NAV_SWIM)
+				StopWalking(pBot, s);
+			return false;
+		}
 		if (s.mode != NAV_SWIM)
 		{
-			if (pev->waterlevel < 2 || s.mode == NAV_CLIMB || s.mode == NAV_LEARN || s.mode == NAV_JUMP)
-				return false;
-			int best = -1;
-			float bestDist = 1e9f;
-			for (size_t k = 0; k < s_ladders.size(); k++)
-			{
-				const edict_t* e = s_ladders[k];
-				if (e->v.absmax.z < pos.z + 24.0f || (static_cast<int>(k) == s.badLadder && s.badTill > now))
-					continue;
-				TraceResult tr;
-				UTIL_TraceLine(pos, Middle(e) + LadderFront(e, pos) * 20.0f, ignore_monsters, pBot->m_pEdict, &tr);
-				const float d = BoxDistance(e, pos) + (tr.flFraction >= 1.0f ? 0.0f : 600.0f);
-				if (d < bestDist)
-				{
-					best = static_cast<int>(k);
-					bestDist = d;
-				}
-			}
-			if (best == -1)
+			if (pev->waterlevel < 2)
 				return false;
 			StopWalking(pBot, s);
 			s.mode = NAV_SWIM;
-			s.ladder = best;
-			s.bWasOn = false;
-			s.bLined = false;
-			s.exitTry = 0;
-			s.exitTime = 0;
-			s.deadline = now + 25.0f;
+			s.swimVisits = 0;
+			FindSwimGoal(pBot, s);
 		}
-		if (s.ladder < 0 || s.ladder >= static_cast<int>(s_ladders.size()))
+		const bool stalled = s.exitTime == 0 && now >= s.swimCheck && (pos - s.swimFrom).Length() < 24.0f;
+		const bool reached = s.ladder < 0 && (pos - s.swimGoal).Length() < 18.0f;
+		if (now >= s.deadline || stalled || reached)
 		{
-			StopWalking(pBot, s);
-			return false;
+			if (s.ladder >= 0)
+				s.swimLadderRetry[s.ladder] = now + 30.0f;
+			s.swimVisited[s.swimVisits++ % 8] = pos;
+			if (stalled && s.ladder < 0)
+				s.swimVisited[s.swimVisits++ % 8] = s.swimGoal;
+			FindSwimGoal(pBot, s);
 		}
-		if (pev->waterlevel < 2 && !bOn && bFloor)
+		else if (now >= s.swimCheck)
 		{
-			StopWalking(pBot, s);
-			return false;
+			s.swimFrom = pos;
+			s.swimCheck = now + 1.5f;
 		}
-		if (now > s.deadline)
-		{
-			s.badLadder = s.ladder;
-			s.badTill = now + 40.0f;
-			StopWalking(pBot, s);
-			return false;
-		}
-		const edict_t* e = s_ladders[s.ladder];
-		const Vector middle = Middle(e);
+
 		s.anchor = pos;
 		s.anchorTime = now;
 		s.node = -1;
+		if (s.ladder < 0)
+		{
+			const Vector way = s.swimGoal - pos;
+			const float pitch = -std::atan2(way.z, way.Length2D()) * 180.0f / 3.14159265f;
+			Climbing(pBot, way, pitch);
+			return true;
+		}
+		const edict_t* e = s_ladders[s.ladder];
+		const Vector middle = Middle(e);
 		const Vector front = LadderFront(e, pos);
 		if (bOn && !s.bWasOn)
 			s.target = front;
@@ -2153,9 +2246,8 @@ namespace
 			{
 				if (!GetOff(pBot, s, shown, face))
 				{
-					s.badLadder = s.ladder;
-					s.badTill = now + 40.0f;
-					StopWalking(pBot, s);
+					s.swimLadderRetry[s.ladder] = now + 30.0f;
+					s.deadline = now;
 				}
 				return true;
 			}
@@ -3617,7 +3709,7 @@ edict_t* NavFoe(entvars_t* pev)
 		pev->euser3 = nullptr;
 		return nullptr;
 	}
-	return pFoe;
+	return pev->waterlevel >= 2 || pFoe->v.waterlevel >= 2 ? nullptr : pFoe;
 }
 
 void NavDied(CBot* pBot)
@@ -3635,7 +3727,7 @@ void NavDied(CBot* pBot)
 	}
 	LogDrop(pBot, s);
 	s.tripPhase = 0;
-	s.backUntil = 0;
+	s.backUntil = s.duckBeamUntil = 0;
 	if (s.mode == NAV_JUMP && !(pev->euser3 != nullptr && pev->fuser3 > gpGlobals->time + 9.0f))
 		JumpFailed(pBot, s);
 	s.mode = NAV_IDLE;
@@ -3832,7 +3924,7 @@ namespace
 		if (s.hopPhase == 1)
 		{
 			const Vector back = s.hopDir * -1.0f;
-			if (far < 140.0f && took < 0.8f && !BeamAhead(pev->origin, back, 32.0f))
+			if (far < 140.0f && took < 0.8f && NavSafeWay(pBot, back, 40.0f))
 			{
 				MoveWay(pBot, back, pBot->m_fMaxSpeed);
 				return true;
@@ -3844,7 +3936,8 @@ namespace
 		pev->button |= IN_FORWARD;
 		if (far > 68.0f && now - s.hopTime < 1.2f)
 			return true;
-		if (bGround && far >= 28.0f && far <= 72.0f && DotProduct(pev->velocity, s.hopDir) >= 200.0f)
+		if (bGround && far >= 28.0f && far <= 72.0f && DotProduct(pev->velocity, s.hopDir) >= 200.0f &&
+			JumpRoom(pev->origin, s.hopDir, far + 56.0f, pBot->m_pEdict))
 		{
 			pev->button |= IN_JUMP;
 			s.hopPhase = 3;
@@ -3857,6 +3950,88 @@ namespace
 		return false;
 	}
 
+	bool DuckBeamWay(CBot* pBot, const Vector& dir, float distance, bool findExit, Vector& end)
+	{
+		const entvars_t* pev = pBot->pev;
+		const Vector from = pev->origin - Vector(0, 0, (pev->flags & FL_DUCKING) ? 0 : 18);
+		const Vector margin(22, 22, 21);
+		Vector last = from;
+		bool crossed = false;
+		for (float d = 8.0f; d < distance + 8.0f; d += 8.0f)
+		{
+			const Vector at = from + dir * std::min(d, distance);
+			TraceResult tr;
+			g_engfuncs.pfnTraceHull(last, at, ignore_monsters, head_hull, pBot->m_pEdict, &tr);
+			if (tr.fStartSolid || tr.flFraction < 1.0f)
+				return false;
+			g_engfuncs.pfnTraceHull(at, at - Vector(0, 0, 8), ignore_monsters, head_hull, pBot->m_pEdict, &tr);
+			if (tr.fStartSolid || tr.flFraction >= 1.0f)
+				return false;
+			const int contents = POINT_CONTENTS(tr.vecEndPos - Vector(0, 0, 17));
+			if (contents == CONTENTS_LAVA || contents == CONTENTS_SLIME)
+				return false;
+			bool standingHits = false;
+			for (int b = 0; b < s_beamCount; ++b)
+			{
+				if (BeamInBox(s_beams[b], at - margin - Vector(0, 0, 8), at + margin))
+					return false;
+				if (s_beams[b][6] > 0)
+				{
+					const Vector tip(s_beams[b][3], s_beams[b][4], s_beams[b][5]);
+					if ((at - tip).Length() < s_beams[b][6])
+						return false;
+				}
+				standingHits |= PlayerOnBeam(s_beams[b], at + Vector(0, 0, 18));
+			}
+			if (findExit && crossed && !standingHits && d >= 48.0f)
+			{
+				end = at;
+				return true;
+			}
+			crossed |= standingHits;
+			last = at;
+		}
+		return !findExit;
+	}
+
+	bool DuckPastBeam(CBot* pBot, NavState& s)
+	{
+		entvars_t* pev = pBot->pev;
+		const Vector delta = s.duckBeamEnd - pev->origin;
+		const float remaining = delta.Length2D();
+		const Vector dir = Vector(delta.x, delta.y, 0).Normalize();
+		Vector unused(0, 0, 0);
+		if (remaining < 5.0f || !(pev->flags & FL_ONGROUND) ||
+			!DuckBeamWay(pBot, dir, remaining, false, unused))
+		{
+			s.duckBeamUntil = 0;
+			return false;
+		}
+		s.anchorTime = gpGlobals->time;
+		const bool ducked = (pev->flags & FL_DUCKING) != 0;
+		const float speed = ducked ? pBot->m_fMaxSpeed : 0.0f;
+		MoveWay(pBot, dir, speed);
+		pev->button |= IN_DUCK;
+		return true;
+	}
+
+	bool StepAwayFromBeam(CBot* pBot, NavState& s, const Vector& dir)
+	{
+		const Vector back = dir * -1.0f;
+		const Vector side(-dir.y, dir.x, 0);
+		const Vector choices[] = { (back + side).Normalize(), (back - side).Normalize(), back, side, side * -1.0f };
+		for (const Vector& away : choices)
+		{
+			if (!NavSafeWay(pBot, away, 40.0f))
+				continue;
+			s.backDir = away;
+			s.backUntil = gpGlobals->time + 0.5f;
+			MoveWay(pBot, away, pBot->m_fMaxSpeed);
+			return true;
+		}
+		return false;
+	}
+
 	void BeamGuard(CBot* pBot, NavState& s)
 	{
 		entvars_t* pev = pBot->pev;
@@ -3864,6 +4039,7 @@ namespace
 		LookAtBeams();
 		if (s_beamCount == 0)
 		{
+			s.backUntil = s.duckBeamUntil = 0;
 			if (s.hopPhase != 3)
 				s.hopPhase = 0;
 			Hop(pBot, s);
@@ -3871,57 +4047,84 @@ namespace
 		}
 		if (Hop(pBot, s))
 			return;
-		UTIL_MakeVectors(Vector(0, pev->angles.y, 0));
-		Vector wish = gpGlobals->v_forward * pBot->m_fMoveSpeed + gpGlobals->v_right * pBot->m_fStrafeSpeed;
-		wish.z = 0;
-		Vector going(pev->velocity.x, pev->velocity.y, 0);
-		Vector dir;
-		if (wish.Length() > 10.0f && BeamAhead(pev->origin, wish.Normalize(), 48.0f))
-			dir = wish.Normalize();
-		else if (going.Length() > 40.0f && BeamAhead(pev->origin, going.Normalize(), 16.0f + going.Length() * 0.2f))
-			dir = going.Normalize();
-		else
+		if (s.duckBeamUntil > now && s.duckBeamUntil < now + 2.5f && DuckPastBeam(pBot, s))
+			return;
+		s.duckBeamUntil = 0;
+		if (s.backUntil > now && s.backUntil < now + 0.6f && NavSafeWay(pBot, s.backDir, 40.0f))
 		{
-			if (s.backUntil > now && !BeamAhead(pev->origin, s.backDir, 48.0f))
-				MoveWay(pBot, s.backDir, pBot->m_fMaxSpeed);
-			else
-				s.beamSince = 0;
+			MoveWay(pBot, s.backDir, pBot->m_fMaxSpeed);
 			return;
 		}
-		bool bLow = true;
-		if (s.tripPhase == 0 && (pev->flags & FL_ONGROUND) && !(pev->flags & FL_DUCKING) && pev->waterlevel < 2 &&
-			pev->movetype == MOVETYPE_WALK && (s.noHopUntil < now || s.noHopUntil > now + 10.0f) &&
-			BeamDistance(pev->origin, dir, 96.0f, bLow) >= 0 && bLow)
+		s.backUntil = 0;
+
+		UTIL_MakeVectors(Vector(0, pev->angles.y, 0));
+		const Vector forward = gpGlobals->v_forward;
+		const Vector right = gpGlobals->v_right;
+		Vector wish = forward * pBot->m_fMoveSpeed + right * pBot->m_fStrafeSpeed;
+		wish.z = 0;
+		const Vector going(pev->velocity.x, pev->velocity.y, 0);
+		Vector dir(0, 0, 0);
+		if (wish.Length2D() > 10.0f && BeamAhead(pev->origin, wish.Normalize(), 72.0f))
+			dir = wish.Normalize();
+		else if (going.Length2D() > 40.0f && BeamAhead(pev->origin, going.Normalize(), 16.0f + going.Length2D() * 0.2f))
+			dir = going.Normalize();
+		else if (wish.Length2D() <= 10.0f && going.Length2D() <= 40.0f)
 		{
-			s.hopPhase = DotProduct(going, dir) >= 200.0f && BeamDistance(pev->origin, dir, 96.0f, bLow) >= 40.0f ? 2 : 1;
+			const Vector probes[] = { forward, right, forward * -1.0f, right * -1.0f };
+			for (const Vector& probe : probes)
+				if (BeamAhead(pev->origin, probe, 44.0f))
+				{
+					dir = probe;
+					break;
+				}
+		}
+		if (dir.Length2D() < 0.5f)
+			return;
+
+		const bool walking = s.tripPhase == 0 && (pev->flags & FL_ONGROUND) &&
+			pev->waterlevel < 2 && pev->movetype == MOVETYPE_WALK;
+		const bool movingTowardBeam = DotProduct(wish, dir) > 10.0f || DotProduct(going, dir) > 40.0f;
+		bool low = true;
+		const float far = BeamDistance(pev->origin, dir, 96.0f, low);
+		if (walking && movingTowardBeam && !(pev->flags & FL_DUCKING) &&
+			(s.noHopUntil <= now || s.noHopUntil > now + 10.0f) && far >= 0 && low)
+		{
+			s.hopPhase = DotProduct(going, dir) >= 200.0f && far >= 40.0f ? 2 : 1;
 			s.hopTime = now;
 			s.hopDir = dir;
-			s.beamSince = s.backUntil = 0;
-			Hop(pBot, s);
-			return;
+			if (Hop(pBot, s))
+				return;
 		}
-		s.calmAfter = now + 2.0f;
-		s.anchorTime = now;
-		const Vector back = dir * -1.0f;
-		const bool bBack = going.Length() > 60.0f && !BeamAhead(pev->origin, back, 32.0f);
-		MoveWay(pBot, bBack ? back : Vector(0, 0, 0), bBack ? pBot->m_fMaxSpeed : 0);
-		if (s.beamSince <= 0 || s.beamSince > now)
-			s.beamSince = now;
-		else if (now - s.beamSince > 0.3f)
+		const float approachSpeed = std::max(0.0f, DotProduct(going, dir));
+		const float duckClearance = std::max(24.0f, approachSpeed * 0.2f);
+		if (walking && movingTowardBeam && far >= duckClearance &&
+			DuckBeamWay(pBot, dir, 112.0f, true, s.duckBeamEnd))
 		{
-			NewRoute(pBot);
-			s.beamSince = 0;
-			s.backDir = back;
-			s.backUntil = now + 0.7f;
-			if (s.beamLog < now || s.beamLog > now + 30.0f)
+			s.duckBeamUntil = now + 2.5f;
+			HopLog(pBot, "ducks under a beam");
+			if (DuckPastBeam(pBot, s))
+				return;
+		}
+
+		if (s.mode == NAV_DIRECT && s_strike == STRIKE_NONE)
+		{
+			if (s.want != -1)
+				s.taken[s.want] = now;
+			GiveUp(s, false);
+			StopWalking(pBot, s);
+		}
+		NewRoute(pBot);
+		s.nextSearch = now;
+		if (walking && StepAwayFromBeam(pBot, s, dir))
+		{
+			if (s.beamLog <= now || s.beamLog > now + 30.0f)
 			{
 				s.beamLog = now + 15.0f;
-				char text[160];
-				snprintf(text, sizeof(text), "tripmine: %s turned back before a beam at %.0f %.0f %.0f",
-					pBot->m_szBotName, pev->origin.x, pev->origin.y, pev->origin.z);
-				Log(text);
+				HopLog(pBot, "moves away from a beam");
 			}
+			return;
 		}
+		MoveWay(pBot, Vector(0, 0, 0), 0);
 	}
 
 	bool NearSpawnOrLadder(const Vector& at)
@@ -4244,7 +4447,7 @@ void NavTrips(CBot* pBot)
 	if (pev->deadflag != DEAD_NO || pev->health <= 0 || (pev->flags & FL_FROZEN))
 	{
 		s.tripPhase = 0;
-		s.backUntil = 0;
+		s.backUntil = s.duckBeamUntil = 0;
 		s.bounceUntil = s.bounceOn = 0;
 		s.dropUntil = 0;
 		if (s.hopPhase == 3 && (pev->deadflag != DEAD_NO || pev->health <= 0))
@@ -4254,8 +4457,97 @@ void NavTrips(CBot* pBot)
 	}
 	PlantTrips(pBot, s);
 	Drop(pBot, s);
-	BeamGuard(pBot, s);
 	Bounce(pBot, s);
+}
+
+void NavKeepMoving(CBot* pBot)
+{
+	entvars_t* pev = pBot->pev;
+	NavState& s = StateOf(pBot);
+	const float now = gpGlobals->time;
+	if (pev->deadflag != DEAD_NO || pev->health <= 0 || (pev->flags & FL_FROZEN) ||
+		CVAR_GET_FLOAT("rcbot_freeze") != 0)
+	{
+		s.runCheck = s.runUntil = 0;
+		return;
+	}
+
+	const bool onLift = s.mode == NAV_LIFT && s.lift >= 0 &&
+		s.lift < static_cast<int>(s_lifts.size()) && pev->groundentity == s_lifts[s.lift].door;
+	const bool beamMove = s.hopPhase != 0 ||
+		(s.duckBeamUntil > now && s.duckBeamUntil <= now + 2.5f) ||
+		(s.backUntil > now && s.backUntil <= now + 0.6f);
+	const bool scripted = onLift || beamMove || s.tripPhase != 0 || s.mode == NAV_JUMP ||
+		s.mode == NAV_CLIMB || (pev->button & IN_USE) ||
+		(s.dropUntil > now && s.dropUntil <= now + 2.0f);
+	if (scripted || pev->movetype != MOVETYPE_WALK || !(pev->flags & FL_ONGROUND) || pev->waterlevel > 1)
+	{
+		s.runCheck = s.runUntil = 0;
+		BeamGuard(pBot, s);
+		return;
+	}
+
+	bool stalled = false;
+	if (s.runCheck <= 0 || s.runCheck > now + 0.4f || s.runCheck <= now)
+	{
+		stalled = s.runCheck > 0 && now - s.runCheck < 0.5f && s.runCheck <= now &&
+			(pev->origin - s.runCheckAt).Length2D() < 12.0f;
+		s.runCheck = now + 0.35f;
+		s.runCheckAt = pev->origin;
+	}
+
+	const float speed = std::hypot(pBot->m_fMoveSpeed, pBot->m_fStrafeSpeed);
+	const bool runningFallback = s.runUntil > now && s.runUntil <= now + 0.45f;
+	if (speed < 40.0f || stalled || runningFallback)
+	{
+		const bool staySheltered = s_strike == STRIKE_ON && Sheltered(pev->origin);
+		const auto safe = [&](const Vector& dir)
+		{
+			if (staySheltered && (!Sheltered(pev->origin + dir * 24.0f) ||
+				!Sheltered(pev->origin + dir * 64.0f)))
+				return false;
+			return NavSafeWay(pBot, dir, 48.0f);
+		};
+
+		if (runningFallback && !stalled && safe(s.runFallbackDir))
+			MoveWay(pBot, s.runFallbackDir, pBot->m_fMaxSpeed);
+		else
+		{
+			UTIL_MakeVectors(Vector(0, pev->angles.y, 0));
+			Vector wish = gpGlobals->v_forward;
+			if (speed >= 40.0f)
+				wish = (wish * pBot->m_fMoveSpeed + gpGlobals->v_right * pBot->m_fStrafeSpeed).Normalize();
+			const Vector side(-wish.y, wish.x, 0);
+			const float turn = ENTINDEX(pBot->m_pEdict) % 2 == 0 ? 1.0f : -1.0f;
+			const Vector left = side * turn;
+			const Vector right = side * -turn;
+			const Vector choices[] = { wish, (wish + left).Normalize(), (wish + right).Normalize(),
+				left, right, (left - wish).Normalize(), (right - wish).Normalize(), wish * -1.0f };
+			s.runUntil = 0;
+			for (const Vector& dir : choices)
+			{
+				if (stalled && DotProduct(dir, runningFallback ? s.runFallbackDir : wish) > 0.9f)
+					continue;
+				if (!safe(dir))
+					continue;
+				s.runFallbackDir = dir;
+				s.runUntil = now + 0.4f;
+				MoveWay(pBot, dir, pBot->m_fMaxSpeed);
+				break;
+			}
+			if (stalled && s.runUntil == 0 && s.mode == NAV_IDLE)
+			{
+				NewRoute(pBot);
+				s.nextSearch = now;
+			}
+		}
+	}
+	BeamGuard(pBot, s);
+}
+
+bool NavSwimming(CBot* pBot)
+{
+	return StateOf(pBot).mode == NAV_SWIM;
 }
 
 void NavFrame(CBot* pBot)
@@ -4661,7 +4953,7 @@ void NavLog(const char* text)
 bool NavFree(CBot* pBot)
 {
 	const NavState& s = StateOf(pBot);
-	return s.mode == NAV_IDLE && s_strike == STRIKE_NONE && s.heldFrame != gpGlobals->time && s.tripPhase == 0 &&
+	return s.mode == NAV_IDLE && s_strike == STRIKE_NONE && s.heldFrame != gpGlobals->time && s.tripPhase == 0 && s.duckBeamUntil <= gpGlobals->time &&
 		!(s.backUntil > gpGlobals->time && s.backUntil < gpGlobals->time + 5.0f);
 }
 
@@ -4676,6 +4968,7 @@ bool NavSafeWay(CBot* pBot, const Vector& dir, const float distance)
 	if (dir.Length() < 0.5f)
 		return true;
 	const Vector from = pBot->pev->origin;
+	LookAtBeams();
 	if (BeamAhead(from, dir, distance + 16.0f))
 		return false;
 	const Vector up(0, 0, 18);

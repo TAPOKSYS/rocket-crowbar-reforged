@@ -38,9 +38,9 @@ extern int gmsgCbarTrail;
 #define CROWBAR_BODYHIT_VOLUME 128
 #define CROWBAR_WALLHIT_VOLUME 512
 
-#define CROWBAR_ROCKET_REFIRE         1.5f
-#define CROWBAR_ROCKET_PRIMARY_REFIRE 0.5f
-#define CROWBAR_POWER_REFIRE          0.5f
+#define CROWBAR_ROCKET_REFIRE         0.75f
+#define CROWBAR_ROCKET_PRIMARY_REFIRE 0.25f
+#define CROWBAR_POWER_REFIRE          0.25f
 #define CROWBAR_ROCKET_ENERGY         8
 #define CROWBAR_WAVE_ENERGY           10
 #define CROWBAR_ROCKET_MAXLIFE        60.0f
@@ -56,7 +56,7 @@ extern int gmsgCbarTrail;
 #define CROWBAR_HOMING_TURNRATE 120.0f
 #define CROWBAR_HOMING_THINK    0.05f
 
-#define CROWBAR_WAVE_REFIRE 0.5f
+#define CROWBAR_WAVE_REFIRE 0.25f
 #define CROWBAR_WAVE_RADIUS 250.0f
 #define CROWBAR_WAVE_DAMAGE 40.0f
 #define CROWBAR_WAVE_PUSH   500.0f
@@ -379,6 +379,7 @@ void CCrowbar::SecondaryAttack()
 	Vector vecSrc = m_pPlayer->GetGunPosition();
 	Vector vecAngles( -m_pPlayer->pev->v_angle.x, m_pPlayer->pev->v_angle.y, 0 );
 
+	PowerUpAttack attack( m_pPlayer, CROWBAR_ROCKET_ENERGY );
 	CCrowbarRocket *pRocket = (CCrowbarRocket *)CBaseEntity::Create( "crowbar_rocket", vecSrc, vecAngles, m_pPlayer->edict() );
 	if ( !pRocket )
 		return;
@@ -390,7 +391,6 @@ void CCrowbar::SecondaryAttack()
 		pRocket->m_hTarget = CrowbarPickTarget( m_pPlayer, vecSrc, vecAim );
 		if ( (CBaseEntity *)pRocket->m_hTarget )
 			pRocket->pev->nextthink = gpGlobals->time + CROWBAR_HOMING_THINK;
-		PowerUp_Spend( m_pPlayer, CROWBAR_ROCKET_ENERGY );
 	}
 #endif
 }
@@ -506,7 +506,7 @@ int CCrowbar::Swing( int fFirst )
 	{
 		if ( fFirst )
 		{
-			m_flNextPrimaryAttack = GetNextAttackDelay( 0.5 );
+			m_flNextPrimaryAttack = GetNextAttackDelay( 0.25 );
 
 			m_pPlayer->SetAnimation( PLAYER_ATTACK1 );
 		}
@@ -547,8 +547,8 @@ int CCrowbar::Swing( int fFirst )
 
 		if ( m_pPlayer->m_bPowerUp && m_flNextWave <= gpGlobals->time )
 		{
+			PowerUpAttack attack( m_pPlayer, CROWBAR_WAVE_ENERGY );
 			PowerWave();
-			PowerUp_Spend( m_pPlayer, CROWBAR_WAVE_ENERGY );
 		}
 
 		float flVol   = 1.0;
@@ -616,10 +616,10 @@ int CCrowbar::Swing( int fFirst )
 
 		m_pPlayer->m_iWeaponVolume = flVol * CROWBAR_WALLHIT_VOLUME;
 #endif
-		m_flNextPrimaryAttack = GetNextAttackDelay( 0.25 );
+		m_flNextPrimaryAttack = GetNextAttackDelay( 0.125 );
 
 		SetThink( &CCrowbar::Smack );
-		pev->nextthink = gpGlobals->time + 0.2;
+		pev->nextthink = gpGlobals->time + 0.1;
 	}
 	return fDidHit;
 }

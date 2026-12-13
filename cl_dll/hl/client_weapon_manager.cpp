@@ -26,6 +26,7 @@
 #include "rcr/crowbar/weapon_crowbar.h"
 #include "rcr/lightsaber/weapon_lightsaber.h"
 #include "rcr/sniper/weapon_sniper.h"
+#include "rcr/blaster/weapon_blaster.h"
 #include "rcr/mp5/weapon_mp5.h"
 #include "rcr/rpg/weapon_rpg.h"
 #include "rcr/glock/weapon_glock.h"
@@ -49,6 +50,7 @@ static CGlock s_Glock;
 static CCrowbar s_Crowbar;
 static CLightsaber s_Lightsaber;
 static CSniper s_Sniper;
+static CBlaster s_Blaster;
 static CPython s_Python;
 static CMP5 s_Mp5;
 static CCrossbow s_Crossbow;
@@ -126,6 +128,7 @@ void ClientWeaponManager::Init( CBasePlayer *pPlayer )
 	PrepEntity( &s_Crowbar, pPlayer );
 	PrepEntity( &s_Lightsaber, pPlayer );
 	PrepEntity( &s_Sniper, pPlayer );
+	PrepEntity( &s_Blaster, pPlayer );
 	PrepEntity( &s_Python, pPlayer );
 	PrepEntity( &s_Mp5, pPlayer );
 	PrepEntity( &s_Crossbow, pPlayer );

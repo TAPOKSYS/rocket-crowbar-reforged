@@ -23,7 +23,7 @@ static bool Lightsaber_IsRed( cl_entity_t *pEntity )
 	return bOrange && pEntity->curstate.renderamt == 20;
 }
 
-static void Lightsaber_DrawCharge( cl_entity_t *pView )
+static void Lightsaber_DrawCharge( cl_entity_t * )
 {
 	static float s_flStart, s_flSeen;
 	const float flNow = gEngfuncs.GetClientTime();
@@ -36,18 +36,16 @@ static void Lightsaber_DrawCharge( cl_entity_t *pView )
 	int iGlow = 0, iArc = 0;
 	if ( !gEngfuncs.CL_LoadModel( "sprites/laserbeam.spr", &iGlow ) || !gEngfuncs.CL_LoadModel( "sprites/lgtning.spr", &iArc ) )
 		return;
+	cl_entity_t *pPlayer = gEngfuncs.GetLocalPlayer();
+	if ( !pPlayer )
+		return;
 	float p = ( flNow - s_flStart ) / SABER_CHARGE_TIME;
 	if ( p > 1.0f )
 		p = 1.0f;
-	float vecBase[3], vecEnd[3];
-	for ( int i = 0; i < 3; i++ )
-	{
-		vecBase[i] = pView->attachment[1][i];
-		vecEnd[i]  = vecBase[i] + ( pView->attachment[2][i] - vecBase[i] ) * p;
-	}
+	const int iHilt = pPlayer->index | 0x2000, iTip = pPlayer->index | 0x3000;
 	efx_api_t *pEfx = gEngfuncs.pEfxAPI;
-	pEfx->R_BeamPoints( vecBase, vecEnd, iGlow, 0.01f, 0.5f + 0.5f * p, 0.0f, 0.45f + 0.35f * p, 0, 0, 0, 1.0f, 0.75f, 0.25f );
-	pEfx->R_BeamPoints( vecBase, vecEnd, iArc, 0.01f, 0.25f + 0.25f * p, 0.1f + 0.45f * p, 0.4f + 0.6f * p, 30, 0, 0, 1.0f, 0.9f, 0.55f );
+	pEfx->R_BeamEnts( iHilt, iTip, iGlow, 0.01f, 0.08f + 0.08f * p, 0.0f, 0.2f + 0.4f * p, 0, 0, 0, 1.0f, 0.75f, 0.25f );
+	pEfx->R_BeamEnts( iHilt, iTip, iArc, 0.03f, 0.086f, 0.13f + 0.3f * p, 0.3f + 0.7f * p, 25, 0, 0, 1.0f, 0.9f, 0.55f );
 }
 
 struct model_s *Lightsaber_PlayerModel( int iWeaponModel, const char *pszPlayerModel )

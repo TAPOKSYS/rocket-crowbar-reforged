@@ -1,0 +1,5 @@
+#pragma once
+
+#define BLASTER_WEIGHT 14
+#define BLASTER_MAX_CLIP WEAPON_NOCLIP
+#define BLASTER_DEFAULT_GIVE 20

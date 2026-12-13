@@ -15,6 +15,7 @@
 #include "core/extdll.h"
 #include "core/util.h"
 #include "core/cbase.h"
+#include "items/item_evolution.h"
 #include "core/saverestore.h"
 #include "core/decals.h"
 #include "core/client.h"
@@ -208,6 +209,7 @@ void DispatchTouch( edict_t *pentTouched, edict_t *pentOther )
 	if ( pEntity && pOther && !( ( pEntity->pev->flags | pOther->pev->flags ) & FL_KILLME ) )
 	{
 		g_CrashHandler.LogTouch( pentTouched, pentOther );
+		PowerUpAttack attack( pEntity );
 		pEntity->Touch( pOther );
 	}
 }
@@ -220,6 +222,7 @@ void DispatchUse( edict_t *pentUsed, edict_t *pentOther )
 	if ( pEntity && !( pEntity->pev->flags & FL_KILLME ) )
 	{
 		g_CrashHandler.LogUse( pentUsed, pentOther, pentOther, USE_TOGGLE, 0 );
+		PowerUpAttack attack( pEntity );
 		pEntity->Use( pOther, pOther, USE_TOGGLE, 0 );
 	}
 }
@@ -233,6 +236,7 @@ void DispatchThink( edict_t *pent )
 		if ( FBitSet( pEntity->pev->flags, FL_DORMANT ) )
 			ALERT( at_error, "Dormant entity %s is thinking!!\n", STRING( pEntity->pev->classname ) );
 
+		PowerUpAttack attack( pEntity );
 		pEntity->Think();
 	}
 }
@@ -714,6 +718,7 @@ CBaseEntity *CBaseEntity::Create( char *szName, const Vector &vecOrigin, const V
 	pEntity->pev->owner  = pentOwner;
 	pEntity->pev->origin = vecOrigin;
 	pEntity->pev->angles = vecAngles;
+	PowerUp_TrackAttack( pEntity );
 	DispatchSpawn( pEntity->edict() );
 	return pEntity;
 }

@@ -2,6 +2,7 @@
 #include "core/util.h"
 #include "shake.h"
 #include "core/cbase.h"
+#include "items/item_evolution.h"
 #include "core/player.h"
 #include "ai/monsters.h"
 #include "weapons/weapon_base.h"
@@ -193,7 +194,10 @@ void Hgun_FreezeDamage( CBaseEntity *pVictim, entvars_t *pevInflictor, entvars_t
 
 	pVictim = hVictim;
 	if ( bFreezable && pVictim && pVictim->IsAlive() && pVictim->pev->health > 0 && pVictim->pev->health <= flThreshold )
+	{
 		Hgun_Freeze( pVictim, flTime );
+		PowerUp_AttackHit( pVictim, pevInflictor, pevAttacker );
+	}
 }
 
 void Hgun_RayEffect( const Vector &vecStart, const Vector &vecEnd, float flStrength )

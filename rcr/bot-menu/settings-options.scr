@@ -111,3 +111,10 @@
 		{ "1" }
 	}
 
+	"rcbot_weapon_blaster"
+	{
+		"Bots: Blaster"
+		{ BOOL }
+		{ "1" }
+	}
+

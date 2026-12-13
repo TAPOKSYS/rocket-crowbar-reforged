@@ -1,6 +1,7 @@
 #include "core/extdll.h"
 #include "core/util.h"
 #include "core/cbase.h"
+#include "items/item_evolution.h"
 #include "ai/monsters.h"
 #include "core/player.h"
 #include "weapons/weapon_base.h"
@@ -522,6 +523,7 @@ void GaussCallStorm( CBasePlayer *pOwner, float flWeaken )
 	Vector vecCloud = tr.vecEndPos - Vector( 0, 0, 8 );
 
 	CGaussStorm *pStorm = GetClassPtr( (CGaussStorm *)NULL );
+	PowerUp_TrackAttack( pStorm );
 	UTIL_SetOrigin( pStorm->pev, vecCloud );
 	pStorm->pev->owner  = pOwner->edict();
 	pStorm->m_hShooter  = pOwner;

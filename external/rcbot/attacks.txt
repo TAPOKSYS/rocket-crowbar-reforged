@@ -1,66 +1,102 @@
-crowbar   lmb normal    0   80 yes 0
-crowbar   rmb normal  100  800 yes 0
-crowbar   lmb power     0   80 yes 0
-crowbar   rmb power   150 2000 yes 0
+# Атаки ботов. Менять только этот файл: бот перечитывает его сам, сборка не нужна.
+# На сервере: rcbot/attacks.txt. Знак # в начале строки выключает её.
+#
+# Пока у оружия нет ни одной включённой строки (для своего состояния normal или power),
+# бот пользуется им как раньше. Если строки есть, бот применяет ТОЛЬКО перечисленные атаки.
+#
+# оружие  кнопка(lmb/rmb)  состояние(normal/power)  от  до  в_помещении(yes/no)  держать_секунд(0 = не держать)
+# Пример:  mp5  rmb  normal  250  2000  yes  0
+#
+# Дальности от и до взяты из кода rcr/*: скорость и время полёта, радиус взрыва и урон себе.
+# Где взрыв задевает стрелка, "от" = радиус взрыва с небольшим запасом. Точность на дальности и
+# помещения в игре не проверены. Запрет RPG из кода (выученная дальность) действует сверх файла.
 
-lightsaber lmb normal   0   90 yes 0
-lightsaber rmb normal   0  200 yes 1.7
-lightsaber lmb power    0   90 yes 0
-lightsaber rmb power    0  260 yes 2.0
+# === Монтировка
+crowbar   lmb normal    0   80 yes 0    # удар
+crowbar   rmb normal  100  800 yes 0    # блуждающая ракета: 400-600/с, летит неточно
+crowbar   lmb power     0   80 yes 0    # удар с волной (себя не задевает)
+crowbar   rmb power   150 2000 yes 0    # ракета с наведением
 
-sniper    lmb normal    0 4096 yes 0
-sniper    lmb power     0 4096 yes 0
-sniper    rmb power   220 3000 yes 1.0
+# === Световой меч
+lightsaber lmb normal   0   90 yes 0    # обычный удар
+lightsaber rmb normal   0  200 yes 1.7  # заряд со щитом, отпускает и рубит
+lightsaber lmb power    0   90 yes 0    # удар сквозь броню
+lightsaber rmb power    0  260 yes 2.0  # захват, отпускает: молния
 
-glock     lmb normal    0  800 yes 0
-glock     rmb normal  160  700 yes 0
-glock     lmb power   120  800 yes 0
-glock     rmb power   160  700 yes 0
+# === Снайперская винтовка
+sniper    lmb normal    0 4096 yes 0    # один выстрел 100
+sniper    lmb power     0 4096 yes 0    # пуля сквозь стены и до 3 целей
+sniper    rmb power   220 3000 yes 1.0  # держит 1 с (прицел), отпускает: разрывная пуля, взрыв 160 задевает стрелка
 
-python    lmb normal    0 4096 yes 0
-python    rmb normal    0 4096 yes 0
-python    lmb power   160 4096 yes 0
-python    rmb power   180 2500 yes 0
+# === Бластер
+blaster   lmb normal    0 3000 yes 0    # лазерный болт 35
+blaster   rmb normal    0  500 yes 1.2  # вблизи: короткий заряд, луч ~100 и взрыв 60-110 вокруг
+blaster   rmb normal  400 4096 yes 3.1  # издали: полный заряд 3 с, луч 300 убивает одним ударом, взрыв до 220, лёгкое наведение
+blaster   lmb power     0 1500 yes 0    # залп из трёх поджигающих болтов
+blaster   rmb power     0 1400 yes 0    # три звездолёта на минуту
 
-mp5       lmb normal    0 2200 yes 0
-mp5       rmb normal  230 2000 yes 0
-mp5       lmb power     0 2000 yes 0
-mp5       rmb power   230 2500 yes 0
+# === Пистолет
+glock     lmb normal    0  800 yes 0    # кусок мяса: 800/с, падает по дуге
+glock     rmb normal  160  700 yes 0    # липучка: взрыв 128, задевает себя
+glock     lmb power   120  800 yes 0    # кислота: брызги 96, задевают себя
+glock     rmb power   160  700 yes 0    # газовая липучка: взрыв 128
 
-shotgun   lmb normal    0  900 yes 0
-shotgun   rmb normal    0  400 yes 0
-shotgun   lmb power     0 2000 yes 0
-shotgun   rmb power   700 2000 no  0
+# === Магнум
+python    lmb normal    0 4096 yes 0    # молния
+python    rmb normal    0 4096 yes 0    # цепная
+python    lmb power   160 4096 yes 0    # молния со вспышкой: 128, задевает себя
+python    rmb power   180 2500 yes 0    # шаровая: взрыв 140, 1000/с
 
-crossbow  lmb normal  200 4096 yes 0
-crossbow  rmb normal  180 1000 yes 0
-crossbow  lmb power   300 4096 yes 0
-crossbow  rmb power   250 1000 yes 0
+# === MP5
+mp5       lmb normal    0 2200 yes 0    # бластер: 2000/с
+mp5       rmb normal  230 2000 yes 0    # взрывной бластер: взрыв 200, задевает себя
+mp5       lmb power     0 2000 yes 0    # отскакивающие заряды
+mp5       rmb power   230 2500 yes 0    # импульс: взрыв 200; сам заряжается 0,5 с
 
-egon      lmb normal  130 1500 yes 0
-egon      rmb normal    0  900 yes 0
-egon      lmb power   350 2000 yes 0
-#egon      rmb power  1500 4096 no  0
+# === Дробовик
+shotgun   lmb normal    0  900 yes 0    # учёный: 850/с
+shotgun   rmb normal    0  400 yes 0    # HEV: медленный, 200/с
+shotgun   lmb power     0 2000 yes 0    # бегущий учёный: до 8 с, себя не трогает
+shotgun   rmb power   700 2000 no  0    # ящик: взрыв 625, задевает себя; сам заряжается 2 с
 
-gauss     lmb normal    0 4096 yes 0
-gauss     rmb normal    0 1400 yes 0
-gauss     lmb power     0 4096 yes 0
-gauss     rmb power     0 1500 yes 0
+# === Арбалет
+crossbow  lmb normal  200 4096 yes 0    # болт: взрыв 160, задевает себя
+crossbow  rmb normal  180 1000 yes 0    # газ 128, вредит и стрелку
+crossbow  lmb power   300 4096 yes 0    # болт с осколками
+crossbow  rmb power   250 1000 yes 0    # газ 192, вредит и стрелку
 
-hornetgun lmb normal    0 1500 yes 0
-hornetgun rmb normal   64 1000 yes 0
+# === Эгон
+egon      lmb normal  130 1500 yes 0    # сгусток: 1500/с, взрыв 100
+egon      rmb normal    0  900 yes 0    # уменьшитель: 1200/с
+egon      lmb power   350 2000 yes 0    # живая бомба: дальность 2048, взрыв 300
+#egon      rmb power  1500 4096 no  0    # ВЫКЛЮЧЕНО: ракета ведётся прицелом, повторный ЛКМ подрывает её, радиус 1200 бьёт стрелка
 
-grenade   lmb normal    0  900 yes 0.5
-grenade   rmb normal    0  900 yes 0.5
-grenade   lmb power     0  900 yes 0.5
-grenade   rmb power     0  900 yes 0.5
+# === Гаусс
+gauss     lmb normal    0 4096 yes 0    # разряд: мгновенный, себя не бьёт
+gauss     rmb normal    0 1400 yes 0    # шар: 350/с, 4 с, бьёт в 300 вокруг
+gauss     lmb power     0 4096 yes 0    # цепная: сам заряжается 0,5 с
+gauss     rmb power     0 1500 yes 0    # гроза: радиус 400, себя не бьёт
 
-rpg       lmb normal  650 2500 no  0
-rpg       rmb normal  250  500 no  0
-rpg       lmb power   300 3000 no  0
-rpg       rmb power   300 1500 no  0
+# === Hivehand
+hornetgun lmb normal    0 1500 yes 0    # шершни с наведением
+hornetgun rmb normal   64 1000 yes 0    # быстрые шершни
 
-snark     lmb normal  100 1500 yes 0
-snark     rmb normal  220 1500 yes 0
-snark     lmb power   100 2500 yes 0
-snark     rmb power   220 1500 yes 0
+# === Граната (себя не задевает; кнопку подержать и отпустить)
+grenade   lmb normal    0  900 yes 0.5  # слепящая
+grenade   rmb normal    0  900 yes 0.5  # подброс
+grenade   lmb power     0  900 yes 0.5  # липучка-тяга
+grenade   rmb power     0  900 yes 0.5  # гравитационная
+
+# === RPG (08.12 по команде владельца: своя ракета бота не убивает, можно в помещении и вблизи)
+rpg       lmb normal  100 2500 yes 0    # мина-учёный: урон 250, взрыв около 625
+rpg       rmb normal  100  500 yes 0    # турель: стреляет в радиусе 500
+rpg       lmb power   100 3000 yes 0    # шар с наведением: свои взрывы малые, 72
+rpg       rmb power   100 1500 yes 0    # свеча: её ракеты, взрыв около 190
+
+# === Паук
+snark     lmb normal  100 1500 yes 0    # лазерный
+snark     rmb normal  220 1500 yes 0    # камикадзе: взрыв около 200
+snark     lmb power   100 2500 yes 0    # рой: сам ищет врага
+snark     rmb power   220 1500 yes 0    # цепной камикадзе: взрыв около 200
+
+# Взрывпакет и растяжки по врагу не наводятся: строк нет. У hivehand с PowerUp своих атак нет.

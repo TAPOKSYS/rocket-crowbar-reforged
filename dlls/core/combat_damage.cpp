@@ -22,6 +22,7 @@
 #include "core/animation.h"
 #include "weapons/weapon_base.h"
 #include "gameplay/gamerules.h"
+#include "items/item_evolution.h"
 
 extern entvars_t *g_pevLastInflictor;
 int CBaseMonster ::TakeHealth( float flHealth, int bitsDamageType )
@@ -100,6 +101,9 @@ int CBaseMonster ::TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, 
 	{
 		pev->velocity = pev->velocity + vecDir * -DamageForce( flDamage );
 	}
+
+	if ( flTake > 0 )
+		PowerUp_AttackHit( this, pevInflictor, pevAttacker );
 
 	pev->health -= flTake;
 

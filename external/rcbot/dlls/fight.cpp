@@ -22,10 +22,10 @@ namespace
 	const char* const MOVE_NAME[MOVES] = { "stand", "left", "right", "duck", "jump", "back", "close", "zigzag" };
 
 	const FightLevel LEVEL[LEVELS] = {
-		{ 0.10f, 1.4f, 0.25f, 0.0f, 0.766f, true,  1.0f, { 1.00f, 0,     0,     0,     0,     0,     0,     0 } },
-		{ 0.20f, 1.0f, 0.50f, 0.4f, 0.707f, false, 1.2f, { 0.28f, 0.30f, 0.30f, 0,     0,     0.06f, 0.06f, 0 } },
-		{ 0.50f, 0.7f, 0.65f, 0.7f, 0.574f, false, 0.7f, { 0.16f, 0.28f, 0.28f, 0.06f, 0.04f, 0.05f, 0.05f, 0.08f } },
-		{ 0.75f, 0.4f, 0.80f, 1.0f, 0.423f, false, 0.5f, { 0.05f, 0.26f, 0.26f, 0.10f, 0.10f, 0.05f, 0.05f, 0.13f } },
+		{ 0.10f, 1.4f, 0.25f, 0.0f, 0.766f, true,  1.0f, { 0,     0.50f, 0.50f, 0,     0,     0,     0,     0 }, 900.0f, 500.0f, 0.30f },
+		{ 0.20f, 1.0f, 0.50f, 0.4f, 0.707f, false, 1.2f, { 0,     0.30f, 0.30f, 0,     0,     0.06f, 0.06f, 0 }, 1200.0f, 800.0f, 0.40f },
+		{ 0.50f, 0.7f, 0.65f, 0.7f, 0.574f, false, 0.7f, { 0,     0.28f, 0.28f, 0.06f, 0.04f, 0.05f, 0.05f, 0.08f }, 1600.0f, 1200.0f, 0.55f },
+		{ 0.75f, 0.4f, 0.80f, 1.0f, 0.423f, false, 0.5f, { 0,     0.26f, 0.26f, 0.10f, 0.10f, 0.05f, 0.05f, 0.13f }, 2048.0f, 2048.0f, 0.75f },
 	};
 
 	constexpr float FIGHT_RANGE = 1500.0f;
@@ -381,9 +381,10 @@ bool RcrAllied(edict_t* pOne, edict_t* pOther);
 
 bool FightMayShoot(entvars_t* pev, const edict_t* pEnemy)
 {
-	if (pEnemy != nullptr && RcrAllied(ENT(pev), const_cast<edict_t*>(pEnemy)))
+	if (pEnemy == nullptr || pEnemy->free || pev->waterlevel >= 2 || pEnemy->v.waterlevel >= 2 ||
+		RcrAllied(ENT(pev), const_cast<edict_t*>(pEnemy)))
 		return false;
-	return pEnemy != nullptr && (pEnemy == NavFoe(pev) || (FightFreeFire() && (pEnemy->v.flags & FL_CLIENT)));
+	return pEnemy == NavFoe(pev) || (FightFreeFire() && (pEnemy->v.flags & FL_CLIENT));
 }
 
 bool FightUnderSky(const edict_t* pEdict)
@@ -396,6 +397,7 @@ bool FightUnderSky(const edict_t* pEdict)
 
 bool FightRpgBanned(CBot* pBot, const edict_t* pEnemy)
 {
+	return false;
 	if (!FightUnderSky(pBot->m_pEdict))
 		return true;
 	return pEnemy != nullptr && ((pEnemy->v.origin - pBot->pev->origin).Length() < s_rpgRange || !FightUnderSky(pEnemy));
@@ -469,6 +471,20 @@ void FightRpgGuard(CBot* pBot)
 const FightLevel& FightCurrent()
 {
 	return LEVEL[LevelIndex()];
+}
+
+float FightSeeDistance(const edict_t* pTarget)
+{
+	constexpr float ILLUM_BRIGHT = 80.0f;
+	static bool s_illumWorks = false;
+	const FightLevel& level = FightCurrent();
+	const int illum = g_engfuncs.pfnGetEntityIllum != nullptr ? g_engfuncs.pfnGetEntityIllum(const_cast<edict_t*>(pTarget)) : 0;
+	if (illum > 0)
+		s_illumWorks = true;
+	if (!s_illumWorks)
+		return level.viewDist;
+	const float lit = illum >= ILLUM_BRIGHT ? 1.0f : static_cast<float>(illum < 0 ? 0 : illum) / ILLUM_BRIGHT;
+	return level.viewDist * (level.darkMin + (1.0f - level.darkMin) * lit);
 }
 
 Vector FightLead(CBot* pBot, const edict_t* pEnemy)
@@ -622,29 +638,29 @@ void FightSwordChase(CBot* pBot)
 	edict_t* foe = pBot->m_pEnemy;
 	if (pBot->m_pCurrentWeapon == nullptr || pBot->m_pCurrentWeapon->GetID() != VALVE_WEAPON_LIGHTSABER || foe == nullptr || foe->free)
 		return;
-	if (!FightMayShoot(pev, foe) || Strength(foe->v) <= 0 || pev->deadflag != DEAD_NO || pev->health <= 0 ||
-		pev->movetype != MOVETYPE_WALK || pev->waterlevel >= 2 || !NavMayChase(pBot))
+	if (!RcrWeaponAllowed(VALVE_WEAPON_LIGHTSABER) || CVAR_GET_FLOAT("rcbot_shoot") == 0 ||
+		!FightMayShoot(pev, foe) || Strength(foe->v) <= 0 || pev->deadflag != DEAD_NO || pev->health <= 0)
 		return;
+
 	Vector flat = foe->v.origin - pev->origin;
+	if (flat.Length2D() > 900.0f || !pBot->FVisible(foe))
+		return;
+	if (flat.Length() <= 90.0f)
+		pev->button |= IN_ATTACK;
+
+	if (pev->movetype != MOVETYPE_WALK || pev->waterlevel >= 2 || !NavMayChase(pBot))
+		return;
+
 	const float height = flat.z;
 	flat.z = 0;
 	const float distance = flat.Length();
-	if (distance > 900.0f || !pBot->FVisible(foe))
-		return;
 	const int index = ENTINDEX(pBot->m_pEdict);
 	if (index < 1 || index > 32)
 		return;
 	const float now = gpGlobals->time;
-	{
-		const Vector eye = pev->origin + pev->view_ofs;
-		const Vector aim = (foe->v.origin + (foe->v.view_ofs * 0.5f)) - eye;
-		UTIL_MakeVectors(pev->v_angle);
-		if (aim.Length() <= 78.0f && DotProduct(aim.Normalize(), gpGlobals->v_forward) > 0.85f)
-			pev->button |= IN_ATTACK;
-	}
 	static Vector s_where[33];
 	static float s_when[33];
-	if (distance <= 52.0f)
+	if (distance <= 52.0f && std::fabs(height) <= 24.0f)
 	{
 		pBot->m_fMoveSpeed = pBot->m_fStrafeSpeed = 0;
 		s_when[index] = now;

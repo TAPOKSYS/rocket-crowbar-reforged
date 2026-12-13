@@ -34,18 +34,18 @@ int HUD_HasPowerUp( void );
 #endif
 
 #define GAUSS_BOLT_AMMO       10
-#define GAUSS_BOLT_REFIRE     0.4f
-#define GAUSS_BOLT_REFIRE_ALT 0.8f
+#define GAUSS_BOLT_REFIRE     0.2f
+#define GAUSS_BOLT_REFIRE_ALT 0.4f
 #define GAUSS_BALL_AMMO       20
-#define GAUSS_BALL_REFIRE     0.4f
+#define GAUSS_BALL_REFIRE     0.2f
 #define GAUSS_STORM_AMMO      15
-#define GAUSS_STORM_REFIRE    0.4f
+#define GAUSS_STORM_REFIRE    0.2f
 #define GAUSS_CHAIN_CHARGE    0.5f
 #define GAUSS_CHAIN_BURN      0.1f
 #define GAUSS_CHAIN_BURN_AMMO 2
 #define GAUSS_CHAIN_AMMO      2
 #define GAUSS_CHAIN_NEED      12
-#define GAUSS_CHAIN_REFIRE    0.5f
+#define GAUSS_CHAIN_REFIRE    0.25f
 
 #define GAUSS_VOLUME 450
 
@@ -198,8 +198,8 @@ void CGauss::SecondaryAttack()
 #ifndef CLIENT_DLL
 	if ( bStorm )
 	{
+		PowerUpAttack attack( m_pPlayer, 25 );
 		GaussCallStorm( m_pPlayer, flWeaken );
-		PowerUp_Spend( m_pPlayer, 25 );
 	}
 	else
 		GaussThrowBall( m_pPlayer, flWeaken );
@@ -263,8 +263,8 @@ void CGauss::ItemPostFrame( void )
 
 	Shot( GAUSS_CHAIN_AMMO, GAUSS_CHAIN_REFIRE, GAUSS_CHAIN_REFIRE );
 #ifndef CLIENT_DLL
+	PowerUpAttack attack( m_pPlayer, 10 );
 	GaussChainAttack( m_pPlayer, m_flChainWeaken );
-	PowerUp_Spend( m_pPlayer, 10 );
 	m_pPlayer->pev->punchangle.x -= 2;
 #endif
 }

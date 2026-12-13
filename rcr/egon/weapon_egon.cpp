@@ -191,7 +191,7 @@ void CEgon::PrimaryAttack( void )
 		EMIT_SOUND( ENT( m_pPlayer->pev ), CHAN_WEAPON, "weapons/357_cock1.wav", 0.8, ATTN_NORM );
 #endif
 
-	ShotEffects( 0.5 );
+	ShotEffects( 0.25 );
 }
 
 void CEgon::SecondaryAttack( void )
@@ -207,8 +207,8 @@ void CEgon::SecondaryAttack( void )
 	EgonAim( m_pPlayer, vecSrc, vecDir );
 	if ( bPowerUp )
 	{
+		PowerUpAttack attack( m_pPlayer, 34 );
 		RlEgon_FireNuke( m_pPlayer, vecSrc, vecDir, flWeaken );
-		PowerUp_Spend( m_pPlayer, 34 );
 		EMIT_SOUND( ENT( m_pPlayer->pev ), CHAN_WEAPON, "weapons/rocketfire1.wav", 1.0, ATTN_NORM );
 	}
 	else
@@ -218,7 +218,7 @@ void CEgon::SecondaryAttack( void )
 	}
 #endif
 
-	ShotEffects( bPowerUp ? 0.5 : 1.0 );
+	ShotEffects( bPowerUp ? 0.25 : 0.5 );
 }
 
 void CEgon::WeaponIdle( void )

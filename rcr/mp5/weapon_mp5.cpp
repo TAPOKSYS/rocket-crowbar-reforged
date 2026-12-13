@@ -29,10 +29,10 @@
 #include "gameplay/gamerules.h"
 
 #define MP5_BLASTER_AMMO    1
-#define MP5_BLASTER_REFIRE  0.1f
+#define MP5_BLASTER_REFIRE  0.05f
 #define MP5_BLASTER_DAMAGE  25.0f
 #define MP5_BOUNCY_AMMO     2
-#define MP5_BOUNCY_REFIRE   0.15f
+#define MP5_BOUNCY_REFIRE   0.075f
 #define MP5_BOUNCY_DAMAGE   30.0f
 #define MP5_BOUNCY_BOUNCES  5
 #define MP5_BOLT_SPEED      2000.0f
@@ -365,15 +365,16 @@ void CMP5::PrimaryAttack()
 	m_flNextPrimaryAttack = GetNextAttackDelay( flRefire );
 	if ( m_flNextPrimaryAttack < UTIL_WeaponTimeBase() )
 		m_flNextPrimaryAttack = UTIL_WeaponTimeBase() + flRefire;
-	m_flNextSecondaryAttack = UTIL_WeaponTimeBase() + 0.5;
+	m_flNextSecondaryAttack = UTIL_WeaponTimeBase() + 0.25;
 	m_flTimeWeaponIdle      = UTIL_WeaponTimeBase() + UTIL_SharedRandomFloat( m_pPlayer->random_seed, 10, 15 );
 
 #ifndef CLIENT_DLL
 	EMIT_SOUND( ENT( m_pPlayer->pev ), CHAN_WEAPON, RANDOM_LONG( 0, 1 ) ? "weapons/hks1.wav" : "weapons/hks2.wav", 0.9, ATTN_NORM );
+	PowerUpAttack attack( m_pPlayer, bBouncy ? MP5_BOUNCY_ENERGY : 0 );
 	ShootBolt( bBouncy ? "mp5_bouncy" : "mp5_blaster", MP5_BOLT_SPEED, flWeaken );
-	if ( bBouncy )
-		PowerUp_Spend( m_pPlayer, MP5_BOUNCY_ENERGY );
-	m_pPlayer->pev->punchangle.x -= 1;
+	float &flPitchKick = m_pPlayer->pev->punchangle.x;
+	if ( flPitchKick > -1.0f )
+		flPitchKick = max( -1.0f, flPitchKick - 1.0f );
 #endif
 }
 
@@ -396,7 +397,7 @@ void CMP5::ExplosiveBlaster( void )
 	m_pPlayer->pev->effects = (int)m_pPlayer->pev->effects | EF_MUZZLEFLASH;
 	m_pPlayer->SetAnimation( PLAYER_ATTACK1 );
 	SendWeaponAnim( MP5_FIRE1, 1 );
-	m_flNextPrimaryAttack = m_flNextSecondaryAttack = UTIL_WeaponTimeBase() + 0.5;
+	m_flNextPrimaryAttack = m_flNextSecondaryAttack = UTIL_WeaponTimeBase() + 0.25;
 	m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 5;
 
 	if ( !m_iClip && m_pPlayer->m_rgAmmo[m_iPrimaryAmmoType] <= 0 )
@@ -425,8 +426,8 @@ void CMP5::StartPulse( void )
 	m_pPlayer->m_rgAmmo[m_iSecondaryAmmoType]--;
 
 	m_pPlayer->m_flNextAttack = UTIL_WeaponTimeBase() + MP5_PULSE_CHARGE;
-	m_flNextPrimaryAttack     = UTIL_WeaponTimeBase() + MP5_PULSE_CHARGE + 0.5;
-	m_flNextSecondaryAttack   = UTIL_WeaponTimeBase() + MP5_PULSE_CHARGE + 0.5;
+	m_flNextPrimaryAttack     = UTIL_WeaponTimeBase() + MP5_PULSE_CHARGE + 0.25;
+	m_flNextSecondaryAttack   = UTIL_WeaponTimeBase() + MP5_PULSE_CHARGE + 0.25;
 	m_flTimeWeaponIdle        = UTIL_WeaponTimeBase() + UTIL_SharedRandomFloat( m_pPlayer->random_seed, 10, 15 );
 
 #ifndef CLIENT_DLL
@@ -465,8 +466,8 @@ void CMP5::ItemPreFrame( void )
 	m_pPlayer->SetAnimation( PLAYER_ATTACK1 );
 	SendWeaponAnim( MP5_FIRE1, 0 );
 	EMIT_SOUND( ENT( m_pPlayer->pev ), CHAN_WEAPON, "weapons/glauncher.wav", 0.9, ATTN_NORM );
+	PowerUpAttack attack( m_pPlayer, MP5_PULSE_ENERGY );
 	ShootBolt( "mp5_pulse", MP5_PULSE_SPEED, m_flPulseWeaken );
-	PowerUp_Spend( m_pPlayer, MP5_PULSE_ENERGY );
 	m_pPlayer->pev->punchangle.x -= 5;
 }
 #endif
@@ -476,7 +477,7 @@ void CMP5::Reload( void )
 	if ( m_pPlayer->ammo_9mm <= 0 )
 		return;
 
-	DefaultReload( MP5_MAX_CLIP, MP5_RELOAD, 1.5 );
+	DefaultReload( MP5_MAX_CLIP, MP5_RELOAD, 0.75 );
 }
 
 void CMP5::WeaponIdle( void )

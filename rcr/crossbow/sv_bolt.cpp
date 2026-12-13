@@ -17,6 +17,7 @@
 #include "core/extdll.h"
 #include "core/util.h"
 #include "core/cbase.h"
+#include "items/item_evolution.h"
 #include "ai/monsters.h"
 #include "weapons/weapon_base.h"
 #include "rcr/crossbow/sv_bolt.h"
@@ -140,6 +141,7 @@ LINK_ENTITY_TO_CLASS( crossbow_bolt, CCrossbowBolt );
 CCrossbowBolt *CCrossbowBolt::BoltCreate( void )
 {
 	CCrossbowBolt *pBolt  = GetClassPtr( (CCrossbowBolt *)NULL );
+	PowerUp_TrackAttack( pBolt );
 	pBolt->pev->classname = MAKE_STRING( "bolt" );
 	pBolt->Spawn();
 
@@ -358,6 +360,7 @@ void CCrossbowBolt::ReleaseGas( void )
 {
 	Vector vecCenter    = pev->origin - m_vecDir * 16;
 	CBoltGas *pGas      = GetClassPtr( (CBoltGas *)NULL );
+	PowerUp_TrackAttack( pGas );
 	pGas->pev->origin   = vecCenter;
 	UTIL_SetOrigin( pGas->pev, vecCenter );
 	pGas->Start( pev->owner ? VARS( pev->owner ) : NULL, m_bPowerUp );

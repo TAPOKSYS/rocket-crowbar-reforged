@@ -160,8 +160,8 @@ void CTripmine::PlantMine( int iType )
 {
 	const tripmine_kind_t &kind = s_TripKinds[iType];
 
-	m_flNextPrimaryAttack   = GetNextAttackDelay( 0.3 );
-	m_flNextSecondaryAttack = UTIL_WeaponTimeBase() + 0.3;
+	m_flNextPrimaryAttack   = GetNextAttackDelay( 0.15 );
+	m_flNextSecondaryAttack = UTIL_WeaponTimeBase() + 0.15;
 
 	const int iSpent = min( m_pPlayer->m_rgAmmo[m_iPrimaryAmmoType], kind.iCost );
 	if ( iSpent <= 0 )
@@ -205,12 +205,11 @@ void CTripmine::PlantMine( int iType )
 			Vector angles = UTIL_VecToAngles( tr.vecPlaneNormal );
 
 #ifndef CLIENT_DLL
+			PowerUpAttack attack( m_pPlayer, iType == 2 ? 10 : iType > 2 ? 15 : 0 );
 			CTripmineGrenade *pPlanted = (CTripmineGrenade *)CBaseEntity::Create(
 			    (char *)kind.pszClassname, tr.vecEndPos + tr.vecPlaneNormal * 8, angles, m_pPlayer->edict() );
 			if ( pPlanted )
 				pPlanted->pev->fuser2 = 1.0f - (float)iSpent / kind.iCost;
-			if ( pPlanted && iType >= 2 )
-				PowerUp_Spend( m_pPlayer, iType == 2 ? 10 : 15 );
 #endif
 
 			Difficulty_SpendAmmo( m_pPlayer, m_pPlayer->m_rgAmmo[m_iPrimaryAmmoType], iSpent );

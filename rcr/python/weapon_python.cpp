@@ -32,8 +32,8 @@
 #endif
 
 #define PYTHON_BOLT_AMMO     1
-#define PYTHON_BOLT_REFIRE   1.0f
-#define PYTHON_FLASH_REFIRE  0.5f
+#define PYTHON_BOLT_REFIRE   0.5f
+#define PYTHON_FLASH_REFIRE  0.25f
 #define PYTHON_FLASH_ENERGY  8
 #define PYTHON_BALL_ENERGY   25
 #define PYTHON_BOLT_DAMAGE   55.0f
@@ -41,13 +41,13 @@
 #define PYTHON_SPLASH_RADIUS 128.0f
 
 #define PYTHON_CHAIN_AMMO   1
-#define PYTHON_CHAIN_REFIRE 2.0f
+#define PYTHON_CHAIN_REFIRE 1.0f
 #define PYTHON_CHAIN_DAMAGE 75.0f
 #define PYTHON_CHAIN_REACH  384.0f
 #define PYTHON_CHAIN_JUMPS  3
 
 #define PYTHON_BALL_AMMO   6
-#define PYTHON_BALL_REFIRE 0.5f
+#define PYTHON_BALL_REFIRE 0.25f
 #define PYTHON_BALL_SPEED  1000.0f
 #define PYTHON_BALL_LIFE   30.0f
 #define PYTHON_BALL_DAMAGE 150.0f
@@ -398,8 +398,8 @@ void CPython::PrimaryAttack()
 
 	Shot( PYTHON_BOLT_AMMO, HasPowerUp() ? PYTHON_FLASH_REFIRE : PYTHON_BOLT_REFIRE );
 #ifndef CLIENT_DLL
+	PowerUpAttack attack( m_pPlayer, PYTHON_FLASH_ENERGY );
 	Lightning( FALSE );
-	PowerUp_Spend( m_pPlayer, PYTHON_FLASH_ENERGY );
 	m_pPlayer->pev->punchangle.x -= 10;
 #endif
 }
@@ -416,8 +416,8 @@ void CPython::SecondaryAttack( void )
 #ifndef CLIENT_DLL
 	if ( bBall )
 	{
+		PowerUpAttack attack( m_pPlayer, PYTHON_BALL_ENERGY );
 		ThrowBall( flWeaken );
-		PowerUp_Spend( m_pPlayer, PYTHON_BALL_ENERGY );
 	}
 	else
 		Lightning( TRUE );
@@ -575,7 +575,7 @@ void CPython::Reload( void )
 	if ( m_pPlayer->ammo_357 <= 0 )
 		return;
 
-	DefaultReload( PYTHON_MAX_CLIP, PYTHON_RELOAD, 2.0, SightBody() );
+	DefaultReload( PYTHON_MAX_CLIP, PYTHON_RELOAD, 1.0, SightBody() );
 }
 
 void CPython::WeaponIdle( void )

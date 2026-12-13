@@ -4,17 +4,24 @@
 #include "core/player.h"
 #include "gameplay/gamerules.h"
 #include "items/item_evolution.h"
+#include "weapons/weapon_defs.h"
 #include "rcr/powerup/numbers.h"
 #include "rcr/powerup/sv_cells.h"
+#include "rcr/satchel/sv_cult.h"
+
+#include <unordered_map>
+void Blaster_PlaceOnMap( void );
+void Sniper_PlaceOnMap( void );
+void Blaster_TopUp( void );
 
 #define POWERUP_GIVE_DELAY 10.0f
 #define POWERUP_WATCH_TIME 0.5f
 #define POWERUP_LAST_DELAY 0.1f
-#define POWERUP_SOUND      "rcr/powerup.wav"
 #define POWERUP_EMPTY_DELAY 0.1f
 #define POWERUP_CELLS_DELAY 2.0f
 
 extern int gmsgPwrEn;
+extern int gmsgPwrSound;
 
 static int s_iStash[33];
 static int s_iStashUser[33];
@@ -43,6 +50,8 @@ static void SendNumber( CBaseEntity *pPlayer, int iEnergy )
 	MESSAGE_END();
 }
 
+static unsigned long long s_powerUpTurn = 0;
+
 class CEvolutionItem : public CBaseEntity
 {
   public:
@@ -51,6 +60,7 @@ class CEvolutionItem : public CBaseEntity
 	void EXPORT WatchThink( void );
 	void SetCarrier( CBaseEntity *pPlayer )
 	{
+		++s_powerUpTurn;
 		m_hCarrier  = pPlayer;
 		m_flGiveAt  = 0;
 		m_flEmptyAt = 0;
@@ -61,6 +71,12 @@ class CEvolutionItem : public CBaseEntity
 			Stash( pPlayer ) = 0;
 		}
 		SendEnergy();
+		if ( pPlayer && gmsgPwrSound && ( pPlayer->pev->flags & FL_CLIENT ) &&
+		     !( pPlayer->pev->flags & ( FL_FAKECLIENT | FL_PROXY ) ) )
+		{
+			MESSAGE_BEGIN( MSG_ONE, gmsgPwrSound, NULL, pPlayer->pev );
+			MESSAGE_END();
+		}
 	}
 	void TakeOver( CBaseEntity *pVictim, CBaseEntity *pKiller )
 	{
@@ -73,7 +89,7 @@ class CEvolutionItem : public CBaseEntity
 		}
 	}
 	bool Spend( CBasePlayer *pPlayer, int iCost );
-	bool Add( CBasePlayer *pPlayer, int iEnergy );
+	bool Add( CBasePlayer *pPlayer, int iEnergy, int &iEnergyAdded, int &iArmorAdded );
 	bool AddBox( CBasePlayer *pPlayer, int iEnergy );
 	void SomebodyDied( void )
 	{
@@ -126,10 +142,15 @@ void CEvolutionItem::WatchThink( void )
 {
 	pev->nextthink = gpGlobals->time + POWERUP_WATCH_TIME;
 
+	if ( m_flCellsAt == 0 )
+		Blaster_TopUp();
+
 	if ( m_flCellsAt != 0 && gpGlobals->time >= m_flCellsAt )
 	{
 		m_flCellsAt = 0;
 		PowerUpCells_Spawn();
+		Blaster_PlaceOnMap();
+		Sniper_PlaceOnMap();
 	}
 
 	if ( m_flEmptyAt != 0 )
@@ -201,14 +222,27 @@ bool CEvolutionItem::Spend( CBasePlayer *pPlayer, int iCost )
 	return true;
 }
 
-bool CEvolutionItem::Add( CBasePlayer *pPlayer, int iEnergy )
+static int AddArmor( CBasePlayer *pPlayer, int iEnergy )
+{
+	if ( iEnergy <= 0 )
+		return 0;
+	const float flRoom = max( 0.0f, MAX_NORMAL_BATTERY - pPlayer->pev->armorvalue );
+	const int iAdded   = (int)min<float>( iEnergy, flRoom );
+	pPlayer->pev->armorvalue += iAdded;
+	return iAdded;
+}
+
+bool CEvolutionItem::Add( CBasePlayer *pPlayer, int iEnergy, int &iEnergyAdded, int &iArmorAdded )
 {
 	if ( (CBaseEntity *)m_hCarrier != pPlayer || !pPlayer->m_bPowerUp )
 		return false;
-	if ( m_iEnergy >= POWERUP_ENERGY_MAX )
+	iEnergyAdded = min( iEnergy, max( 0, POWERUP_ENERGY_MAX - m_iEnergy ) );
+	m_iEnergy   += iEnergyAdded;
+	iArmorAdded  = AddArmor( pPlayer, iEnergy - iEnergyAdded );
+	if ( !iEnergyAdded && !iArmorAdded )
 		return false;
-	m_iEnergy   = min( POWERUP_ENERGY_MAX, m_iEnergy + iEnergy );
-	m_flEmptyAt = 0;
+	if ( iEnergyAdded )
+		m_flEmptyAt = 0;
 	SendEnergy();
 	return true;
 }
@@ -265,7 +299,6 @@ void CEvolutionItem::GiveToLastAlive( void )
 
 	pLastAlive->SetPowerUp( TRUE );
 	SetCarrier( pLastAlive );
-	EMIT_SOUND( pLastAlive->edict(), CHAN_STATIC, POWERUP_SOUND, 1, ATTN_NONE );
 	UTIL_LogPrintf( "PowerUp: %s is the last one alive of %d\n", STRING( pLastAlive->pev->netname ), playing );
 
 	UTIL_ClientPrintAll( HUD_PRINTCENTER, UTIL_VarArgs( "%s is the last one alive and has the PowerUp!\n", STRING( pLastAlive->pev->netname ) ) );
@@ -292,7 +325,6 @@ void CEvolutionItem::GiveToRandomPlayer( bool bMayRepeat )
 	CBasePlayer *pPlayer = (CBasePlayer *)players[RANDOM_LONG( 0, count - 1 )];
 	pPlayer->SetPowerUp( TRUE );
 	SetCarrier( pPlayer );
-	EMIT_SOUND( pPlayer->edict(), CHAN_STATIC, POWERUP_SOUND, 1, ATTN_NONE );
 
 	UTIL_ClientPrintAll( HUD_PRINTCENTER, UTIL_VarArgs( "%s has the PowerUp. Hunt them down!\n", STRING( pPlayer->pev->netname ) ) );
 	ClientPrint( pPlayer->pev, HUD_PRINTCENTER, "You have the PowerUp! Everybody hunts you\n" );
@@ -321,7 +353,6 @@ void PowerUp_PlayerKilled( CBasePlayer *pVictim, entvars_t *pevAttacker )
 	CBasePlayer *pKiller = (CBasePlayer *)pAttacker;
 	pKiller->SetPowerUp( TRUE );
 	pItem->TakeOver( pVictim, pKiller );
-	EMIT_SOUND( pKiller->edict(), CHAN_STATIC, POWERUP_SOUND, 1, ATTN_NONE );
 	ClientPrint( pKiller->pev, HUD_PRINTCENTER, "You took the PowerUp! Until you die\n" );
 }
 
@@ -331,18 +362,134 @@ bool PowerUp_Spend( CBasePlayer *pPlayer, int iCost )
 	return pItem && pItem->Spend( pPlayer, iCost );
 }
 
-bool PowerUp_AddEnergy( CBasePlayer *pPlayer, int iEnergy )
+struct PowerUpAttackCharge
 {
+	EHANDLE owner;
+	unsigned long long turn;
+	int cost;
+};
+
+namespace
+{
+	struct TrackedAttack
+	{
+		EHANDLE entity;
+		std::shared_ptr<PowerUpAttackCharge> charge;
+	};
+
+	std::shared_ptr<PowerUpAttackCharge> s_attack;
+	std::unordered_map<entvars_s *, TrackedAttack> s_trackedAttacks;
+
+	bool ChargePending( const PowerUpAttackCharge &charge )
+	{
+		return charge.cost > 0 && charge.turn == s_powerUpTurn;
+	}
+
+	std::shared_ptr<PowerUpAttackCharge> AttackFor( entvars_s *pevSource )
+	{
+		auto found = s_trackedAttacks.find( pevSource );
+		if ( found == s_trackedAttacks.end() || !ChargePending( *found->second.charge ) )
+			return nullptr;
+		CBaseEntity *pEntity = found->second.entity;
+		return pEntity && pEntity->pev == pevSource ? found->second.charge : nullptr;
+	}
+}
+
+PowerUpAttack::PowerUpAttack( CBasePlayer *pPlayer, int iCost ) : m_previous( s_attack )
+{
+	s_attack.reset();
+	if ( iCost > 0 && pPlayer->m_bPowerUp )
+	{
+		s_attack = std::make_shared<PowerUpAttackCharge>();
+		s_attack->owner = pPlayer;
+		s_attack->turn = s_powerUpTurn;
+		s_attack->cost = iCost;
+	}
+}
+
+PowerUpAttack::PowerUpAttack( CBaseEntity *pSource ) : m_previous( s_attack )
+{
+	s_attack = AttackFor( pSource->pev );
+}
+
+PowerUpAttack::~PowerUpAttack()
+{
+	s_attack = m_previous;
+}
+
+void PowerUp_TrackAttack( CBaseEntity *pEntity )
+{
+	if ( !pEntity )
+		return;
+	if ( !s_attack || !ChargePending( *s_attack ) )
+	{
+		s_trackedAttacks.erase( pEntity->pev );
+		return;
+	}
+	auto &source = s_trackedAttacks[pEntity->pev];
+	source.entity = pEntity;
+	source.charge = s_attack;
+}
+
+void PowerUp_AttackHit( CBaseEntity *pVictim, entvars_s *pevInflictor, entvars_s *pevAttacker )
+{
+	auto charge = AttackFor( pevInflictor );
+	if ( !charge && pevInflictor == pevAttacker )
+		charge = s_attack;
+	if ( !charge || !ChargePending( *charge ) )
+		return;
+
+	CBaseEntity *pOwner = charge->owner;
+	if ( !pVictim->IsAlive() || !pOwner || pOwner->pev != pevAttacker || pOwner == pVictim ||
+		!pOwner->IsAlive() || Cult_Allied( pOwner->edict(), pVictim->edict() ) )
+		return;
+	if ( pVictim->IsPlayer() && g_pGameRules->PlayerRelationship( pVictim, pOwner ) == GR_TEAMMATE )
+		return;
+
+	const int iCost = charge->cost;
+	charge->cost = 0;
+	PowerUp_Spend( static_cast<CBasePlayer *>( pOwner ), iCost );
+}
+
+void PowerUp_PruneAttacks()
+{
+	static float flLastPrune = -1;
+	if ( gpGlobals->time >= flLastPrune && gpGlobals->time - flLastPrune < 1 )
+		return;
+	flLastPrune = gpGlobals->time;
+
+	for ( auto it = s_trackedAttacks.begin(); it != s_trackedAttacks.end(); )
+	{
+		if ( (CBaseEntity *)it->second.entity == NULL || !ChargePending( *it->second.charge ) )
+			it = s_trackedAttacks.erase( it );
+		else
+			++it;
+	}
+}
+
+void PowerUp_ClearAttacks()
+{
+	s_attack.reset();
+	s_trackedAttacks.clear();
+}
+
+bool PowerUp_AddEnergy( CBasePlayer *pPlayer, int iEnergy, int &iEnergyAdded, int &iArmorAdded )
+{
+	iEnergyAdded = 0;
+	iArmorAdded  = 0;
 	CEvolutionItem *pItem = (CEvolutionItem *)UTIL_FindEntityByClassname( NULL, "item_evolution" );
-	if ( pItem && pItem->Add( pPlayer, iEnergy ) )
+	if ( pItem && pItem->Add( pPlayer, iEnergy, iEnergyAdded, iArmorAdded ) )
 		return true;
 	if ( pPlayer->m_bPowerUp )
 		return false;
 	int &iStash = Stash( pPlayer );
-	if ( iStash >= POWERUP_ENERGY_MAX )
+	iEnergyAdded = min( iEnergy, max( 0, POWERUP_ENERGY_MAX - iStash ) );
+	iStash      += iEnergyAdded;
+	iArmorAdded  = AddArmor( pPlayer, iEnergy - iEnergyAdded );
+	if ( !iEnergyAdded && !iArmorAdded )
 		return false;
-	iStash = min( POWERUP_ENERGY_MAX, iStash + iEnergy );
-	SendNumber( pPlayer, iStash );
+	if ( iEnergyAdded )
+		SendNumber( pPlayer, iStash );
 	return true;
 }
 

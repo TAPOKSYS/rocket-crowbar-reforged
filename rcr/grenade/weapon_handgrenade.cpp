@@ -177,9 +177,8 @@ void CHandGrenade::WeaponIdle( void )
 			time = 0;
 
 #ifndef CLIENT_DLL
+		PowerUpAttack attack( m_pPlayer, m_iKind >= RL_GRENADE_STICKY ? 12 : 0 );
 		RlGrenade_Throw( m_pPlayer->pev, vecSrc, vecThrow, time, m_iKind );
-		if ( m_iKind >= RL_GRENADE_STICKY )
-			PowerUp_Spend( m_pPlayer, 12 );
 #endif
 
 		if ( flVel < 500 )
@@ -199,8 +198,8 @@ void CHandGrenade::WeaponIdle( void )
 
 		m_flReleaseThrow      = 0;
 		m_flStartThrow        = 0;
-		m_flNextPrimaryAttack = m_flNextSecondaryAttack = GetNextAttackDelay( 0.5 );
-		m_flTimeWeaponIdle    = UTIL_WeaponTimeBase() + 0.5;
+		m_flNextPrimaryAttack = m_flNextSecondaryAttack = GetNextAttackDelay( 0.25 );
+		m_flTimeWeaponIdle    = UTIL_WeaponTimeBase() + 0.25;
 
 		Difficulty_SpendAmmo( m_pPlayer, m_pPlayer->m_rgAmmo[m_iPrimaryAmmoType], 1 );
 

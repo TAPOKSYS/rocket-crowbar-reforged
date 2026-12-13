@@ -2,6 +2,7 @@
 #include "core/extdll.h"
 #include "core/util.h"
 #include "core/cbase.h"
+#include "items/item_evolution.h"
 #include "core/player.h"
 #include "ai/monsters.h"
 #include "gameplay/gamerules.h"
@@ -610,6 +611,7 @@ void RlEgon_FireNuke( CBaseEntity *pShooter, const Vector &vecSrc, const Vector 
 	if ( FindOwn( "rl_nuke", pShooter->edict(), FALSE ) )
 		return;
 	CRlNuke *pNuke         = GetClassPtr( (CRlNuke *)NULL );
+	PowerUp_TrackAttack( pNuke );
 	pNuke->pev->classname  = MAKE_STRING( "rl_nuke" );
 	pNuke->pev->movetype   = MOVETYPE_FLY;
 	pNuke->pev->solid      = SOLID_BBOX;

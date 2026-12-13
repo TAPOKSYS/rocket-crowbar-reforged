@@ -1,4 +1,4 @@
-435
+451
 
 //===========================================
 selection		2560 2560/hud_selection	0	0	510	135
@@ -496,3 +496,19 @@ d_sniper_blast	2560	2560/hud_d_sniper_blast	0	0	256	48
 d_sniper_blast	1280	1280/hud_d_sniper_blast	0	0	128	32
 d_sniper_blast	640	640/hud_d_sniper_blast	0	0	64	16
 d_sniper_blast	320	320/hud_d_sniper_blast	0	0	64	16
+d_blaster_bolt	2560	2560/hud_d_blaster_bolt	0	0	256	48
+d_blaster_bolt	1280	1280/hud_d_blaster_bolt	0	0	128	32
+d_blaster_bolt	640	640/hud_d_blaster_bolt	0	0	64	16
+d_blaster_bolt	320	320/hud_d_blaster_bolt	0	0	48	16
+d_blaster_fire	2560	2560/hud_d_blaster_fire	0	0	256	48
+d_blaster_fire	1280	1280/hud_d_blaster_fire	0	0	128	32
+d_blaster_fire	640	640/hud_d_blaster_fire	0	0	64	16
+d_blaster_fire	320	320/hud_d_blaster_fire	0	0	48	16
+d_blaster_charge	2560	2560/hud_d_blaster_charge	0	0	256	48
+d_blaster_charge	1280	1280/hud_d_blaster_charge	0	0	128	32
+d_blaster_charge	640	640/hud_d_blaster_charge	0	0	64	16
+d_blaster_charge	320	320/hud_d_blaster_charge	0	0	48	16
+d_blaster_ship	2560	2560/hud_d_blaster_ship	0	0	256	48
+d_blaster_ship	1280	1280/hud_d_blaster_ship	0	0	128	32
+d_blaster_ship	640	640/hud_d_blaster_ship	0	0	64	16
+d_blaster_ship	320	320/hud_d_blaster_ship	0	0	48	16

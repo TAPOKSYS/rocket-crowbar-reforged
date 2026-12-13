@@ -228,7 +228,7 @@ void CShotgun::Shot( int iAnim, int iSkipLocal )
 	SendWeaponAnim( iAnim, iSkipLocal );
 	if ( m_iClip != 0 )
 	{
-		m_flPumpTime       = gpGlobals->time + 0.5;
+		m_flPumpTime       = gpGlobals->time + 0.2;
 		m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 5.0;
 	}
 	else
@@ -243,7 +243,7 @@ void CShotgun::PrimaryAttack()
 	Spend( SG_SCI_AMMO );
 	Shot( SHOTGUN_FIRE, 1 );
 
-	const float flRefire  = bPowerUp ? SG_POWER_REFIRE : 0.75f;
+	const float flRefire  = bPowerUp ? SG_POWER_REFIRE : 0.375f;
 	m_flNextPrimaryAttack = GetNextAttackDelay( flRefire );
 	if ( m_flNextPrimaryAttack < UTIL_WeaponTimeBase() )
 		m_flNextPrimaryAttack = UTIL_WeaponTimeBase() + flRefire;
@@ -253,8 +253,8 @@ void CShotgun::PrimaryAttack()
 	EMIT_SOUND( ENT( m_pPlayer->pev ), CHAN_WEAPON, "weapons/sbarrel1.wav", 0.95, ATTN_NORM );
 	if ( bPowerUp )
 	{
+		PowerUpAttack attack( m_pPlayer, SG_RUNNER_ENERGY );
 		LaunchRunner();
-		PowerUp_Spend( m_pPlayer, SG_RUNNER_ENERGY );
 	}
 	else
 		LaunchSci();
@@ -276,8 +276,8 @@ void CShotgun::FireSuit( void )
 	const float flWeaken = Spend( SG_HEV_AMMO );
 	Shot( SHOTGUN_FIRE, 1 );
 
-	m_flNextPrimaryAttack   = UTIL_WeaponTimeBase() + 0.75;
-	m_flNextSecondaryAttack = UTIL_WeaponTimeBase() + 1.0;
+	m_flNextPrimaryAttack   = UTIL_WeaponTimeBase() + 0.375;
+	m_flNextSecondaryAttack = UTIL_WeaponTimeBase() + 0.5;
 
 #ifndef CLIENT_DLL
 	EMIT_SOUND( ENT( m_pPlayer->pev ), CHAN_WEAPON, "weapons/sbarrel1.wav", 0.95, ATTN_NORM );
@@ -398,6 +398,7 @@ void CShotgun::ItemPreFrame( void )
 
 	UTIL_MakeVectors( m_pPlayer->pev->v_angle );
 	Vector vecDir = gpGlobals->v_forward;
+	PowerUpAttack attack( m_pPlayer, SG_CRATE_ENERGY );
 	CShotgunCrate *pCrate = (CShotgunCrate *)CBaseEntity::Create( "shotgun_crate", m_pPlayer->GetGunPosition() + vecDir * 6, g_vecZero, m_pPlayer->edict() );
 	if ( pCrate )
 	{
@@ -407,7 +408,6 @@ void CShotgun::ItemPreFrame( void )
 	}
 	m_pPlayer->pev->velocity = m_pPlayer->pev->velocity - vecDir * SG_CRATE_RECOIL;
 	m_pPlayer->pev->punchangle.x -= 10;
-	PowerUp_Spend( m_pPlayer, SG_CRATE_ENERGY );
 }
 #endif
 
@@ -427,10 +427,10 @@ void CShotgun::Reload( void )
 		}
 		SendWeaponAnim( SHOTGUN_START_RELOAD );
 		m_fInSpecialReload        = 1;
-		m_pPlayer->m_flNextAttack = UTIL_WeaponTimeBase() + 0.6;
-		m_flTimeWeaponIdle        = UTIL_WeaponTimeBase() + 0.6;
-		m_flNextPrimaryAttack     = GetNextAttackDelay( 1.0 );
-		m_flNextSecondaryAttack   = UTIL_WeaponTimeBase() + 1.0;
+		m_pPlayer->m_flNextAttack = UTIL_WeaponTimeBase() + 0.3;
+		m_flTimeWeaponIdle        = UTIL_WeaponTimeBase() + 0.3;
+		m_flNextPrimaryAttack     = GetNextAttackDelay( 0.5 );
+		m_flNextSecondaryAttack   = UTIL_WeaponTimeBase() + 0.5;
 		return;
 	}
 	else if ( m_fInSpecialReload == 1 )
@@ -446,8 +446,8 @@ void CShotgun::Reload( void )
 
 		SendWeaponAnim( SHOTGUN_RELOAD );
 
-		m_flNextReload     = UTIL_WeaponTimeBase() + 0.5;
-		m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 0.5;
+		m_flNextReload     = UTIL_WeaponTimeBase() + 0.25;
+		m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 0.25;
 	}
 	else
 	{

@@ -37,6 +37,7 @@ const char *Mp5_KillName( entvars_t *pevInflictor );
 const char *Lightsaber_KillName( entvars_t *pevKiller );
 const char *Gauss_KillName( const char *pszClass );
 const char *Sniper_KillName( const char *pszClass );
+const char *Blaster_KillName( const char *pszClass );
 #include "rcr/hornetgun/sv_freeze.h"
 
 #include "rcr/crossbow/sv_killname.h"
@@ -218,6 +219,10 @@ void CHalfLifeMultiplay::DeathNotice( CBasePlayer *pVictim, entvars_t *pKiller, 
 	const char *pszSniper = Sniper_KillName( killer_weapon_name );
 	if ( pszSniper )
 		killer_weapon_name = pszSniper;
+
+	const char *pszBlaster = Blaster_KillName( killer_weapon_name );
+	if ( pszBlaster )
+		killer_weapon_name = pszBlaster;
 
 	const char *pszRpg = Rpg_KillName( killer_weapon_name );
 	if ( pszRpg )

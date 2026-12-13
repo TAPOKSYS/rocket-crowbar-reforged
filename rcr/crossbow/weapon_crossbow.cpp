@@ -31,9 +31,9 @@ int HUD_HasPowerUp( void );
 #endif
 #include "gameplay/gamerules.h"
 
-#define CROSSBOW_BOLT_REFIRE 0.75f
-#define CROSSBOW_GAS_REFIRE  1.5f
-#define CROSSBOW_POWER_REFIRE 0.5f
+#define CROSSBOW_BOLT_REFIRE 0.375f
+#define CROSSBOW_GAS_REFIRE  0.75f
+#define CROSSBOW_POWER_REFIRE 0.25f
 #define CROSSBOW_BOLT_ENERGY  10
 #define CROSSBOW_GAS_ENERGY   12
 
@@ -147,10 +147,10 @@ void CCrossbow::Shoot( BOOL bGas )
 	Vector vecDir = gpGlobals->v_forward;
 
 #ifndef CLIENT_DLL
+	PowerUpAttack attack( m_pPlayer, bGas ? CROSSBOW_GAS_ENERGY : CROSSBOW_BOLT_ENERGY );
 	CCrossbowBolt *pBolt = CCrossbowBolt::BoltCreate();
 	pBolt->m_iType       = bGas ? BOLT_GAS : BOLT_EXPLOSIVE;
 	pBolt->m_bPowerUp    = m_pPlayer->m_bPowerUp;
-	PowerUp_Spend( m_pPlayer, bGas ? CROSSBOW_GAS_ENERGY : CROSSBOW_BOLT_ENERGY );
 	pBolt->pev->origin   = vecSrc;
 	pBolt->pev->angles   = anglesAim;
 	pBolt->pev->owner    = m_pPlayer->edict();
@@ -205,7 +205,7 @@ void CCrossbow::Reload( void )
 	if ( m_pPlayer->ammo_bolts <= 0 )
 		return;
 
-	if ( DefaultReload( 5, CROSSBOW_RELOAD, 4.5 ) )
+	if ( DefaultReload( 5, CROSSBOW_RELOAD, 2.25 ) )
 	{
 		EMIT_SOUND_DYN( ENT( m_pPlayer->pev ), CHAN_ITEM, "weapons/xbow_reload1.wav", RANDOM_FLOAT( 0.95, 1.0 ), ATTN_NORM, 0, 93 + RANDOM_LONG( 0, 0xF ) );
 	}

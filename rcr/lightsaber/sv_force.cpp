@@ -195,8 +195,8 @@ void CSaberGrip::HoldThink( void )
 		Release();
 		if ( bSeen )
 		{
+			PowerUpAttack attack( pHolder, 50 );
 			Strike( pHolder, pVictim );
-			PowerUp_Spend( pHolder, 50 );
 		}
 		return;
 	}

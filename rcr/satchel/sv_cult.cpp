@@ -1,6 +1,7 @@
 #include "core/extdll.h"
 #include "core/util.h"
 #include "core/cbase.h"
+#include "items/item_evolution.h"
 #include "rcr/effects/sv_effects.h"
 #include "core/player.h"
 #include "shake.h"
@@ -497,6 +498,7 @@ void CCultCrab::HuntThink( void )
 		CBasePlayer *pNear = FindVictim( pMaster );
 		if ( pNear && ( pNear->pev->origin - pev->origin ).Length() < 52 )
 		{
+			PowerUp_AttackHit( pNear, pev, pMaster->pev );
 			Initiate( pNear, pMaster );
 			UTIL_Remove( this );
 			return;

@@ -1,3 +1,4 @@
+
 crowbar   lmb normal    0   80 yes 0
 crowbar   rmb normal  100  800 yes 0
 crowbar   lmb power     0   80 yes 0
@@ -11,6 +12,12 @@ lightsaber rmb power    0  260 yes 2.0
 sniper    lmb normal    0 4096 yes 0
 sniper    lmb power     0 4096 yes 0
 sniper    rmb power   220 3000 yes 1.0
+
+blaster   lmb normal    0 3000 yes 0
+blaster   rmb normal    0  500 yes 1.2
+blaster   rmb normal  400 4096 yes 3.1
+blaster   lmb power     0 1500 yes 0
+blaster   rmb power     0 1400 yes 0
 
 glock     lmb normal    0  800 yes 0
 glock     rmb normal  160  700 yes 0
@@ -40,7 +47,6 @@ crossbow  rmb power   250 1000 yes 0
 egon      lmb normal  130 1500 yes 0
 egon      rmb normal    0  900 yes 0
 egon      lmb power   350 2000 yes 0
-#egon      rmb power  1500 4096 no  0
 
 gauss     lmb normal    0 4096 yes 0
 gauss     rmb normal    0 1400 yes 0
@@ -55,12 +61,13 @@ grenade   rmb normal    0  900 yes 0.5
 grenade   lmb power     0  900 yes 0.5
 grenade   rmb power     0  900 yes 0.5
 
-rpg       lmb normal  650 2500 no  0
-rpg       rmb normal  250  500 no  0
-rpg       lmb power   300 3000 no  0
-rpg       rmb power   300 1500 no  0
+rpg       lmb normal  100 2500 yes 0
+rpg       rmb normal  100  500 yes 0
+rpg       lmb power   100 3000 yes 0
+rpg       rmb power   100 1500 yes 0
 
 snark     lmb normal  100 1500 yes 0
 snark     rmb normal  220 1500 yes 0
 snark     lmb power   100 2500 yes 0
 snark     rmb power   220 1500 yes 0
+

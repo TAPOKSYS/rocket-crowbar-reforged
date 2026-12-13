@@ -33,8 +33,8 @@ int HUD_HasPowerUp( void );
 extern int gmsgGlkDrip;
 #endif
 
-#define GLOCK_GIB_REFIRE      0.3f
-#define GLOCK_POWER_REFIRE    0.5f
+#define GLOCK_GIB_REFIRE      0.15f
+#define GLOCK_POWER_REFIRE    0.25f
 #define GLOCK_ACID_ENERGY     5
 #define GLOCK_GAS_ENERGY      8
 #define GLOCK_GIB_AMMO        1
@@ -49,7 +49,7 @@ extern int gmsgGlkDrip;
 #define GLOCK_ACIDGIB_SPLASH  40.0f
 #define GLOCK_ACIDGIB_RADIUS  96.0f
 
-#define GLOCK_STICKY_REFIRE      0.7f
+#define GLOCK_STICKY_REFIRE      0.35f
 #define GLOCK_STICKY_AMMO        2
 #define GLOCK_STICKY_IMPACT      25.0f
 #define GLOCK_STICKY_FUSE        2.0f
@@ -674,6 +674,7 @@ void CGlock::Throw( const char *pszLump, int iCost, float flRefire )
 	Vector vecVelocity = gpGlobals->v_forward * GLOCK_GIB_SPEED;
 	vecVelocity.z += GLOCK_GIB_LIFT;
 
+	PowerUpAttack attack( m_pPlayer, strcmp( pszLump, "glock_gib" ) == 0 ? GLOCK_ACID_ENERGY : GLOCK_GAS_ENERGY );
 	CBaseEntity *pLump = CBaseEntity::Create( (char *)pszLump, m_pPlayer->GetGunPosition(), g_vecZero, m_pPlayer->edict() );
 	if ( pLump )
 	{
@@ -691,8 +692,6 @@ void CGlock::Throw( const char *pszLump, int iCost, float flRefire )
 		}
 		pLump->pev->velocity = vecVelocity;
 		GlockDress( pLump, bAcid );
-		if ( bAcid )
-			PowerUp_Spend( m_pPlayer, FClassnameIs( pLump->pev, "glock_gib" ) ? GLOCK_ACID_ENERGY : GLOCK_GAS_ENERGY );
 	}
 #endif
 
@@ -716,7 +715,7 @@ void CGlock::Reload( void )
 	if ( m_pPlayer->ammo_9mm <= 0 )
 		return;
 
-	int iResult = DefaultReload( GLOCK_MAX_CLIP, m_iClip > 0 ? GLOCK_RELOAD_NOT_EMPTY : GLOCK_RELOAD, 1.5 );
+	int iResult = DefaultReload( GLOCK_MAX_CLIP, m_iClip > 0 ? GLOCK_RELOAD_NOT_EMPTY : GLOCK_RELOAD, 0.75 );
 	if ( iResult )
 	{
 		m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + UTIL_SharedRandomFloat( m_pPlayer->random_seed, 10, 15 );

@@ -1,5 +1,8 @@
 #pragma once
 
+#define POWERUP_SOUND          "rcr/powerup_melody.wav"
+#define POWERUP_SOUND_VOLUME   "0.4"
+
 #define POWERUP_ENERGY_FULL    100
 static const float POWERUP_LEVEL_COST[4] = { 0.75f, 1.0f, 1.25f, 1.5f };
 #define POWERUP_ENERGY_MAX     200

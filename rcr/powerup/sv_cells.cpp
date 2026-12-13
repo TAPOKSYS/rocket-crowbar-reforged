@@ -181,12 +181,18 @@ void CEnergyCell::CellTouch( CBaseEntity *pOther )
 {
 	if ( !pOther || !pOther->IsPlayer() || !pOther->IsAlive() || ( (CBasePlayer *)pOther )->IsObserver() )
 		return;
-	if ( !PowerUp_AddEnergy( (CBasePlayer *)pOther, POWERUP_CELL_ENERGY ) )
+	int iEnergyAdded = 0, iArmorAdded = 0;
+	if ( !PowerUp_AddEnergy( (CBasePlayer *)pOther, POWERUP_CELL_ENERGY, iEnergyAdded, iArmorAdded ) )
 		return;
 
 	UTIL_LogPrintf( "PowerUp: %s took an energy cell\n", STRING( pOther->pev->netname ) );
 	EMIT_SOUND( pOther->edict(), CHAN_ITEM, CELL_SOUND, 0.8, ATTN_NORM );
-	ClientPrint( pOther->pev, HUD_PRINTCENTER, UTIL_VarArgs( "Energy +%d\n", POWERUP_CELL_ENERGY ) );
+	if ( iEnergyAdded && iArmorAdded )
+		ClientPrint( pOther->pev, HUD_PRINTCENTER, UTIL_VarArgs( "Energy +%d, Armor +%d\n", iEnergyAdded, iArmorAdded ) );
+	else if ( iArmorAdded )
+		ClientPrint( pOther->pev, HUD_PRINTCENTER, UTIL_VarArgs( "Armor +%d\n", iArmorAdded ) );
+	else
+		ClientPrint( pOther->pev, HUD_PRINTCENTER, UTIL_VarArgs( "Energy +%d\n", iEnergyAdded ) );
 
 	SetTouch( NULL );
 	pev->solid = SOLID_NOT;

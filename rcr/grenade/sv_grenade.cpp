@@ -2,6 +2,7 @@
 #include "core/extdll.h"
 #include "core/util.h"
 #include "core/cbase.h"
+#include "items/item_evolution.h"
 #include "core/player.h"
 #include "ai/monsters.h"
 #include "ai/soundent.h"
@@ -470,6 +471,7 @@ void CRlGrenade::Pull( float flRadius, int iFlags, CBaseEntity *pCentre )
 		flStep = 0.1f;
 	m_flLastPull = gpGlobals->time;
 
+	CBaseEntity *pThrower = Thrower( pev );
 	CBaseEntity *pEntity = NULL;
 	while ( ( pEntity = UTIL_FindEntityInSphere( pEntity, pev->origin, flRadius ) ) != NULL )
 	{
@@ -498,6 +500,8 @@ void CRlGrenade::Pull( float flRadius, int iFlags, CBaseEntity *pCentre )
 		const float flSpeed = vecVelocity.Length();
 		if ( flSpeed > PULL_MAX_SPEED )
 			vecVelocity = vecVelocity * ( PULL_MAX_SPEED / flSpeed );
+		if ( pThrower && vecVelocity != pEntity->pev->velocity )
+			PowerUp_AttackHit( pEntity, pev, pThrower->pev );
 		pEntity->pev->velocity = vecVelocity;
 	}
 }
@@ -544,6 +548,7 @@ void RlGrenade_Precache( void )
 void RlGrenade_Throw( entvars_t *pevOwner, Vector vecStart, Vector vecVelocity, float flTime, int iKind )
 {
 	CRlGrenade *pGrenade = GetClassPtr( (CRlGrenade *)NULL );
+	PowerUp_TrackAttack( pGrenade );
 	pGrenade->Spawn();
 	UTIL_SetOrigin( pGrenade->pev, vecStart );
 	pGrenade->Launch( pevOwner, vecVelocity, flTime, iKind );

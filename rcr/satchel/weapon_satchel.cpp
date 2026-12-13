@@ -181,8 +181,11 @@ void CSatchel::Throw( int iAttack, int iCost )
 			bDone = ThiefBug_Release( m_pPlayer );
 			break;
 		case SATCHEL_ATTACK_CULT:
+		{
+			PowerUpAttack attack( m_pPlayer, 20 );
 			bDone = Cult_ReleaseCrab( m_pPlayer, 1.0f - (float)iSpent / iCost );
 			break;
+		}
 		}
 #endif
 		if ( bDone )
@@ -192,11 +195,7 @@ void CSatchel::Throw( int iAttack, int iCost )
 			Difficulty_SpendAmmo( m_pPlayer, m_pPlayer->m_rgAmmo[m_iPrimaryAmmoType], iSpent );
 			m_chargeReady = 1;
 			const BOOL bPowerAttack = iAttack == SATCHEL_ATTACK_STASH || iAttack == SATCHEL_ATTACK_CULT;
-			flDelay                 = bPowerAttack ? 0.5f : 1.0f;
-#ifndef CLIENT_DLL
-			if ( bPowerAttack )
-				PowerUp_Spend( m_pPlayer, iAttack == SATCHEL_ATTACK_STASH ? 15 : 20 );
-#endif
+			flDelay                 = bPowerAttack ? 0.25f : 0.5f;
 		}
 	}
 

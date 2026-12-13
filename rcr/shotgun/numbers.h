@@ -26,7 +26,7 @@
 #define SG_RUN_HOP_UP     420.0f
 #define SG_CRATE_AMMO     6
 #define SG_CRATE_CHARGE   2.0f
-#define SG_POWER_REFIRE   0.5f
+#define SG_POWER_REFIRE   0.25f
 #define SG_RUNNER_ENERGY  14
 #define SG_CRATE_ENERGY   35
 #define SG_CRATE_SPEED    1200.0f

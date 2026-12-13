@@ -142,17 +142,17 @@ BOOL CSqueak::HasPowerUp( void )
 void CSqueak::PrimaryAttack()
 {
 	if ( HasPowerUp() )
-		Throw( SNARK_SWARM, SNARK_COST_SWARM, 0.5f );
+		Throw( SNARK_SWARM, SNARK_COST_SWARM, 0.25f );
 	else
-		Throw( SNARK_LASER, SNARK_COST_LASER, 0.3f );
+		Throw( SNARK_LASER, SNARK_COST_LASER, 0.15f );
 }
 
 void CSqueak::SecondaryAttack( void )
 {
 	if ( HasPowerUp() )
-		Throw( SNARK_CHAIN, SNARK_COST_CHAIN, 0.5f );
+		Throw( SNARK_CHAIN, SNARK_COST_CHAIN, 0.25f );
 	else
-		Throw( SNARK_KAMIKAZE, SNARK_COST_KAMIKAZE, 0.8f );
+		Throw( SNARK_KAMIKAZE, SNARK_COST_KAMIKAZE, 0.4f );
 }
 
 void CSqueak::Throw( int iType, int iCost, float flDelay )
@@ -199,14 +199,13 @@ void CSqueak::Throw( int iType, int iCost, float flDelay )
 			m_pPlayer->SetAnimation( PLAYER_ATTACK1 );
 
 #ifndef CLIENT_DLL
+			PowerUpAttack attack( m_pPlayer, iType == SNARK_SWARM ? 15 : iType == SNARK_CHAIN ? 20 : 0 );
 			if ( !Snark_Launch( m_pPlayer, iType, tr.vecEndPos, vTraceForward, 1.0f - (float)iSpent / iCost ) )
 			{
 				m_flNextPrimaryAttack   = GetNextAttackDelay( 0.3 );
 				m_flNextSecondaryAttack = UTIL_WeaponTimeBase() + 0.3;
 				return;
 			}
-			if ( iType == SNARK_SWARM || iType == SNARK_CHAIN )
-				PowerUp_Spend( m_pPlayer, iType == SNARK_SWARM ? 15 : 20 );
 #endif
 
 			float flRndSound = RANDOM_FLOAT( 0, 1 );

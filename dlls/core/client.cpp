@@ -304,6 +304,7 @@ void ServerDeactivate( void )
 	}
 
 	g_serveractive = 0;
+	PowerUp_ClearAttacks();
 	CPlayerCustomizationBuffer::ClearAll();
 
 	if ( g_pGameRules )
@@ -396,6 +397,7 @@ void StartFrame( void )
 		return;
 
 	LaunchPass_Frame();
+	PowerUp_PruneAttacks();
 	Cult_Frame();
 	Difficulty_Frame();
 	SgFlight_Frame();

@@ -69,7 +69,7 @@ void CRpg::Reload( void )
 		return;
 
 
-	m_flNextPrimaryAttack = GetNextAttackDelay( 0.5 );
+	m_flNextPrimaryAttack = GetNextAttackDelay( 0.25 );
 
 	if ( m_cActiveRockets && m_fSpotActive )
 	{
@@ -80,13 +80,13 @@ void CRpg::Reload( void )
 #ifndef CLIENT_DLL
 	if ( m_pSpot && m_fSpotActive )
 	{
-		m_pSpot->Suspend( 2.1 );
-		m_flNextSecondaryAttack = UTIL_WeaponTimeBase() + 2.1;
+		m_pSpot->Suspend( 1.05 );
+		m_flNextSecondaryAttack = UTIL_WeaponTimeBase() + 1.05;
 	}
 #endif
 
 	if ( m_iClip == 0 )
-		iResult = DefaultReload( RPG_MAX_CLIP, RPG_RELOAD, 2 );
+		iResult = DefaultReload( RPG_MAX_CLIP, RPG_RELOAD, 1 );
 
 	if ( iResult )
 		m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + UTIL_SharedRandomFloat( m_pPlayer->random_seed, 10, 15 );
@@ -190,7 +190,7 @@ void CRpg::Holster( int skiplocal  )
 #endif
 }
 
-#define RPG_POWER_REFIRE  0.5f
+#define RPG_POWER_REFIRE  0.25f
 #define RPG_SPHERE_ENERGY 20
 #define RPG_CANDLE_ENERGY 25
 
@@ -234,9 +234,9 @@ void CRpg::LaunchMine( int iType, int iCost )
 
 #ifndef CLIENT_DLL
 	m_pPlayer->SetAnimation( PLAYER_ATTACK1 );
+	const int iEnergy = iType == RPG_MINE_SPHERE ? RPG_SPHERE_ENERGY : iType == RPG_MINE_CANDLE ? RPG_CANDLE_ENERGY : 0;
+	PowerUpAttack attack( m_pPlayer, iEnergy );
 	RpgMine_Throw( m_pPlayer, iType, 1.0f - (float)iSpent / iCost );
-	if ( iType == RPG_MINE_SPHERE || iType == RPG_MINE_CANDLE )
-		PowerUp_Spend( m_pPlayer, iType == RPG_MINE_SPHERE ? RPG_SPHERE_ENERGY : RPG_CANDLE_ENERGY );
 #endif
 
 	int flags;
@@ -250,7 +250,7 @@ void CRpg::LaunchMine( int iType, int iCost )
 
 	Difficulty_SpendClip( m_pPlayer, m_iClip, iReserve, iSpent );
 
-	const float flRefire    = iType == RPG_MINE_SPHERE || iType == RPG_MINE_CANDLE ? RPG_POWER_REFIRE : 1.5f;
+	const float flRefire    = iType == RPG_MINE_SPHERE || iType == RPG_MINE_CANDLE ? RPG_POWER_REFIRE : 0.75f;
 	m_flNextPrimaryAttack   = GetNextAttackDelay( flRefire );
 	m_flNextSecondaryAttack = UTIL_WeaponTimeBase() + flRefire;
 	m_flTimeWeaponIdle      = UTIL_WeaponTimeBase() + 1.5;

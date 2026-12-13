@@ -18,10 +18,10 @@ int HUD_HasPowerUp( void );
 #endif
 
 #define SNIPER_SHOT_DAMAGE    100.0f
-#define SNIPER_SHOT_REFIRE    1.4f
+#define SNIPER_SHOT_REFIRE    0.7f
 #define SNIPER_HIP_SPREAD     0.05f
 #define SNIPER_PIERCE_DAMAGE  120.0f
-#define SNIPER_PIERCE_REFIRE  0.5f
+#define SNIPER_PIERCE_REFIRE  0.25f
 #define SNIPER_PIERCE_ENERGY  20
 #define SNIPER_PIERCE_TARGETS 3
 #define SNIPER_PIERCE_WALL    48.0f
@@ -29,10 +29,10 @@ int HUD_HasPowerUp( void );
 #define SNIPER_BLAST_DIRECT   90.0f
 #define SNIPER_BLAST_DAMAGE   110.0f
 #define SNIPER_BLAST_RADIUS   160.0f
-#define SNIPER_BLAST_REFIRE   0.5f
+#define SNIPER_BLAST_REFIRE   0.25f
 #define SNIPER_BLAST_ENERGY   40
 #define SNIPER_ZOOM           20
-#define SNIPER_RELOAD_TIME    2.6f
+#define SNIPER_RELOAD_TIME    1.3f
 #define SNIPER_HOME_DEG       4.0f
 #define SNIPER_HOME_EXACT     0.6f
 #define SNIPER_RANGE          8192.0f
@@ -171,9 +171,8 @@ void CSniper::PrimaryAttack()
 	const BOOL bPierce = SniperPowered( m_pPlayer );
 	Spend( bPierce ? SNIPER_PIERCE_REFIRE : SNIPER_SHOT_REFIRE, SNIPER_FIRE1 + RANDOM_LONG( 0, 2 ) );
 #ifndef CLIENT_DLL
+	PowerUpAttack attack( m_pPlayer, bPierce ? SNIPER_PIERCE_ENERGY : 0 );
 	Shoot( bPierce );
-	if ( bPierce )
-		PowerUp_Spend( m_pPlayer, SNIPER_PIERCE_ENERGY );
 	m_pPlayer->pev->punchangle.x -= bPierce ? 4 : 7;
 #endif
 }
@@ -216,8 +215,8 @@ void CSniper::ItemPostFrame( void )
 		{
 			Spend( SNIPER_BLAST_REFIRE, SNIPER_FIRE1 + RANDOM_LONG( 0, 2 ) );
 #ifndef CLIENT_DLL
+			PowerUpAttack attack( m_pPlayer, SNIPER_BLAST_ENERGY );
 			Explode();
-			PowerUp_Spend( m_pPlayer, SNIPER_BLAST_ENERGY );
 			m_pPlayer->pev->punchangle.x -= 8;
 #endif
 		}

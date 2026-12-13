@@ -3376,6 +3376,9 @@ void CBot::Think()
 
 bool CBot::WantToFindEnemy() const
 {
+	if (pev->waterlevel >= 2)
+		return false;
+
 	if (pev->fuser4 > gpGlobals->time && pev->fuser4 < gpGlobals->time + 4.0f)
 		return false;
 
@@ -5492,13 +5495,13 @@ bool CBot::UpdateVisibles()
 
 		fDistance = DistanceFrom(vOrigin);
 
-		if (fDistance > BOT_VIEW_DISTANCE)
+		if (fDistance > ((pEntity->v.flags & FL_CLIENT) ? FightSeeDistance(pEntity) : static_cast<float>(BOT_VIEW_DISTANCE)))
 		{
 			m_pVisibles->setVisible(i, false);
 			continue;
 		}
 
-		bool bCheckInFOV = pEntity != NavFoe(pev);
+		bool bCheckInFOV = pEntity != NavFoe(pev) || fDistance > FightCurrent().foeDist;
 
 		if (bIsGorge)
 		{
@@ -8016,11 +8019,21 @@ void CBot::RunPlayerMove()
 
 
 	NavFrame(this);
-	NavTrips(this);
-	AttackFrame(this);
-	FightRpgGuard(this);
-	FightFrame(this);
-	FightSwordChase(this);
+	if (pev->deadflag == DEAD_NO && (pev->waterlevel >= 2 || NavSwimming(this)))
+	{
+		m_pEnemy = nullptr;
+		m_fHoldAttackTime = 0;
+		pev->button &= ~(IN_ATTACK | IN_ATTACK2);
+	}
+	else
+	{
+		NavTrips(this);
+		FightSwordChase(this);
+		AttackFrame(this);
+		FightRpgGuard(this);
+		FightFrame(this);
+		NavKeepMoving(this);
+	}
 	NavGuard(this);
 
 	if (pev->deadflag == DEAD_NO && CVAR_GET_FLOAT("rcbot_freeze") != 0)

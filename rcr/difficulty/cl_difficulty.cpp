@@ -46,7 +46,7 @@ static bool IsOpen()
 
 static const char *const s_pszWeaponNames[DIFF_WEAPONS] = {
     "Crowbar", "Pistol", "Magnum", "MP5", "Crossbow", "Shotgun", "RPG",
-    "Gauss", "Egon", "Hivehand", "Grenades", "Satchel", "Snarks", "Lightsaber",
+    "Gauss", "Egon", "Hivehand", "Grenades", "Satchel", "Snarks", "Lightsaber", "Sniper", "Blaster",
 };
 
 static bool BotBit( int bit )
@@ -412,7 +412,7 @@ class CDiffPanel : public CMenuPanel
 	CDiffPanel()
 	    : CMenuPanel( 0, true, 0, 0, ScreenWidth, ScreenHeight )
 	{
-		const int wide = XRES( 340 ), tall = YRES( 300 );
+		const int wide = XRES( 340 ), tall = YRES( 316 );
 		const int x = ( ScreenWidth - wide ) / 2, y = ( ScreenHeight - tall ) / 2;
 		const int pad = XRES( 16 ), inner = wide - 2 * pad;
 		const int footer = y + tall - YRES( 24 );
@@ -496,7 +496,7 @@ static int MsgFunc_RcrDiff( const char *pszName, int iSize, void *pbuf )
 	if ( level >= 1 && level <= 4 )
 		s_iLevel = level;
 	s_iBots    = READ_BYTE();
-	s_iBotBits = READ_SHORT() & 0xffff;
+	s_iBotBits = READ_LONG();
 	if ( action == DIFF_MSG_BOTS )
 		return 1;
 	if ( action == DIFF_MSG_OPEN )

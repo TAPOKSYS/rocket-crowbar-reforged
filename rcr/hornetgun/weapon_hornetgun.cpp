@@ -175,18 +175,18 @@ void CHgun::PrimaryAttack()
 	if ( m_pPlayer->m_bPowerUp )
 	{
 		const float flWeaken = Spend( HGUN_GRENADE_COST );
+		PowerUpAttack attack( m_pPlayer, 12 );
 		Hgun_ThrowGrenade( m_pPlayer, flWeaken );
 		ShotEffects();
-		NextAttacks( 0.5, 0.5 );
+		NextAttacks( 0.25, 0.25 );
 		RechargeAfter( 0.75 );
-		PowerUp_Spend( m_pPlayer, 12 );
 		return;
 	}
 
 	Spend( HGUN_SHOT_COST );
 	ShotEffects();
 	FreezeShot( HGUN_SHOT_DAMAGE, HGUN_SHOT_THRESHOLD, HGUN_SHOT_TIME, 0 );
-	NextAttacks( 0.25, 0.3 );
+	NextAttacks( 0.125, 0.15 );
 	RechargeAfter( 0.75 );
 #endif
 }
@@ -204,9 +204,10 @@ void CHgun::SecondaryAttack( void )
 	{
 		m_iSwarmSize = m_iSwarmLeft = min( m_pPlayer->m_rgAmmo[m_iPrimaryAmmoType], HGUN_SWARM_BUGS );
 		m_flNextBug  = gpGlobals->time;
-		NextAttacks( 0.5, 0.5 );
+		NextAttacks( 0.25, 0.25 );
 		RechargeAfter( 0.75 );
-		PowerUp_Spend( m_pPlayer, HGUN_SWARM_ENERGY );
+		PowerUpAttack attack( m_pPlayer, HGUN_SWARM_ENERGY );
+		PowerUp_TrackAttack( this );
 		return;
 	}
 
@@ -271,7 +272,7 @@ void CHgun::ReleaseCharge( BOOL bBackfire )
 	const float flTime      = HGUN_CHARGE_FREEZE + HGUN_CHARGE_FREEZE_ADD * flCharge;
 
 	ShotEffects();
-	NextAttacks( 0.4, 0.5 );
+	NextAttacks( 0.2, 0.25 );
 	RechargeAfter( 1.0 );
 	if ( !bBackfire )
 		FreezeShot( flDamage, flThreshold, flTime, flCharge );
@@ -297,6 +298,7 @@ void CHgun::NextBug( void )
 	}
 	Spend( 1 );
 	ShotEffects();
+	PowerUpAttack attack( this );
 	Hgun_ReleaseBug( m_pPlayer, m_iSwarmSize - m_iSwarmLeft, m_iSwarmSize );
 	m_iSwarmLeft--;
 	m_flNextBug += HGUN_SWARM_GAP;

@@ -18,10 +18,10 @@
 #define SABER_CHARGE_DAMAGE  75.0f
 #define SABER_FULL_DAMAGE    250.0f
 #define SABER_CHARGE_MIN     0.2f
-#define SABER_REFIRE         0.6f
-#define SABER_POWER_REFIRE   0.5f
+#define SABER_REFIRE         0.3f
+#define SABER_POWER_REFIRE   0.25f
 #define SABER_CUT_ENERGY     4
-#define SABER_CHARGE_REFIRE  1.0f
+#define SABER_CHARGE_REFIRE  0.5f
 #define SABER_REACH          90.0f
 #define SABER_SWING_TIME     0.25f
 #define SABER_HUM_PERIOD     1.85f
@@ -131,7 +131,10 @@ void CLightsaber::ItemPostFrame( void )
 		if ( flNow > m_flSwingEnd )
 			m_flSwingEnd = 0;
 		else
+		{
+			PowerUpAttack attack( this );
 			Sweep();
+		}
 	}
 
 	const BOOL bHand = bPower && ( iButtons & IN_ATTACK2 );
@@ -153,8 +156,8 @@ void CLightsaber::ItemPostFrame( void )
 		if ( ( iButtons & IN_ATTACK ) && flNow >= m_flNextSwing )
 		{
 			m_flNextSwing = flNow + SABER_POWER_REFIRE;
+			PowerUpAttack attack( m_pPlayer, SABER_CUT_ENERGY );
 			Cut( SABER_POWER_DAMAGE, TRUE, TRUE, "lightsaber_power" );
-			PowerUp_Spend( m_pPlayer, SABER_CUT_ENERGY );
 			m_flPoseBack = bHand ? flNow + SABER_POWER_REFIRE + 0.05f : 0;
 		}
 		if ( m_flPoseBack > 0 && flNow >= m_flPoseBack )
@@ -199,9 +202,11 @@ void CLightsaber::ItemPostFrame( void )
 #endif
 }
 
-void CLightsaber::Cut( float flDamage, BOOL bPierce, BOOL bGib, const char *pszKillName )
+BOOL CLightsaber::Cut( float flDamage, BOOL bPierce, BOOL bGib, const char *pszKillName )
 {
+	BOOL bHit = FALSE;
 #ifndef CLIENT_DLL
+	PowerUp_TrackAttack( this );
 	m_flSwingDamage = flDamage;
 	m_bSwingPierce  = bPierce;
 	m_bSwingGib     = bGib;
@@ -212,7 +217,7 @@ void CLightsaber::Cut( float flDamage, BOOL bPierce, BOOL bGib, const char *pszK
 	m_pPlayer->SetAnimation( PLAYER_ATTACK1 );
 	const int iSwing = m_iSwing++ % 3;
 
-	BOOL bHit = Sweep();
+	bHit = Sweep();
 
 	UTIL_MakeVectors( m_pPlayer->pev->v_angle );
 	const Vector vecSrc = m_pPlayer->GetGunPosition();
@@ -234,6 +239,7 @@ void CLightsaber::Cut( float flDamage, BOOL bPierce, BOOL bGib, const char *pszK
 	if ( !bHit )
 		EMIT_SOUND_DYN( ENT( m_pPlayer->pev ), CHAN_WEAPON, "rcr/saber/swing.wav", 1, ATTN_NORM, 0, 96 + RANDOM_LONG( 0, 8 ) );
 #endif
+	return bHit;
 }
 
 BOOL CLightsaber::Sweep( void )

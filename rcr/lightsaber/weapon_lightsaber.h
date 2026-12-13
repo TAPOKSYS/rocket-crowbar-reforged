@@ -20,7 +20,7 @@ class CLightsaber : public CBasePlayerWeapon
 	float m_flChargeStart;
 
   private:
-	void Cut( float flDamage, BOOL bPierce, BOOL bGib, const char *pszKillName );
+	BOOL Cut( float flDamage, BOOL bPierce, BOOL bGib, const char *pszKillName );
 	BOOL Sweep( void );
 	BOOL WasHit( CBaseEntity *pEntity );
 	void Touch( CBaseEntity *pHit, const Vector &vecAt );

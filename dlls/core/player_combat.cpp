@@ -15,6 +15,7 @@
 #include "core/extdll.h"
 #include "core/util.h"
 #include "core/cbase.h"
+#include "items/item_evolution.h"
 #include "core/player.h"
 #include "rcr/satchel/sv_cult.h"
 #include "items/item_evolution.h"
@@ -249,9 +250,12 @@ int CBasePlayer ::TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, f
 
 	m_lastDamageAmount = flDamage;
 
+	const float flArmorPrev = pev->armorvalue;
 	if ( !Lightsaber_TakePierce() )
 		CalculateArmorAbsorption( flDamage, pev->armorvalue, bitsDamageType, g_pGameRules->IsMultiplayer() );
 
+	if ( flDamage < 1.0f && flArmorPrev > pev->armorvalue && pev->takedamage && !( pev->flags & FL_GODMODE ) )
+		PowerUp_AttackHit( this, pevInflictor, pevAttacker );
 	int fTookDamage = CBaseMonster::TakeDamage( pevInflictor, pevAttacker, (int)flDamage, bitsDamageType );
 
 	if ( fTookDamage && ( pev->flags & FL_FAKECLIENT ) )

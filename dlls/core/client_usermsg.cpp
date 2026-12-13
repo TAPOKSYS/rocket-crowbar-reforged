@@ -60,6 +60,7 @@ int gmsgCbarTrail     = 0;
 int gmsgWpnEvo        = 0;
 int gmsgPwrUp         = 0;
 int gmsgPwrEn         = 0;
+int gmsgPwrSound      = 0;
 int gmsgGlkDrip       = 0;
 int gmsgHeadshot      = 0;
 int gmsgFlashRing     = 0;
@@ -115,11 +116,12 @@ void LinkUserMessages( void )
 	gmsgHeadshot      = REG_USER_MSG( "Headshot", 0 );
 	gmsgFlashRing     = REG_USER_MSG( "FlashRing", 0 );
 	gmsgRcrVer        = REG_USER_MSG( "RcrVer", -1 );
-	gmsgRcrDiff       = REG_USER_MSG( "RcrDiff", 5 );
+	gmsgRcrDiff       = REG_USER_MSG( "RcrDiff", 7 );
 	gmsgTeamNames     = REG_USER_MSG( "TeamNames", -1 );
 
 	gmsgStatusText  = REG_USER_MSG( "StatusText", -1 );
 	gmsgStatusValue = REG_USER_MSG( "StatusValue", 3 );
 
 	UserMessageRegistry::LinkAll();
+	gmsgPwrSound = REG_USER_MSG( "PwrSound", 0 );
 }
