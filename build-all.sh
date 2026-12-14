@@ -4,7 +4,7 @@
 # release archive. Needs Docker and about 15 GB of disk for the first run.
 #
 #   ./build-all.sh              version = rcr/version/VERSION + rcr/version/BUILD
-#   ./build-all.sh 0.2.190      another version
+#   ./build-all.sh 0.2.190      set VERSION and BUILD before building
 #   ACCEPT_MSVC_LICENSE=1 ./build-all.sh   first run only: accepts the Microsoft
 #                               Visual Studio license for the Windows toolchain
 #
@@ -15,7 +15,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 VER=${1:-$(cat rcr/version/VERSION).$(cat rcr/version/BUILD)}
-./sync-version.sh "$VER"
+./sync-version.sh "${1:-}"
 MSVC_WINE_COMMIT=5dd1150
 echo "== version $VER"
 

@@ -2,7 +2,7 @@
 # Syncs the release version in README.md and the installers from rcr/version/
 # (or from an explicit version argument). With --check, only verifies them.
 #   ./sync-version.sh             update files from rcr/version/VERSION + BUILD
-#   ./sync-version.sh 0.3.078     update files for this version
+#   ./sync-version.sh 0.3.078     set VERSION and BUILD and update files
 #   ./sync-version.sh --check     fail if any file disagrees with rcr/version/
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -34,5 +34,10 @@ fi
 sed -i "s/alpha [0-9]\+\.[0-9]\+\.[0-9]\+,/alpha $VER,/" README.md
 sed -i "s/^TAG=\"v[^\"]*\"/TAG=\"v$VER-alpha\"/; s/^ZIP=\"rcreforged-[^\"]*\"/ZIP=\"rcreforged-$VER-alpha.zip\"/" install-linux.sh
 sed -i "s/set \"TAG=v[^\"]*\"/set \"TAG=v$VER-alpha\"/; s/set \"ZIP=rcreforged-[^\"]*\"/set \"ZIP=rcreforged-$VER-alpha.zip\"/" install-win.bat
+
+if [ -n "${1:-}" ]; then
+    printf '%s\n' "${VER%.*}" > rcr/version/VERSION
+    printf '%s\n' "${VER##*.}" > rcr/version/BUILD
+fi
 
 "$0" --check
