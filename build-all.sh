@@ -23,7 +23,7 @@ command -v docker >/dev/null || { echo "Docker is not installed"; exit 1; }
 
 echo "== Linux libraries"
 docker build -q -t rcr-build . >/dev/null
-mkdir -p build-cmake/rcr_gen
+mkdir -p build-cmake/rcr_gen rcreforged/cl_dlls rcreforged/dlls
 echo "#define RCR_VERSION \"$VER\"" > build-cmake/rcr_gen/rcr_build.h
 docker run --rm -v "$PWD":/work -w /work rcr-build bash -c '
 cmake -B build-cmake -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF &&
@@ -49,7 +49,7 @@ docker image inspect msvc-wine-cmake >/dev/null 2>&1 || docker build -t msvc-win
 rm -rf build-win
 docker run --rm -v "$PWD":/work -v "$PWD/winbuild/build-win.sh":/build-win.sh:ro msvc-wine-cmake bash /build-win.sh
 cp build-win/bin/client.dll rcreforged/cl_dlls/
-cp build-win/bin/hl.dll build-win/bin/rcbot.dll rcreforged/dlls/
+cp build-win/bin/{hl,rcbot,SDL2,vgui}.dll rcreforged/dlls/
 
 echo "== archive"
 mkdir -p dist rcreforged/licenses

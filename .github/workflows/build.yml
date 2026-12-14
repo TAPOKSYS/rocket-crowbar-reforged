@@ -90,6 +90,7 @@ jobs:
 
       - name: Move client libraries and verify version consistency
         run: |
+          mkdir -p rcreforged/cl_dlls
           mv rcreforged/dlls/client.so rcreforged/cl_dlls/
           mv rcreforged/dlls/client.dll rcreforged/cl_dlls/
           ./sync-version.sh --check

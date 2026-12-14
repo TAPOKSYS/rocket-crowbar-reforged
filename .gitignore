@@ -4,3 +4,11 @@ build-win/
 dist/
 winbuild/msvc-wine/
 rcreforged/licenses/
+/rcreforged/cl_dlls/client.dll
+/rcreforged/cl_dlls/client.so
+/rcreforged/dlls/hl.dll
+/rcreforged/dlls/hl.so
+/rcreforged/dlls/rcbot.dll
+/rcreforged/dlls/rcbot.so
+/rcreforged/dlls/SDL2.dll
+/rcreforged/dlls/vgui.dll

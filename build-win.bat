@@ -36,8 +36,12 @@ if errorlevel 1 goto :fail
 cmake --build build-win
 if errorlevel 1 goto :fail
 
+if not exist rcreforged\dlls\ (mkdir rcreforged\dlls || goto :fail)
+if not exist rcreforged\cl_dlls\ (mkdir rcreforged\cl_dlls || goto :fail)
 copy /y build-win\bin\hl.dll rcreforged\dlls\ >nul || goto :fail
 copy /y build-win\bin\rcbot.dll rcreforged\dlls\ >nul || goto :fail
+copy /y build-win\bin\SDL2.dll rcreforged\dlls\ >nul || goto :fail
+copy /y build-win\bin\vgui.dll rcreforged\dlls\ >nul || goto :fail
 copy /y build-win\bin\client.dll rcreforged\cl_dlls\ >nul || goto :fail
 
 echo.
