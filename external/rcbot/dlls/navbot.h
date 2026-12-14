@@ -5,7 +5,7 @@ class CBot;
 
 void NavReset();
 void NavOnPointAdded(int index);
-void NavHumanFrame(edict_t* pPlayer);
+void NavHumanFrame(edict_t* pPlayer, bool autowaypoint);
 bool NavIsBotPoint(int index);
 bool NavIsHumanLink(int from, int to);
 int NavHumanIndex(int index);

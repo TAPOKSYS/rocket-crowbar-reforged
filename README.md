@@ -1,6 +1,6 @@
 # Rocket Crowbar Reforged (rcreforged)
 
-A multiplayer mod for Half-Life (GoldSrc), alpha 0.3.003, for Windows and Linux, with bots.
+A multiplayer mod for Half-Life (GoldSrc), alpha 0.3.078, for Windows and Linux, with bots.
 
 The game code is based on the Half-Life SDK (Valve), reworked by [Half-Life Refactored](https://github.com/urgorri/halflife-refactored).
 
@@ -83,4 +83,6 @@ Linux: run `./build.sh` (needs Docker; the build runs in Ubuntu 20.04, 32-bit). 
 
 ## License
 
-Game code: Half Life 1 SDK License, Valve (`LICENSE`). Bots: GPL v3. The rest follows the original SDK license: non-commercial use only.
+Game code: Half Life 1 SDK License, Valve (`LICENSE`). Bots: GPL v3 (`external/rcbot/LICENSE`, source at https://github.com/TAPOKSYS/rocket-crowbar-reforged/tree/main/external/rcbot). The rest follows the original SDK license: non-commercial use only.
+
+Both license texts are included in the release archive under `rcreforged/licenses/`, and the standalone installers (`install-win.bat`, `install-linux.sh`) are attached to each release and placed next to the `rcreforged` folder in the archive. To check that the README, installers and `rcr/version/` use the same version, run `./sync-version.sh --check`.

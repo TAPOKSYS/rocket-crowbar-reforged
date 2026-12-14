@@ -26,7 +26,8 @@ call "%VSPATH%\VC\Auxiliary\Build\vcvars32.bat"
 if errorlevel 1 goto :fail
 
 set /p BASE=<rcr\version\VERSION
-set "VER=%BASE%.179"
+set /p BUILD=<rcr\version\BUILD
+set "VER=%BASE%.%BUILD%"
 if not exist build-cmake\rcr_gen mkdir build-cmake\rcr_gen
 >build-cmake\rcr_gen\rcr_build.h echo #define RCR_VERSION "%VER%"
 

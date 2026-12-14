@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <deque>
 #include <map>
 #include <queue>
 #include <set>
@@ -31,6 +32,29 @@ extern CWaypointVisibilityTable WaypointVisibility;
 
 namespace
 {
+	constexpr float SWIM_SAMPLE_DISTANCE = 20.0f;
+	constexpr size_t SWIM_HISTORY = 256;
+
+	struct SwimStep
+	{
+		Vector from, to;
+		int buttons;
+		bool starts;
+	};
+
+	struct SwimTrail
+	{
+		std::deque<SwimStep> steps;
+		size_t first = 0;
+		Vector sample{0, 0, 0}, last{0, 0, 0};
+		float time = 0;
+		int serial = 0;
+		int buttons = 0;
+		bool recording = false;
+		bool starts = true;
+	};
+
+	SwimTrail s_swimTrails[33];
 	bool s_botPoint[MAX_WAYPOINTS];
 	std::set<std::pair<int, int>> s_botLinks;
 	std::set<std::pair<int, int>> s_blocked;
@@ -133,10 +157,10 @@ namespace
 		std::map<int, float> taken;
 		bool bClimbing = false, bClimbFrom = false;
 		Vector climbFrom;
-		Vector swimGoal, swimFrom, swimVisited[8];
-		std::map<int, float> swimLadderRetry;
-		unsigned swimVisits = 0;
-		float swimCheck = 0;
+		int swimPlayer = 0;
+		size_t swimStep = 0;
+		float swimRetry = 0;
+		bool swimReached = false;
 		int ladder = -1, climbA = -1, climbB = -1, badLadder = -1;
 		bool bWasOn = false, bLined = false;
 		int exitTry = 0;
@@ -279,8 +303,17 @@ namespace
 		return true;
 	}
 
+	bool InWater(const Vector& origin)
+	{
+		return POINT_CONTENTS(origin) == CONTENTS_WATER ||
+			POINT_CONTENTS(origin - Vector(0, 0, 17)) == CONTENTS_WATER;
+	}
+
 	int AddBotPoint(const Vector& origin, const int flags)
 	{
+		if (InWater(origin))
+			return -1;
+
 		int index = 0;
 		while (index < num_waypoints && !(waypoints[index].flags & W_FL_DELETED))
 			index++;
@@ -301,7 +334,7 @@ namespace
 
 	int AddHumanPoint(const Vector& origin, edict_t* pEdict)
 	{
-		if (PointsFull())
+		if (InWater(origin) || PointsFull())
 			return -1;
 		const bool bAutoPath = gBotGlobals.m_bAutoPathWaypoint;
 		gBotGlobals.m_bAutoPathWaypoint = false;
@@ -588,6 +621,15 @@ namespace
 		const Vector pos = pev->origin;
 		const bool bJumped = (pos - s.lastPos).Length() > 100.0f;
 		s.lastPos = pos;
+
+		if (!bHuman && pev->waterlevel > 0)
+		{
+			s.node = -1;
+			s.bGround = false;
+			s.offGround = 0;
+			s.ride = -1;
+			return;
+		}
 
 		if (bJumped || pev->deadflag != DEAD_NO || pev->health <= 0)
 			s.bClimbing = false;
@@ -2074,108 +2116,72 @@ namespace
 		return false;
 	}
 
-	TraceResult SwimTrace(CBot* pBot, const Vector& end)
+	void RecordSwim(edict_t* player, SwimTrail& trail)
 	{
-		TraceResult tr{};
-		const int hull = (pBot->pev->flags & FL_DUCKING) ? head_hull : human_hull;
-		TRACE_HULL(pBot->pev->origin, end, ignore_monsters, hull, pBot->m_pEdict, &tr);
-		return tr;
+		const entvars_t& v = player->v;
+		const float now = gpGlobals->time;
+		const bool wet = v.waterlevel >= 2;
+		const bool landed = !wet && (v.flags & FL_ONGROUND);
+		const bool interrupted = player->serialnumber != trail.serial ||
+			now - trail.time > 0.5f || (v.origin - trail.last).Length() > 80.0f;
+		trail.serial = player->serialnumber;
+		trail.time = now;
+		trail.last = v.origin;
+		if (v.deadflag != DEAD_NO || v.health <= 0 || (v.flags & FL_FROZEN) ||
+			(v.movetype != MOVETYPE_WALK && v.movetype != MOVETYPE_FLY))
+		{
+			trail.recording = false;
+			return;
+		}
+		if (interrupted)
+			trail.recording = false;
+		if (!trail.recording)
+		{
+			if (wet)
+			{
+				trail.sample = v.origin;
+				trail.buttons = v.button & (IN_JUMP | IN_DUCK);
+				trail.recording = true;
+				trail.starts = true;
+			}
+			return;
+		}
+		const int buttons = (v.button & (IN_JUMP | IN_DUCK)) | ((v.flags & FL_DUCKING) ? IN_DUCK : 0);
+		const float distance = (v.origin - trail.sample).Length();
+		const bool changed = buttons != trail.buttons;
+		if (distance >= SWIM_SAMPLE_DISTANCE || ((landed || changed) && distance > 4.0f))
+		{
+			trail.steps.push_back({trail.sample, v.origin, trail.buttons, trail.starts});
+			if (trail.steps.size() > SWIM_HISTORY)
+			{
+				trail.steps.pop_front();
+				trail.first++;
+			}
+			trail.sample = v.origin;
+			trail.buttons = buttons;
+			trail.starts = false;
+		}
+		else
+			trail.buttons |= buttons;
+		if (landed)
+			trail.recording = false;
 	}
 
-	void FindSwimGoal(CBot* pBot, NavState& s)
+	bool ClearSwimStep(CBot* pBot, const SwimStep& step)
 	{
-		const Vector pos = pBot->pev->origin;
-		const float now = gpGlobals->time;
-		s.ladder = -1;
-		float nearest = 400.0f;
-		for (size_t k = 0; k < s_ladders.size(); ++k)
-		{
-			const edict_t* e = s_ladders[k];
-			const auto tried = s.swimLadderRetry.find(static_cast<int>(k));
-			if (e->v.absmax.z < pos.z + 24.0f || (tried != s.swimLadderRetry.end() && tried->second > now))
-				continue;
-
-			const Vector front = LadderFront(e, pos);
-			const Vector half = (e->v.absmax - e->v.absmin) * 0.5f;
-			const float depth = std::fabs(front.x) > 0 ? half.x : half.y;
-			Vector approach = Middle(e) + front * (depth + 30.0f);
-			approach.z = std::max(e->v.absmin.z + 8.0f, std::min(pos.z + 16.0f, e->v.absmax.z));
-			const float distance = (approach - pos).Length();
-			if (distance < nearest && SwimTrace(pBot, approach).flFraction >= 1.0f)
-			{
-				s.ladder = static_cast<int>(k);
-				nearest = distance;
-			}
-		}
-
-		s.swimFrom = pos;
-		s.swimCheck = now + 1.5f;
-		s.deadline = now + (s.ladder < 0 ? 2.5f : 20.0f);
-		s.bWasOn = s.bLined = false;
-		s.exitTry = 0;
-		s.exitTime = 0;
-		if (s.ladder >= 0)
-			return;
-
-		s.swimGoal = pos + Vector(0, 0, 64);
-		float best = -1e9f;
-		const int start = RANDOM_LONG(0, 11);
-		for (int k = 0; k < 13; ++k)
-		{
-			const float yaw = ((k + start) % 12) * 0.52359878f;
-			for (const float rise : { 0.0f, 64.0f, -64.0f })
-			{
-				if (k == 12 && rise == 0)
-					continue;
-				const Vector step = k == 12 ? Vector(0, 0, rise)
-					: Vector(std::cos(yaw) * 128.0f, std::sin(yaw) * 128.0f, rise);
-				const TraceResult tr = SwimTrace(pBot, pos + step);
-				const Vector end = pos + step * std::max(0.0f, tr.flFraction - 0.04f);
-				const int contents = POINT_CONTENTS(end);
-				if (tr.fStartSolid || (end - pos).Length() < 24.0f ||
-					(contents != CONTENTS_WATER && contents != CONTENTS_EMPTY))
-					continue;
-
-				float score = (end - pos).Length() + (end.z - pos.z) * 0.7f;
-				if (contents == CONTENTS_EMPTY && step.Length2D() > 0 && !EdgeAhead(end, step, 0, pBot->m_pEdict))
-					score += 85.0f;
-				for (unsigned i = 0; i < std::min(s.swimVisits, 8u); ++i)
-					score -= std::max(0.0f, 100.0f - (end - s.swimVisited[i]).Length());
-				if (score > best)
-				{
-					s.swimGoal = end;
-					best = score;
-				}
-			}
-		}
-
-		int item = -1;
-		for (int i = gpGlobals->maxClients + 1; i < gpGlobals->maxEntities; ++i)
-		{
-			const edict_t* e = INDEXENT(i);
-			if (!IsItem(e) || !ForHim(pBot, e) || TakenLately(s, i) || Banned(i))
-				continue;
-			const Vector goal = e->v.origin + Vector(0, 0, 20);
-			const float distance = (goal - pos).Length();
-			const float score = 225.0f - distance * 0.5f;
-			if (distance < 24.0f || distance > 160.0f || score <= best ||
-				SwimTrace(pBot, goal).flFraction < 1.0f)
-				continue;
-			best = score;
-			s.swimGoal = goal;
-			item = i;
-		}
-		if (item >= 0)
-			s.taken[item] = now;
+		TraceResult tr{};
+		const int hull = (step.buttons & IN_DUCK) ? head_hull : human_hull;
+		TRACE_HULL(pBot->pev->origin, step.to, ignore_monsters, hull, pBot->m_pEdict, &tr);
+		return !tr.fStartSolid && tr.flFraction >= 1.0f;
 	}
 
 	bool Swim(CBot* pBot, NavState& s)
 	{
 		entvars_t* pev = pBot->pev;
-		const float now = gpGlobals->time;
 		const Vector pos = pev->origin;
-		const bool bOn = pev->movetype == MOVETYPE_FLY;
-		if (pev->waterlevel < 2 && !bOn && (pev->flags & FL_ONGROUND))
+		const float now = gpGlobals->time;
+		if (pev->waterlevel < 2 && (s.mode != NAV_SWIM ||
+			((pev->flags & FL_ONGROUND) && pev->movetype != MOVETYPE_FLY)))
 		{
 			if (s.mode == NAV_SWIM)
 				StopWalking(pBot, s);
@@ -2183,97 +2189,83 @@ namespace
 		}
 		if (s.mode != NAV_SWIM)
 		{
-			if (pev->waterlevel < 2)
-				return false;
 			StopWalking(pBot, s);
 			s.mode = NAV_SWIM;
-			s.swimVisits = 0;
-			FindSwimGoal(pBot, s);
-		}
-		const bool stalled = s.exitTime == 0 && now >= s.swimCheck && (pos - s.swimFrom).Length() < 24.0f;
-		const bool reached = s.ladder < 0 && (pos - s.swimGoal).Length() < 18.0f;
-		if (now >= s.deadline || stalled || reached)
-		{
-			if (s.ladder >= 0)
-				s.swimLadderRetry[s.ladder] = now + 30.0f;
-			s.swimVisited[s.swimVisits++ % 8] = pos;
-			if (stalled && s.ladder < 0)
-				s.swimVisited[s.swimVisits++ % 8] = s.swimGoal;
-			FindSwimGoal(pBot, s);
-		}
-		else if (now >= s.swimCheck)
-		{
-			s.swimFrom = pos;
-			s.swimCheck = now + 1.5f;
+			s.swimPlayer = 0;
+			s.swimRetry = 0;
+			s.swimReached = false;
 		}
 
 		s.anchor = pos;
 		s.anchorTime = now;
 		s.node = -1;
-		if (s.ladder < 0)
+		pev->button = 0;
+		pBot->m_fMoveSpeed = pBot->m_fStrafeSpeed = pBot->m_fUpSpeed = 0;
+
+		const SwimStep* goal = nullptr;
+		if (s.swimPlayer != 0)
 		{
-			const Vector way = s.swimGoal - pos;
+			const SwimTrail& trail = s_swimTrails[s.swimPlayer];
+			const size_t index = s.swimStep >= trail.first ? s.swimStep - trail.first : trail.steps.size();
+			if (index < trail.steps.size())
+			{
+				const SwimStep& step = trail.steps[index];
+				if ((step.to - pos).Length() <= 7.0f)
+					s.swimReached = true;
+				if (s.swimReached)
+				{
+					if (index + 1 < trail.steps.size() && !trail.steps[index + 1].starts)
+					{
+						s.swimStep++;
+						s.swimReached = false;
+						s.deadline = now + 2.0f;
+						goal = &trail.steps[index + 1];
+					}
+				}
+				else if (now < s.deadline)
+					goal = &step;
+			}
+		}
+
+		if (!goal && now >= s.swimRetry)
+		{
+			s.swimRetry = now + 0.5f;
+			float nearest = 192.0f;
+			int player = 0;
+			size_t stepIndex = 0;
+			for (int i = 1; i <= 32; ++i)
+			{
+				const SwimTrail& trail = s_swimTrails[i];
+				for (size_t j = 0; j < trail.steps.size(); ++j)
+				{
+					const SwimStep& step = trail.steps[j];
+					const float distance = (step.from - pos).Length();
+					if (distance >= nearest || (step.to - pos).Length() <= 7.0f ||
+						(i == s.swimPlayer && trail.first + j <= s.swimStep) || !ClearSwimStep(pBot, step))
+						continue;
+					nearest = distance;
+					player = i;
+					stepIndex = trail.first + j;
+					goal = &step;
+				}
+			}
+			if (goal)
+			{
+				s.swimPlayer = player;
+				s.swimStep = stepIndex;
+				s.swimReached = false;
+				s.deadline = now + 2.0f;
+			}
+		}
+		if (goal)
+		{
+			const Vector way = goal->to - pos;
 			const float pitch = -std::atan2(way.z, way.Length2D()) * 180.0f / 3.14159265f;
 			Climbing(pBot, way, pitch);
-			return true;
+			if (pev->waterlevel >= 2 && pev->movetype == MOVETYPE_WALK)
+				pBot->m_fMoveSpeed = std::min(pBot->m_fMaxSpeed, 10.0f * way.Length());
+			pev->button |= goal->buttons;
 		}
-		const edict_t* e = s_ladders[s.ladder];
-		const Vector middle = Middle(e);
-		const Vector front = LadderFront(e, pos);
-		if (bOn && !s.bWasOn)
-			s.target = front;
-		if (bOn)
-			s.bWasOn = true;
-		const Vector face = s.bWasOn ? s.target * -1.0f : front * -1.0f;
-		if (s.bWasOn)
-		{
-			const Vector* shown = nullptr;
-			float top = e->v.absmax.z - 4.0f;
-			for (const std::pair<int, int>& way : s_ladderWays)
-			{
-				if (!Usable(way.first) || !Usable(way.second))
-					continue;
-				const Vector& a = waypoints[way.first].origin;
-				const Vector& b = waypoints[way.second].origin;
-				if (b.z > a.z && b.z > pos.z - 48.0f && LadderOfWay(a, b) == s.ladder)
-				{
-					shown = &b;
-					top = b.z + 2.0f;
-					break;
-				}
-			}
-			if (s.exitTime != 0 ? pos.z >= top - 40.0f : bOn && pos.z >= top)
-			{
-				if (!GetOff(pBot, s, shown, face))
-				{
-					s.swimLadderRetry[s.ladder] = now + 30.0f;
-					s.deadline = now;
-				}
-				return true;
-			}
-			if (s.exitTime != 0)
-			{
-				s.exitTime = 0;
-				s.exitTry++;
-				s.bWasOn = bOn;
-			}
-		}
-		if (bOn)
-		{
-			OnLadderGo(pBot, face, IN_FORWARD);
-			KeepMiddle(pBot, e, face);
-			return true;
-		}
-		if (s.bWasOn)
-		{
-			Climbing(pBot, face, -45.0f);
-			return true;
-		}
-		const Vector level = LineUp(s, e, front, pos);
-		const float z = std::max(e->v.absmin.z + 8.0f, std::min(pos.z + 16.0f, e->v.absmax.z));
-		const float flat = s.bLined ? (middle - pos).Length2D() : level.Length2D();
-		const float pitch = -std::atan2(z - pos.z, std::max(flat, 1.0f)) * 180.0f / 3.14159265f;
-		Climbing(pBot, level, pitch);
 		return true;
 	}
 
@@ -3311,6 +3303,8 @@ namespace
 
 void NavReset()
 {
+	for (SwimTrail& trail : s_swimTrails)
+		trail = SwimTrail();
 	std::fill_n(s_botPoint, MAX_WAYPOINTS, false);
 	s_botLinks.clear();
 	s_blocked.clear();
@@ -3362,10 +3356,13 @@ void NavOnPointAdded(const int index)
 		}
 }
 
-void NavHumanFrame(edict_t* pPlayer)
+void NavHumanFrame(edict_t* pPlayer, const bool autowaypoint)
 {
 	const int i = ENTINDEX(pPlayer);
-	if (i < 1 || i > 32 || (pPlayer->v.flags & (FL_FAKECLIENT | FL_FROZEN)) || UTIL_GetBotPointer(pPlayer) != nullptr)
+	if (i < 1 || i > 32 || (pPlayer->v.flags & FL_FAKECLIENT) || UTIL_GetBotPointer(pPlayer) != nullptr)
+		return;
+	RecordSwim(pPlayer, s_swimTrails[i]);
+	if (!autowaypoint || (pPlayer->v.flags & FL_FROZEN))
 		return;
 	NavState& s = s_state[i];
 	const float now = gpGlobals->time;

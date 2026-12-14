@@ -15,6 +15,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 VER=${1:-$(cat rcr/version/VERSION).$(cat rcr/version/BUILD)}
+./sync-version.sh "$VER"
 MSVC_WINE_COMMIT=5dd1150
 echo "== version $VER"
 
@@ -51,16 +52,19 @@ cp build-win/bin/client.dll rcreforged/cl_dlls/
 cp build-win/bin/hl.dll build-win/bin/rcbot.dll rcreforged/dlls/
 
 echo "== archive"
-mkdir -p dist
+mkdir -p dist rcreforged/licenses
+cp LICENSE rcreforged/licenses/Valve-SDK-LICENSE.txt
+cp external/rcbot/LICENSE rcreforged/licenses/RCBot-GPLv3-LICENSE.txt
 ZIP="dist/rcreforged-$VER-alpha.zip"
 rm -f "$ZIP"
 if command -v zip >/dev/null; then
-    zip -q -r "$ZIP" rcreforged
+    zip -q -r "$ZIP" rcreforged install-linux.sh install-win.bat
 else
     python3 -c 'import sys,zipfile,os
 z=zipfile.ZipFile(sys.argv[1],"w",zipfile.ZIP_DEFLATED)
 for d,_,fs in os.walk("rcreforged"):
     for f in fs: z.write(os.path.join(d,f))
+for f in ("install-linux.sh","install-win.bat"): z.write(f)
 z.close()' "$ZIP"
 fi
 (cd dist && sha256sum "rcreforged-$VER-alpha.zip" > SHA256SUMS)

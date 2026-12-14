@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 cd "$(dirname "$0")"
-VER=${1:-$(cat rcr/version/VERSION).179}
+VER=${1:-$(cat rcr/version/VERSION).$(cat rcr/version/BUILD)}
 docker build -t rcr-build .
 mkdir -p build-cmake/rcr_gen
 echo "#define RCR_VERSION \"$VER\"" > build-cmake/rcr_gen/rcr_build.h

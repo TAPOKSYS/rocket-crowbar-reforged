@@ -3,8 +3,8 @@ chcp 65001 >nul
 setlocal EnableDelayedExpansion
 
 set "REPO=https://github.com/TAPOKSYS/rocket-crowbar-reforged"
-set "TAG=v0.3.003-alpha"
-set "ZIP=rcreforged-0.3.003-alpha.zip"
+set "TAG=v0.3.078-alpha"
+set "ZIP=rcreforged-0.3.078-alpha.zip"
 
 echo Rocket Crowbar Reforged: install
 echo.
@@ -48,7 +48,7 @@ if "%MODE%"=="1" (
   tar -xf "%WORK%\mod.zip" -C "!HL!" || goto :fail
 ) else (
   echo Downloading source ...
-  curl -L --fail -o "%WORK%\src.zip" "%REPO%/archive/refs/heads/main.zip" || goto :fail
+  curl -L --fail -o "%WORK%\src.zip" "%REPO%/archive/refs/tags/%TAG%.zip" || goto :fail
   tar -xf "%WORK%\src.zip" -C "%WORK%" || goto :fail
   for /d %%d in ("%WORK%\*") do set "SRC=%%d"
   set "RCR_NOPAUSE=1"

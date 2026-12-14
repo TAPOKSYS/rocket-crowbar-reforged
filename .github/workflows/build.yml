@@ -1,0 +1,120 @@
+name: Build and Package
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*-alpha'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  linux:
+    name: Linux x86 libraries
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Linux libraries in Docker
+        run: ./build.sh
+
+      - name: Verify 32-bit ELF outputs
+        run: |
+          for lib in build-cmake/bin/hl.so build-cmake/bin/rcbot.so build-cmake/bin/client.so; do
+            file "$lib"
+            file "$lib" | grep -q "ELF 32-bit"
+          done
+
+      - name: Upload Linux libraries
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-libs
+          path: build-cmake/bin/*.so
+
+  windows:
+    name: Windows x86 libraries
+    runs-on: windows-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Windows libraries
+        shell: cmd
+        run: |
+          set RCR_NOPAUSE=1
+          call build-win.bat
+
+      - name: Verify DLL outputs
+        shell: pwsh
+        run: |
+          foreach ($dll in @("build-win/bin/hl.dll", "build-win/bin/rcbot.dll", "build-win/bin/client.dll")) {
+            if (-not (Test-Path $dll)) { throw "Missing $dll" }
+            $bytes = [System.IO.File]::ReadAllBytes((Resolve-Path $dll))
+            $peOffset = [BitConverter]::ToInt32($bytes, 0x3C)
+            $machine = [BitConverter]::ToUInt16($bytes, $peOffset + 4)
+            if ($machine -ne 0x14c) { throw "$dll is not x86 (machine=$machine)" }
+          }
+
+      - name: Upload Windows libraries
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-libs
+          path: build-win/bin/*.dll
+
+  package:
+    name: Package release archive
+    runs-on: ubuntu-latest
+    needs: [linux, windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download Linux libraries
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-libs
+          path: rcreforged/dlls
+
+      - name: Download Windows libraries
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-libs
+          path: rcreforged/dlls
+
+      - name: Move client libraries and verify version consistency
+        run: |
+          mv rcreforged/dlls/client.so rcreforged/cl_dlls/
+          mv rcreforged/dlls/client.dll rcreforged/cl_dlls/
+          ./sync-version.sh --check
+
+      - name: Build release archive
+        run: |
+          VER="$(cat rcr/version/VERSION).$(cat rcr/version/BUILD)"
+          TAG="v${VER}-alpha"
+          if [ "$GITHUB_REF_NAME" != "$TAG" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match version $VER"
+            exit 1
+          fi
+          mkdir -p dist rcreforged/licenses
+          cp LICENSE rcreforged/licenses/Valve-SDK-LICENSE.txt
+          cp external/rcbot/LICENSE rcreforged/licenses/RCBot-GPLv3-LICENSE.txt
+          ZIP="dist/rcreforged-${VER}-alpha.zip"
+          zip -q -r "$ZIP" rcreforged install-linux.sh install-win.bat
+          (cd dist && sha256sum "rcreforged-${VER}-alpha.zip" > SHA256SUMS)
+
+      - name: Upload archive and installers to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/*.zip dist/SHA256SUMS install-linux.sh install-win.bat --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/*.zip dist/SHA256SUMS install-linux.sh install-win.bat --verify-tag --generate-notes
+          fi

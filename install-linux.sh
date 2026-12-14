@@ -2,8 +2,8 @@
 set -e
 
 REPO="https://github.com/TAPOKSYS/rocket-crowbar-reforged"
-TAG="v0.3.003-alpha"
-ZIP="rcreforged-0.3.003-alpha.zip"
+TAG="v0.3.078-alpha"
+ZIP="rcreforged-0.3.078-alpha.zip"
 
 ask() { read -r -p "$1" "$2" </dev/tty; }
 need() { command -v "$1" >/dev/null || { echo "Required program: $1 (sudo apt install $2)"; exit 1; }; }
@@ -41,7 +41,7 @@ if [ "$MODE" = 2 ]; then
   command -v docker >/dev/null || { echo "Docker is required: sudo apt install docker.io (and add yourself to the docker group)"; exit 1; }
   need tar tar
   echo "Downloading source ..."
-  curl -fL -o "$W/src.zip" "$REPO/archive/refs/heads/main.zip"
+  curl -fL -o "$W/src.zip" "$REPO/archive/refs/tags/$TAG.zip"
   unzip -q "$W/src.zip" -d "$W"
   SRC=$(find "$W" -mindepth 1 -maxdepth 1 -type d | head -1)
   (cd "$SRC" && ./build.sh)

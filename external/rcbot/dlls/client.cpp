@@ -426,7 +426,8 @@ void CClient::Think()
 		}
 	}
 
-	if (IsAutoWaypointOn())
+	const bool autowaypoint = IsAutoWaypointOn();
+	if (autowaypoint)
 	{
 		s_bAutoWptDirty = true;
 		if (s_fAutoWptSave > gpGlobals->time + 10.0f)
@@ -436,10 +437,9 @@ void CClient::Think()
 			s_fAutoWptSave = gpGlobals->time + 10.0f;
 			AutoWaypointSave();
 		}
-
-		NavHumanFrame(m_pPlayer);
 	}
 
+	NavHumanFrame(m_pPlayer, autowaypoint);
 	m_Tooltips.Think(m_pPlayer);
 }
 

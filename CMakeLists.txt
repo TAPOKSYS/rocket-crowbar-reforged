@@ -8,7 +8,12 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 
 option(BUILD_SERVER "Build Half-Life server game library (hl)" ON)
 option(BUILD_CLIENT "Build Half-Life client game library (client)" ON)
-option(BUILD_TESTS "Build Behavioral Equivalence test suite (hl_tests)" ON)
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_main.cpp")
+    set(RCR_BUILD_TESTS_DEFAULT ON)
+else()
+    set(RCR_BUILD_TESTS_DEFAULT OFF)
+endif()
+option(BUILD_TESTS "Build Behavioral Equivalence test suite (hl_tests)" ${RCR_BUILD_TESTS_DEFAULT})
 
 if(NOT CMAKE_RUNTIME_OUTPUT_DIRECTORY)
     set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
@@ -293,6 +298,9 @@ if(BUILD_CLIENT)
 endif()
 
 if(BUILD_TESTS)
+    if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/mock_engine.cpp")
+        message(FATAL_ERROR "BUILD_TESTS is ON, but tests/ is not present in this export. Re-run with -DBUILD_TESTS=OFF.")
+    endif()
     set(TESTS_SOURCES
         external/catch2/catch_amalgamated.cpp
         tests/mock_engine.cpp
