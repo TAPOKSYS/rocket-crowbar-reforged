@@ -54,19 +54,20 @@
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
+      <LanguageStandard>stdcpp14</LanguageStandard>
       <PrecompiledHeader>
       </PrecompiledHeader>
       <WarningLevel>Level3</WarningLevel>
       <Optimization>Disabled</Optimization>
       <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;CLIENT_DLL;CLIENT_WEAPONS;HL_DLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
-      <AdditionalIncludeDirectories>..\..\dlls;..\..\dlls\core;..\..\dlls\weapons;..\..\cl_dll;..\..\public;..\..\common;..\..\pm_shared;..\..\engine;..\..\utils\vgui\include;..\..\game_shared;..\..\external;%(AdditionalIncludeDirectories);..\..\cl_dll\studio;..\..\cl_dll\input;..\..\cl_dll\core;..\..\cl_dll\render;..\..\cl_dll\entities;..\..\cl_dll\hl;..\..\cl_dll\systems;..\..\cl_dll\events</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\;..\..\dlls;..\..\dlls\core;..\..\dlls\weapons;..\..\cl_dll;..\..\public;..\..\common;..\..\pm_shared;..\..\engine;..\..\utils\vgui\include;..\..\game_shared;..\..\external;%(AdditionalIncludeDirectories);..\..\cl_dll\studio;..\..\cl_dll\input;..\..\cl_dll\core;..\..\cl_dll\render;..\..\cl_dll\entities;..\..\cl_dll\hl;..\..\cl_dll\systems;..\..\cl_dll\events</AdditionalIncludeDirectories>
       <RuntimeTypeInfo>true</RuntimeTypeInfo>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>..\..\utils\vgui\lib\win32_vc16\vgui.lib;wsock32.lib;..\..\lib\public\sdl2.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>..\..\utils\vgui\lib\win32_vc16\vgui.lib;wsock32.lib;..\..\lib\public\SDL2.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <BaseAddress>
       </BaseAddress>
     </Link>
@@ -81,6 +82,7 @@ call ..\..\filecopy.bat $(TargetDir)\$(TargetName).pdb ..\..\..\game\mod\cl_dlls
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
+      <LanguageStandard>stdcpp14</LanguageStandard>
       <PrecompiledHeader>
       </PrecompiledHeader>
       <Optimization>MaxSpeed</Optimization>
@@ -88,7 +90,7 @@ call ..\..\filecopy.bat $(TargetDir)\$(TargetName).pdb ..\..\..\game\mod\cl_dlls
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;CLIENT_DLL;CLIENT_WEAPONS;HL_DLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
-      <AdditionalIncludeDirectories>..\..\dlls;..\..\dlls\core;..\..\dlls\weapons;..\..\cl_dll;..\..\public;..\..\common;..\..\pm_shared;..\..\engine;..\..\utils\vgui\include;..\..\game_shared;..\..\external;%(AdditionalIncludeDirectories);..\..\cl_dll\studio;..\..\cl_dll\input;..\..\cl_dll\core;..\..\cl_dll\render;..\..\cl_dll\entities;..\..\cl_dll\hl;..\..\cl_dll\systems;..\..\cl_dll\events</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\;..\..\dlls;..\..\dlls\core;..\..\dlls\weapons;..\..\cl_dll;..\..\public;..\..\common;..\..\pm_shared;..\..\engine;..\..\utils\vgui\include;..\..\game_shared;..\..\external;%(AdditionalIncludeDirectories);..\..\cl_dll\studio;..\..\cl_dll\input;..\..\cl_dll\core;..\..\cl_dll\render;..\..\cl_dll\entities;..\..\cl_dll\hl;..\..\cl_dll\systems;..\..\cl_dll\events</AdditionalIncludeDirectories>
       <RuntimeTypeInfo>true</RuntimeTypeInfo>
     </ClCompile>
     <Link>
@@ -96,7 +98,7 @@ call ..\..\filecopy.bat $(TargetDir)\$(TargetName).pdb ..\..\..\game\mod\cl_dlls
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
-      <AdditionalDependencies>..\..\utils\vgui\lib\win32_vc16\vgui.lib;wsock32.lib;..\..\lib\public\sdl2.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>..\..\utils\vgui\lib\win32_vc16\vgui.lib;wsock32.lib;..\..\lib\public\SDL2.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <BaseAddress>
       </BaseAddress>
     </Link>
@@ -109,6 +111,172 @@ call ..\..\filecopy.bat $(TargetDir)\$(TargetName).pdb ..\..\..\game\mod\cl_dlls
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="..\..\cl_dll\input\mouse_log.cpp" />
+    <ClCompile Include="..\..\rcr\blaster\cl_hud.cpp">
+      <ObjectFileName>$(IntDir)blaster_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\blaster\weapon_blaster.cpp">
+      <ObjectFileName>$(IntDir)blaster_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\buttons\cl_buttons.cpp">
+      <ObjectFileName>$(IntDir)buttons_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\crashlog\cl_crashlog.cpp">
+      <ObjectFileName>$(IntDir)crashlog_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\crossbow\cl_events.cpp">
+      <ObjectFileName>$(IntDir)crossbow_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\crossbow\cl_hud.cpp">
+      <ObjectFileName>$(IntDir)crossbow_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\crossbow\weapon_crossbow.cpp">
+      <ObjectFileName>$(IntDir)crossbow_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\crowbar\cl_events.cpp">
+      <ObjectFileName>$(IntDir)crowbar_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\crowbar\cl_hud.cpp">
+      <ObjectFileName>$(IntDir)crowbar_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\crowbar\cl_trail.cpp">
+      <ObjectFileName>$(IntDir)crowbar_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\crowbar\weapon_crowbar.cpp">
+      <ObjectFileName>$(IntDir)crowbar_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\difficulty\cl_difficulty.cpp">
+      <ObjectFileName>$(IntDir)difficulty_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\egon\cl_events.cpp">
+      <ObjectFileName>$(IntDir)egon_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\egon\cl_hud.cpp">
+      <ObjectFileName>$(IntDir)egon_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\egon\weapon_egon.cpp">
+      <ObjectFileName>$(IntDir)egon_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\gauss\cl_hud.cpp">
+      <ObjectFileName>$(IntDir)gauss_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\gauss\weapon_gauss.cpp">
+      <ObjectFileName>$(IntDir)gauss_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\glock\cl_drips.cpp">
+      <ObjectFileName>$(IntDir)glock_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\glock\cl_events.cpp">
+      <ObjectFileName>$(IntDir)glock_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\glock\cl_hud.cpp">
+      <ObjectFileName>$(IntDir)glock_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\glock\weapon_glock.cpp">
+      <ObjectFileName>$(IntDir)glock_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\grenade\cl_hud.cpp">
+      <ObjectFileName>$(IntDir)grenade_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\grenade\weapon_handgrenade.cpp">
+      <ObjectFileName>$(IntDir)grenade_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\hornetgun\cl_events.cpp">
+      <ObjectFileName>$(IntDir)hornetgun_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\hornetgun\cl_hud.cpp">
+      <ObjectFileName>$(IntDir)hornetgun_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\hornetgun\weapon_hornetgun.cpp">
+      <ObjectFileName>$(IntDir)hornetgun_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\lightsaber\cl_hud.cpp">
+      <ObjectFileName>$(IntDir)lightsaber_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\lightsaber\weapon_lightsaber.cpp">
+      <ObjectFileName>$(IntDir)lightsaber_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\mp5\cl_events.cpp">
+      <ObjectFileName>$(IntDir)mp5_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\mp5\cl_hud.cpp">
+      <ObjectFileName>$(IntDir)mp5_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\mp5\weapon_mp5.cpp">
+      <ObjectFileName>$(IntDir)mp5_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\powerup\cl_energy.cpp">
+      <ObjectFileName>$(IntDir)powerup_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\powerup\cl_light.cpp">
+      <ObjectFileName>$(IntDir)powerup_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\python\cl_events.cpp">
+      <ObjectFileName>$(IntDir)python_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\python\cl_hud.cpp">
+      <ObjectFileName>$(IntDir)python_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\python\weapon_python.cpp">
+      <ObjectFileName>$(IntDir)python_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\rpg\cl_events.cpp">
+      <ObjectFileName>$(IntDir)rpg_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\rpg\cl_hud.cpp">
+      <ObjectFileName>$(IntDir)rpg_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\rpg\cl_mine_beam.cpp">
+      <ObjectFileName>$(IntDir)rpg_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\rpg\weapon_rpg.cpp">
+      <ObjectFileName>$(IntDir)rpg_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\satchel\cl_hud.cpp">
+      <ObjectFileName>$(IntDir)satchel_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\satchel\weapon_satchel.cpp">
+      <ObjectFileName>$(IntDir)satchel_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\shotgun\cl_events.cpp">
+      <ObjectFileName>$(IntDir)shotgun_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\shotgun\cl_hud.cpp">
+      <ObjectFileName>$(IntDir)shotgun_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\shotgun\cl_view.cpp">
+      <ObjectFileName>$(IntDir)shotgun_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\shotgun\weapon_shotgun.cpp">
+      <ObjectFileName>$(IntDir)shotgun_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\snark\cl_events.cpp">
+      <ObjectFileName>$(IntDir)snark_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\snark\cl_hud.cpp">
+      <ObjectFileName>$(IntDir)snark_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\snark\weapon_snark.cpp">
+      <ObjectFileName>$(IntDir)snark_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\sniper\cl_hud.cpp">
+      <ObjectFileName>$(IntDir)sniper_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\sniper\weapon_sniper.cpp">
+      <ObjectFileName>$(IntDir)sniper_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\tripmine\cl_events.cpp">
+      <ObjectFileName>$(IntDir)tripmine_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\tripmine\cl_hud.cpp">
+      <ObjectFileName>$(IntDir)tripmine_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\tripmine\weapon_tripmine.cpp">
+      <ObjectFileName>$(IntDir)tripmine_%(Filename).obj</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\version\cl_version.cpp">
+      <ObjectFileName>$(IntDir)version_%(Filename).obj</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="..\..\cl_dll\hud\hud_ammo.cpp" />
     <ClCompile Include="..\..\cl_dll\hud\battery.cpp" />
     <ClCompile Include="..\..\cl_dll\core\cdll_int.cpp" />
@@ -119,9 +287,6 @@ call ..\..\filecopy.bat $(TargetDir)\$(TargetName).pdb ..\..\..\game\mod\cl_dlls
     <ClCompile Include="..\..\cl_dll\entities\entity_visual_registry.cpp" />
     <ClCompile Include="..\..\cl_dll\events\events.cpp" />
     <ClCompile Include="..\..\cl_dll\events\ev_common.cpp" />
-    <ClCompile Include="..\..\cl_dll\events\ev_bullets.cpp" />
-    <ClCompile Include="..\..\cl_dll\events\ev_energy.cpp" />
-    <ClCompile Include="..\..\cl_dll\events\ev_explosives.cpp" />
     <ClCompile Include="..\..\cl_dll\events\ev_hldm.cpp" />
     <ClCompile Include="..\..\cl_dll\hud\flashlight.cpp" />
     <ClCompile Include="..\..\cl_dll\hud\geiger.cpp" />
@@ -179,20 +344,6 @@ call ..\..\filecopy.bat $(TargetDir)\$(TargetName).pdb ..\..\..\game\mod\cl_dlls
     <ClCompile Include="..\..\cl_dll\render\view_bob.cpp" />
     <ClCompile Include="..\..\cl_dll\hud\voice_status.cpp" />
     <ClCompile Include="..\..\common\parsemsg.cpp" />
-    <ClCompile Include="..\..\dlls\weapons\weapon_crossbow.cpp" />
-    <ClCompile Include="..\..\dlls\weapons\weapon_crowbar.cpp" />
-    <ClCompile Include="..\..\dlls\weapons\weapon_egon.cpp" />
-    <ClCompile Include="..\..\dlls\weapons\weapon_gauss.cpp" />
-    <ClCompile Include="..\..\dlls\weapons\weapon_handgrenade.cpp" />
-    <ClCompile Include="..\..\dlls\weapons\weapon_mp5.cpp" />
-    <ClCompile Include="..\..\dlls\weapons\weapon_python.cpp" />
-    <ClCompile Include="..\..\dlls\weapons\weapon_hornetgun.cpp" />
-    <ClCompile Include="..\..\dlls\weapons\weapon_rpg.cpp" />
-    <ClCompile Include="..\..\dlls\weapons\weapon_satchel.cpp" />
-    <ClCompile Include="..\..\dlls\weapons\weapon_shotgun.cpp" />
-    <ClCompile Include="..\..\dlls\weapons\weapon_snark.cpp" />
-    <ClCompile Include="..\..\dlls\weapons\weapon_glock.cpp" />
-    <ClCompile Include="..\..\dlls\weapons\weapon_tripmine.cpp" />
     <ClCompile Include="..\..\game_shared\vgui_checkbutton2.cpp" />
     <ClCompile Include="..\..\game_shared\vgui_grid.cpp" />
     <ClCompile Include="..\..\game_shared\vgui_helpers.cpp" />

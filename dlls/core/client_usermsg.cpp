@@ -66,6 +66,7 @@ int gmsgHeadshot      = 0;
 int gmsgFlashRing     = 0;
 int gmsgRcrVer        = 0;
 int gmsgRcrDiff       = 0;
+int gmsgRcrBotW       = 0;
 int gmsgStatusText    = 0;
 int gmsgStatusValue   = 0;
 
@@ -116,6 +117,7 @@ void LinkUserMessages( void )
 	gmsgHeadshot      = REG_USER_MSG( "Headshot", 0 );
 	gmsgFlashRing     = REG_USER_MSG( "FlashRing", 0 );
 	gmsgRcrVer        = REG_USER_MSG( "RcrVer", -1 );
+	gmsgRcrBotW       = REG_USER_MSG( "RcrBotW", -1 );
 	gmsgRcrDiff       = REG_USER_MSG( "RcrDiff", 7 );
 	gmsgTeamNames     = REG_USER_MSG( "TeamNames", -1 );
 

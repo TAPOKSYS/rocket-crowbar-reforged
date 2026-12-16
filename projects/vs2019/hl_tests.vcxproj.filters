@@ -43,6 +43,9 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\..\tests\test_crowbar_homing.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\external\catch2\catch_amalgamated.cpp">
       <Filter>Source Files\external</Filter>
     </ClCompile>
@@ -262,5 +265,14 @@
     <ClCompile Include="..\..\pm_shared\pm_step.c">
       <Filter>Source Files\pm_shared</Filter>
     </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Linux-only standalone regression harnesses. -->
+    <None Include="..\..\tests\test_rcr_gameplay.cpp">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="..\..\tests\test_rcbot_navigation.cpp">
+      <Filter>Source Files</Filter>
+    </None>
   </ItemGroup>
 </Project>

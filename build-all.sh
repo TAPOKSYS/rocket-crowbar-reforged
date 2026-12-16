@@ -14,6 +14,11 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+if [ ! -f rcreforged/liblist.gam ]; then
+    echo "The release archive needs the prepared public export with rcreforged/liblist.gam." >&2
+    exit 1
+fi
+
 VER=${1:-$(cat rcr/version/VERSION).$(cat rcr/version/BUILD)}
 ./sync-version.sh "${1:-}"
 MSVC_WINE_COMMIT=5dd1150

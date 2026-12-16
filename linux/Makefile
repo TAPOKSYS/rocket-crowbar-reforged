@@ -43,8 +43,8 @@ ifeq ($(OS),Linux)
 				CC_BASE:=gcc-5
 				CPLUS_BASE:=g++-5
 		endif
-		CC="$(CC_BASE) -m32 -std=gnu++11 -fno-delete-null-pointer-checks -fno-gnu-unique -fvisibility=hidden"
-		CPLUS="$(CPLUS_BASE) -m32 -std=gnu++11 -fno-delete-null-pointer-checks -fno-gnu-unique -fvisibility=hidden"
+		CC="$(CC_BASE) -m32 -std=gnu++14 -fno-delete-null-pointer-checks -fno-gnu-unique -fvisibility=hidden"
+		CPLUS="$(CPLUS_BASE) -m32 -std=gnu++14 -fno-delete-null-pointer-checks -fno-gnu-unique -fvisibility=hidden"
 		CPP_LIB:=-L$(shell $(CPLUS_BASE) -m32 -print-file-name=libstdc++.so | xargs dirname) -lstdc++ -ldl -lpthread
 				CLINK=$(CC)
 endif
@@ -196,7 +196,8 @@ hl_tests: build_dir
 	$(MAKE_HL_TESTS) CC=$(CC) CPLUS=$(CPLUS) BUILD_DIR=$(BUILD_DIR) BUILD_OBJ_DIR=$(BUILD_OBJ_DIR) SOURCE_DIR=$(SOURCE_DIR) ENGINE_SRC_DIR=$(ENGINE_SRC_DIR) COMMON_SRC_DIR=$(COMMON_SRC_DIR) PM_SRC_DIR=$(PM_SRC_DIR) GAME_SHARED_SRC_DIR=$(GAME_SHARED_SRC_DIR) PUBLIC_SRC_DIR=$(PUBLIC_SRC_DIR) BASE_CFLAGS="$(BASE_CFLAGS)" ARCH_CFLAGS="$(ARCH_CFLAGS_I686)" CFG=$(CFG) OS=$(OS) all
 
 test: build_dir
-	$(MAKE_HL_TESTS) CC=$(CC) CPLUS=$(CPLUS) BUILD_DIR=$(BUILD_DIR) BUILD_OBJ_DIR=$(BUILD_OBJ_DIR) SOURCE_DIR=$(SOURCE_DIR) ENGINE_SRC_DIR=$(ENGINE_SRC_DIR) COMMON_SRC_DIR=$(COMMON_SRC_DIR) PM_SRC_DIR=$(PM_SRC_DIR) GAME_SHARED_SRC_DIR=$(GAME_SHARED_SRC_DIR) PUBLIC_SRC_DIR=$(PUBLIC_SRC_DIR) BASE_CFLAGS="$(BASE_CFLAGS)" ARCH_CFLAGS="$(ARCH_CFLAGS_I686)" CFG=$(CFG) OS=$(OS) test
+	$(MAKE) -f Makefile hl_cdll HL_OUTPUT_DIR="$(abspath $(BUILD_DIR)/test-stage)" CREATE_OUTPUT_DIRS=1
+	$(MAKE_HL_TESTS) CC=$(CC) CPLUS=$(CPLUS) BUILD_DIR=$(BUILD_DIR) BUILD_OBJ_DIR=$(BUILD_OBJ_DIR) SOURCE_DIR=$(SOURCE_DIR) ENGINE_SRC_DIR=$(ENGINE_SRC_DIR) COMMON_SRC_DIR=$(COMMON_SRC_DIR) PM_SRC_DIR=$(PM_SRC_DIR) GAME_SHARED_SRC_DIR=$(GAME_SHARED_SRC_DIR) PUBLIC_SRC_DIR=$(PUBLIC_SRC_DIR) BASE_CFLAGS="$(BASE_CFLAGS)" ARCH_CFLAGS="$(ARCH_CFLAGS_I686)" CFG=$(CFG) OS=$(OS) SHLIBEXT=$(SHLIBEXT) test
 
 clean:
 	$(MAKE_HL_CDLL) BUILD_DIR=$(BUILD_DIR) ARCH=$(ARCH) CFG=$(CFG) OS=$(OS) SHLIBEXT=$(SHLIBEXT) clean

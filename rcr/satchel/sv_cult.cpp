@@ -1,3 +1,4 @@
+#include "rcr/testmode/sv_testmode.h"
 #include "core/extdll.h"
 #include "core/util.h"
 #include "core/cbase.h"
@@ -211,7 +212,7 @@ void Cult_Frame( void )
 			continue;
 		}
 		CBasePlayer *pMaster = Master( s );
-		if ( !pPlayer->IsAlive() || !pMaster || !pMaster->IsAlive() || pMaster->IsObserver() || gpGlobals->time < s.flLast )
+		if ( !pPlayer->IsAlive() || TestMode_BlocksEffects( pPlayer ) || !pMaster || !pMaster->IsAlive() || pMaster->IsObserver() || gpGlobals->time < s.flLast )
 		{
 			Release( i, pPlayer );
 			continue;
@@ -397,7 +398,7 @@ CBasePlayer *CCultCrab::FindVictim( CBasePlayer *pMaster )
 	for ( int i = 1; i <= gpGlobals->maxClients; i++ )
 	{
 		CBasePlayer *pTry = PlayerAt( i );
-		if ( !pTry || !Satchel_IsEnemy( pMaster, pTry ) || Record( pTry->edict() ) )
+		if ( !pTry || TestMode_BlocksEffects( pTry ) || !Satchel_IsEnemy( pMaster, pTry ) || Record( pTry->edict() ) )
 			continue;
 		const float fl = ( pTry->pev->origin - pev->origin ).Length() * ( Sees( pTry ) ? 0.3f : 1.0f );
 		if ( !pBest || fl < flBest )
@@ -490,7 +491,7 @@ void CCultCrab::HuntThink( void )
 	}
 
 	CBasePlayer *pVictim = (CBasePlayer *)(CBaseEntity *)m_hVictim;
-	if ( pVictim && ( !Satchel_IsEnemy( pMaster, pVictim ) || Record( pVictim->edict() ) ) )
+	if ( pVictim && ( TestMode_BlocksEffects( pVictim ) || !Satchel_IsEnemy( pMaster, pVictim ) || Record( pVictim->edict() ) ) )
 		pVictim = NULL;
 
 	if ( m_bInAir )

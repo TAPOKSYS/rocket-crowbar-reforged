@@ -882,7 +882,7 @@ bool WaypointSave(const bool bVisibilityMade, const CWaypointConversion* theConv
 	if (theConverter == nullptr)
 	{
 		NavSaveBot();
-		return WaypointVisibility.SaveToFile();
+		return true;
 	}
 
 	return true;

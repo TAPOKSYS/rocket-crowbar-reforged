@@ -143,6 +143,7 @@ class CGameRules
 
 	virtual const char *GetTeamID( CBaseEntity *pEntity )                        = 0;
 	virtual int PlayerRelationship( CBaseEntity *pPlayer, CBaseEntity *pTarget ) = 0;
+	bool AreAllied( CBaseEntity *pPlayer, CBaseEntity *pTarget );
 	virtual int GetTeamIndex( const char *pTeamName ) { return -1; }
 	virtual const char *GetIndexedTeamName( int teamIndex ) { return ""; }
 	virtual BOOL IsValidTeam( const char *pTeamName ) { return TRUE; }

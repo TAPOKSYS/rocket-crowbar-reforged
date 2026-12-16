@@ -1220,20 +1220,18 @@ void RpgMine_Precache( void )
 		UTIL_PrecacheOther( s_szShots[i] );
 }
 
-void RpgMine_Throw( CBasePlayer *pPlayer, int iType, float flWeaken )
+bool RpgMine_Throw( CBasePlayer *pPlayer, int iType, float flWeaken )
 {
-	CBaseEntity *pEntity = NULL, *pOldest = NULL;
+	CBaseEntity *pEntity = NULL;
 	int iCount = 0;
 	while ( ( pEntity = UTIL_FindEntityByClassname( pEntity, s_szMine[iType] ) ) != NULL )
 	{
-		if ( pEntity->pev->euser4 != pPlayer->edict() || ( pEntity->pev->flags & FL_KILLME ) )
-			continue;
-		iCount++;
-		if ( !pOldest || pEntity->pev->fuser4 < pOldest->pev->fuser4 )
-			pOldest = pEntity;
+		if ( pEntity->pev->euser4 == pPlayer->edict() && !( pEntity->pev->flags & FL_KILLME ) && ++iCount >= s_iMineLimit[iType] )
+		{
+			ClientPrint( pPlayer->pev, HUD_PRINTCENTER, "Active mine limit reached\n" );
+			return false;
+		}
 	}
-	if ( iCount >= s_iMineLimit[iType] && pOldest )
-		UTIL_Remove( pOldest );
 
 	UTIL_MakeVectors( pPlayer->pev->v_angle );
 	Vector vecForward = gpGlobals->v_forward;
@@ -1247,7 +1245,7 @@ void RpgMine_Throw( CBasePlayer *pPlayer, int iType, float flWeaken )
 		vecSrc = pPlayer->GetGunPosition();
 	CBaseEntity *pMine = CBaseEntity::Create( (char *)s_szMine[iType], vecSrc, Vector( 0, pPlayer->pev->v_angle.y, 0 ), pPlayer->edict() );
 	if ( !pMine )
-		return;
+		return false;
 	pMine->pev->euser4   = pPlayer->edict();
 	pMine->pev->fuser4   = gpGlobals->time;
 	if ( iType == RPG_MINE_CANDLE )
@@ -1264,6 +1262,7 @@ void RpgMine_Throw( CBasePlayer *pPlayer, int iType, float flWeaken )
 	pMine->pev->velocity.z += s_flMineBoost[iType];
 	if ( iType == RPG_MINE_SCI )
 		LaunchDive_Aim( pMine->pev );
+	return true;
 }
 
 static BOOL LaunchPass_IsFree( entvars_t *pev, const Vector &vecAt )

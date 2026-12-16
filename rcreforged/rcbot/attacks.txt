@@ -11,7 +11,7 @@ lightsaber rmb power    0  260 yes 2.0
 
 sniper    lmb normal    0 4096 yes 0
 sniper    lmb power     0 4096 yes 0
-sniper    rmb power   220 3000 yes 1.0
+sniper    lmb power   220 3000 yes 1.0
 
 blaster   lmb normal    0 3000 yes 0
 blaster   rmb normal    0  500 yes 1.2

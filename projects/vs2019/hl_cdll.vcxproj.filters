@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="Header Files\cl_dll\events" />
+    <Filter Include="Header Files\cl_dll\hl" />
+    <Filter Include="Header Files\cl_dll\systems" />
+    <Filter Include="Source Files\_hl\cl_dll\events" />
+    <Filter Include="Source Files\cl_dll\events" />
+    <Filter Include="Source Files\cl_dll\hl" />
+    <Filter Include="Source Files\cl_dll\systems" />
+    <Filter Include="Source Files\render" />
+    <Filter Include="Source Files\vgui" />
+    <Filter Include="Source Files\rcr" />
     <Filter Include="Source Files">
       <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
       <Extensions>cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
@@ -62,6 +72,7 @@
     </Filter>
     <Filter Include="Header Files\cl_dll\hud">
       <UniqueIdentifier>{a5dcdae3-b427-4517-a477-bfa2583b2e20}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Source Files\studio">
       <UniqueIdentifier>{6d26d83a-49bd-4604-bb9e-4a6c90c7ef03}</UniqueIdentifier>
     </Filter>
@@ -73,29 +84,176 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\dlls\weapons\weapon_crowbar.cpp">
-      <Filter>Source Files\_hl\dlls</Filter>
+    <ClCompile Include="..\..\cl_dll\input\mouse_log.cpp">
+      <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_egon.cpp">
-      <Filter>Source Files\_hl\dlls</Filter>
+    <ClCompile Include="..\..\rcr\blaster\cl_hud.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\blaster\weapon_blaster.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\buttons\cl_buttons.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\crashlog\cl_crashlog.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\crossbow\cl_events.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\crossbow\cl_hud.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\crossbow\weapon_crossbow.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\crowbar\cl_events.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\crowbar\cl_hud.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\crowbar\cl_trail.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\crowbar\weapon_crowbar.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\difficulty\cl_difficulty.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\egon\cl_events.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\egon\cl_hud.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\egon\weapon_egon.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\gauss\cl_hud.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\gauss\weapon_gauss.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\glock\cl_drips.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\glock\cl_events.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\glock\cl_hud.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\glock\weapon_glock.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\grenade\cl_hud.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\grenade\weapon_handgrenade.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\hornetgun\cl_events.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\hornetgun\cl_hud.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\hornetgun\weapon_hornetgun.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\lightsaber\cl_hud.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\lightsaber\weapon_lightsaber.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\mp5\cl_events.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\mp5\cl_hud.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\mp5\weapon_mp5.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\powerup\cl_energy.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\powerup\cl_light.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\python\cl_events.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\python\cl_hud.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\python\weapon_python.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\rpg\cl_events.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\rpg\cl_hud.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\rpg\cl_mine_beam.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\rpg\weapon_rpg.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\satchel\cl_hud.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\satchel\weapon_satchel.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\shotgun\cl_events.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\shotgun\cl_hud.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\shotgun\cl_view.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\shotgun\weapon_shotgun.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\snark\cl_events.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\snark\cl_hud.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\snark\weapon_snark.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\sniper\cl_hud.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\sniper\weapon_sniper.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\tripmine\cl_events.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\tripmine\cl_hud.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\tripmine\weapon_tripmine.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\version\cl_version.cpp">
+      <Filter>Source Files\rcr</Filter>
     </ClCompile>
     <ClCompile Include="..\..\cl_dll\events\ev_hldm.cpp">
       <Filter>Source Files\cl_dll\events</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\cl_dll\events\ev_bullets.cpp">
-      <Filter>Source Files\cl_dll\events</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\cl_dll\events\ev_energy.cpp">
-      <Filter>Source Files\cl_dll\events</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\cl_dll\events\ev_explosives.cpp">
-      <Filter>Source Files\cl_dll\events</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_gauss.cpp">
-      <Filter>Source Files\_hl\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_handgrenade.cpp">
-      <Filter>Source Files\_hl\dlls</Filter>
     </ClCompile>
     <ClCompile Include="..\..\cl_dll\hl\hl_weapons.cpp">
       <Filter>Source Files\_hl\cl_dll\hl</Filter>
@@ -114,33 +272,6 @@
     </ClCompile>
     <ClCompile Include="..\..\cl_dll\hl\hl_objects.cpp">
       <Filter>Source Files\_hl\cl_dll\hl</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_glock.cpp">
-      <Filter>Source Files\_hl\dlls\weapons</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_snark.cpp">
-      <Filter>Source Files\_hl\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_hornetgun.cpp">
-      <Filter>Source Files\_hl\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_mp5.cpp">
-      <Filter>Source Files\_hl\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_python.cpp">
-      <Filter>Source Files\_hl\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_rpg.cpp">
-      <Filter>Source Files\_hl\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_satchel.cpp">
-      <Filter>Source Files\_hl\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_shotgun.cpp">
-      <Filter>Source Files\_hl\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_tripmine.cpp">
-      <Filter>Source Files\_hl\dlls\weapons</Filter>
     </ClCompile>
     <ClCompile Include="..\..\cl_dll\hud\death.cpp">
       <Filter>Source Files\cl_dll\hud</Filter>
@@ -370,60 +501,9 @@
     <ClCompile Include="..\..\cl_dll\vgui\vgui_CommandMenuPanel.cpp">
       <Filter>Source Files\cl_dll</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\cl_dll\vgui\vgui_teammenu.cpp">
-      <Filter>Source Files\vgui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\cl_dll\vgui\vgui_ClassMenuPanel.cpp">
-      <Filter>Source Files\vgui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\cl_dll\vgui\vgui_CommandMenuPanel.cpp">
-      <Filter>Source Files\vgui</Filter>
-    </ClCompile>
 
     <ClCompile Include="..\..\cl_dll\hud\voice_status.cpp">
       <Filter>Source Files\cl_dll\hud</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_crossbow.cpp">
-      <Filter>Source Files\dlls\weapons</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_crowbar.cpp">
-      <Filter>Source Files\dlls\weapons</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_egon.cpp">
-      <Filter>Source Files\dlls\weapons</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_gauss.cpp">
-      <Filter>Source Files\dlls\weapons</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_handgrenade.cpp">
-      <Filter>Source Files\dlls\weapons</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_mp5.cpp">
-      <Filter>Source Files\dlls\weapons</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_python.cpp">
-      <Filter>Source Files\dlls\weapons</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_hornetgun.cpp">
-      <Filter>Source Files\dlls\weapons</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_rpg.cpp">
-      <Filter>Source Files\dlls\weapons</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_satchel.cpp">
-      <Filter>Source Files\dlls\weapons</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_shotgun.cpp">
-      <Filter>Source Files\dlls\weapons</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_snark.cpp">
-      <Filter>Source Files\dlls\weapons</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_glock.cpp">
-      <Filter>Source Files\dlls\weapons</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_tripmine.cpp">
-      <Filter>Source Files\dlls\weapons</Filter>
     </ClCompile>
     <ClCompile Include="..\..\public\interface.cpp">
       <Filter>Source Files\public</Filter>

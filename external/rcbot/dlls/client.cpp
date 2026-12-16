@@ -445,10 +445,9 @@ void CClient::Think()
 
 void CClient::FreeGlobalMemory()
 {
-	delete m_vTeleportVector;
-
-	m_vTeleportVector = nullptr;
+	RemoveTeleportVector();
 	m_Tooltips.Clear();
+	ignoreSentries.Clear();
 
 	std::memset(this, 0, sizeof(CClient));
 }

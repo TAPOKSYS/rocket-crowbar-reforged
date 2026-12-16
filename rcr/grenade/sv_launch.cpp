@@ -1,3 +1,4 @@
+#include "rcr/testmode/sv_testmode.h"
 #include "core/extdll.h"
 #include "core/util.h"
 #include "core/cbase.h"
@@ -69,6 +70,16 @@ void CBasePlayer::LaunchThink( void )
 {
 	if ( !m_flLaunched )
 		return;
+
+	if ( TestMode_BlocksEffects( this ) )
+	{
+		m_flLaunched = 0;
+		m_bLaunchedAir = FALSE;
+		m_hLauncher = NULL;
+		LaunchGravity( pev, FALSE );
+		m_flFallVelocity = 0;
+		return;
+	}
 
 	if ( pev->waterlevel >= 2 || pev->movetype != MOVETYPE_WALK )
 	{

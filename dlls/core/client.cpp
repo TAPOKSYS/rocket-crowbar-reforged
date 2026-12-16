@@ -49,6 +49,7 @@
 #include "rcr/headshot/sv_headshot.h"
 #include "rcr/version/sv_version.h"
 #include "rcr/difficulty/sv_difficulty.h"
+#include "rcr/testmode/sv_testmode.h"
 
 #if !defined( _WIN32 )
 #include <ctype.h>
@@ -119,6 +120,7 @@ BOOL ClientConnect( edict_t *pEntity, const char *pszName, const char *pszAddres
 void ClientDisconnect( edict_t *pEntity )
 {
 	Difficulty_Disconnect( pEntity );
+	TestMode_Disconnect( pEntity );
 	RpgMine_RemoveAll( pEntity );
 	Snark_RemoveAll( pEntity );
 	RlGrenade_RemoveAll( pEntity );

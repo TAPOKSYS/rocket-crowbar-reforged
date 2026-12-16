@@ -30,6 +30,7 @@ int HUD_HasPowerUp( void );
 #include "gameplay/gamerules.h"
 #ifndef CLIENT_DLL
 #include "shake.h"
+#include "rcr/testmode/sv_testmode.h"
 extern int gmsgGlkDrip;
 #endif
 
@@ -112,7 +113,7 @@ static void GlockDress( CBaseEntity *pLump, BOOL bAcid )
 
 static BOOL GlockCanHurt( CBaseEntity *pEntity )
 {
-	return pEntity->pev->takedamage != DAMAGE_NO && !( pEntity->pev->effects & EF_NODRAW );
+	return pEntity->pev->takedamage != DAMAGE_NO && !( pEntity->pev->effects & EF_NODRAW ) && !TestMode_BlocksEffects( pEntity );
 }
 
 static BOOL GlockSees( const Vector &vecFrom, CBaseEntity *pEntity )
@@ -437,6 +438,12 @@ void CGlockSticky::AttachedThink( void )
 	if ( !m_bOnWorld )
 	{
 		CBaseEntity *pHost = m_hHost;
+		if ( TestMode_BlocksEffects( pHost ) )
+		{
+			Release();
+			UTIL_Remove( this );
+			return;
+		}
 		BOOL bGone         = !pHost || ( pHost->pev->effects & EF_NODRAW );
 
 		if ( bGone || ( m_bOnLiving && !pHost->IsAlive() ) )

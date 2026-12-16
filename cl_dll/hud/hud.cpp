@@ -18,6 +18,8 @@
 #include <string.h>
 #include <stdio.h>
 #include "parsemsg.h"
+#include "event_api.h"
+#include "const.h"
 #include "rcr/crashlog/cl_crashlog.h"
 #include "rcr/version/cl_version.h"
 #include "rcr/difficulty/cl_difficulty.h"
@@ -98,9 +100,20 @@ int __MsgFunc_Headshot( const char *pszName, int iSize, void *pbuf )
 	return 1;
 }
 
+static const char FLASH_RING_SOUND[] = "rcr/flashring.wav";
+
+void Rcr_StopFlashRing()
+{
+	cl_entity_t *player = gEngfuncs.GetLocalPlayer ? gEngfuncs.GetLocalPlayer() : nullptr;
+	if ( player && gEngfuncs.pEventAPI && gEngfuncs.pEventAPI->EV_StopSound )
+		gEngfuncs.pEventAPI->EV_StopSound( player->index, CHAN_STATIC, FLASH_RING_SOUND );
+}
+
 int __MsgFunc_FlashRing( const char *pszName, int iSize, void *pbuf )
 {
-	gEngfuncs.pfnClientCmd( "play rcr/flashring.wav\n" );
+	cl_entity_t *player = gEngfuncs.GetLocalPlayer ? gEngfuncs.GetLocalPlayer() : nullptr;
+	if ( player && gEngfuncs.pEventAPI && gEngfuncs.pEventAPI->EV_PlaySound )
+		gEngfuncs.pEventAPI->EV_PlaySound( player->index, player->origin, CHAN_STATIC, FLASH_RING_SOUND, 1, ATTN_NONE, 0, PITCH_NORM );
 	return 1;
 }
 

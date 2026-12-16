@@ -1,6 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="Header Files\dlls\ai" />
+    <Filter Include="Header Files\dlls\core" />
+    <Filter Include="Header Files\dlls\weapons" />
+    <Filter Include="Header Files\systems" />
+    <Filter Include="Header Files\world" />
+    <Filter Include="Source Files\ai" />
+    <Filter Include="Source Files\core" />
+    <Filter Include="Source Files\dlls\ai" />
+    <Filter Include="Source Files\dlls\weapons" />
+    <Filter Include="Source Files\rcr" />
+    <Filter Include="Source Files\weapons" />
+    <Filter Include="Source Files\systems" />
+    <Filter Include="Source Files\monsters" />
+    <Filter Include="Source Files\items" />
+    <Filter Include="Source Files\gameplay" />
     <Filter Include="Source Files">
       <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
       <Extensions>cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
@@ -54,6 +69,264 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\..\dlls\gameplay\scripted.cpp">
+      <Filter>Source Files\gameplay</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\dlls\gameplay\stripweapons.cpp">
+      <Filter>Source Files\gameplay</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\dlls\items\item_evolution.cpp">
+      <Filter>Source Files\items</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\dlls\items\items.cpp">
+      <Filter>Source Files\items</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\dlls\monsters\monster_deadhev.cpp">
+      <Filter>Source Files\monsters</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\dlls\systems\chargers.cpp">
+      <Filter>Source Files\systems</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\dlls\systems\info_intermission.cpp">
+      <Filter>Source Files\systems</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\dlls\systems\rcbot_loader.cpp">
+      <Filter>Source Files\systems</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\dlls\systems\revertsaved.cpp">
+      <Filter>Source Files\systems</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\dlls\systems\triggers_brush.cpp">
+      <Filter>Source Files\systems</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\dlls\systems\triggers_point.cpp">
+      <Filter>Source Files\systems</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\dlls\weapons\weapon_spraycan.cpp">
+      <Filter>Source Files\weapons</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\blaster\sv_place.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\blaster\weapon_blaster.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\crossbow\sv_ammo.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\crossbow\sv_bolt.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\crossbow\sv_killname.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\crossbow\sv_skill.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\crossbow\weapon_crossbow.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\crowbar\sv_skill.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\crowbar\weapon_crowbar.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\difficulty\sv_difficulty.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\effects\sv_effects.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\egon\sv_ammo.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\egon\sv_egon.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\egon\sv_killname.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\egon\sv_skill.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\egon\weapon_egon.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\gauss\sv_ammo.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\gauss\sv_attacks.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\gauss\weapon_gauss.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\glock\sv_ammo.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\glock\sv_skill.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\glock\weapon_glock.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\grenade\sv_grenade.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\grenade\sv_killname.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\grenade\sv_launch.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\grenade\sv_skill.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\grenade\weapon_handgrenade.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\headshot\sv_headshot.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\hornetgun\sv_freeze.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\hornetgun\sv_hornet.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\hornetgun\sv_skill.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\hornetgun\sv_swarm.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\hornetgun\weapon_hornetgun.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\lightsaber\sv_force.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\lightsaber\weapon_lightsaber.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\mp5\sv_ammo.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\mp5\sv_skill.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\mp5\weapon_mp5.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\powerup\sv_cells.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\python\sv_ammo.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\python\sv_skill.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\python\weapon_python.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\rpg\sv_ammo.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\rpg\sv_killname.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\rpg\sv_mines.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\rpg\sv_rocket.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\rpg\sv_skill.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\rpg\weapon_rpg.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\satchel\sv_bug.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\satchel\sv_common.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\satchel\sv_cult.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\satchel\sv_satchel.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\satchel\sv_skill.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\satchel\weapon_satchel.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\shotgun\sv_ammo.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\shotgun\sv_crate.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\shotgun\sv_flight.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\shotgun\sv_hev.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\shotgun\sv_runner.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\shotgun\sv_sci.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\shotgun\sv_skill.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\shotgun\weapon_shotgun.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\snark\sv_killname.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\snark\sv_snark.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\snark\weapon_snark.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\sniper\sv_ammo.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\sniper\sv_place.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\sniper\weapon_sniper.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\testmode\sv_testmode.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\tripmine\sv_killname.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\tripmine\sv_skill.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\tripmine\sv_tripmine.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\tripmine\weapon_tripmine.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\rcr\version\sv_version.cpp">
+      <Filter>Source Files\rcr</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\dlls\monsters\aflock.cpp">
       <Filter>Source Files\dlls</Filter>
     </ClCompile>
@@ -153,9 +426,6 @@
     <ClCompile Include="..\..\dlls\monsters\controller.cpp">
       <Filter>Source Files\dlls</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_crowbar.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\dlls\ai\defaultai.cpp">
       <Filter>Source Files\dlls</Filter>
     </ClCompile>
@@ -171,9 +441,6 @@
     <ClCompile Include="..\..\dlls\systems\crash_handler.cpp">
       <Filter>Source Files\dlls\systems</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_egon.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\dlls\systems\explode.cpp">
       <Filter>Source Files\dlls\systems</Filter>
     </ClCompile>
@@ -186,18 +453,6 @@
     <ClCompile Include="..\..\dlls\systems\func_tank.cpp">
       <Filter>Source Files\dlls\systems</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\func_tankgun.cpp">
-      <Filter>Source Files\dlls\systems</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\func_tanklaser.cpp">
-      <Filter>Source Files\dlls\systems</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\func_tankmortar.cpp">
-      <Filter>Source Files\dlls\systems</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\func_tankrocket.cpp">
-      <Filter>Source Files\dlls\systems</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\dlls\core\game.cpp">
       <Filter>Source Files\dlls</Filter>
     </ClCompile>
@@ -208,9 +463,6 @@
       <Filter>Source Files\dlls</Filter>
     </ClCompile>
     <ClCompile Include="..\..\dlls\monsters\gargantua.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_gauss.cpp">
       <Filter>Source Files\dlls</Filter>
     </ClCompile>
     <ClCompile Include="..\..\dlls\monsters\genericmonster.cpp">
@@ -234,9 +486,6 @@
     <ClCompile Include="..\..\dlls\core\h_export.cpp">
       <Filter>Source Files\dlls\core</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_handgrenade.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\dlls\monsters\hassassin.cpp">
       <Filter>Source Files\dlls</Filter>
     </ClCompile>
@@ -249,16 +498,7 @@
     <ClCompile Include="..\..\dlls\monsters\hgrunt_repel.cpp">
       <Filter>Source Files\monsters</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_glock.cpp">
-      <Filter>Source Files\dlls\weapons</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\dlls\ai\monstermaker.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\projectile_hornet.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_hornetgun.cpp">
       <Filter>Source Files\dlls</Filter>
     </ClCompile>
     <ClCompile Include="..\..\dlls\monsters\houndeye.cpp">
@@ -270,24 +510,6 @@
     <ClCompile Include="..\..\dlls\monsters\islave.cpp">
       <Filter>Source Files\dlls</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\dlls\items\item_base.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\items\item_battery.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\items\item_suit.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\items\item_antidote.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\items\item_security.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\items\item_longjump.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\dlls\monsters\leech.cpp">
       <Filter>Source Files\dlls</Filter>
     </ClCompile>
@@ -295,39 +517,6 @@
       <Filter>Source Files\dlls\systems</Filter>
     </ClCompile>
     <ClCompile Include="..\..\dlls\gameplay\maprules.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\gameplay\game_score.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\gameplay\game_end.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\gameplay\game_text.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\gameplay\game_team_master.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\gameplay\game_team_set.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\gameplay\game_player_zone.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\gameplay\game_player_hurt.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\gameplay\game_counter.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\gameplay\game_counter_set.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\gameplay\game_player_equip.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\gameplay\game_player_team.cpp">
       <Filter>Source Files\dlls</Filter>
     </ClCompile>
     <ClCompile Include="..\..\dlls\core\player.cpp">
@@ -369,9 +558,6 @@
     <ClCompile Include="..\..\dlls\systems\mortar.cpp">
       <Filter>Source Files\dlls\systems</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_mp5.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\dlls\gameplay\multiplay_gamerules.cpp">
       <Filter>Source Files\gameplay</Filter>
     </ClCompile>
@@ -397,30 +583,6 @@
       <Filter>Source Files\dlls</Filter>
     </ClCompile>
     <ClCompile Include="..\..\dlls\ai\nodes_debug.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\monsters\apache_hvr.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\monsters\bigmomma_mortar.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\monsters\bullsquid_spit.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\monsters\controller_energy.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\monsters\gargantua_effects.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\monsters\baby_headcrab.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\monsters\nihilanth_energy.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\monsters\tentacle_maw.cpp">
       <Filter>Source Files\dlls</Filter>
     </ClCompile>
     <ClCompile Include="..\..\dlls\gameplay\observer.cpp">
@@ -471,19 +633,10 @@
     <ClCompile Include="..\..\pm_shared\pm_math.c">
       <Filter>Source Files\pm_shared</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_python.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\dlls\monsters\rat.cpp">
       <Filter>Source Files\dlls</Filter>
     </ClCompile>
     <ClCompile Include="..\..\dlls\monsters\roach.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_rpg.cpp">
-      <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_satchel.cpp">
       <Filter>Source Files\dlls</Filter>
     </ClCompile>
     <ClCompile Include="..\..\dlls\ai\schedule.cpp">
@@ -491,12 +644,6 @@
     </ClCompile>
     <ClCompile Include="..\..\dlls\monsters\scientist.cpp">
       <Filter>Source Files\monsters</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\monsters\scientist_heal.cpp">
-      <Filter>Source Files\monsters</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_shotgun.cpp">
-      <Filter>Source Files\dlls\weapons</Filter>
     </ClCompile>
     <ClCompile Include="..\..\dlls\gameplay\singleplay_gamerules.cpp">
       <Filter>Source Files\dlls</Filter>
@@ -510,9 +657,6 @@
     <ClCompile Include="..\..\dlls\core\skill_manager.cpp">
       <Filter>Source Files\dlls</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\sound.cpp">
-      <Filter>Source Files\dlls\systems</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\dlls\ai\soundent.cpp">
       <Filter>Source Files\dlls</Filter>
     </ClCompile>
@@ -521,9 +665,6 @@
     </ClCompile>
     <ClCompile Include="..\..\dlls\ai\squadmonster.cpp">
       <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_snark.cpp">
-      <Filter>Source Files\dlls\weapons</Filter>
     </ClCompile>
     <ClCompile Include="..\..\dlls\core\subs.cpp">
       <Filter>Source Files\dlls</Filter>
@@ -537,83 +678,8 @@
     <ClCompile Include="..\..\dlls\monsters\tentacle.cpp">
       <Filter>Source Files\dlls</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\trigger_auto.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\trigger_base.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\trigger_camera.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\trigger_cdaudio.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\dlls\systems\triggers_audio.cpp">
       <Filter>Source Files\dlls\systems</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\trigger_changelevel.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\trigger_changetarget.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\trigger_counter.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\trigger_endsection.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\trigger_fireanddie.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\trigger_friction.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\trigger_gravity.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\trigger_hurt.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\trigger_ladder.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\trigger_monsterjump.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\trigger_multi_manager.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\trigger_multiple.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\trigger_once.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\trigger_push.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\trigger_relay.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\trigger_render_fx.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\trigger_save.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\trigger_target_cdaudio.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\trigger_teleport.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\trigger_volume.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_tripmine.cpp">
-      <Filter>Source Files\dlls\weapons</Filter>
     </ClCompile>
     <ClCompile Include="..\..\dlls\systems\turrets.cpp">
       <Filter>Source Files\dlls\systems</Filter>
@@ -641,24 +707,6 @@
     </ClCompile>
     <ClCompile Include="..\..\dlls\monsters\zombie.cpp">
       <Filter>Source Files\dlls</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\projectile_bolt.cpp">
-      <Filter>Source Files\dlls\weapons</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\projectile_rocket.cpp">
-      <Filter>Source Files\dlls\weapons</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\projectile_satchel.cpp">
-      <Filter>Source Files\dlls\weapons</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\projectile_snark.cpp">
-      <Filter>Source Files\dlls\weapons</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\projectile_tripmine.cpp">
-      <Filter>Source Files\dlls\weapons</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\weapons\weapon_crossbow.cpp">
-      <Filter>Source Files\dlls\weapons</Filter>
     </ClCompile>
     <ClCompile Include="..\..\dlls\weapons\weapon_damage.cpp">
       <Filter>Source Files\dlls\weapons</Filter>
@@ -702,9 +750,6 @@
     <ClCompile Include="..\..\dlls\world\trains.cpp">
       <Filter>Source Files\dlls\world</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\dlls\world\xen_tree.cpp">
-      <Filter>Source Files\dlls\world</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\dlls\world\guntarget.cpp">
       <Filter>Source Files\dlls\world</Filter>
     </ClCompile>
@@ -713,9 +758,6 @@
     </ClCompile>
     <ClCompile Include="..\..\dlls\world\conveyor.cpp">
       <Filter>Source Files\dlls\world</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\charger_suit.cpp">
-      <Filter>Source Files\dlls\systems</Filter>
     </ClCompile>
     <ClCompile Include="..\..\dlls\systems\env_spark.cpp">
       <Filter>Source Files\dlls\systems</Filter>
@@ -726,29 +768,8 @@
     <ClCompile Include="..\..\dlls\systems\effects_beverage.cpp">
       <Filter>Source Files\dlls\systems</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\door_rotating.cpp">
-      <Filter>Source Files\dlls\systems</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\items\item_healthkit.cpp">
-      <Filter>Source Files\dlls\items</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\dlls\world\rotating.cpp">
       <Filter>Source Files\dlls\world</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\charger_health.cpp">
-      <Filter>Source Files\dlls\systems</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\door_momentary.cpp">
-      <Filter>Source Files\dlls\systems</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\world\xen_spores.cpp">
-      <Filter>Source Files\dlls\world</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\systems\charger_base.cpp">
-      <Filter>Source Files\dlls\systems</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\dlls\items\ammo_items.cpp">
-      <Filter>Source Files\items</Filter>
     </ClCompile>
     <ClCompile Include="..\..\dlls\items\item_registry.cpp">
       <Filter>Source Files\items</Filter>
@@ -758,6 +779,15 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\..\dlls\systems\chargers.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\dlls\systems\triggers_brush.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\dlls\systems\triggers_point.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\dlls\core\user_message_registry.h">
       <Filter>Header Files\dlls</Filter>
     </ClInclude>
@@ -806,20 +836,11 @@
     <ClInclude Include="..\..\dlls\core\decals.h">
       <Filter>Header Files\dlls\core</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\dlls\defaultai.h">
-      <Filter>Header Files\dlls</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\dlls\systems\effects.h">
       <Filter>Header Files\dlls\systems</Filter>
     </ClInclude>
     <ClInclude Include="..\..\engine\eiface.h">
       <Filter>Header Files\engine</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\weapons\projectile_hornet.h">
-      <Filter>Header Files\dlls</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\weapons\weapon_hornetgun.h">
-      <Filter>Header Files\dlls</Filter>
     </ClInclude>
     <ClInclude Include="..\..\dlls\core\enginecallback.h">
       <Filter>Header Files\dlls</Filter>
@@ -881,12 +902,6 @@
     <ClInclude Include="..\..\dlls\ai\squad.h">
       <Filter>Header Files\dlls</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\dlls\monsters.h">
-      <Filter>Header Files\dlls</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\nodes.h">
-      <Filter>Header Files\dlls</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\dlls\core\plane.h">
       <Filter>Header Files\dlls\core</Filter>
     </ClInclude>
@@ -908,25 +923,7 @@
     <ClInclude Include="..\..\pm_shared\pm_movevars.h">
       <Filter>Header Files\pm_shared</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\dlls\weapons\projectile_bolt.h">
-      <Filter>Header Files\dlls\weapons</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\dlls\weapons\projectile_grenade.h">
-      <Filter>Header Files\dlls\weapons</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\weapons\projectile_hornet.h">
-      <Filter>Header Files\dlls\weapons</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\weapons\projectile_rocket.h">
-      <Filter>Header Files\dlls\weapons</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\weapons\projectile_satchel.h">
-      <Filter>Header Files\dlls\weapons</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\weapons\projectile_snark.h">
-      <Filter>Header Files\dlls\weapons</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\weapons\projectile_tripmine.h">
       <Filter>Header Files\dlls\weapons</Filter>
     </ClInclude>
     <ClInclude Include="..\..\dlls\weapons\weapon_base.h">
@@ -935,61 +932,16 @@
     <ClInclude Include="..\..\dlls\weapons\weapon_registry.h">
       <Filter>Header Files\dlls\weapons</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\dlls\weapons\weapon_crossbow.h">
-      <Filter>Header Files\dlls\weapons</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\weapons\weapon_crowbar.h">
-      <Filter>Header Files\dlls\weapons</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\dlls\weapons\weapon_damage.h">
       <Filter>Header Files\dlls\weapons</Filter>
     </ClInclude>
     <ClInclude Include="..\..\dlls\weapons\weapon_defs.h">
       <Filter>Header Files\dlls\weapons</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\dlls\weapons\weapon_egon.h">
-      <Filter>Header Files\dlls\weapons</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\weapons\weapon_gauss.h">
-      <Filter>Header Files\dlls\weapons</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\weapons\weapon_glock.h">
-      <Filter>Header Files\dlls\weapons</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\weapons\weapon_handgrenade.h">
-      <Filter>Header Files\dlls\weapons</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\weapons\weapon_hornetgun.h">
-      <Filter>Header Files\dlls\weapons</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\weapons\weapon_mp5.h">
-      <Filter>Header Files\dlls\weapons</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\weapons\weapon_python.h">
-      <Filter>Header Files\dlls\weapons</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\weapons\weapon_rpg.h">
-      <Filter>Header Files\dlls\weapons</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\weapons\weapon_satchel.h">
-      <Filter>Header Files\dlls\weapons</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\weapons\weapon_shotgun.h">
-      <Filter>Header Files\dlls\weapons</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\weapons\weapon_snark.h">
-      <Filter>Header Files\dlls\weapons</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\dlls\weapons\weapon_spraycan.h">
       <Filter>Header Files\dlls\weapons</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\dlls\weapons\weapon_tripmine.h">
-      <Filter>Header Files\dlls\weapons</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\dlls\core\saverestore.h">
-      <Filter>Header Files\dlls</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\schedule.h">
       <Filter>Header Files\dlls</Filter>
     </ClInclude>
     <ClInclude Include="..\..\dlls\gameplay\scripted.h">
@@ -1005,9 +957,6 @@
       <Filter>Header Files\dlls</Filter>
     </ClInclude>
     <ClInclude Include="..\..\dlls\gameplay\spectator.h">
-      <Filter>Header Files\dlls</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\squadmonster.h">
       <Filter>Header Files\dlls</Filter>
     </ClInclude>
     <ClInclude Include="..\..\dlls\ai\talkmonster.h">
@@ -1040,23 +989,11 @@
     <ClInclude Include="..\..\dlls\systems\env_spark.h">
       <Filter>Header Files\systems</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\dlls\world\xen_tree.h">
-      <Filter>Header Files\world</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\dlls\world\bmodels.h">
       <Filter>Header Files\world</Filter>
     </ClInclude>
     <ClInclude Include="..\..\dlls\world\plats.h">
       <Filter>Header Files\world</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\systems\charger_health.h">
-      <Filter>Header Files\systems</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\systems\door_rotating.h">
-      <Filter>Header Files\systems</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\systems\door_momentary.h">
-      <Filter>Header Files\systems</Filter>
     </ClInclude>
     <ClInclude Include="..\..\dlls\world\rotating.h">
       <Filter>Header Files\world</Filter>
@@ -1064,16 +1001,10 @@
     <ClInclude Include="..\..\dlls\systems\effects_env.h">
       <Filter>Header Files\systems</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\dlls\items\item_healthkit.h">
-      <Filter>Header Files\items</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\dlls\world\xen.h">
       <Filter>Header Files\world</Filter>
     </ClInclude>
     <ClInclude Include="..\..\dlls\systems\buttons.h">
-      <Filter>Header Files\systems</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\systems\charger_suit.h">
       <Filter>Header Files\systems</Filter>
     </ClInclude>
     <ClInclude Include="..\..\dlls\world\conveyor.h">
@@ -1082,14 +1013,8 @@
     <ClInclude Include="..\..\dlls\systems\effects_shooters.h">
       <Filter>Header Files\systems</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\dlls\systems\charger_base.h">
-      <Filter>Header Files\systems</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\dlls\systems\effects_screen.h">
       <Filter>Header Files\systems</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\world\xen_spores.h">
-      <Filter>Header Files\world</Filter>
     </ClInclude>
     <ClInclude Include="..\..\dlls\systems\env_global.h">
       <Filter>Header Files\systems</Filter>
@@ -1179,30 +1104,6 @@
       <Filter>Header Files\dlls</Filter>
     </ClInclude>
     <ClInclude Include="..\..\dlls\monsters\zombie.h">
-      <Filter>Header Files\dlls</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\monsters\apache_hvr.h">
-      <Filter>Header Files\dlls</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\monsters\bigmomma_mortar.h">
-      <Filter>Header Files\dlls</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\monsters\bullsquid_spit.h">
-      <Filter>Header Files\dlls</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\monsters\controller_energy.h">
-      <Filter>Header Files\dlls</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\monsters\gargantua_effects.h">
-      <Filter>Header Files\dlls</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\monsters\baby_headcrab.h">
-      <Filter>Header Files\dlls</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\monsters\nihilanth_energy.h">
-      <Filter>Header Files\dlls</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\dlls\monsters\tentacle_maw.h">
       <Filter>Header Files\dlls</Filter>
     </ClInclude>
   </ItemGroup>

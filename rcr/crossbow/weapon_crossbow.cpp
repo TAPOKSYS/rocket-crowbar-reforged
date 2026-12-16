@@ -139,48 +139,15 @@ void CCrossbow::Shoot( BOOL bGas )
 
 	m_pPlayer->SetAnimation( PLAYER_ATTACK1 );
 
-	Vector anglesAim = m_pPlayer->pev->v_angle + m_pPlayer->pev->punchangle;
-	UTIL_MakeVectors( anglesAim );
-
-	anglesAim.x   = -anglesAim.x;
-	Vector vecSrc = m_pPlayer->GetGunPosition() - gpGlobals->v_up * 2;
-	Vector vecDir = gpGlobals->v_forward;
-
 #ifndef CLIENT_DLL
 	PowerUpAttack attack( m_pPlayer, bGas ? CROSSBOW_GAS_ENERGY : CROSSBOW_BOLT_ENERGY );
+	UTIL_MakeVectors( m_pPlayer->pev->v_angle + m_pPlayer->pev->punchangle );
+
 	CCrossbowBolt *pBolt = CCrossbowBolt::BoltCreate();
 	pBolt->m_iType       = bGas ? BOLT_GAS : BOLT_EXPLOSIVE;
 	pBolt->m_bPowerUp    = m_pPlayer->m_bPowerUp;
-	pBolt->pev->origin   = vecSrc;
-	pBolt->pev->angles   = anglesAim;
 	pBolt->pev->owner    = m_pPlayer->edict();
-
-	if ( m_pPlayer->pev->waterlevel == 3 )
-	{
-		pBolt->pev->velocity = vecDir * BOLT_WATER_VELOCITY;
-		pBolt->pev->speed    = BOLT_WATER_VELOCITY;
-	}
-	else
-	{
-		pBolt->pev->velocity = vecDir * BOLT_AIR_VELOCITY;
-		pBolt->pev->speed    = BOLT_AIR_VELOCITY;
-	}
-	pBolt->pev->avelocity.z = 10;
-
-	if ( bGas )
-	{
-		MESSAGE_BEGIN( MSG_BROADCAST, SVC_TEMPENTITY );
-		WRITE_BYTE( TE_BEAMFOLLOW );
-		WRITE_SHORT( pBolt->entindex() );
-		WRITE_SHORT( pBolt->m_iTrail );
-		WRITE_BYTE( 5 );
-		WRITE_BYTE( 3 );
-		WRITE_BYTE( 90 );
-		WRITE_BYTE( 220 );
-		WRITE_BYTE( 40 );
-		WRITE_BYTE( 180 );
-		MESSAGE_END();
-	}
+	pBolt->Fire( m_pPlayer->GetGunPosition(), gpGlobals->v_forward );
 #endif
 
 	if ( !m_iClip && m_pPlayer->m_rgAmmo[m_iPrimaryAmmoType] <= 0 )

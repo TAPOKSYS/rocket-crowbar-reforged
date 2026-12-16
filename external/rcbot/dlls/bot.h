@@ -3990,6 +3990,8 @@ public:
 
 	void Init()
 	{
+		m_Tooltips.Clear();
+		ignoreSentries.Clear();
 		std::memset(this, 0, sizeof(CClient));
 
 		m_iCurrentWaypoint = -1;
@@ -3997,7 +3999,6 @@ public:
 		m_iPathWaypointCreateIndex = -1;
 		m_iPathWaypointRemoveIndex = -1;
 		m_iLastMenuItemSelected = -1;
-		m_Tooltips.Clear();
 
 		m_iDebugBot = -1;
 	}
@@ -4009,12 +4010,8 @@ public:
 
 	~CClient()
 	{
-		if (m_vTeleportVector)
-		{
-			delete m_vTeleportVector;
-			m_vTeleportVector = nullptr;
-		}
-		m_iWonId = 0;
+		m_Tooltips.Clear();
+		RemoveTeleportVector();
 	}
 
 	char* steamID()

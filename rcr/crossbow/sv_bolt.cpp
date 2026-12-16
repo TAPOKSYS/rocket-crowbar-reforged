@@ -21,16 +21,25 @@
 #include "ai/monsters.h"
 #include "weapons/weapon_base.h"
 #include "rcr/crossbow/sv_bolt.h"
+#include "rcr/crossbow/gas_tick.h"
 #include "ai/nodes.h"
 #include "core/player.h"
 #include "gameplay/gamerules.h"
 #include "systems/effects.h"
 #include "rcr/crossbow/sv_killname.h"
 
+#include <vector>
+
 #ifndef CLIENT_DLL
 
-#define BOLT_FUSE            1.5f
-#define BOLT_BLAST_DAMAGE    85.0f
+#define BOLT_FUSE            0.2f
+#define BOLT_RANGE           8192.0f
+#define BOLT_DIRECT_DAMAGE   80.0f
+#define BOLT_DIRECT_PWR      100.0f
+#define BOLT_GAS_DIRECT      30.0f
+#define BOLT_GAS_DIRECT_PWR  40.0f
+#define BOLT_IMPACT_SPLASH   45.0f
+#define BOLT_BLAST_DAMAGE    65.0f
 #define BOLT_BLAST_RADIUS    160.0f
 #define BOLT_SHARDS          5
 #define BOLT_SHARD_DAMAGE    30.0f
@@ -38,30 +47,43 @@
 #define BOLT_SHARD_FUSE      1.0f
 #define BOLT_GAS_TIME        4.0f
 #define BOLT_GAS_TIME_PWR    7.0f
-#define BOLT_GAS_RADIUS      128.0f
-#define BOLT_GAS_RADIUS_PWR  192.0f
-#define BOLT_GAS_TICK        0.5f
-#define BOLT_GAS_DAMAGE      8.0f
+#define BOLT_GAS_RADIUS      192.0f
+#define BOLT_GAS_RADIUS_PWR  288.0f
+#define BOLT_GAS_DAMAGE      10.0f
+#define BOLT_GAS_DAMAGE_PWR  12.0f
 #define BOLT_GAS_PUFFS       8
 #define BOLT_GAS_PUFFS_PWR   12
+
+static int s_iAcidSpray;
+
+struct GasExposure
+{
+	EHANDLE hTarget;
+	float flLastTick;
+};
+
+static std::vector<GasExposure> s_gasExposure;
 
 class CBoltGas : public CBaseEntity
 {
   public:
 	void Start( entvars_t *pevShooter, BOOL bPowerUp );
 	void EXPORT GasThink( void );
+	void SprayAcid( void );
 	void UpdateOnRemove( void );
 
 	EHANDLE m_hShooter;
 	EHANDLE m_hPuffs[BOLT_GAS_PUFFS_PWR];
 	float m_flRadius;
 	float m_flDie;
+	BOOL m_bPowerUp;
 };
 
 LINK_ENTITY_TO_CLASS( crossbow_gas, CBoltGas );
 
 void CBoltGas::Start( entvars_t *pevShooter, BOOL bPowerUp )
 {
+	m_bPowerUp = bPowerUp;
 	pev->classname = MAKE_STRING( "bolt" );
 	pev->solid     = SOLID_NOT;
 	pev->movetype  = MOVETYPE_NONE;
@@ -85,7 +107,7 @@ void CBoltGas::Start( entvars_t *pevShooter, BOOL bPowerUp )
 		}
 		CSprite *pPuff = CSprite::SpriteCreate( "sprites/steam1.spr", vecAt, FALSE );
 		pPuff->pev->spawnflags |= SF_SPRITE_TEMPORARY;
-		pPuff->SetTransparency( kRenderTransAdd, 90, 200, 40, 150, kRenderFxNone );
+		pPuff->SetTransparency( kRenderTransAdd, bPowerUp ? 170 : 90, 200, 40, bPowerUp ? 185 : 150, kRenderFxNone );
 		pPuff->SetScale( m_flRadius / 90.0f * RANDOM_FLOAT( 0.8, 1.3 ) );
 		pPuff->pev->framerate = RANDOM_FLOAT( 8, 13 );
 		pPuff->TurnOn();
@@ -93,18 +115,50 @@ void CBoltGas::Start( entvars_t *pevShooter, BOOL bPowerUp )
 	}
 
 	EMIT_SOUND( ENT( pev ), CHAN_BODY, "ambience/steamburst1.wav", 1, ATTN_NORM );
+	if ( m_bPowerUp )
+		SprayAcid();
 	SetThink( &CBoltGas::GasThink );
-	pev->nextthink = gpGlobals->time + 0.1;
+	pev->nextthink = gpGlobals->time + CROSSBOW_GAS_TICK;
+}
+
+void CBoltGas::SprayAcid( void )
+{
+	for ( int i = 1; i < BOLT_GAS_PUFFS_PWR; i += 4 )
+	{
+		CBaseEntity *pPuff = m_hPuffs[i + RANDOM_LONG( 0, 2 )];
+		if ( !pPuff )
+			continue;
+
+		const Vector vecOffset = pPuff->pev->origin - pev->origin;
+		const Vector vecFrom = pev->origin + vecOffset * 0.8f;
+		const Vector vecDir = Vector( vecOffset.x, vecOffset.y, m_flRadius * 0.45f ).Normalize();
+
+		MESSAGE_BEGIN( MSG_PVS, SVC_TEMPENTITY, vecFrom );
+		WRITE_BYTE( TE_SPRITE_SPRAY );
+		WRITE_COORD( vecFrom.x );
+		WRITE_COORD( vecFrom.y );
+		WRITE_COORD( vecFrom.z );
+		WRITE_COORD( vecDir.x );
+		WRITE_COORD( vecDir.y );
+		WRITE_COORD( vecDir.z );
+		WRITE_SHORT( s_iAcidSpray );
+		WRITE_BYTE( 7 );
+		WRITE_BYTE( 32 );
+		WRITE_BYTE( 45 );
+		MESSAGE_END();
+	}
 }
 
 void CBoltGas::GasThink( void )
 {
-	if ( gpGlobals->time >= m_flDie )
+	if ( gpGlobals->time > m_flDie )
 	{
 		UTIL_Remove( this );
 		return;
 	}
-	pev->nextthink = gpGlobals->time + BOLT_GAS_TICK;
+	pev->nextthink = gpGlobals->time + CROSSBOW_GAS_TICK;
+	if ( m_bPowerUp )
+		SprayAcid();
 
 	CBaseEntity *pShooter  = m_hShooter;
 	entvars_t *pevAttacker = pShooter ? pShooter->pev : pev;
@@ -120,8 +174,19 @@ void CBoltGas::GasThink( void )
 		UTIL_TraceLine( pev->origin, pEntity->Center(), ignore_monsters, edict(), &tr );
 		if ( tr.flFraction < 1.0 && tr.pHit != pEntity->edict() )
 			continue;
-		CCrossbowKillName name( pev, m_flRadius == BOLT_GAS_RADIUS_PWR ? "crossbow_biggas" : "crossbow_gas" );
-		pEntity->TakeDamage( pev, pevAttacker, BOLT_GAS_DAMAGE, DMG_GENERIC );
+		const unsigned int iTarget = pEntity->entindex();
+		if ( s_gasExposure.size() <= iTarget )
+			s_gasExposure.resize( iTarget + 1 );
+
+		GasExposure &exposure = s_gasExposure[iTarget];
+		if ( exposure.hTarget.Get() == pEntity->edict() &&
+		     !Crossbow_GasTickReady( gpGlobals->time, exposure.flLastTick ) )
+			continue;
+
+		exposure.hTarget = pEntity;
+		exposure.flLastTick = gpGlobals->time;
+		CCrossbowKillName name( pev, m_bPowerUp ? "crossbow_biggas" : "crossbow_gas" );
+		pEntity->TakeDamage( pev, pevAttacker, m_bPowerUp ? BOLT_GAS_DAMAGE_PWR : BOLT_GAS_DAMAGE, DMG_GENERIC );
 	}
 }
 
@@ -177,6 +242,7 @@ void CCrossbowBolt::Precache()
 	PRECACHE_SOUND( "fvox/beep.wav" );
 	PRECACHE_SOUND( "ambience/steamburst1.wav" );
 	PRECACHE_MODEL( "sprites/steam1.spr" );
+	s_iAcidSpray = PRECACHE_MODEL( "sprites/tinyspit.spr" );
 	m_iTrail = PRECACHE_MODEL( "sprites/streak.spr" );
 }
 
@@ -185,135 +251,134 @@ int CCrossbowBolt::Classify( void )
 	return CLASS_NONE;
 }
 
+static void BoltTrail( const Vector &vecFrom, const Vector &vecTo, int iSprite, int iWidth,
+                       int iRed, int iGreen, int iBlue )
+{
+	MESSAGE_BEGIN( MSG_BROADCAST, SVC_TEMPENTITY );
+	WRITE_BYTE( TE_BEAMPOINTS );
+	WRITE_COORD( vecFrom.x );
+	WRITE_COORD( vecFrom.y );
+	WRITE_COORD( vecFrom.z );
+	WRITE_COORD( vecTo.x );
+	WRITE_COORD( vecTo.y );
+	WRITE_COORD( vecTo.z );
+	WRITE_SHORT( iSprite );
+	WRITE_BYTE( 0 );
+	WRITE_BYTE( 0 );
+	WRITE_BYTE( 3 );
+	WRITE_BYTE( iWidth );
+	WRITE_BYTE( 0 );
+	WRITE_BYTE( iRed );
+	WRITE_BYTE( iGreen );
+	WRITE_BYTE( iBlue );
+	WRITE_BYTE( 255 );
+	WRITE_BYTE( 0 );
+	MESSAGE_END();
+}
+
+void CCrossbowBolt::Fire( const Vector &vecSrc, const Vector &vecDir )
+{
+	const Vector vecMuzzle = vecSrc + gpGlobals->v_right * 4 - gpGlobals->v_up * 5;
+	TraceResult tr;
+	UTIL_TraceLine( vecSrc, vecSrc + vecDir * BOLT_RANGE, dont_ignore_monsters, pev->owner, &tr );
+	const bool bGas = m_iType == BOLT_GAS;
+	const int iRed = bGas ? ( m_bPowerUp ? 205 : 75 ) : 255;
+	const int iGreen = bGas ? 255 : ( m_bPowerUp ? 45 : 165 );
+	BoltTrail( vecMuzzle, tr.vecEndPos, m_iTrail, m_bPowerUp ? 6 : 4, iRed, iGreen, bGas ? 40 : 25 );
+	if ( !bGas )
+		BoltTrail( vecMuzzle, tr.vecEndPos, m_iTrail, 1, 255, 255, 255 );
+
+	if ( tr.flFraction >= 1.0 )
+	{
+		UTIL_Remove( this );
+		return;
+	}
+
+	m_vecDir = vecDir;
+	pev->solid = SOLID_NOT;
+	pev->movetype = MOVETYPE_NONE;
+	pev->angles = UTIL_VecToAngles( vecDir );
+	UTIL_SetOrigin( pev, tr.vecEndPos );
+	Impact( CBaseEntity::Instance( tr.pHit ), tr );
+}
+
 void CCrossbowBolt::BoltTouch( CBaseEntity *pOther )
 {
 	if ( FClassnameIs( pOther->pev, "bolt" ) )
 		return;
 
 	m_vecDir = pev->velocity.Normalize();
+	TraceResult tr = UTIL_GetGlobalTrace();
+	Impact( pOther, tr );
+}
 
-	if ( UTIL_PointContents( pev->origin ) == CONTENTS_SKY )
+void CCrossbowBolt::Impact( CBaseEntity *pOther, TraceResult &tr )
+{
+	SetTouch( NULL );
+	if ( UTIL_PointContents( pev->origin ) == CONTENTS_SKY ||
+	     UTIL_PointContents( pev->origin + m_vecDir ) == CONTENTS_SKY )
 	{
-		SetTouch( NULL );
 		UTIL_Remove( this );
 		return;
 	}
 
 	if ( m_iType == BOLT_SHARD )
 	{
-		SetTouch( NULL );
-		pev->origin = pev->origin - m_vecDir * 8;
+		UTIL_SetOrigin( pev, pev->origin - m_vecDir * 4 );
 		ExplodeThink();
 		return;
 	}
-	if ( m_iType == BOLT_GAS )
+
+	const bool bGas = m_iType == BOLT_GAS;
+	if ( pOther && pOther->pev->takedamage != DAMAGE_NO && pev->owner )
 	{
-		SetTouch( NULL );
+		m_hDirectHit = pOther;
+		const float flBoltDamage = pOther->IsPlayer() && g_pGameRules->IsMultiplayer()
+		                               ? gSkillData.plrDmgCrossbowClient
+		                               : BOLT_DIRECT_DAMAGE;
+		const float flDamage = bGas ? ( m_bPowerUp ? BOLT_GAS_DIRECT_PWR : BOLT_GAS_DIRECT )
+		                            : ( m_bPowerUp ? BOLT_DIRECT_PWR : flBoltDamage );
+		const char *pszName = bGas ? ( m_bPowerUp ? "crossbow_biggas" : "crossbow_gas" ) : "crossbow_blast";
+		entvars_t *pevOwner = VARS( pev->owner );
+		CCrossbowKillName name( pev, pszName );
+		ClearMultiDamage();
+		pOther->TraceAttack( pevOwner, flDamage, m_vecDir, &tr, DMG_NEVERGIB );
+		ApplyMultiDamage( pev, pevOwner );
+		EMIT_SOUND( ENT( pev ), CHAN_BODY, RANDOM_LONG( 0, 1 ) ? "weapons/xbow_hitbod1.wav" : "weapons/xbow_hitbod2.wav",
+		            1, ATTN_NORM );
+	}
+	else
+	{
+		EMIT_SOUND( ENT( pev ), CHAN_BODY, "weapons/xbow_hit1.wav", 1, ATTN_NORM );
+		if ( UTIL_PointContents( pev->origin ) != CONTENTS_WATER )
+			UTIL_Sparks( pev->origin );
+	}
+
+	if ( bGas )
+	{
 		ReleaseGas();
 		return;
 	}
 
-	SetTouch( NULL );
-
-	if ( pOther->pev->takedamage )
-	{
-		TraceResult tr = UTIL_GetGlobalTrace();
-		entvars_t *pevOwner;
-
-		pevOwner = VARS( pev->owner );
-
-		ClearMultiDamage();
-
-		if ( pOther->IsPlayer() )
-		{
-			pOther->TraceAttack( pevOwner, gSkillData.plrDmgCrossbowClient, m_vecDir, &tr, DMG_NEVERGIB );
-		}
-		else
-		{
-			pOther->TraceAttack( pevOwner, gSkillData.plrDmgCrossbowMonster, m_vecDir, &tr, DMG_BULLET | DMG_NEVERGIB );
-		}
-
-		{
-			CCrossbowKillName name( pev, "crossbow_blast" );
-			ApplyMultiDamage( pev, pevOwner );
-		}
-
-		switch ( RANDOM_LONG( 0, 1 ) )
-		{
-		case 0:
-			EMIT_SOUND( ENT( pev ), CHAN_BODY, "weapons/xbow_hitbod1.wav", 1, ATTN_NORM );
-			break;
-		case 1:
-			EMIT_SOUND( ENT( pev ), CHAN_BODY, "weapons/xbow_hitbod2.wav", 1, ATTN_NORM );
-			break;
-		}
-	}
+	UTIL_SetOrigin( pev, pev->origin - m_vecDir * 4 );
+	if ( m_hDirectHit.Get() || m_bPowerUp )
+		FuseThink();
 	else
-	{
-		EMIT_SOUND_DYN( ENT( pev ), CHAN_BODY, "weapons/xbow_hit1.wav", RANDOM_FLOAT( 0.95, 1.0 ), ATTN_NORM, 0, 98 + RANDOM_LONG( 0, 7 ) );
-
-		if ( UTIL_PointContents( pev->origin ) != CONTENTS_WATER )
-		{
-			UTIL_Sparks( pev->origin );
-		}
-	}
-
-	Stick( pOther );
+		Stick();
 }
 
-void CCrossbowBolt::Stick( CBaseEntity *pOther )
+void CCrossbowBolt::Stick( void )
 {
-	Vector vecAt = pev->origin;
-	if ( !pOther->pev->takedamage || !pOther->IsPlayer() )
-		vecAt = vecAt - m_vecDir * 8;
-
-	pev->angles    = UTIL_VecToAngles( m_vecDir );
-	pev->angles.z  = RANDOM_LONG( 0, 360 );
-	pev->solid     = SOLID_NOT;
-	pev->movetype  = MOVETYPE_NONE;
-	pev->velocity  = Vector( 0, 0, 0 );
-	pev->avelocity = Vector( 0, 0, 0 );
-	UTIL_SetOrigin( pev, vecAt );
-
-	if ( !FClassnameIs( pOther->pev, "worldspawn" ) )
-	{
-		m_hStuck      = pOther;
-		m_bStuckAlive = ( pOther->pev->flags & ( FL_CLIENT | FL_MONSTER ) ) != 0;
-		m_vecStuck    = vecAt - pOther->pev->origin;
-	}
-
-	m_flBlast = gpGlobals->time + BOLT_FUSE;
-	m_flBeep  = gpGlobals->time;
+	EMIT_SOUND( ENT( pev ), CHAN_ITEM, "fvox/beep.wav", 0.8, ATTN_NORM );
 	SetThink( &CCrossbowBolt::FuseThink );
-	pev->nextthink = gpGlobals->time;
+	pev->nextthink = gpGlobals->time + BOLT_FUSE;
 }
 
 void CCrossbowBolt::FuseThink( void )
 {
-	CBaseEntity *pStuck = m_hStuck;
-	if ( pStuck )
-	{
-		if ( m_bStuckAlive && !pStuck->IsAlive() )
-			m_hStuck = NULL;
-		else
-			UTIL_SetOrigin( pev, pStuck->pev->origin + m_vecStuck );
-	}
-
-	if ( gpGlobals->time >= m_flBlast )
-	{
-		if ( m_bPowerUp )
-			Shatter();
-		ExplodeThink();
-		return;
-	}
-
-	if ( gpGlobals->time >= m_flBeep )
-	{
-		float flLeft = m_flBlast - gpGlobals->time;
-		EMIT_SOUND_DYN( ENT( pev ), CHAN_ITEM, "fvox/beep.wav", 0.8, ATTN_NORM, 0, 100 + (int)( ( BOLT_FUSE - flLeft ) * 40 ) );
-		m_flBeep = gpGlobals->time + ( flLeft > 0.6f ? 0.4f : 0.18f );
-	}
-	pev->nextthink = gpGlobals->time + 0.02;
+	if ( m_bPowerUp )
+		Shatter();
+	ExplodeThink();
 }
 
 void CCrossbowBolt::Shatter( void )
@@ -333,6 +398,7 @@ void CCrossbowBolt::Shatter( void )
 		CCrossbowBolt *pShard = BoltCreate();
 		pShard->m_iType       = BOLT_SHARD;
 		pShard->pev->owner    = pev->owner;
+		pShard->m_hDirectHit  = static_cast<CBaseEntity *>( m_hDirectHit );
 		pShard->pev->movetype = MOVETYPE_TOSS;
 		pShard->pev->gravity  = 0.8;
 		pShard->pev->origin   = vecFrom;
@@ -349,8 +415,8 @@ void CCrossbowBolt::Shatter( void )
 		WRITE_BYTE( 4 );
 		WRITE_BYTE( 2 );
 		WRITE_BYTE( 255 );
-		WRITE_BYTE( 140 );
-		WRITE_BYTE( 30 );
+		WRITE_BYTE( 65 );
+		WRITE_BYTE( 45 );
 		WRITE_BYTE( 200 );
 		MESSAGE_END();
 	}
@@ -369,7 +435,7 @@ void CCrossbowBolt::ReleaseGas( void )
 
 void CCrossbowBolt::BubbleThink( void )
 {
-	pev->nextthink = gpGlobals->time + 0.1;
+	pev->nextthink = gpGlobals->time + CROSSBOW_GAS_TICK;
 
 	if ( pev->waterlevel == 0 )
 		return;
@@ -383,7 +449,7 @@ void CCrossbowBolt::ExplodeThink( void )
 	int iScale;
 
 	float flRadius = BOLT_BLAST_RADIUS;
-	pev->dmg       = BOLT_BLAST_DAMAGE;
+	pev->dmg       = m_hDirectHit.Get() ? BOLT_IMPACT_SPLASH : BOLT_BLAST_DAMAGE;
 	iScale         = 20;
 	if ( m_iType == BOLT_SHARD )
 	{
@@ -422,7 +488,33 @@ void CCrossbowBolt::ExplodeThink( void )
 	pev->owner = NULL;
 
 	CCrossbowKillName name( pev, m_iType == BOLT_SHARD ? "crossbow_shards" : "crossbow_blast" );
-	::RadiusDamage( pev->origin, pev, pevOwner, pev->dmg, flRadius, CLASS_NONE, DMG_BLAST | DMG_ALWAYSGIB );
+	CBaseEntity *pDirectHit = m_hDirectHit;
+	if ( !pDirectHit )
+	{
+		::RadiusDamage( pev->origin, pev, pevOwner, pev->dmg, flRadius, CLASS_NONE, DMG_BLAST | DMG_ALWAYSGIB );
+	}
+	else
+	{
+		const Vector vecOrigin = pev->origin + Vector( 0, 0, 1 );
+		const bool bInWater = iContents == CONTENTS_WATER;
+		CBaseEntity *pTarget = NULL;
+		while ( ( pTarget = UTIL_FindEntityInSphere( pTarget, vecOrigin, flRadius ) ) != NULL )
+		{
+			if ( pTarget == pDirectHit || pTarget->pev->takedamage == DAMAGE_NO ||
+			     ( bInWater && pTarget->pev->waterlevel == 0 ) || ( !bInWater && pTarget->pev->waterlevel == 3 ) )
+				continue;
+
+			TraceResult tr;
+			UTIL_TraceLine( vecOrigin, pTarget->BodyTarget( vecOrigin ), dont_ignore_monsters, edict(), &tr );
+			if ( tr.flFraction < 1.0f && tr.pHit != pTarget->edict() )
+				continue;
+
+			const float flDistance = tr.fStartSolid ? 0.0f : ( tr.vecEndPos - vecOrigin ).Length();
+			if ( flDistance < flRadius )
+				pTarget->TakeDamage( pev, pevOwner ? pevOwner : pev,
+				                     pev->dmg * ( 1.0f - flDistance / flRadius ), DMG_BLAST | DMG_ALWAYSGIB );
+		}
+	}
 
 	UTIL_Remove( this );
 }

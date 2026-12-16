@@ -1,3 +1,4 @@
+#include "rcr/testmode/sv_testmode.h"
 #include "core/extdll.h"
 #include "core/util.h"
 #include "shake.h"
@@ -70,7 +71,8 @@ const char *Lightsaber_KillName( entvars_t *pevKiller )
 
 static BOOL IsEnemy( CBaseEntity *pVictim, CBasePlayer *pHolder )
 {
-	if ( !pVictim || pVictim == pHolder || !( pVictim->pev->flags & ( FL_CLIENT | FL_MONSTER ) ) )
+	if ( !pVictim || pVictim == pHolder || !( pVictim->pev->flags & ( FL_CLIENT | FL_MONSTER ) ) ||
+	     TestMode_BlocksEffects( pVictim ) )
 		return FALSE;
 	if ( !pVictim->IsAlive() || pVictim->pev->health <= 0 || pVictim->pev->takedamage == DAMAGE_NO || ( pVictim->pev->effects & EF_NODRAW ) )
 		return FALSE;

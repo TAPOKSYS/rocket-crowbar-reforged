@@ -1,4 +1,5 @@
 
+#include "rcr/testmode/sv_testmode.h"
 #include "core/extdll.h"
 #include "core/util.h"
 #include "core/cbase.h"
@@ -65,7 +66,7 @@ static CBaseEntity *Thrower( entvars_t *pev )
 
 static BOOL IsVictim( CBaseEntity *pTarget, entvars_t *pevSelf, int iFlags )
 {
-	if ( !pTarget || pTarget->pev == pevSelf || !( pTarget->pev->flags & iFlags ) )
+	if ( !pTarget || pTarget->pev == pevSelf || !( pTarget->pev->flags & iFlags ) || TestMode_BlocksEffects( pTarget ) )
 		return FALSE;
 	if ( !pTarget->IsAlive() || pTarget->pev->deadflag != DEAD_NO )
 		return FALSE;
@@ -325,7 +326,7 @@ void CRlGrenade::Throw_Up( void )
 
 void CRlGrenade::StickTouch( CBaseEntity *pOther )
 {
-	if ( pOther->edict() == pev->euser4 )
+	if ( pOther->edict() == pev->euser4 || TestMode_BlocksEffects( pOther ) )
 		return;
 	const BOOL bBody = ( pOther->pev->flags & ( FL_CLIENT | FL_MONSTER ) ) != 0;
 	if ( !bBody && !pOther->IsBSPModel() )
@@ -367,7 +368,8 @@ void CRlGrenade::StickyThink( void )
 	{
 		pStuck = m_hStuck;
 		const BOOL bBody = pStuck && ( pStuck->pev->flags & ( FL_CLIENT | FL_MONSTER ) );
-		if ( !pStuck || ( pStuck->pev->effects & EF_NODRAW ) || ( bBody && !pStuck->IsAlive() ) )
+		if ( !pStuck || ( pStuck->pev->effects & EF_NODRAW ) || ( bBody && !pStuck->IsAlive() ) ||
+		     TestMode_BlocksEffects( pStuck ) )
 		{
 			m_bOnEntity   = FALSE;
 			pStuck        = NULL;

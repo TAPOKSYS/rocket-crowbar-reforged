@@ -1,11 +1,13 @@
 cmake_minimum_required(VERSION 3.16)
 project(halflife-refactored LANGUAGES C CXX)
 
+# Require C++14 and C99 standards
 set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
+# Options to selectively build subsystems
 option(BUILD_SERVER "Build Half-Life server game library (hl)" ON)
 option(BUILD_CLIENT "Build Half-Life client game library (client)" ON)
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_main.cpp")
@@ -15,6 +17,9 @@ else()
 endif()
 option(BUILD_TESTS "Build Behavioral Equivalence test suite (hl_tests)" ${RCR_BUILD_TESTS_DEFAULT})
 
+option(RCR_ENABLE_WARNINGS "Enable extra compiler warnings for a diagnostic build" OFF)
+
+# Default output directory layout
 if(NOT CMAKE_RUNTIME_OUTPUT_DIRECTORY)
     set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 endif()
@@ -25,11 +30,14 @@ if(NOT CMAKE_ARCHIVE_OUTPUT_DIRECTORY)
     set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
 endif()
 
+# Global Architecture and Compiler Configuration
 if(MSVC)
+    # Ensure Win32 (x86 32-bit) architecture
     if(CMAKE_SIZEOF_VOID_P EQUAL 8)
         message(WARNING "Target architecture is 64-bit. Half-Life GoldSrc is a 32-bit engine; please configure CMake with -A Win32.")
     endif()
 
+    # Enable RTTI and align runtime library to static CRT (/MT for Release, /MTd for Debug)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /GR /W3")
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
     add_compile_definitions(
@@ -39,9 +47,11 @@ if(MSVC)
         _CRT_NONSTDC_NO_DEPRECATE
     )
 else()
+    # Enforce 32-bit compilation on Linux / POSIX systems
     add_compile_options(-m32)
     add_link_options(-m32)
 
+    # Align compiler definitions with Linux Makefiles
     add_compile_definitions(
         POSIX
         _POSIX
@@ -61,10 +71,15 @@ else()
         -fpermissive
         -fno-strict-aliasing
         -Werror=return-type
-        -w
     )
+    if(RCR_ENABLE_WARNINGS)
+        add_compile_options(-Wall -Wextra)
+    else()
+        add_compile_options(-w)
+    endif()
 endif()
 
+# Shared Physical Movement Sources (pm_shared)
 set(PM_SHARED_SOURCES
     pm_shared/pm_debug.c
     pm_shared/pm_duck.c
@@ -78,21 +93,28 @@ set(PM_SHARED_SOURCES
     pm_shared/pm_step.c
 )
 
+# ==============================================================================
+# Server Target: hl (hl.dll / hl.so)
+# ==============================================================================
 if(BUILD_SERVER)
+    # Collect all server sources dynamically, supporting downstream extension directories
     file(GLOB_RECURSE SERVER_SOURCES CONFIGURE_DEPENDS
         "dlls/*.cpp"
         "dlls/*.c"
     )
 
+    # wxdebug.cpp is Windows-only (requires tchar.h)
     if(NOT WIN32)
         list(FILTER SERVER_SOURCES EXCLUDE REGEX "dlls/core/wxdebug\\.cpp$")
     endif()
 
+    # Optional downstream custom hooks
     file(GLOB_RECURSE SERVER_CUSTOM_SOURCES CONFIGURE_DEPENDS
         "dlls/custom/*.cpp"
         "dlls/custom/*.c"
     )
 
+    # our weapons, one folder each: weapon_*.cpp is shared, sv_*.cpp server only, cl_*.cpp client only
     file(GLOB_RECURSE RCR_SERVER_SOURCES CONFIGURE_DEPENDS "rcr/*/weapon_*.cpp" "rcr/*/sv_*.cpp")
 
     set(SERVER_ALL_SOURCES
@@ -103,6 +125,7 @@ if(BUILD_SERVER)
         game_shared/voice_gamemgr.cpp
     )
 
+    # Windows module definition file for export table alignment
     if(MSVC)
         list(APPEND SERVER_ALL_SOURCES dlls/hl.def)
     endif()
@@ -142,6 +165,7 @@ if(BUILD_SERVER)
         target_link_libraries(hl PRIVATE dbghelp)
     endif()
 
+    # On Windows hl.dll loads the separate rcbot.dll.
     if(MSVC)
         target_compile_definitions(hl PRIVATE RCBOT_EMBED)
         set(RCBOT_SRC "${CMAKE_CURRENT_SOURCE_DIR}/external/rcbot/dlls")
@@ -164,32 +188,40 @@ if(BUILD_SERVER)
     if(NOT MSVC)
         target_link_libraries(hl PRIVATE m dl pthread stdc++)
 
+        # RCBot is its own library, rcbot.so; hl.so loads it at start (dlls/systems/rcbot_loader.cpp)
         set(RCBOT_SO "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/rcbot.so")
         file(GLOB RCBOT_DEPS CONFIGURE_DEPENDS "external/rcbot/dlls/*.cpp" "external/rcbot/dlls/*.c" "external/rcbot/dlls/*.h")
         add_custom_command(OUTPUT "${RCBOT_SO}"
             COMMAND sh "${CMAKE_CURRENT_SOURCE_DIR}/external/rcbot/build_so.sh" "${CMAKE_BINARY_DIR}/rcbot" "${RCBOT_SO}"
-            DEPENDS ${RCBOT_DEPS} external/rcbot/build_so.sh external/rcbot/rcbot.map
+            DEPENDS ${RCBOT_DEPS} rcr/difficulty/difficulty.h external/rcbot/build_so.sh external/rcbot/rcbot.map
             VERBATIM)
         add_custom_target(rcbot ALL DEPENDS "${RCBOT_SO}")
         target_compile_definitions(hl PRIVATE RCBOT_EMBED)
     endif()
 endif()
 
+# ==============================================================================
+# Client Target: client (client.dll / client.so)
+# ==============================================================================
 if(BUILD_CLIENT)
+    # Collect client sources while excluding standalone / legacy overview.cpp
     file(GLOB_RECURSE CLIENT_SOURCES CONFIGURE_DEPENDS
         "cl_dll/*.cpp"
         "cl_dll/*.c"
     )
     list(FILTER CLIENT_SOURCES EXCLUDE REGEX "cl_dll/render/overview\\.cpp$")
 
+    # Optional downstream custom hooks
     file(GLOB_RECURSE CLIENT_CUSTOM_SOURCES CONFIGURE_DEPENDS
         "cl_dll/custom/*.cpp"
         "cl_dll/custom/*.c"
     )
 
+    # Shared weapon sources included directly in client prediction
     set(CLIENT_SHARED_WEAPON_SOURCES
     )
 
+    # Shared common/vgui client sources
     set(CLIENT_SHARED_SOURCES
         common/parsemsg.cpp
         public/interface.cpp
@@ -297,6 +329,9 @@ if(BUILD_CLIENT)
     endif()
 endif()
 
+# ==============================================================================
+# Tests Target: hl_tests (hl_tests.exe / hl_tests)
+# ==============================================================================
 if(BUILD_TESTS)
     if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/mock_engine.cpp")
         message(FATAL_ERROR "BUILD_TESTS is ON, but tests/ is not present in this export. Re-run with -DBUILD_TESTS=OFF.")
@@ -414,6 +449,34 @@ if(BUILD_TESTS)
     enable_testing()
     add_test(NAME behavioral_equivalence COMMAND hl_tests)
 
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        if(BUILD_SERVER)
+            add_executable(test_rcr_gameplay tests/test_rcr_gameplay.cpp)
+            target_include_directories(test_rcr_gameplay PRIVATE
+                . dlls dlls/core dlls/weapons dlls/ai dlls/gameplay
+                common engine pm_shared game_shared public)
+            target_link_libraries(test_rcr_gameplay PRIVATE hl)
+            add_test(NAME rcr_gameplay COMMAND test_rcr_gameplay)
+        endif()
+
+        set(RCBOT_TEST_DIR external/rcbot/dlls)
+        add_executable(test_rcbot_navigation
+            tests/test_rcbot_navigation.cpp
+            ${RCBOT_TEST_DIR}/bot_navigate.cpp
+            ${RCBOT_TEST_DIR}/waypoint.cpp)
+        set_target_properties(test_rcbot_navigation PROPERTIES CXX_STANDARD 17)
+        target_include_directories(test_rcbot_navigation PRIVATE
+            . ${RCBOT_TEST_DIR} external/rcbot/common external/rcbot/engine external/rcbot/pm_shared)
+        target_compile_definitions(test_rcbot_navigation PRIVATE RCBOT_EMBED stricmp=strcasecmp strcmpi=strcasecmp)
+        target_compile_options(test_rcbot_navigation PRIVATE
+            -fpermissive -ffunction-sections -fdata-sections)
+        target_link_options(test_rcbot_navigation PRIVATE -Wl,--gc-sections)
+        add_test(NAME rcr_bot_navigation COMMAND test_rcbot_navigation)
+    endif()
+
+    # ==============================================================================
+    # Smoke Test Target: smoke_test_client (smoke_test_client.exe / smoke_test_client)
+    # ==============================================================================
     add_executable(smoke_test_client tests/smoke_test_client.cpp)
 
     set_target_properties(smoke_test_client PROPERTIES

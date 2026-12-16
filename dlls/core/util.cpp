@@ -19,6 +19,7 @@
 
 
 
+#include "rcr/testmode/sv_testmode.h"
 #include "core/extdll.h"
 #include "core/util.h"
 #include "core/cbase.h"
@@ -159,7 +160,7 @@ void UTIL_ScreenShake( const Vector &center, float amplitude, float frequency, f
 	{
 		CBaseEntity *pPlayer = UTIL_PlayerByIndex( i );
 
-		if ( !pPlayer || !( pPlayer->pev->flags & FL_ONGROUND ) )
+		if ( !pPlayer || !( pPlayer->pev->flags & FL_ONGROUND ) || TestMode_BlocksEffects( pPlayer ) )
 			continue;
 
 		localAmplitude = 0;
@@ -207,7 +208,7 @@ void UTIL_ScreenFadeBuild( ScreenFade &fade, const Vector &color, float fadeTime
 
 void UTIL_ScreenFadeWrite( const ScreenFade &fade, CBaseEntity *pEntity )
 {
-	if ( !pEntity || !pEntity->IsNetClient() )
+	if ( !pEntity || !pEntity->IsNetClient() || ( fade.a && TestMode_BlocksEffects( pEntity ) ) )
 		return;
 
 	MESSAGE_BEGIN( MSG_ONE, gmsgFade, NULL, pEntity->edict() );

@@ -43,22 +43,6 @@ cvar_t allowmonsters  = { "mp_allowmonsters", "0", FCVAR_SERVER };
 cvar_t rcbot_bots     = { "rcbot_bots", "3", FCVAR_SERVER };
 cvar_t rcbot_shoot = { "rcbot_shoot", "-1", FCVAR_SERVER };
 cvar_t rcbot_freeze = { "rcbot_freeze", "0", FCVAR_SERVER };
-cvar_t rcbot_weapon_crowbar = { "rcbot_weapon_crowbar", "1", FCVAR_SERVER };
-cvar_t rcbot_weapon_glock = { "rcbot_weapon_glock", "1", FCVAR_SERVER };
-cvar_t rcbot_weapon_python = { "rcbot_weapon_python", "1", FCVAR_SERVER };
-cvar_t rcbot_weapon_mp5 = { "rcbot_weapon_mp5", "1", FCVAR_SERVER };
-cvar_t rcbot_weapon_crossbow = { "rcbot_weapon_crossbow", "1", FCVAR_SERVER };
-cvar_t rcbot_weapon_shotgun = { "rcbot_weapon_shotgun", "1", FCVAR_SERVER };
-cvar_t rcbot_weapon_rpg = { "rcbot_weapon_rpg", "1", FCVAR_SERVER };
-cvar_t rcbot_weapon_gauss = { "rcbot_weapon_gauss", "1", FCVAR_SERVER };
-cvar_t rcbot_weapon_egon = { "rcbot_weapon_egon", "1", FCVAR_SERVER };
-cvar_t rcbot_weapon_hornetgun = { "rcbot_weapon_hornetgun", "1", FCVAR_SERVER };
-cvar_t rcbot_weapon_handgrenade = { "rcbot_weapon_handgrenade", "1", FCVAR_SERVER };
-cvar_t rcbot_weapon_satchel = { "rcbot_weapon_satchel", "1", FCVAR_SERVER };
-cvar_t rcbot_weapon_snark = { "rcbot_weapon_snark", "1", FCVAR_SERVER };
-cvar_t rcbot_weapon_lightsaber = { "rcbot_weapon_lightsaber", "1", FCVAR_SERVER };
-cvar_t rcbot_weapon_sniper = { "rcbot_weapon_sniper", "1", FCVAR_SERVER };
-cvar_t rcbot_weapon_blaster = { "rcbot_weapon_blaster", "1", FCVAR_SERVER };
 
 #endif
 
@@ -444,22 +428,6 @@ void GameDLLInit( void )
 	CVAR_REGISTER( &rcbot_freeze );
 	Difficulty_Register();
 	Grenade_Register();
-	CVAR_REGISTER( &rcbot_weapon_crowbar );
-	CVAR_REGISTER( &rcbot_weapon_glock );
-	CVAR_REGISTER( &rcbot_weapon_python );
-	CVAR_REGISTER( &rcbot_weapon_mp5 );
-	CVAR_REGISTER( &rcbot_weapon_crossbow );
-	CVAR_REGISTER( &rcbot_weapon_shotgun );
-	CVAR_REGISTER( &rcbot_weapon_rpg );
-	CVAR_REGISTER( &rcbot_weapon_gauss );
-	CVAR_REGISTER( &rcbot_weapon_egon );
-	CVAR_REGISTER( &rcbot_weapon_hornetgun );
-	CVAR_REGISTER( &rcbot_weapon_handgrenade );
-	CVAR_REGISTER( &rcbot_weapon_satchel );
-	CVAR_REGISTER( &rcbot_weapon_snark );
-	CVAR_REGISTER( &rcbot_weapon_lightsaber );
-	CVAR_REGISTER( &rcbot_weapon_sniper );
-	CVAR_REGISTER( &rcbot_weapon_blaster );
 
 #endif
 

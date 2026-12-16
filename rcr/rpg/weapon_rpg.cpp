@@ -229,15 +229,20 @@ void CRpg::LaunchMine( int iType, int iCost )
 		return;
 	}
 
-	m_pPlayer->m_iWeaponVolume = LOUD_GUN_VOLUME;
-	m_pPlayer->m_iWeaponFlash  = BRIGHT_GUN_FLASH;
-
 #ifndef CLIENT_DLL
-	m_pPlayer->SetAnimation( PLAYER_ATTACK1 );
 	const int iEnergy = iType == RPG_MINE_SPHERE ? RPG_SPHERE_ENERGY : iType == RPG_MINE_CANDLE ? RPG_CANDLE_ENERGY : 0;
 	PowerUpAttack attack( m_pPlayer, iEnergy );
-	RpgMine_Throw( m_pPlayer, iType, 1.0f - (float)iSpent / iCost );
+	if ( !RpgMine_Throw( m_pPlayer, iType, 1.0f - (float)iSpent / iCost ) )
+	{
+		m_flNextPrimaryAttack   = GetNextAttackDelay( 0.3 );
+		m_flNextSecondaryAttack = UTIL_WeaponTimeBase() + 0.3;
+		return;
+	}
+	m_pPlayer->SetAnimation( PLAYER_ATTACK1 );
 #endif
+
+	m_pPlayer->m_iWeaponVolume = LOUD_GUN_VOLUME;
+	m_pPlayer->m_iWeaponFlash  = BRIGHT_GUN_FLASH;
 
 	int flags;
 #if defined( CLIENT_WEAPONS )

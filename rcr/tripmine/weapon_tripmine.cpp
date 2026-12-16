@@ -207,7 +207,7 @@ void CTripmine::PlantMine( int iType )
 #ifndef CLIENT_DLL
 			PowerUpAttack attack( m_pPlayer, iType == 2 ? 10 : iType > 2 ? 15 : 0 );
 			CTripmineGrenade *pPlanted = (CTripmineGrenade *)CBaseEntity::Create(
-			    (char *)kind.pszClassname, tr.vecEndPos + tr.vecPlaneNormal * 8, angles, m_pPlayer->edict() );
+			    const_cast<char *>( kind.pszClassname ), tr.vecEndPos + tr.vecPlaneNormal * 8, angles, m_pPlayer->edict() );
 			if ( pPlanted )
 				pPlanted->pev->fuser2 = 1.0f - (float)iSpent / kind.iCost;
 #endif

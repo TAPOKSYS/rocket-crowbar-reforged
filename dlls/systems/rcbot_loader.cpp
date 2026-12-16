@@ -105,7 +105,7 @@ void Rcbot_Attach( enginefuncs_t *pEngineFuncs, globalvars_t *pGlobals )
 	ApiFn pfnApi         = (ApiFn)dlsym( pLib, "rcbot_embed_GetEntityAPI" );
 	if ( !pfnSetHost || !pfnGive || !pfnApi || !pfnSetHost( &s_Host ) )
 	{
-		snprintf( szMsg, sizeof( szMsg ), "RCBot: %s does not match this hl.so, no bots\n", szPath );
+		snprintf( szMsg, sizeof( szMsg ), "RCBot: %s does not match this game library, no bots\n", szPath );
 		pEngineFuncs->pfnServerPrint( szMsg );
 #ifdef _WIN32
 		FreeLibrary( (HMODULE)pLib );

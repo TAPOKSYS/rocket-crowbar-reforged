@@ -29,6 +29,7 @@
  *
  */
 
+#include "../../../rcr/difficulty/difficulty.h"
 #include <functional>
 #include <unordered_map>
 
@@ -170,6 +171,19 @@ void CBotWeapons::AddWeapon(const int iId)
 	m_Weapons[iId].SetWeapon(iId, m_iAmmo.data());
 }
 
+#ifdef RCBOT_EMBED
+namespace
+{
+class CRcrDefaultWeapon : public CWeapon
+{
+public:
+	bool CanUseSecondary() override { return false; }
+	float PrimMaxRange() override { return IsMelee() ? 64.0f : BOT_VIEW_DISTANCE; }
+	bool PrimaryInRange(float range) override { return range <= PrimMaxRange(); }
+};
+}
+#endif
+
 void CWeapons::AddWeapon(const int iId, const char* szClassname, const int iPrimAmmoMax, const int iSecAmmoMax,
 	const int iHudSlot, const int iHudPosition, const int iFlags, const int iAmmoIndex1, const int iAmmoIndex2)
 {
@@ -181,7 +195,12 @@ void CWeapons::AddWeapon(const int iId, const char* szClassname, const int iPrim
 			if (weapon_preset_t* pPreset = gBotGlobals.m_WeaponPresets.GetPreset(gBotGlobals.m_iCurrentMod,
 				iId); pPreset == nullptr)
 			{
-				m_Weapons[iId] = std::make_unique<CWeapon>();
+#ifdef RCBOT_EMBED
+				if (Difficulty_WeaponKey(szClassname))
+					m_Weapons[iId] = std::make_unique<CRcrDefaultWeapon>();
+				else
+#endif
+					m_Weapons[iId] = std::make_unique<CWeapon>();
 			}
 			else
 			{
@@ -461,28 +480,25 @@ void GetAllowedWeapons(CBot* pBot, edict_t* pEnemy, const float fEnemyDist, shor
 	}
 }
 
+const char* RcrWeaponKey(int id)
+{
+	const CWeapon* weapon = gBotGlobals.m_Weapons.GetWeapon(id);
+	return weapon ? Difficulty_WeaponKey(weapon->GetClassname()) : nullptr;
+}
+
 bool RcrWeaponAllowed(int id)
 {
-	switch (id)
-	{
-	case VALVE_WEAPON_CROWBAR: return CVAR_GET_FLOAT("rcbot_weapon_crowbar") != 0;
-	case VALVE_WEAPON_GLOCK: return CVAR_GET_FLOAT("rcbot_weapon_glock") != 0;
-	case VALVE_WEAPON_PYTHON: return CVAR_GET_FLOAT("rcbot_weapon_python") != 0;
-	case VALVE_WEAPON_MP5: return CVAR_GET_FLOAT("rcbot_weapon_mp5") != 0;
-	case VALVE_WEAPON_CROSSBOW: return CVAR_GET_FLOAT("rcbot_weapon_crossbow") != 0;
-	case VALVE_WEAPON_SHOTGUN: return CVAR_GET_FLOAT("rcbot_weapon_shotgun") != 0;
-	case VALVE_WEAPON_RPG: return CVAR_GET_FLOAT("rcbot_weapon_rpg") != 0;
-	case VALVE_WEAPON_GAUSS: return CVAR_GET_FLOAT("rcbot_weapon_gauss") != 0;
-	case VALVE_WEAPON_EGON: return CVAR_GET_FLOAT("rcbot_weapon_egon") != 0;
-	case VALVE_WEAPON_HORNETGUN: return CVAR_GET_FLOAT("rcbot_weapon_hornetgun") != 0;
-	case VALVE_WEAPON_HANDGRENADE: return CVAR_GET_FLOAT("rcbot_weapon_handgrenade") != 0;
-	case VALVE_WEAPON_SATCHEL: return CVAR_GET_FLOAT("rcbot_weapon_satchel") != 0;
-	case VALVE_WEAPON_SNARK: return CVAR_GET_FLOAT("rcbot_weapon_snark") != 0;
-	case VALVE_WEAPON_LIGHTSABER: return CVAR_GET_FLOAT("rcbot_weapon_lightsaber") != 0;
-	case VALVE_WEAPON_SNIPER: return CVAR_GET_FLOAT("rcbot_weapon_sniper") != 0;
-	case VALVE_WEAPON_BLASTER: return CVAR_GET_FLOAT("rcbot_weapon_blaster") != 0;
-	default: return true;
-	}
+	const char* key = RcrWeaponKey(id);
+	if (!key)
+		return true;
+
+	char name[DIFF_WEAPON_CVAR_CAPACITY];
+	const int length = snprintf(name, sizeof(name), "%s%s", DIFF_WEAPON_CVAR_PREFIX, key);
+	if (length < 0 || length >= static_cast<int>(sizeof(name)))
+		return true;
+
+	const cvar_t* setting = g_engfuncs.pfnCVarGetPointer(name);
+	return !setting || setting->value != 0;
 }
 
 int CBotWeapons::GetBestWeaponId(CBot* pBot, edict_t* pEnemy)

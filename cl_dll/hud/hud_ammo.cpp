@@ -717,7 +717,7 @@ void CHudAmmo::DrawPowerUp( void )
 	SPR_Set( m_hPowerUp, r, g, b );
 	SPR_DrawAdditive( 0, x, y, NULL );
 	gHUD.DrawHudNumber( x + SPR_Width( m_hPowerUp, 0 ) + iDigitWidth / 2, y, DHN_3DIGITS | DHN_DRAWZERO,
-	                    HUD_PowerUpEnergy(), r, g, b );
+	                    min( HUD_PowerUpEnergy(), 999 ), r, g, b );
 }
 
 static void DrawAttackLetter( int x, int y, int scale, bool right, int r, int g, int b )

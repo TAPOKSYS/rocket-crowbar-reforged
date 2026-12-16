@@ -19,6 +19,7 @@
 
 
 
+#include "rcr/testmode/sv_testmode.h"
 #include "core/extdll.h"
 #include "core/util.h"
 
@@ -54,6 +55,9 @@ void CBasePlayer::WaterMove()
 	if ( pev->health < 0 )
 		return;
 
+
+	if ( TestMode_BlocksEffects( this ) )
+		pev->air_finished = gpGlobals->time + AIRTIME;
 
 	if ( pev->waterlevel != 3 )
 	{

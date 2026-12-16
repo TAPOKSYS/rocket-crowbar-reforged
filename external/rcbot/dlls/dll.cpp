@@ -954,6 +954,7 @@ void ServerDeactivate()
 	AutoWaypointSave();
 	NavFlush();
 	FightFlush();
+	WaypointVisibility.SaveToFile();
 
 
 	gBotGlobals.FreeLocalMemory();

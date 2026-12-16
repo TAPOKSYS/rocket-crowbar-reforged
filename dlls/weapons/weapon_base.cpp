@@ -1,3 +1,4 @@
+#include "rcr/difficulty/sv_difficulty.h"
 #include "core/extdll.h"
 #include "core/util.h"
 #include "core/cbase.h"
@@ -592,6 +593,9 @@ void W_Precache( void )
 	ItemRegistry::PrecacheAll();
 
 	WeaponRegistry::PrecacheAll();
+#ifdef RCBOT_EMBED
+	Difficulty_RegisterWeapons();
+#endif
 
 #if !defined( OEM_BUILD ) && !defined( HLDEMO_BUILD )
 	if ( g_pGameRules->IsDeathmatch() )

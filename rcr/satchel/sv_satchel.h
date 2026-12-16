@@ -43,7 +43,7 @@ bool Satchel_IsOwnLure( edict_t *pEnt, edict_t *pHost );
 
 const char *Satchel_KillName( entvars_t *pevInflictor );
 
-void Satchel_ThrowMedkit( CBasePlayer *pOwner );
+bool Satchel_ThrowMedkit( CBasePlayer *pOwner );
 int Satchel_ThrowStash( CBasePlayer *pOwner, float flWeaken );
 void DeactivateSatchels( CBasePlayer *pOwner );
 

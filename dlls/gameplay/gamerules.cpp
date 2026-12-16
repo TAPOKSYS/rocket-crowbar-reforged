@@ -22,6 +22,7 @@
 #include "gameplay/teamplay_gamerules.h"
 #include "core/skill.h"
 #include "core/game.h"
+#include "rcr/satchel/sv_cult.h"
 
 extern edict_t *EntSelectSpawnPoint( CBaseEntity *pPlayer );
 
@@ -32,6 +33,12 @@ extern int gmsgMOTD;
 
 int g_teamplay = 0;
 extern cvar_t sv_busters;
+
+bool CGameRules::AreAllied( CBaseEntity *pPlayer, CBaseEntity *pTarget )
+{
+	return PlayerRelationship( pPlayer, pTarget ) == GR_TEAMMATE ||
+	       Cult_Allied( pPlayer->edict(), pTarget->edict() );
+}
 
 BOOL CGameRules::CanHaveAmmo( CBasePlayer *pPlayer, const char *pszAmmoName, int iMaxCarry )
 {

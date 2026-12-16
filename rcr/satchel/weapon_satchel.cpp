@@ -172,7 +172,7 @@ void CSatchel::Throw( int iAttack, int iCost )
 		switch ( iAttack )
 		{
 		case SATCHEL_ATTACK_MEDKIT:
-			Satchel_ThrowMedkit( m_pPlayer );
+			bDone = Satchel_ThrowMedkit( m_pPlayer );
 			break;
 		case SATCHEL_ATTACK_STASH:
 			bDone = Satchel_ThrowStash( m_pPlayer, 1.0f - (float)iSpent / iCost );

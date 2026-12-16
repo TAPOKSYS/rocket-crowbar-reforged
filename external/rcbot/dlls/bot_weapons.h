@@ -52,6 +52,7 @@
 #include "generic_class.h"
 #include "weaponinfo.h"
 
+const char* RcrWeaponKey(int id);
 bool RcrWeaponAllowed(int id);
 
 

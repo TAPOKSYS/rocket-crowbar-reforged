@@ -31,7 +31,6 @@ class CSniper : public CBasePlayerWeapon
 	void Explode( void );
 
 	BOOL m_bHeld;
-	BOOL m_bHeldPower;
 };
 
 #endif

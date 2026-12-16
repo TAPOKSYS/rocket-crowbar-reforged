@@ -1,4 +1,5 @@
 
+#include "rcr/testmode/sv_testmode.h"
 #include "core/extdll.h"
 #include "core/util.h"
 #include "core/cbase.h"
@@ -152,7 +153,7 @@ void CRlRadiation::Stop( void )
 void CRlRadiation::RadiationThink( void )
 {
 	CBaseEntity *pVictim = pev->euser3 && !pev->euser3->free ? CBaseEntity::Instance( pev->euser3 ) : NULL;
-	if ( !pVictim || !pVictim->IsAlive() )
+	if ( !pVictim || !pVictim->IsAlive() || TestMode_BlocksEffects( pVictim ) )
 	{
 		Stop();
 		return;
@@ -171,6 +172,8 @@ void CRlRadiation::RadiationThink( void )
 
 static void Irradiate( CBasePlayer *pVictim, edict_t *pShooter, float flWeaken )
 {
+	if ( TestMode_BlocksEffects( pVictim ) )
+		return;
 	CRlRadiation *pRad = (CRlRadiation *)FindOwn( "rl_radiation", pVictim->edict(), TRUE );
 	if ( !pRad )
 	{
@@ -245,7 +248,7 @@ CBaseEntity *CRlShrink::Squasher( CBasePlayer *pVictim )
 void CRlShrink::ShrinkThink( void )
 {
 	CBaseEntity *pEntity = pev->euser3 && !pev->euser3->free ? CBaseEntity::Instance( pev->euser3 ) : NULL;
-	if ( !pEntity || !pEntity->IsAlive() )
+	if ( !pEntity || !pEntity->IsAlive() || TestMode_BlocksEffects( pEntity ) )
 	{
 		Restore_Victim();
 		return;
@@ -335,6 +338,8 @@ void CRlShrink::Boom( CBasePlayer *pVictim )
 
 static void Shrink( CBasePlayer *pVictim, edict_t *pShooter, BOOL bBomb, float flWeaken )
 {
+	if ( TestMode_BlocksEffects( pVictim ) )
+		return;
 	CRlShrink *pShrink = (CRlShrink *)FindOwn( "rl_shrink", pVictim->edict(), TRUE );
 	if ( pShrink && pShrink->m_bBomb )
 		return;

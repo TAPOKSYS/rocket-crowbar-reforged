@@ -12,7 +12,7 @@ enum rpg_mine_e
 };
 
 void RpgMine_Precache( void );
-void RpgMine_Throw( CBasePlayer *pPlayer, int iType, float flWeaken );
+bool RpgMine_Throw( CBasePlayer *pPlayer, int iType, float flWeaken );
 void RpgMine_RemoveAll( edict_t *pThrower );
 
 #define LAUNCH_PASS_TIME  1.0f

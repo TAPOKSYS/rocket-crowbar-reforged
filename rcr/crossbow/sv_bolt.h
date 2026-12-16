@@ -17,9 +17,6 @@
 
 #include "core/cbase.h"
 
-#define BOLT_AIR_VELOCITY 2000
-#define BOLT_WATER_VELOCITY 1000
-
 enum bolt_type_e
 {
 	BOLT_EXPLOSIVE = 0,
@@ -41,19 +38,17 @@ class CCrossbowBolt : public CBaseEntity
 
 	static CCrossbowBolt *BoltCreate( void );
 
-	void Stick( CBaseEntity *pOther );
+	void Fire( const Vector &vecSrc, const Vector &vecDir );
+	void Impact( CBaseEntity *pOther, TraceResult &tr );
+	void Stick( void );
 	void EXPORT FuseThink( void );
 	void Shatter( void );
 	void ReleaseGas( void );
 
 	int m_iType;
 	BOOL m_bPowerUp;
-	BOOL m_bStuckAlive;
-	EHANDLE m_hStuck;
-	Vector m_vecStuck;
+	EHANDLE m_hDirectHit;
 	Vector m_vecDir;
-	float m_flBlast;
-	float m_flBeep;
 };
 
 #endif

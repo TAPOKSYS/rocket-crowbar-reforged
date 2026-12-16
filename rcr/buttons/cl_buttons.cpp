@@ -8,6 +8,12 @@
 #include "rcr/buttons/cl_buttons.h"
 #include "rcr/buttons/match.h"
 
+#ifdef _WIN32
+#define GLCALL __stdcall
+#else
+#define GLCALL
+#endif
+
 namespace
 {
 const char *const PACK = "gfx/rcr/buttons.bin";

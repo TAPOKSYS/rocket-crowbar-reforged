@@ -1,3 +1,4 @@
+#include "rcr/testmode/sv_testmode.h"
 #include "core/extdll.h"
 #include "core/util.h"
 #include "shake.h"
@@ -46,7 +47,7 @@ BOOL Hgun_CanFreeze( CBaseEntity *pVictim, entvars_t *pevAttacker )
 {
 	if ( !pVictim || pVictim->pev->takedamage == DAMAGE_NO || !( pVictim->pev->flags & ( FL_CLIENT | FL_MONSTER ) ) )
 		return FALSE;
-	if ( !pVictim->IsAlive() || pVictim->pev->health <= 0 )
+	if ( !pVictim->IsAlive() || pVictim->pev->health <= 0 || TestMode_BlocksEffects( pVictim ) )
 		return FALSE;
 	if ( pVictim->IsPlayer() && pVictim->pev != pevAttacker &&
 	     !g_pGameRules->FPlayerCanTakeDamage( (CBasePlayer *)pVictim, CBaseEntity::Instance( pevAttacker ) ) )
@@ -95,7 +96,7 @@ void CHgunFreeze::Start( CBaseEntity *pVictim )
 void CHgunFreeze::HoldThink( void )
 {
 	CBaseEntity *pVictim = m_hVictim;
-	if ( !pVictim || !pVictim->IsAlive() || pVictim->pev->health <= 0 || gpGlobals->time >= m_flEnd ||
+	if ( !pVictim || !pVictim->IsAlive() || pVictim->pev->health <= 0 || gpGlobals->time >= m_flEnd || TestMode_BlocksEffects( pVictim ) ||
 	     ( m_iUserId && GETPLAYERUSERID( pVictim->edict() ) != m_iUserId ) )
 	{
 		Thaw();
@@ -154,6 +155,8 @@ void CHgunFreeze::Thaw( void )
 
 void Hgun_Freeze( CBaseEntity *pVictim, float flTime )
 {
+	if ( TestMode_BlocksEffects( pVictim ) )
+		return;
 	CHgunFreeze *pFreeze = NULL;
 	CBaseEntity *pOther  = NULL;
 	while ( ( pOther = UTIL_FindEntityByClassname( pOther, "rcr_freeze" ) ) != NULL )

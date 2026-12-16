@@ -30,6 +30,7 @@ int HUD_HasPowerUp( void );
 #define SNIPER_BLAST_DAMAGE   110.0f
 #define SNIPER_BLAST_RADIUS   160.0f
 #define SNIPER_BLAST_REFIRE   0.25f
+#define SNIPER_BLAST_CHARGE   0.5f
 #define SNIPER_BLAST_ENERGY   40
 #define SNIPER_ZOOM           20
 #define SNIPER_RELOAD_TIME    1.3f
@@ -47,6 +48,14 @@ enum sniper_anim_e
 	SNIPER_FIRE1,
 	SNIPER_FIRE2,
 	SNIPER_FIRE3
+};
+
+enum sniper_charge_e
+{
+	SNIPER_CHARGE_IDLE,
+	SNIPER_CHARGING,
+	SNIPER_CHARGE_READY,
+	SNIPER_CHARGE_CANCELLED
 };
 
 static BOOL SniperPowered( CBasePlayer *pPlayer )
@@ -74,7 +83,7 @@ void CSniper::Spawn()
 	SET_MODEL( ENT( pev ), "models/w_sniper.mdl" );
 	m_iDefaultAmmo = SNIPER_DEFAULT_GIVE;
 	m_bHeld        = FALSE;
-	m_bHeldPower   = FALSE;
+	m_fInAttack    = SNIPER_CHARGE_IDLE;
 	FallInit();
 }
 
@@ -113,7 +122,8 @@ int CSniper::GetItemInfo( ItemInfo *p )
 
 BOOL CSniper::Deploy()
 {
-	m_bHeld = FALSE;
+	m_bHeld     = FALSE;
+	m_fInAttack = SNIPER_CHARGE_IDLE;
 	return DefaultDeploy( "models/v_sniper.mdl", "models/p_sniper.mdl", SNIPER_DRAW, "mp5", UseDecrement() );
 }
 
@@ -121,7 +131,8 @@ void CSniper::Holster( int skiplocal  )
 {
 	m_fInReload = FALSE;
 	Zoom( 0 );
-	m_bHeld = FALSE;
+	m_bHeld     = FALSE;
+	m_fInAttack = SNIPER_CHARGE_IDLE;
 	m_pPlayer->m_flNextAttack = UTIL_WeaponTimeBase() + 0.5;
 	SendWeaponAnim( SNIPER_IDLE );
 }
@@ -198,20 +209,52 @@ void CSniper::WeaponIdle( void )
 
 void CSniper::ItemPostFrame( void )
 {
+	const int buttons = m_pPlayer->pev->button;
+	const BOOL bAim = ( buttons & IN_ATTACK2 ) != 0;
+	const BOOL bFire = ( buttons & IN_ATTACK ) != 0;
+	const BOOL bReload = ( buttons & IN_RELOAD ) != 0;
 	const BOOL bPower = SniperPowered( m_pPlayer );
-	const BOOL bDown  = ( m_pPlayer->pev->button & IN_ATTACK2 ) != 0;
+	const float flNow = UTIL_WeaponTimeBase();
 
-	if ( bDown && !m_bHeld && !m_fInReload && m_flNextSecondaryAttack <= UTIL_WeaponTimeBase() )
+	if ( bAim && !m_bHeld && !m_fInReload && m_flNextSecondaryAttack <= flNow )
 	{
-		m_bHeld      = TRUE;
-		m_bHeldPower = bPower;
+		m_bHeld = TRUE;
 		Zoom( SNIPER_ZOOM );
 	}
-	else if ( !bDown && m_bHeld )
+	else if ( !bAim && m_bHeld )
 	{
 		m_bHeld = FALSE;
 		Zoom( 0 );
-		if ( m_bHeldPower && bPower && !m_fInReload && m_flNextPrimaryAttack <= UTIL_WeaponTimeBase() && Ready() )
+	}
+	m_pPlayer->pev->button &= ~IN_ATTACK2;
+
+	if ( m_fInAttack != SNIPER_CHARGE_IDLE && ( !bPower || bReload || m_fInReload ) )
+		m_fInAttack = SNIPER_CHARGE_CANCELLED;
+
+	if ( m_fInAttack == SNIPER_CHARGE_CANCELLED )
+	{
+		if ( !bFire )
+			m_fInAttack = SNIPER_CHARGE_IDLE;
+	}
+	else if ( m_fInAttack != SNIPER_CHARGE_IDLE )
+	{
+		const BOOL bCharged = pev->fuser1 <= flNow;
+		if ( bFire )
+		{
+			if ( bCharged && m_fInAttack == SNIPER_CHARGING )
+			{
+				m_fInAttack = SNIPER_CHARGE_READY;
+#ifndef CLIENT_DLL
+				EMIT_SOUND( ENT( m_pPlayer->pev ), CHAN_ITEM, "weapons/357_cock1.wav", 0.8, ATTN_NORM );
+#endif
+			}
+			return;
+		}
+
+		m_fInAttack = SNIPER_CHARGE_IDLE;
+		if ( !bCharged )
+			PrimaryAttack();
+		else if ( Ready() )
 		{
 			Spend( SNIPER_BLAST_REFIRE, SNIPER_FIRE1 + RANDOM_LONG( 0, 2 ) );
 #ifndef CLIENT_DLL
@@ -220,9 +263,21 @@ void CSniper::ItemPostFrame( void )
 			m_pPlayer->pev->punchangle.x -= 8;
 #endif
 		}
+		return;
 	}
-	m_pPlayer->pev->button &= ~IN_ATTACK2;
+	else if ( bPower && bFire && !bReload && !m_fInReload && m_flNextPrimaryAttack <= flNow )
+	{
+		if ( Ready() )
+		{
+			m_fInAttack = SNIPER_CHARGING;
+			pev->fuser1 = flNow + SNIPER_BLAST_CHARGE;
+		}
+		return;
+	}
+	if ( bPower || m_fInAttack == SNIPER_CHARGE_CANCELLED )
+		m_pPlayer->pev->button &= ~IN_ATTACK;
 	CBasePlayerWeapon::ItemPostFrame();
+	m_pPlayer->pev->button |= buttons & IN_ATTACK;
 }
 
 #ifndef CLIENT_DLL
@@ -402,7 +457,7 @@ void CSniper::Shoot( BOOL bPierce )
 void CSniper::Explode( void )
 {
 	const Vector vecSrc = m_pPlayer->GetGunPosition();
-	const Vector vecDir = SniperAim( m_pPlayer, FALSE, TRUE, m_bHeldPower );
+	const Vector vecDir = SniperAim( m_pPlayer, m_bHeld, TRUE, m_bHeld );
 	UTIL_MakeVectors( m_pPlayer->pev->v_angle );
 	const Vector vecMuzzle = vecSrc + gpGlobals->v_forward * 20 + gpGlobals->v_right * 4 - gpGlobals->v_up * 3;
 

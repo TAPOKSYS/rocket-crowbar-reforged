@@ -33,6 +33,13 @@ static const float s_flChainDamage[GAUSS_CHAIN_LINKS] = { 100, 75, 55, 40, 30 };
 #define GAUSS_STORM_DAMAGE 35.0f
 #define GAUSS_STORM_HEIGHT 256.0f
 #define GAUSS_STORM_PUFFS  7
+#define GAUSS_STORM_FLOOR_MARGIN 64.0f
+
+#define GAUSS_RAIN_RADIUS       250.0f
+#define GAUSS_RAIN_DAMAGE      4.0f
+#define GAUSS_RAIN_DRAW_PERIOD 0.125f
+#define GAUSS_RAIN_DROP_SPEED  400.0f
+#define GAUSS_RAIN_DROPS       12
 
 static int s_iBoltSprite;
 static int s_iRingSprite;
@@ -359,7 +366,7 @@ class CGaussStorm : public CBaseEntity
 {
   public:
 	void Spawn( void );
-	void EXPORT StrikeThink( void );
+	void EXPORT StormThink( void );
 	void End( void );
 	CBasePlayer *Shooter( void );
 	CBaseEntity *RandomTarget( CBasePlayer *pOwner );
@@ -370,8 +377,23 @@ class CGaussStorm : public CBaseEntity
 	EHANDLE m_ahPuff[GAUSS_STORM_PUFFS];
 	int m_iUserId;
 	float m_flGround;
+	Vector m_vecRainSlope;
 	int m_nStrikes;
 	float m_flWeaken;
+
+  private:
+	struct Drop
+	{
+		Vector position{ 0, 0, 0 };
+		float bottom = 0;
+	};
+
+	void DropRain( void );
+	void RainDamage( CBasePlayer *pOwner );
+	bool TraceRain( const Vector &vecTop, const Vector &vecAt, TraceResult &tr );
+	float m_flNextStrike;
+	float m_flNextRain;
+	Drop m_rain[GAUSS_RAIN_DROPS]{};
 };
 
 LINK_ENTITY_TO_CLASS( gauss_storm, CGaussStorm );
@@ -426,9 +448,11 @@ void CGaussStorm::Spawn( void )
 	MESSAGE_END();
 	UTIL_EmitAmbientSound( ENT( 0 ), pev->origin, "weapons/electro5.wav", 1.0, ATTN_NORM, 0, 70 );
 
-	m_nStrikes = (int)( GAUSS_STORM_LIFE / GAUSS_STORM_PERIOD );
-	SetThink( &CGaussStorm::StrikeThink );
-	pev->nextthink = gpGlobals->time + GAUSS_STORM_PERIOD;
+	m_nStrikes     = (int)( GAUSS_STORM_LIFE / GAUSS_STORM_PERIOD );
+	m_flNextStrike = gpGlobals->time + GAUSS_STORM_PERIOD;
+	m_flNextRain   = gpGlobals->time;
+	SetThink( &CGaussStorm::StormThink );
+	pev->nextthink = gpGlobals->time + 0.01f;
 }
 
 CBasePlayer *CGaussStorm::Shooter( void )
@@ -454,7 +478,7 @@ CBaseEntity *CGaussStorm::RandomTarget( CBasePlayer *pOwner )
 			continue;
 
 		Vector vecAt = pEntity->Center();
-		if ( ( vecAt - pev->origin ).Length2D() > GAUSS_STORM_RADIUS || vecAt.z > pev->origin.z || vecAt.z < m_flGround - 64 )
+		if ( ( vecAt - pev->origin ).Length2D() > GAUSS_STORM_RADIUS || vecAt.z > pev->origin.z || vecAt.z < m_flGround - GAUSS_STORM_FLOOR_MARGIN )
 			continue;
 		if ( !GaussCanSee( pev->origin, pEntity, edict() ) )
 			continue;
@@ -465,7 +489,90 @@ CBaseEntity *CGaussStorm::RandomTarget( CBasePlayer *pOwner )
 	return pPicked;
 }
 
-void CGaussStorm::StrikeThink( void )
+bool CGaussStorm::TraceRain( const Vector &vecTop, const Vector &vecAt, TraceResult &tr )
+{
+	UTIL_TraceLine( pev->origin, vecTop, ignore_monsters, edict(), &tr );
+	if ( tr.fStartSolid || tr.fAllSolid || tr.flFraction < 1.0f )
+		return false;
+
+	UTIL_TraceLine( vecTop, vecAt, ignore_monsters, edict(), &tr );
+	return !tr.fStartSolid && !tr.fAllSolid;
+}
+
+void CGaussStorm::DropRain( void )
+{
+	const float step = GAUSS_RAIN_DROP_SPEED * GAUSS_RAIN_DRAW_PERIOD;
+	const Vector vecFall = m_vecRainSlope - Vector( 0, 0, 1 );
+	for ( Drop &drop : m_rain )
+	{
+		if ( drop.position.z <= drop.bottom )
+		{
+			const float angle = RANDOM_FLOAT( 0, 2 * M_PI );
+			const float radius = GAUSS_RAIN_RADIUS * sqrtf( RANDOM_FLOAT( 0, 1 ) );
+			const Vector vecTop = pev->origin + Vector( cosf( angle ) * radius, sinf( angle ) * radius, 0 );
+			const float height = pev->origin.z - m_flGround + GAUSS_STORM_FLOOR_MARGIN;
+			const Vector vecBottom = vecTop + vecFall * height;
+			TraceResult tr;
+			if ( !TraceRain( vecTop, vecBottom, tr ) || tr.vecEndPos.z >= pev->origin.z )
+				continue;
+			drop.bottom = tr.vecEndPos.z;
+			drop.position = vecTop + vecFall * RANDOM_FLOAT( 0, min( step, vecTop.z - drop.bottom ) );
+		}
+
+		const float zEnd = max( drop.bottom, drop.position.z - step );
+		const Vector vecEnd = drop.position + vecFall * ( drop.position.z - zEnd );
+		MESSAGE_BEGIN( MSG_PVS, SVC_TEMPENTITY, drop.position );
+		WRITE_BYTE( TE_BEAMPOINTS );
+		WRITE_COORD( drop.position.x );
+		WRITE_COORD( drop.position.y );
+		WRITE_COORD( drop.position.z );
+		WRITE_COORD( vecEnd.x );
+		WRITE_COORD( vecEnd.y );
+		WRITE_COORD( zEnd );
+		WRITE_SHORT( s_iBoltSprite );
+		WRITE_BYTE( 0 );
+		WRITE_BYTE( 0 );
+		WRITE_BYTE( 2 );
+		WRITE_BYTE( 9 );
+		WRITE_BYTE( 0 );
+		WRITE_BYTE( 85 );
+		WRITE_BYTE( 240 );
+		WRITE_BYTE( 35 );
+		WRITE_BYTE( 185 );
+		WRITE_BYTE( 0 );
+		MESSAGE_END();
+		drop.position = vecEnd;
+		drop.position.z = zEnd;
+	}
+}
+
+void CGaussStorm::RainDamage( CBasePlayer *pOwner )
+{
+	CBaseEntity *pEntity = NULL;
+	const float height = pev->origin.z - m_flGround + GAUSS_STORM_FLOOR_MARGIN;
+	const float reach = GAUSS_RAIN_RADIUS + height * ( 1.0f + m_vecRainSlope.Length2D() );
+	while ( ( pEntity = UTIL_FindEntityInSphere( pEntity, pev->origin, reach ) ) != NULL )
+	{
+		if ( !GaussValidTarget( pOwner, pEntity ) )
+			continue;
+		if ( pEntity->IsPlayer() && g_pGameRules->PlayerRelationship( pOwner, pEntity ) == GR_TEAMMATE )
+			continue;
+
+		const Vector vecAt = pEntity->Center();
+		if ( vecAt.z >= pev->origin.z || vecAt.z < m_flGround - GAUSS_STORM_FLOOR_MARGIN )
+			continue;
+
+		const Vector vecTop = vecAt + ( Vector( 0, 0, 1 ) - m_vecRainSlope ) * ( pev->origin.z - vecAt.z );
+		if ( ( vecTop - pev->origin ).Length2D() > GAUSS_RAIN_RADIUS )
+			continue;
+
+		TraceResult tr;
+		if ( TraceRain( vecTop, vecAt, tr ) && tr.flFraction >= 1.0f )
+			pEntity->TakeDamage( pev, pOwner->pev, GAUSS_RAIN_DAMAGE * GAUSS_STORM_PERIOD * ( 1.0f - m_flWeaken ), DMG_ACID );
+	}
+}
+
+void CGaussStorm::StormThink( void )
 {
 	CBasePlayer *pOwner = Shooter();
 	if ( !pOwner )
@@ -474,22 +581,35 @@ void CGaussStorm::StrikeThink( void )
 		return;
 	}
 
-	Vector vecFrom       = CloudPoint();
-	CBaseEntity *pTarget = RandomTarget( pOwner );
-	if ( pTarget )
+	const float now = gpGlobals->time;
+	if ( now >= m_flNextStrike )
 	{
-		Vector vecAt = pTarget->Center();
-		GaussBolt( vecFrom, vecAt, 3, 25 );
-		UTIL_EmitAmbientSound( ENT( 0 ), vecAt, "weapons/electro4.wav", 1.0, ATTN_NORM, 0, 85 );
-		GaussShock( pev, pOwner, pTarget, GAUSS_STORM_DAMAGE * ( 1.0f - m_flWeaken ) );
-	}
-	else
-		GaussBolt( vecFrom, CloudPoint(), 2, 8 );
+		const Vector vecFrom = CloudPoint();
+		CBaseEntity *pTarget = RandomTarget( pOwner );
+		if ( pTarget )
+		{
+			const Vector vecAt = pTarget->Center();
+			GaussBolt( vecFrom, vecAt, 3, 25 );
+			UTIL_EmitAmbientSound( ENT( 0 ), vecAt, "weapons/electro4.wav", 1.0, ATTN_NORM, 0, 85 );
+			GaussShock( pev, pOwner, pTarget, GAUSS_STORM_DAMAGE * ( 1.0f - m_flWeaken ) );
+		}
+		else
+			GaussBolt( vecFrom, CloudPoint(), 2, 8 );
 
-	if ( --m_nStrikes <= 0 )
-		End();
-	else
-		pev->nextthink = gpGlobals->time + GAUSS_STORM_PERIOD;
+		RainDamage( pOwner );
+		if ( --m_nStrikes <= 0 )
+		{
+			End();
+			return;
+		}
+		m_flNextStrike = now + GAUSS_STORM_PERIOD;
+	}
+	if ( now >= m_flNextRain )
+	{
+		DropRain();
+		m_flNextRain = now + GAUSS_RAIN_DRAW_PERIOD;
+	}
+	pev->nextthink = min( m_flNextStrike, m_flNextRain );
 }
 
 void CGaussStorm::End( void )
@@ -506,12 +626,10 @@ void CGaussStorm::End( void )
 
 void GaussCallStorm( CBasePlayer *pOwner, float flWeaken )
 {
-	CBaseEntity *pOld = NULL;
-	while ( ( pOld = UTIL_FindEntityByClassname( pOld, "gauss_storm" ) ) != NULL )
-		if ( (CBaseEntity *)( (CGaussStorm *)pOld )->m_hShooter == pOwner )
-			( (CGaussStorm *)pOld )->End();
-
-	UTIL_MakeVectors( pOwner->pev->v_angle + pOwner->pev->punchangle );
+	const Vector vecAimAngles = pOwner->pev->v_angle + pOwner->pev->punchangle;
+	const float yaw = vecAimAngles.y * ( M_PI / 180.0f );
+	const float rainSlope = tanf( M_PI / 6.0f );
+	UTIL_MakeVectors( vecAimAngles );
 	Vector vecSrc = pOwner->GetGunPosition();
 	TraceResult tr;
 	UTIL_TraceLine( vecSrc, vecSrc + gpGlobals->v_forward * 8192, dont_ignore_monsters, pOwner->edict(), &tr );
@@ -529,6 +647,7 @@ void GaussCallStorm( CBasePlayer *pOwner, float flWeaken )
 	pStorm->m_hShooter  = pOwner;
 	pStorm->m_iUserId   = GETPLAYERUSERID( pOwner->edict() );
 	pStorm->m_flGround  = vecFloor.z;
+	pStorm->m_vecRainSlope = Vector( cosf( yaw ), sinf( yaw ), 0 ) * rainSlope;
 	pStorm->m_flWeaken  = flWeaken;
 	pStorm->Spawn();
 

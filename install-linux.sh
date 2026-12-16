@@ -2,8 +2,8 @@
 set -e
 
 REPO="https://github.com/TAPOKSYS/rocket-crowbar-reforged"
-TAG="v0.3.078-alpha"
-ZIP="rcreforged-0.3.078-alpha.zip"
+TAG="v0.3.092-alpha"
+ZIP="rcreforged-0.3.092-alpha.zip"
 
 ask() { read -r -p "$1" "$2" </dev/tty; }
 need() { command -v "$1" >/dev/null || { echo "Required program: $1 (sudo apt install $2)"; exit 1; }; }

@@ -3,7 +3,11 @@
 
 const rcbot_host_t* g_pRcbotHost = nullptr;
 
-extern "C" int rcbot_embed_set_host(const rcbot_host_t* pHost)
+extern "C"
+#ifndef _MSC_VER
+__attribute__((visibility("default")))
+#endif
+int rcbot_embed_set_host(const rcbot_host_t* pHost)
 {
 	if (pHost == nullptr || pHost->version != RCBOT_HOST_VERSION || pHost->size != sizeof(rcbot_host_t))
 		return 0;

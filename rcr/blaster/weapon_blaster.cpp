@@ -11,6 +11,7 @@
 #include "core/player.h"
 #ifndef CLIENT_DLL
 #include "items/item_evolution.h"
+#include "rcr/testmode/sv_testmode.h"
 #endif
 #include "gameplay/gamerules.h"
 #ifndef CLIENT_DLL
@@ -58,6 +59,7 @@ int Blaster_ChargeSteps( void )
 #define BLASTER_SHIPS_ENERGY 60
 #define BLASTER_SHIPS        3
 #define BLASTER_SHIP_LIFE    60.0f
+#define BLASTER_SHIP_HEALTH  100.0f
 #define BLASTER_SHIP_SPEED   320.0f
 #define BLASTER_SHIP_TURN    60.0f
 #define BLASTER_SHIP_TURN_HARD 120.0f
@@ -165,7 +167,7 @@ void CBlasterBurn::Spawn( void )
 void CBlasterBurn::BurnThink( void )
 {
 	CBaseEntity *pTarget = m_hTarget;
-	if ( !pTarget || !pTarget->IsAlive() || pTarget->pev->waterlevel >= 2 || m_iTicks-- <= 0 )
+	if ( !pTarget || !pTarget->IsAlive() || pTarget->pev->waterlevel >= 2 || TestMode_BlocksEffects( pTarget ) || m_iTicks-- <= 0 )
 	{
 		UTIL_Remove( this );
 		return;
@@ -214,6 +216,8 @@ void CBlasterBurn::BurnThink( void )
 
 static void BlasterIgnite( CBaseEntity *pTarget, CBaseEntity *pShooter )
 {
+	if ( TestMode_BlocksEffects( pTarget ) )
+		return;
 	CBaseEntity *pOld = NULL;
 	while ( ( pOld = UTIL_FindEntityByClassname( pOld, "blaster_burn" ) ) != NULL )
 	{
@@ -351,6 +355,8 @@ class CBlasterShip : public CBaseEntity
 	void Spawn( void );
 	void Precache( void );
 	void EXPORT FlyThink( void );
+	void EXPORT CrashThink( void );
+	void Killed( entvars_t *pevAttacker, int iGib ) override;
 	int ObjectCaps( void ) { return FCAP_DONT_SAVE; }
 
 	CBaseEntity *Hunt( void );
@@ -358,11 +364,13 @@ class CBlasterShip : public CBaseEntity
 	void Turn( float flDt );
 	void Fire( CBaseEntity *pPrey );
 	void Flash( void );
+	void Smoke( void );
 
 	EHANDLE m_hOwner;
 	float m_flDie;
 	float m_flNextShot;
 	float m_flNextHum;
+	float m_flNextSmoke;
 	BOOL m_bTie;
 	float m_flCeiling;
 	Vector m_vecDir;
@@ -386,15 +394,17 @@ void CBlasterShip::Spawn( void )
 	Precache();
 	pev->classname  = MAKE_STRING( "blaster_ship" );
 	pev->movetype   = MOVETYPE_NOCLIP;
-	pev->solid      = SOLID_NOT;
-	pev->takedamage = DAMAGE_NO;
+	pev->solid      = SOLID_BBOX;
+	pev->takedamage = DAMAGE_YES;
+	pev->health     = BLASTER_SHIP_HEALTH;
 	SET_MODEL( ENT( pev ), "models/blaster_ship.mdl" );
-	UTIL_SetSize( pev, g_vecZero, g_vecZero );
+	UTIL_SetSize( pev, Vector( -22, -22, -12 ), Vector( 22, 22, 12 ) );
 	UTIL_SetOrigin( pev, pev->origin );
 
 	m_flDie      = gpGlobals->time + BLASTER_SHIP_LIFE;
 	m_flNextShot = gpGlobals->time + 0.5;
-	m_flNextHum  = 0;
+	m_flNextHum   = 0;
+	m_flNextSmoke = 0;
 	{
 		TraceResult trFloor;
 		UTIL_TraceLine( pev->origin, pev->origin - Vector( 0, 0, 4096 ), ignore_monsters, ENT( pev ), &trFloor );
@@ -516,6 +526,54 @@ void CBlasterShip::Flash( void )
 		BlasterSparks( m_vecAim );
 }
 
+void CBlasterShip::Smoke( void )
+{
+	if ( gpGlobals->time < m_flNextSmoke )
+		return;
+
+	const Vector vecAt = pev->origin - m_vecDir * 16;
+	MESSAGE_BEGIN( MSG_PVS, SVC_TEMPENTITY, vecAt );
+	WRITE_BYTE( TE_SMOKE );
+	WRITE_COORD( vecAt.x );
+	WRITE_COORD( vecAt.y );
+	WRITE_COORD( vecAt.z );
+	WRITE_SHORT( g_sModelIndexSmoke );
+	WRITE_BYTE( 16 );
+	WRITE_BYTE( 12 );
+	MESSAGE_END();
+	m_flNextSmoke = gpGlobals->time + 0.2f;
+}
+
+void CBlasterShip::Killed( entvars_t *, int )
+{
+	pev->takedamage = DAMAGE_NO;
+	pev->deadflag   = DEAD_DEAD;
+	pev->movetype   = MOVETYPE_TOSS;
+	pev->gravity    = 1.0f;
+	pev->flags     &= ~FL_ONGROUND;
+	pev->velocity.z = min( pev->velocity.z, -80.0f );
+	pev->avelocity  = Vector( 80, 0, 110 );
+	STOP_SOUND( ENT( pev ), CHAN_BODY, "weapons/blaster_engine.wav" );
+	BlasterSparks( pev->origin );
+	Smoke();
+	m_flDie = gpGlobals->time + 6.0f;
+	SetThink( &CBlasterShip::CrashThink );
+	pev->nextthink = gpGlobals->time + 0.1f;
+}
+
+void CBlasterShip::CrashThink( void )
+{
+	if ( ( pev->flags & FL_ONGROUND ) || !IsInWorld() || gpGlobals->time >= m_flDie )
+	{
+		BlasterSparks( pev->origin );
+		UTIL_Remove( this );
+		return;
+	}
+
+	Smoke();
+	pev->nextthink = gpGlobals->time + 0.1f;
+}
+
 void CBlasterShip::FlyThink( void )
 {
 	pev->nextthink = gpGlobals->time + 0.1;
@@ -525,6 +583,8 @@ void CBlasterShip::FlyThink( void )
 		UTIL_Remove( this );
 		return;
 	}
+	if ( pev->health < BLASTER_SHIP_HEALTH )
+		Smoke();
 	CBaseEntity *pPrey = Hunt();
 	Steer( pPrey );
 
@@ -933,11 +993,6 @@ void CBlaster::Beam( float flWeaken, float flDamage, float flFrac )
 
 void CBlaster::Ships( void )
 {
-	CBaseEntity *pOld = NULL;
-	while ( ( pOld = UTIL_FindEntityByClassname( pOld, "blaster_ship" ) ) != NULL )
-		if ( pOld->pev->owner == m_pPlayer->edict() )
-			UTIL_Remove( pOld );
-
 	for ( int i = 0; i < BLASTER_SHIPS; i++ )
 	{
 		const float flYaw = ( i - ( BLASTER_SHIPS - 1 ) * 0.5f ) * 35.0f;
@@ -955,6 +1010,7 @@ void CBlaster::Ships( void )
 		{
 			pShip->m_bTie = TRUE;
 			SET_MODEL( ENT( pShip->pev ), "models/blaster_tie.mdl" );
+			UTIL_SetSize( pShip->pev, Vector( -18, -18, -16 ), Vector( 18, 18, 16 ) );
 		}
 		pShip->m_vecWish = vecDir;
 		pShip->m_vecDir  = vecDir;

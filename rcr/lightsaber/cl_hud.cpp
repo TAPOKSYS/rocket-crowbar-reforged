@@ -4,7 +4,6 @@
 
 #include "rcr/lightsaber/cl_hud.h"
 #include "rcr/lightsaber/weapon_lightsaber_anim.h"
-#include "rcr/satchel/numbers.h"
 #include "r_efx.h"
 #include "hud/weapon_hud.h"
 #include "com_model.h"
@@ -50,7 +49,7 @@ static void Lightsaber_DrawCharge( cl_entity_t * )
 
 struct model_s *Lightsaber_PlayerModel( int iWeaponModel, const char *pszPlayerModel )
 {
-	if ( !iWeaponModel || !strcmp( pszPlayerModel, SLAVE_MODEL ) )
+	if ( !iWeaponModel || !strcmp( pszPlayerModel, "rcr_cultist" ) )
 		return NULL;
 	const model_t *pHeld = IEngineStudio.GetModelByIndex( iWeaponModel );
 	if ( !pHeld || strcmp( pHeld->name, "models/p_saber.mdl" ) )

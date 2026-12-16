@@ -13,6 +13,7 @@
  *
  ****/
 
+#include "rcr/testmode/sv_testmode.h"
 #include "rcr/difficulty/ammo.h"
 #include "core/extdll.h"
 #include "core/util.h"
@@ -433,7 +434,8 @@ void CCrowbar::PowerWave( void )
 	CBaseEntity *pEntity = NULL;
 	while ( ( pEntity = UTIL_FindEntityInSphere( pEntity, vecCenter, CROWBAR_WAVE_RADIUS ) ) != NULL )
 	{
-		if ( pEntity == m_pPlayer || pEntity->pev->takedamage == DAMAGE_NO || ( pEntity->pev->effects & EF_NODRAW ) )
+		if ( pEntity == m_pPlayer || pEntity->pev->takedamage == DAMAGE_NO ||
+		     ( pEntity->pev->effects & EF_NODRAW ) || TestMode_BlocksEffects( pEntity ) )
 			continue;
 		if ( g_pGameRules->PlayerRelationship( m_pPlayer, pEntity ) == GR_TEAMMATE )
 			continue;

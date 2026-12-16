@@ -355,7 +355,7 @@ void KeyUp( kbutton_t *b )
 int CL_DLLEXPORT HUD_Key_Event( int down, int keynum, const char *pszCurrentBinding )
 {
 
-	if ( !Difficulty_Key( down, keynum ) )
+	if ( !Difficulty_Key( down, keynum, pszCurrentBinding ) )
 		return 0;
 
 	if ( gViewPort )

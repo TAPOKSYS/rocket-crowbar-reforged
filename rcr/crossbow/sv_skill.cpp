@@ -4,5 +4,5 @@
 
 void Crossbow_MultiplaySkill( void )
 {
-	gSkillData.plrDmgCrossbowClient = 20;
+	gSkillData.plrDmgCrossbowClient = 80;
 }

@@ -1,3 +1,4 @@
+#include "rcr/testmode/sv_testmode.h"
 #include "core/extdll.h"
 #include "core/util.h"
 #include "core/cbase.h"
@@ -10,7 +11,7 @@ extern int gmsgDamage;
 void Fx_Tile( CBaseEntity *pPlayer, int bits )
 {
 	static float s_flNext[33][5];
-	if ( !pPlayer || !pPlayer->IsPlayer() || !( pPlayer->pev->flags & FL_CLIENT ) )
+	if ( !pPlayer || !pPlayer->IsPlayer() || !( pPlayer->pev->flags & FL_CLIENT ) || TestMode_BlocksEffects( pPlayer ) )
 		return;
 	const int iPlayer = pPlayer->entindex();
 	int iSlot;

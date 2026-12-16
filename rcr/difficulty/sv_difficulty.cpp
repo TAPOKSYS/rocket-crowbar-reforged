@@ -4,15 +4,22 @@
 #include "core/player.h"
 #include "weapons/weapon_base.h"
 #include "gameplay/gamerules.h"
-#include "rcr/satchel/sv_cult.h"
 #include "rcr/difficulty/sv_difficulty.h"
+#include "rcr/testmode/sv_testmode.h"
 #include "rcr/difficulty/difficulty.h"
 #include "rcr/difficulty/ammo.h"
+#include <algorithm>
+#include <fstream>
+#include <sstream>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#ifndef _WIN32
+#include <unistd.h>
+#endif
 
 extern int gmsgRcrDiff;
+extern int gmsgRcrBotW;
 
 #define FREEZE_LIMIT  120.0f
 #define AIM_DISTANCE  4096.0f
@@ -32,10 +39,24 @@ static float s_flPrevFreeze;
 
 static const char *const s_pszLevels[4] = { "Easy", "Medium", "Hard", "Hardcore" };
 
-static const char *const s_pszWeapons[DIFF_WEAPONS] = {
-    "crowbar", "glock", "python", "mp5", "crossbow", "shotgun", "rpg",
-    "gauss", "egon", "hornetgun", "handgrenade", "satchel", "snark", "lightsaber", "sniper", "blaster",
+struct BotWeaponSetting
+{
+	char name[DIFF_WEAPON_CVAR_CAPACITY];
+	cvar_t cvar;
+	bool available;
 };
+
+static BotWeaponSetting s_botWeapons[DIFF_WEAPON_LIMIT];
+
+static_assert( DIFF_WEAPON_LIMIT == WEAPON_SUIT, "Bot switches must leave the suit bit available" );
+static constexpr int s_legacyWeaponIds[] = {
+	WEAPON_CROWBAR, WEAPON_GLOCK, WEAPON_PYTHON, WEAPON_MP5, WEAPON_CROSSBOW,
+	WEAPON_SHOTGUN, WEAPON_RPG, WEAPON_GAUSS, WEAPON_EGON, WEAPON_HORNETGUN,
+	WEAPON_HANDGRENADE, WEAPON_SATCHEL, WEAPON_SNARK, WEAPON_LIGHTSABER,
+	WEAPON_SNIPER, WEAPON_BLASTER,
+};
+
+static constexpr int LEGACY_WEAPON_COUNT = sizeof( s_legacyWeaponIds ) / sizeof( *s_legacyWeaponIds );
 
 static int s_iWantBots = -1;
 static float s_flLastTime;
@@ -43,7 +64,7 @@ static bool s_bPutBack;
 static bool s_bLoaded;
 static int s_iLevel;
 static int s_iShoot = -1, s_iFreeze = -1;
-static int s_iWeapon[DIFF_WEAPONS];
+static int s_iWeapon[DIFF_WEAPON_LIMIT];
 
 static const char *MenuFile( void )
 {
@@ -54,13 +75,21 @@ static const char *MenuFile( void )
 	return path;
 }
 
-static void SaveMenu( void )
+static bool SaveMenu( void )
 {
-	FILE *f = fopen( MenuFile(), "w" );
+	const char *path = MenuFile();
+#ifdef _WIN32
+	const unsigned long process = GetCurrentProcessId();
+#else
+	const unsigned long process = static_cast<unsigned long>( getpid() );
+#endif
+	char temporary[340];
+	snprintf( temporary, sizeof( temporary ), "%s.%lu.tmp", path, process );
+	FILE *f = fopen( temporary, "w" );
 	if ( !f )
 	{
-		UTIL_LogPrintf( "rcr difficulty: cannot write %s\n", MenuFile() );
-		return;
+		UTIL_LogPrintf( "rcr difficulty: cannot write %s\n", temporary );
+		return false;
 	}
 	if ( s_iWantBots >= 0 )
 		fprintf( f, "bots %d\n", s_iWantBots );
@@ -70,39 +99,91 @@ static void SaveMenu( void )
 		fprintf( f, "shoot %d\n", s_iShoot );
 	if ( s_iFreeze >= 0 )
 		fprintf( f, "freeze %d\n", s_iFreeze );
-	for ( int i = 0; i < DIFF_WEAPONS; i++ )
+	for ( int i = 1; i < DIFF_WEAPON_LIMIT; i++ )
 		if ( s_iWeapon[i] >= 0 )
-			fprintf( f, "weapon %d %d\n", i, s_iWeapon[i] );
-	fclose( f );
+			fprintf( f, "weapon_id %d %d\n", i, s_iWeapon[i] );
+	const bool written = !ferror( f );
+	const bool closed = fclose( f ) == 0;
+#ifdef _WIN32
+	if ( written && closed && MoveFileExA( temporary, path, MOVEFILE_REPLACE_EXISTING ) )
+#else
+	if ( written && closed && rename( temporary, path ) == 0 )
+#endif
+		return true;
+	remove( temporary );
+	UTIL_LogPrintf( "rcr difficulty: cannot replace %s\n", path );
+	return false;
 }
 
 static bool LoadMenu( void )
 {
-	for ( int i = 0; i < DIFF_WEAPONS; i++ )
-		s_iWeapon[i] = -1;
-	FILE *f = fopen( MenuFile(), "r" );
-	if ( !f )
+	std::fill_n( s_iWeapon, DIFF_WEAPON_LIMIT, -1 );
+	const char *path = MenuFile();
+	std::ifstream file( path );
+	if ( !file )
 		return false;
-	char key[32];
-	int a, b;
-	while ( fscanf( f, "%31s %d", key, &a ) == 2 )
+
+	int bots = -1, level = 0, shoot = -1, freeze = -1;
+	int weapons[DIFF_WEAPON_LIMIT];
+	std::fill_n( weapons, DIFF_WEAPON_LIMIT, -1 );
+	std::string line;
+	int lineNumber = 0;
+	bool valid = true;
+	while ( std::getline( file, line ) )
 	{
-		if ( !strcmp( key, "bots" ) )
-			s_iWantBots = a;
-		else if ( !strcmp( key, "level" ) )
-			s_iLevel = a;
-		else if ( !strcmp( key, "shoot" ) )
-			s_iShoot = a;
-		else if ( !strcmp( key, "freeze" ) )
-			s_iFreeze = a;
-		else if ( !strcmp( key, "weapon" ) && fscanf( f, "%d", &b ) == 1 && a >= 0 && a < DIFF_WEAPONS )
-			s_iWeapon[a] = b;
+		++lineNumber;
+		std::istringstream row( line );
+		std::string key;
+		if ( !( row >> key ) )
+			continue;
+		int value;
+		if ( !( row >> value ) )
+			valid = false;
+		else if ( key == "bots" && value >= 0 && value < gpGlobals->maxClients )
+			bots = value;
+		else if ( key == "level" && value >= 1 && value <= 4 )
+			level = value;
+		else if ( key == "shoot" && ( value == 0 || value == 1 ) )
+			shoot = value;
+		else if ( key == "freeze" && ( value == 0 || value == 1 ) )
+			freeze = value;
+		else if ( key == "weapon" || key == "weapon_id" )
+		{
+			if ( key == "weapon" )
+			{
+				if ( value >= 0 && value < LEGACY_WEAPON_COUNT )
+					value = s_legacyWeaponIds[value];
+				else
+					value = 0;
+			}
+			int enabled;
+			if ( value > 0 && value < DIFF_WEAPON_LIMIT && row >> enabled && ( enabled == 0 || enabled == 1 ) )
+				weapons[value] = enabled;
+			else
+				valid = false;
+		}
+		else
+			valid = false;
+
+		if ( !valid || row >> key )
+		{
+			UTIL_LogPrintf( "rcr difficulty: invalid setting in %s, line %d\n", path, lineNumber );
+			return false;
+		}
 	}
-	fclose( f );
+	if ( file.bad() || !file.eof() )
+	{
+		UTIL_LogPrintf( "rcr difficulty: cannot read %s\n", path );
+		return false;
+	}
+
+	s_iWantBots = bots;
+	s_iLevel = level;
+	s_iShoot = shoot;
+	s_iFreeze = freeze;
+	std::copy_n( weapons, DIFF_WEAPON_LIMIT, s_iWeapon );
 	return true;
 }
-
-static const char *WeaponCvar( int i );
 
 static void ApplyMenu( void )
 {
@@ -114,9 +195,9 @@ static void ApplyMenu( void )
 		CVAR_SET_FLOAT( "rcbot_shoot", (float)s_iShoot );
 	if ( s_iFreeze >= 0 )
 		CVAR_SET_FLOAT( "rcbot_freeze", (float)s_iFreeze );
-	for ( int i = 0; i < DIFF_WEAPONS; i++ )
-		if ( s_iWeapon[i] >= 0 )
-			CVAR_SET_FLOAT( WeaponCvar( i ), (float)s_iWeapon[i] );
+	for ( int i = 1; i < DIFF_WEAPON_LIMIT; i++ )
+		if ( s_iWeapon[i] >= 0 && s_botWeapons[i].available )
+			CVAR_SET_FLOAT( s_botWeapons[i].name, (float)s_iWeapon[i] );
 }
 
 void Difficulty_Register( void )
@@ -151,29 +232,91 @@ bool Difficulty_IsAdmin( edict_t *pEntity )
 	return IsAdmin( pEntity );
 }
 
-static const char *WeaponCvar( int i )
+void Difficulty_RegisterWeapons( void )
 {
-	static char name[48];
-	snprintf( name, sizeof( name ), "rcbot_weapon_%s", s_pszWeapons[i] );
-	return name;
+	for ( int id = 1; id < DIFF_WEAPON_LIMIT; ++id )
+	{
+		auto &weapon = s_botWeapons[id];
+		const char *key = Difficulty_WeaponKey( CBasePlayerItem::ItemInfoArray[id].pszName );
+		weapon.available = key != nullptr;
+		if ( !key || weapon.cvar.name )
+			continue;
+		const int len = snprintf( weapon.name, sizeof( weapon.name ), "%s%s", DIFF_WEAPON_CVAR_PREFIX, key );
+		if ( len < 0 || len >= static_cast<int>( sizeof( weapon.name ) ) )
+		{
+			weapon.available = false;
+			continue;
+		}
+		weapon.cvar = { weapon.name, "1", FCVAR_SERVER };
+		CVAR_REGISTER( &weapon.cvar );
+	}
 }
 
 static void Send( entvars_t *pev, int action )
 {
-	int bits = 0;
-	for ( int i = 0; i < DIFF_WEAPONS; i++ )
-		if ( CVAR_GET_FLOAT( WeaponCvar( i ) ) != 0 )
-			bits |= 1 << i;
+	if ( action == DIFF_MSG_OPEN || action == DIFF_MSG_OPEN_BOTS )
+	{
+		MESSAGE_BEGIN( MSG_ONE, gmsgRcrBotW, NULL, pev );
+		WRITE_BYTE( DIFF_CATALOG_RESET );
+		MESSAGE_END();
+		for ( int id = 1; id < DIFF_WEAPON_LIMIT; ++id )
+		{
+			if ( !s_botWeapons[id].available )
+				continue;
+			MESSAGE_BEGIN( MSG_ONE, gmsgRcrBotW, NULL, pev );
+			WRITE_BYTE( id );
+			WRITE_STRING( s_botWeapons[id].name + sizeof( DIFF_WEAPON_CVAR_PREFIX ) - 1 );
+			MESSAGE_END();
+		}
+		TestMode_Send( ENT( pev ) );
+	}
+
+	unsigned int bits = 0;
+	for ( int id = 1; id < DIFF_WEAPON_LIMIT; ++id )
+		if ( s_botWeapons[id].available && CVAR_GET_FLOAT( s_botWeapons[id].name ) != 0 )
+			bits |= 1u << id;
 	if ( CVAR_GET_FLOAT( "rcbot_shoot" ) != 0 )
-		bits |= 1 << DIFF_BIT_SHOOT;
+		bits |= 1u << DIFF_BIT_SHOOT;
 	if ( CVAR_GET_FLOAT( "rcbot_freeze" ) != 0 && !s_bFrozen )
-		bits |= 1 << DIFF_BIT_FREEZE;
+		bits |= 1u << DIFF_BIT_FREEZE;
+
+	if ( action != DIFF_MSG_HELLO )
+	{
+		MESSAGE_BEGIN( MSG_ONE, gmsgRcrBotW, NULL, pev );
+		WRITE_BYTE( DIFF_CATALOG_SWITCHES );
+		WRITE_LONG( static_cast<int>( bits ) );
+		MESSAGE_END();
+	}
+
+	unsigned int legacyBits = 0;
+	for ( int i = 0; i < LEGACY_WEAPON_COUNT; ++i )
+		if ( bits & ( 1u << s_legacyWeaponIds[i] ) )
+			legacyBits |= 1u << i;
+	if ( bits & ( 1u << DIFF_BIT_SHOOT ) )
+		legacyBits |= 1u << 16;
+	if ( bits & ( 1u << DIFF_BIT_FREEZE ) )
+		legacyBits |= 1u << 17;
 
 	MESSAGE_BEGIN( MSG_ONE, gmsgRcrDiff, NULL, pev );
 	WRITE_BYTE( action );
 	WRITE_BYTE( Level() );
 	WRITE_BYTE( (int)CVAR_GET_FLOAT( "rcbot_bots" ) );
-	WRITE_LONG( bits );
+	WRITE_LONG( static_cast<int>( legacyBits ) );
+	MESSAGE_END();
+}
+
+static void SendActiveBots( edict_t *recipient )
+{
+	int count = 0;
+	for ( int i = 1; i <= gpGlobals->maxClients; ++i )
+	{
+		const CBaseEntity *player = UTIL_PlayerByIndex( i );
+		if ( player && ( player->pev->flags & FL_FAKECLIENT ) )
+			++count;
+	}
+	MESSAGE_BEGIN( MSG_ONE, gmsgRcrBotW, NULL, &recipient->v );
+	WRITE_BYTE( DIFF_CATALOG_ACTIVE_BOTS );
+	WRITE_BYTE( count );
 	MESSAGE_END();
 }
 
@@ -276,6 +419,7 @@ static void Choose( edict_t *pEntity, int level )
 	CVAR_SET_FLOAT( "rcbot_difficulty", (float)level );
 	s_iLevel = level;
 	SaveMenu();
+	Send( &pEntity->v, DIFF_MSG_BOTS );
 	char text[128];
 	snprintf( text, sizeof( text ), "Game difficulty: %s\n", s_pszLevels[level - 1] );
 	UTIL_ClientPrintAll( HUD_PRINTTALK, text );
@@ -285,13 +429,32 @@ static void Choose( edict_t *pEntity, int level )
 static void SetBots( edict_t *pEntity )
 {
 	const char *what = CMD_ARGV( 1 );
-	if ( FStrEq( what, "weapon" ) )
+	if ( FStrEq( what, "status" ) && CMD_ARGC() == 2 )
 	{
-		const int i = atoi( CMD_ARGV( 2 ) );
-		if ( CMD_ARGC() < 4 || i < 0 || i >= DIFF_WEAPONS )
+		SendActiveBots( pEntity );
+		return;
+	}
+	if ( FStrEq( what, "test" ) && CMD_ARGC() == 3 )
+	{
+		TestMode_Set( pEntity, atoi( CMD_ARGV( 2 ) ) != 0 );
+		return;
+	}
+	const bool legacyWeapon = FStrEq( what, "weapon" );
+	if ( legacyWeapon || FStrEq( what, "weapon_id" ) )
+	{
+		if ( CMD_ARGC() < 4 )
+			return;
+		char *end;
+		const long weapon = strtol( CMD_ARGV( 2 ), &end, 10 );
+		if ( end == CMD_ARGV( 2 ) || *end || weapon < 0 || weapon >= DIFF_WEAPON_LIMIT )
+			return;
+		if ( legacyWeapon && weapon >= LEGACY_WEAPON_COUNT )
+			return;
+		const int i = legacyWeapon ? s_legacyWeaponIds[weapon] : static_cast<int>( weapon );
+		if ( i <= 0 || i >= DIFF_WEAPON_LIMIT || !s_botWeapons[i].available )
 			return;
 		s_iWeapon[i] = atoi( CMD_ARGV( 3 ) ) ? 1 : 0;
-		CVAR_SET_FLOAT( WeaponCvar( i ), (float)s_iWeapon[i] );
+		CVAR_SET_FLOAT( s_botWeapons[i].name, (float)s_iWeapon[i] );
 	}
 	else if ( CMD_ARGC() < 3 )
 		return;
@@ -335,6 +498,14 @@ bool Difficulty_Command( edict_t *pEntity )
 	{
 		if ( CMD_ARGC() > 1 )
 			CheckKey( pEntity, CMD_ARGV( 1 ) );
+		return true;
+	}
+	if ( FStrEq( pcmd, "rcr_bot_menu" ) )
+	{
+		if ( IsAdmin( pEntity ) )
+			Send( &pEntity->v, DIFF_MSG_OPEN_BOTS );
+		else
+			ClientPrint( &pEntity->v, HUD_PRINTCONSOLE, "Bot menu: admin access required\n" );
 		return true;
 	}
 	if ( FStrEq( pcmd, "rcr_gamediff_ask" ) )
@@ -394,8 +565,7 @@ CAimAssist::CAimAssist( CBasePlayer *pPlayer )
 		if ( !pOther || pOther == pPlayer || !pOther->IsAlive() || pOther->pev->iuser1 != 0 ||
 		    pOther->pev->takedamage == DAMAGE_NO || pOther->pev->solid == SOLID_NOT || ( pOther->pev->effects & EF_NODRAW ) )
 			continue;
-		if ( g_pGameRules->PlayerRelationship( pPlayer, pOther ) == GR_TEAMMATE ||
-		    Cult_Allied( pPlayer->edict(), pOther->edict() ) )
+		if ( g_pGameRules->AreAllied( pPlayer, pOther ) )
 			continue;
 		const Vector target = pOther->pev->origin + Vector( 0, 0, 8 );
 		const Vector way    = target - source;

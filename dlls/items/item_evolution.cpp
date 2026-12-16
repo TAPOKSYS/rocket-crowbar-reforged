@@ -9,6 +9,7 @@
 #include "rcr/powerup/sv_cells.h"
 #include "rcr/satchel/sv_cult.h"
 
+#include <climits>
 #include <unordered_map>
 void Blaster_PlaceOnMap( void );
 void Sniper_PlaceOnMap( void );
@@ -41,12 +42,14 @@ static int &Stash( CBaseEntity *pPlayer )
 	return s_iStash[i];
 }
 
+static constexpr int POWERUP_WIRE_MAX = 32767;
+
 static void SendNumber( CBaseEntity *pPlayer, int iEnergy )
 {
 	if ( !( pPlayer->pev->flags & FL_CLIENT ) )
 		return;
 	MESSAGE_BEGIN( MSG_ONE, gmsgPwrEn, NULL, pPlayer->pev );
-	WRITE_SHORT( iEnergy );
+	WRITE_SHORT( min( iEnergy, POWERUP_WIRE_MAX ) );
 	MESSAGE_END();
 }
 
@@ -84,7 +87,7 @@ class CEvolutionItem : public CBaseEntity
 		SetCarrier( pKiller );
 		if ( iLeft > POWERUP_ENERGY_FULL )
 		{
-			m_iEnergy += iLeft - POWERUP_ENERGY_FULL;
+			m_iEnergy += min( iLeft - POWERUP_ENERGY_FULL, INT_MAX - m_iEnergy );
 			SendEnergy();
 		}
 	}
@@ -201,7 +204,7 @@ void CEvolutionItem::SendEnergy( void )
 	if ( !pCarrier )
 		return;
 	MESSAGE_BEGIN( MSG_ONE, gmsgPwrEn, NULL, pCarrier->pev );
-	WRITE_SHORT( m_iEnergy );
+	WRITE_SHORT( min( m_iEnergy, POWERUP_WIRE_MAX ) );
 	MESSAGE_END();
 }
 
@@ -251,7 +254,7 @@ bool CEvolutionItem::AddBox( CBasePlayer *pPlayer, int iEnergy )
 {
 	if ( (CBaseEntity *)m_hCarrier != pPlayer || !pPlayer->m_bPowerUp )
 		return false;
-	m_iEnergy   = max( m_iEnergy, min( POWERUP_ENERGY_MAX, m_iEnergy + iEnergy ) );
+	m_iEnergy += min( max( 0, iEnergy ), max( 0, POWERUP_ENERGY_MAX - m_iEnergy ) );
 	m_flEmptyAt = 0;
 	SendEnergy();
 	return true;

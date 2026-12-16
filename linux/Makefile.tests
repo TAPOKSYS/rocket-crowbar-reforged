@@ -10,7 +10,7 @@ EXTERNAL_SRC_DIR=$(SOURCE_DIR)/external
 TESTS_OBJ_DIR=$(BUILD_OBJ_DIR)/tests
 PM_OBJ_DIR=$(BUILD_OBJ_DIR)/tests_pm
 
-TESTS_INCLUDEDIRS=-I$(SOURCE_DIR) -I$(TESTS_SRC_DIR) -I$(EXTERNAL_SRC_DIR)/catch2 -I$(HLDLL_SRC_DIR) -I$(HLCORE_SRC_DIR) -I$(HLDLL_SRC_DIR)/weapons -I$(SOURCE_DIR)/cl_dll -I$(SOURCE_DIR)/cl_dll/core -I$(ENGINE_SRC_DIR) -I$(COMMON_SRC_DIR) -I$(PM_SRC_DIR) -I$(GAME_SHARED_SRC_DIR) -I$(PUBLIC_SRC_DIR)
+TESTS_INCLUDEDIRS=-I$(SOURCE_DIR) -I$(TESTS_SRC_DIR) -I$(EXTERNAL_SRC_DIR)/catch2 -I$(HLDLL_SRC_DIR) -I$(HLCORE_SRC_DIR) -I$(HLDLL_SRC_DIR)/weapons -I$(HLDLL_SRC_DIR)/ai -I$(HLDLL_SRC_DIR)/gameplay -I$(SOURCE_DIR)/cl_dll -I$(SOURCE_DIR)/cl_dll/core -I$(ENGINE_SRC_DIR) -I$(COMMON_SRC_DIR) -I$(PM_SRC_DIR) -I$(GAME_SHARED_SRC_DIR) -I$(PUBLIC_SRC_DIR)
 
 TESTS_CFLAGS=$(BASE_CFLAGS) $(ARCH_CFLAGS) -std=c++14 -DHL_TESTS -DVALVE_DLL -DCATCH_AMALGAMATED_CUSTOM_MAIN
 PM_CFLAGS=$(BASE_CFLAGS) $(ARCH_CFLAGS)
@@ -27,6 +27,7 @@ TEST_OBJS = \
 	$(TESTS_OBJ_DIR)/test_main.o \
 	$(TESTS_OBJ_DIR)/test_pm_movement.o \
 	$(TESTS_OBJ_DIR)/test_combat.o \
+	$(TESTS_OBJ_DIR)/test_crowbar_homing.o \
 	$(TESTS_OBJ_DIR)/test_abi_layout.o \
 	$(TESTS_OBJ_DIR)/test_saverestore.o \
 	$(TESTS_OBJ_DIR)/test_weapon_pipeline.o \
@@ -215,4 +216,12 @@ clean:
 	-rm -f $(BUILD_DIR)/hl_tests $(BUILD_DIR)/smoke_test_client
 
 test: all
-	$(BUILD_DIR)/hl_tests
+	HL_CLIENT_LIB="$${HL_CLIENT_LIB:-$(abspath $(BUILD_DIR)/client.$(SHLIBEXT))}" \
+	LD_LIBRARY_PATH="$(CURDIR)$${LD_LIBRARY_PATH:+:$$LD_LIBRARY_PATH}" $(BUILD_DIR)/hl_tests
+
+# Use CMake for the Linux regression harnesses and its server library exports.
+RCR_CMAKE_BUILD_DIR ?= ../build-cmake
+.PHONY: rcr_regressions
+rcr_regressions:
+	cmake --build "$(RCR_CMAKE_BUILD_DIR)" --target test_rcr_gameplay test_rcbot_navigation
+	cd "$(RCR_CMAKE_BUILD_DIR)" && ctest -R '^rcr_' --output-on-failure

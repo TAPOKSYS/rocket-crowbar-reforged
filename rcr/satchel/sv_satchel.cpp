@@ -141,26 +141,20 @@ void CSatchelCharge::Deactivate( void )
 	UTIL_Remove( this );
 }
 
-static void LimitLures( CBasePlayer *pOwner, int iNew )
+static bool CanPlaceLure( CBasePlayer *pOwner, bool bNotify )
 {
-	for ( ;; )
+	int count = 0;
+	CBaseEntity *pEnt = NULL;
+	while ( ( pEnt = UTIL_FindEntityByClassname( pEnt, "monster_satchel" ) ) != NULL )
 	{
-		CSatchelCharge *pOldest = NULL;
-		int count               = 0;
-		CBaseEntity *pEnt       = NULL;
-		while ( ( pEnt = UTIL_FindEntityByClassname( pEnt, "monster_satchel" ) ) != NULL )
+		if ( pEnt->pev->owner == pOwner->edict() && pEnt->pev->solid != SOLID_NOT && ++count >= LURE_MAX )
 		{
-			CSatchelCharge *pLure = (CSatchelCharge *)pEnt;
-			if ( pLure->pev->owner != pOwner->edict() || pLure->pev->solid == SOLID_NOT )
-				continue;
-			count++;
-			if ( !pOldest || pLure->m_flBorn < pOldest->m_flBorn )
-				pOldest = pLure;
+			if ( bNotify )
+				ClientPrint( pOwner->pev, HUD_PRINTCENTER, "Active lure limit reached\n" );
+			return false;
 		}
-		if ( !pOldest || count + iNew <= LURE_MAX )
-			return;
-		pOldest->Deactivate();
 	}
+	return true;
 }
 
 static CSatchelCharge *CreateLure( entvars_t *pevOwner, const Vector &vecSrc, const Vector &vecVelocity )
@@ -174,13 +168,16 @@ static CSatchelCharge *CreateLure( entvars_t *pevOwner, const Vector &vecSrc, co
 	return pLure;
 }
 
-void Satchel_ThrowMedkit( CBasePlayer *pOwner )
+bool Satchel_ThrowMedkit( CBasePlayer *pOwner )
 {
+	if ( !CanPlaceLure( pOwner, true ) )
+		return false;
 	const Vector vecVelocity = gpGlobals->v_forward * 320 + pOwner->pev->velocity;
-	LimitLures( pOwner, 1 );
 	CSatchelCharge *pLure = CreateLure( pOwner->pev, pOwner->pev->origin, vecVelocity );
-	if ( pLure )
-		pLure->SetKind( LURE_WEAPONBOX, gSkillData.plrDmgSatchel );
+	if ( !pLure )
+		return false;
+	pLure->SetKind( LURE_WEAPONBOX, gSkillData.plrDmgSatchel );
+	return true;
 }
 
 class CLureCrab : public CBaseAnimating
@@ -368,12 +365,11 @@ void CLureCrab::RunThink( void )
 		}
 	}
 	if ( m_iPlaced < LURE_CRAB_COUNT && gpGlobals->time >= m_flNextLure && m_flFall == 0 &&
-	     bFarFromLures && ( m_iPlaced == 0 || ( pev->origin - m_vecLastLure ).Length2D() >= LURE_CRAB_SPACING ) )
+	     bFarFromLures && CanPlaceLure( pOwner, false ) && ( m_iPlaced == 0 || ( pev->origin - m_vecLastLure ).Length2D() >= LURE_CRAB_SPACING ) )
 	{
 		CSatchelCharge *pLure = CreateLure( pOwner->pev, pev->origin + Vector( 0, 0, 4 ), g_vecZero );
 		if ( pLure )
 		{
-			LimitLures( pOwner, 0 );
 			pLure->SetKind( LURE_WEAPONBOX, LURE_DMG_STASH );
 			pLure->m_flWeaken = m_flWeaken;
 			pLure->m_bFromStash = true;
@@ -387,6 +383,9 @@ void CLureCrab::RunThink( void )
 
 int Satchel_ThrowStash( CBasePlayer *pOwner, float flWeaken )
 {
+	if ( !CanPlaceLure( pOwner, true ) )
+		return FALSE;
+
 	UTIL_MakeVectors( pOwner->pev->v_angle );
 	TraceResult tr;
 	UTIL_TraceHull( pOwner->pev->origin, pOwner->pev->origin + gpGlobals->v_forward * 48,

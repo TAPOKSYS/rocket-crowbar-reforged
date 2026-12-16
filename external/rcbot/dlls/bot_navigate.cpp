@@ -1201,6 +1201,12 @@ bool BotNavigate_UpdateWaypoint(CBot* pBot)
 
 
 
+#ifdef RCBOT_EMBED
+	else if (iWptFlags & W_FL_CROUCH)
+	{
+		bTouchedWpt = fDistance <= 8.0f && std::fabs(vWptOrigin.z - vBotOrigin.z) <= 24.0f;
+	}
+#endif
 	else if (iWptFlags & W_FL_STAY_NEAR || iWptFlags & W_FL_CROUCH)
 	{
 		if (fDistance <= 24.0f)

@@ -9,8 +9,10 @@
 #include "navbot.h"
 #include "fight.h"
 #include "attack.h"
+#include "../../../rcr/difficulty/difficulty.h"
 
 #include <sys/stat.h>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <vector>
@@ -22,21 +24,12 @@ namespace
 
 	struct Attack
 	{
-		int weapon;
+		char weapon[DIFF_WEAPON_KEY_CAPACITY];
 		int button;
 		bool power;
 		float min, max;
 		bool indoor;
 		float hold;
-	};
-
-	const struct { const char* name; int id; } WEAPON[] = {
-		{ "crowbar", VALVE_WEAPON_CROWBAR }, { "glock", VALVE_WEAPON_GLOCK }, { "python", VALVE_WEAPON_PYTHON },
-		{ "mp5", VALVE_WEAPON_MP5 }, { "crossbow", VALVE_WEAPON_CROSSBOW }, { "shotgun", VALVE_WEAPON_SHOTGUN },
-		{ "rpg", VALVE_WEAPON_RPG }, { "gauss", VALVE_WEAPON_GAUSS }, { "egon", VALVE_WEAPON_EGON },
-		{ "hornetgun", VALVE_WEAPON_HORNETGUN }, { "grenade", VALVE_WEAPON_HANDGRENADE },
-		{ "tripmine", VALVE_WEAPON_TRIPMINE }, { "satchel", VALVE_WEAPON_SATCHEL }, { "snark", VALVE_WEAPON_SNARK },
-		{ "lightsaber", VALVE_WEAPON_LIGHTSABER }, { "sniper", VALVE_WEAPON_SNIPER }, { "blaster", VALVE_WEAPON_BLASTER },
 	};
 
 	std::vector<Attack> s_attacks;
@@ -46,24 +39,26 @@ namespace
 	struct State
 	{
 		int choice = -1;
-		float choiceEnd = 0, holdEnd = 0;
+		float choiceEnd = 0, holdEnd = -1;
 	};
 	State s_state[33];
 
 	bool Parse(const char* line, Attack& a)
 	{
-		char weapon[16], button[8], power[8], indoor[8], extra[2];
-		if (std::sscanf(line, "%15s %7s %7s %f %f %7s %f %1s", weapon, button, power, &a.min, &a.max, indoor, &a.hold, extra) != 7)
+		char button[8], power[8], indoor[8], extra[2];
+		if (std::sscanf(line, "%127s %7s %7s %f %f %7s %f %1s", a.weapon, button, power, &a.min, &a.max, indoor, &a.hold, extra) != 7)
 			return false;
-		a.weapon = 0;
-		for (const auto& w : WEAPON)
-			if (std::strcmp(weapon, w.name) == 0)
-				a.weapon = w.id;
+		if (std::strcmp(a.weapon, "grenade") == 0)
+			std::strcpy(a.weapon, "handgrenade");
+		else if (const char* key = Difficulty_WeaponKey(a.weapon))
+			std::memmove(a.weapon, key, std::strlen(key) + 1);
 		a.button = std::strcmp(button, "lmb") == 0 ? IN_ATTACK : std::strcmp(button, "rmb") == 0 ? IN_ATTACK2 : 0;
 		a.power = std::strcmp(power, "power") == 0;
 		a.indoor = std::strcmp(indoor, "yes") == 0;
-		return a.weapon != 0 && a.button != 0 && (a.power || std::strcmp(power, "normal") == 0) &&
-			(a.indoor || std::strcmp(indoor, "no") == 0) && a.min >= 0 && a.max >= a.min && a.hold >= 0 && a.hold <= 10;
+		return a.button != 0 && (a.power || std::strcmp(power, "normal") == 0) &&
+			(a.indoor || std::strcmp(indoor, "no") == 0) &&
+			std::isfinite(a.min) && std::isfinite(a.max) && std::isfinite(a.hold) &&
+			a.min >= 0 && a.max >= a.min && a.hold >= 0 && a.hold <= 10;
 	}
 
 	void Refresh()
@@ -120,18 +115,19 @@ namespace
 		return distance >= a.min && distance <= a.max && (a.indoor || FightUnderSky(pEdict));
 	}
 
-	bool Listed(const Attack& a, const int weapon, const bool power)
+	bool Listed(const Attack& a, const char* weapon, const bool power)
 	{
-		return a.weapon == weapon && a.power == power;
+		return weapon && a.power == power && std::strcmp(a.weapon, weapon) == 0;
 	}
 }
 
 bool AttackListed(const int weapon, const edict_t* pEdict)
 {
 	Refresh();
+	const char* key = RcrWeaponKey(weapon);
 	const bool power = NavHasPowerUp(pEdict);
 	for (const Attack& a : s_attacks)
-		if (Listed(a, weapon, power))
+		if (Listed(a, key, power))
 			return true;
 	return false;
 }
@@ -139,9 +135,10 @@ bool AttackListed(const int weapon, const edict_t* pEdict)
 bool AttackFits(const int weapon, const edict_t* pEdict, const float distance)
 {
 	Refresh();
+	const char* key = RcrWeaponKey(weapon);
 	const bool power = NavHasPowerUp(pEdict);
 	for (const Attack& a : s_attacks)
-		if (Listed(a, weapon, power) && Fits(a, pEdict, distance))
+		if (Listed(a, key, power) && Fits(a, pEdict, distance))
 			return true;
 	return false;
 }
@@ -163,8 +160,9 @@ void AttackFrame(CBot* pBot)
 	const float now = gpGlobals->time;
 	if (s.holdEnd - now > 10.0f || s.choiceEnd - now > CHOICE_TIME)
 		s = State();
+	const char* key = RcrWeaponKey(weapon);
 	const bool power = NavHasPowerUp(pBot->m_pEdict);
-	const bool held = s.choice >= 0 && now < s.holdEnd && Listed(s_attacks[s.choice], weapon, power);
+	const bool held = s.choice >= 0 && now < s.holdEnd && Listed(s_attacks[s.choice], key, power);
 	const bool wants = (pBot->pev->button & (IN_ATTACK | IN_ATTACK2)) != 0;
 	pBot->pev->button &= ~(IN_ATTACK | IN_ATTACK2);
 	if (held)
@@ -172,7 +170,7 @@ void AttackFrame(CBot* pBot)
 		pBot->pev->button |= s_attacks[s.choice].button;
 		return;
 	}
-	if (s.holdEnd > 0)
+	if (s.holdEnd >= 0)
 	{
 		s = State();
 		return;
@@ -180,12 +178,12 @@ void AttackFrame(CBot* pBot)
 	if (!wants)
 		return;
 	const float distance = (pEnemy->v.origin - pBot->pev->origin).Length();
-	if (s.choice < 0 || now >= s.choiceEnd || !Listed(s_attacks[s.choice], weapon, power) ||
+	if (s.choice < 0 || now >= s.choiceEnd || !Listed(s_attacks[s.choice], key, power) ||
 		!Fits(s_attacks[s.choice], pBot->m_pEdict, distance))
 	{
 		std::vector<int> fit;
 		for (int i = 0; i < static_cast<int>(s_attacks.size()); i++)
-			if (Listed(s_attacks[i], weapon, power) && Fits(s_attacks[i], pBot->m_pEdict, distance))
+			if (Listed(s_attacks[i], key, power) && Fits(s_attacks[i], pBot->m_pEdict, distance))
 				fit.push_back(i);
 		if (fit.empty())
 		{
@@ -195,7 +193,9 @@ void AttackFrame(CBot* pBot)
 		s.choice = fit[RANDOM_LONG(0, static_cast<int>(fit.size()) - 1)];
 		s.choiceEnd = now + CHOICE_TIME;
 	}
-	if (s_attacks[s.choice].hold > 0)
-		s.holdEnd = now + s_attacks[s.choice].hold;
-	pBot->pev->button |= s_attacks[s.choice].button;
+	const Attack& attack = s_attacks[s.choice];
+	const bool sniperTap = weapon == VALVE_WEAPON_SNIPER && power && attack.button == IN_ATTACK;
+	if (attack.hold > 0 || sniperTap)
+		s.holdEnd = now + attack.hold;
+	pBot->pev->button |= attack.button;
 }

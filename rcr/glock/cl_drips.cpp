@@ -2,6 +2,7 @@
 #include "cl_util.h"
 #include "parsemsg.h"
 #include <stdlib.h>
+#include <string.h>
 
 #include "rcr/glock/cl_drips.h"
 
@@ -27,6 +28,8 @@ static int MsgFunc_GlkDrip( const char *pszName, int iSize, void *pbuf )
 {
 	BEGIN_READ( pbuf, iSize );
 	s_iMode      = READ_BYTE();
+	if ( !s_iMode )
+		memset( s_splats, 0, sizeof( s_splats ) );
 	s_flLastTold = gEngfuncs.GetClientTime();
 	return 1;
 }

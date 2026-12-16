@@ -12,6 +12,7 @@
  *   without written permission from Valve LLC.
  *
  ****/
+#include "rcr/testmode/sv_testmode.h"
 #include "core/extdll.h"
 #include "core/util.h"
 #include "core/cbase.h"
@@ -95,7 +96,7 @@ int CBasePlayer ::TakeHealth( float flHealth, int bitsDamageType )
 
 void CBasePlayer ::TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vecDir, TraceResult *ptr, int bitsDamageType )
 {
-	if ( pev->takedamage )
+	if ( pev->takedamage && !TestMode_BlocksEffects( this ) )
 	{
 		m_LastHitGroup = ptr->iHitgroup;
 
@@ -234,7 +235,7 @@ static void UpdateSuitDamageDiagnosis( CBasePlayer *pPlayer, int bitsDamage, BOO
 
 int CBasePlayer ::TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType )
 {
-	if ( !IsAlive() )
+	if ( !IsAlive() || TestMode_BlocksEffects( this ) )
 		return 0;
 
 	CBaseEntity *pAttacker = CBaseEntity::Instance( pevAttacker );
@@ -428,7 +429,7 @@ void CBasePlayer::CheckTimeBasedDamage()
 
 	static float gtbdPrev = 0.0;
 
-	if ( !( m_bitsDamageType & DMG_TIMEBASED ) )
+	if ( TestMode_BlocksEffects( this ) || !( m_bitsDamageType & DMG_TIMEBASED ) )
 		return;
 
 	if ( abs( gpGlobals->time - m_tbdPrev ) < 2.0 )
